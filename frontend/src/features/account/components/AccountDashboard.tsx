@@ -15,6 +15,7 @@ import {
   validateRequired,
   type FieldErrors,
 } from '@/lib/validation';
+import { FIELD_LIMITS } from '@/lib/field-limits';
 
 // Reads "12 Nov 2026" from an ISO date.
 const formatDate = (iso: string) =>
@@ -165,7 +166,7 @@ export default function AccountDashboard() {
               id="subject"
               name="subject"
               required
-              maxLength={200}
+              maxLength={FIELD_LIMITS.account.subject}
               aria-invalid={fieldErrors.subject ? 'true' : undefined}
               aria-describedby={fieldErrors.subject ? 'query-subject-error' : undefined}
               onChange={() => clearField('subject')}
@@ -180,7 +181,7 @@ export default function AccountDashboard() {
               name="message"
               rows={4}
               required
-              maxLength={5000}
+              maxLength={FIELD_LIMITS.account.message}
               aria-invalid={fieldErrors.message ? 'true' : undefined}
               aria-describedby={fieldErrors.message ? 'query-message-error' : undefined}
               onChange={() => clearField('message')}
@@ -213,7 +214,7 @@ export default function AccountDashboard() {
                   ) : null}
                 </span>
                 <span>
-                  {formatDate(invite.sentAt)} · {invite.status === 'accepted-by-mail-server' ? 'Sent' : 'Prepared'}
+                  {formatDate(invite.sentAt)} · {invite.status === 'accepted-by-mail-server' ? 'Sent' : invite.status === 'delivery-failed' ? 'Delivery failed' : 'Prepared'}
                 </span>
               </li>
             ))}

@@ -57,3 +57,19 @@ test('validateFields collects only failing fields and firstErrorKey picks the fi
   assert.deepEqual(valid, {});
   assert.equal(firstErrorKey(valid), undefined);
 });
+
+test('FIELD_LIMITS matches every entry in shared/contracts/fields.json', async () => {
+  const contracts = JSON.parse(readFileSync(new URL('../../shared/contracts/fields.json', import.meta.url), 'utf8'));
+  const fieldLimitsRaw = readFileSync(new URL('../src/lib/field-limits.ts', import.meta.url), 'utf8')
+    .replace("import contracts from '../../../shared/contracts/fields.json';", `const contracts = ${JSON.stringify(contracts)};`);
+  const { outputText: limitsJs } = ts.transpileModule(fieldLimitsRaw, {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  });
+  const { fieldMax, FIELD_LIMITS } = await import('data:text/javascript;base64,' + Buffer.from(limitsJs).toString('base64'));
+  assert.ok(contracts.length >= 16);
+  for (const entry of contracts) {
+    assert.equal(fieldMax(entry.page, entry.field), entry.max);
+  }
+  assert.equal(FIELD_LIMITS.sites.q, fieldMax('/sites', 'q'));
+  assert.equal(FIELD_LIMITS.siteInvite.email, fieldMax('/sites/:siteSlug', 'email'));
+});

@@ -16,6 +16,7 @@ import {
   validateRequired,
   type FieldErrors,
 } from '@/lib/validation';
+import { FIELD_LIMITS } from '@/lib/field-limits';
 
 type LoginField = 'email' | 'password';
 
@@ -79,7 +80,7 @@ export default function LoginPanel() {
             name="email"
             type="email"
             autoComplete="email"
-            maxLength={254}
+            maxLength={FIELD_LIMITS.login.email}
             required
             aria-invalid={fieldErrors.email ? 'true' : undefined}
             aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
@@ -95,7 +96,7 @@ export default function LoginPanel() {
             name="password"
             type="password"
             autoComplete="current-password"
-            maxLength={128}
+            maxLength={FIELD_LIMITS.login.password}
             required
             aria-invalid={fieldErrors.password ? 'true' : undefined}
             aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
