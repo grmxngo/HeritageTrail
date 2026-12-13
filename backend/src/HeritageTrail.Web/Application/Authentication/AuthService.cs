@@ -1,4 +1,5 @@
 using HeritageTrail.Web.Application.Abstractions;
+using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Models;
 using Microsoft.AspNetCore.Identity;
 using MongoDB.Driver;
@@ -45,7 +46,7 @@ public sealed class AuthService
             Address = address,
             Occupation = occupation,
             Organization = organization,
-            Role = "user"
+            Role = DomainContracts.MemberRole
         };
 
         // HashPassword generates a new random salt each time, so two members with the same password get

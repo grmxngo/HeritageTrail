@@ -2,6 +2,7 @@ using System.Threading.RateLimiting;
 using HeritageTrail.Web.Application.Abstractions;
 using HeritageTrail.Web.Application.Accounts;
 using HeritageTrail.Web.Application.Authentication;
+using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Application.Contact;
 using HeritageTrail.Web.Application.Content;
 using HeritageTrail.Web.Application.Events;
@@ -110,7 +111,7 @@ public static class ServiceRegistration
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
             {
-                options.Cookie.Name = "ht.semester.auth";
+                options.Cookie.Name = DomainContracts.AuthCookieName;
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SameSite = SameSiteMode.Lax;
                 // "Secure" is switched on only when the public site is served over https, so local http demos still work.

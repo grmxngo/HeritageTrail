@@ -1,68 +1,20 @@
 @*
     Heritage Sites list (GET /admin/sites): every main site with its cover, category, location and the number of
-    programmes taking place there. Associated heritage locations have their own list (Locations.cshtml).
+    programmes taking place there. Associated heritage locations share the same table partial.
 *@
-@using HeritageTrail.Web.Configuration
-@using HeritageTrail.Web.Presentation.Branding
-@using HeritageTrail.Web.Presentation.Media
 @model AdminSites
-@inject EnvironmentInfo Env
 @{
     ViewData["Title"] = "Sites";
-    var sites = Model.Sites;
 }
 <div class="section-head">
     <h1>Sites</h1>
     <a class="btn btn-primary" href="/admin/sites/new">+ New site</a>
 </div>
 
-@if (sites.Count == 0)
+<partial name="~/Views/Admin/Sites/_SiteTable.cshtml" model='new AdminSiteTable
 {
-    <p class="empty">No sites yet. Add the first one.</p>
-}
-else
-{
-    <table class="table">
-        <thead>
-            <tr>
-                <th><span class="sr-only">Image</span></th>
-                <th>Name</th>
-                <th>Category</th>
-                <th>Location</th>
-                <th>Programmes</th>
-                <th class="actions">Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var s in sites)
-            {
-                var programmes = Model.ProgrammeCounts.GetValueOrDefault(s.Id);
-                <tr>
-                    <td class="thumb-cell">
-                        @* The first photograph of the site is its cover. *@
-                        @if (s.Images.Count > 0)
-                        {
-                            <img class="thumb" src="@MediaPaths.Thumb(s.Images[0])" alt="" width="72" height="54" loading="lazy" />
-                        }
-                    </td>
-                    <td><a class="row-title" href="/admin/sites/@s.Id/edit">@s.Name</a></td>
-                    <td>@s.Category</td>
-                    <td>@s.Location</td>
-                    <td>@programmes</td>
-                    <td class="actions">
-                        <a href="/admin/sites/@s.Id/edit">Edit</a>
-                        <a href="@(Env.Config.PublicSiteUrl)/sites/@s.Slug">View</a>
-                        @* data-confirm makes admin.js ask the question before the form is sent; disabled while programmes use the site. *@
-                        <form method="post" action="/admin/sites/@s.Id/delete" class="inline-form"
-                              data-confirm="Delete “@s.Name”? Its uploaded photographs are deleted too. This cannot be undone.">
-                            @Html.AntiForgeryToken()
-                            <button class="inline-del" type="submit"
-                                    disabled="@(programmes > 0 ? "disabled" : null)"
-                                    title="@(programmes > 0 ? "Programmes still take place at this site" : null)">Delete</button>
-                        </form>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
+    Sites = Model.Sites,
+    ProgrammeCounts = Model.ProgrammeCounts,
+    EmptyMessage = "No sites yet. Add the first one.",
+    DeleteBlockedReason = "Programmes still take place at this site"
+}' />

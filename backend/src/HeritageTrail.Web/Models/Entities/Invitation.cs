@@ -1,3 +1,4 @@
+using HeritageTrail.Web.Application.Common;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson;
 
@@ -30,5 +31,5 @@ public sealed class Invitation
     /// Result reported by the mail sender: "saved-to-outbox" when mail is only written to the local outbox,
     /// "accepted-by-mail-server" when an SMTP server took the message.
     /// </summary>
-    public string Status { get; set; } = "saved-to-outbox";
+    public string Status { get; set; } = DomainContracts.MailOutbox;
 }

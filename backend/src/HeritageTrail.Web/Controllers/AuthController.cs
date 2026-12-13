@@ -1,4 +1,5 @@
 using HeritageTrail.Web.Application.Authentication;
+using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Configuration;
 using HeritageTrail.Web.Hosting.Authentication;
 using HeritageTrail.Web.Models;
@@ -50,7 +51,7 @@ public sealed class AuthController : Controller
         // 3. An admin goes to the page that was asked for (only when it is a local address, so the redirect
         //    cannot be abused to send people to another site), otherwise to the dashboard. Everyone else goes
         //    to their public account page.
-        if (user.Role == "admin")
+        if (user.Role == DomainContracts.AdminRole)
         {
             if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)) return Redirect(returnUrl);
             return Redirect("/admin");

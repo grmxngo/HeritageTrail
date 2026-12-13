@@ -8,6 +8,8 @@ using HeritageTrail.Web.Configuration;
 using HeritageTrail.Web.Controllers.Api;
 using HeritageTrail.Web.Infrastructure.Persistence;
 using HeritageTrail.Web.Models;
+using HeritageTrail.Web.Presentation.Branding;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -1080,5 +1082,21 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
         var html = await _client.GetStringAsync($"/admin/sites/{location.Id}/edit");
         Assert.Contains("<title>Edit location", html);
         Assert.Matches("<a class=\"on\" href=\"/admin/locations\"", html);
+    }
+
+    [Fact]
+    public void TokenProvider_EmitsSameVariableNamesAsDesignTokensContract()
+    {
+        var tokens = _factory.Services.GetRequiredService<TokenProvider>();
+        var css = tokens.ToCss();
+        Assert.Contains("--bg:", css);
+        Assert.Contains("--ink-muted:", css);
+        Assert.Contains("--topbar-padding:", css);
+        Assert.Contains("--max-width:", css);
+        Assert.Contains("--ease:", css);
+        Assert.Contains("--motion-loading:", css);
+        Assert.DoesNotContain("--color-", css);
+        Assert.DoesNotContain("--ui-", css);
+        Assert.Equal(DomainContracts.AdminRoleConst, DomainContracts.AdminRole);
     }
 }

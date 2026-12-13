@@ -1,5 +1,6 @@
 using System.Text;
 using HeritageTrail.Web.Application.Abstractions;
+using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Configuration;
 
 namespace HeritageTrail.Web.Infrastructure.Email;
@@ -13,8 +14,6 @@ namespace HeritageTrail.Web.Infrastructure.Email;
 /// </remarks>
 public sealed class MailOutbox : IEmailSender
 {
-    private const string Status = "saved-to-outbox";
-
     private readonly string _dir;
 
     public MailOutbox(EnvironmentConfig config)
@@ -42,6 +41,6 @@ public sealed class MailOutbox : IEmailSender
             Path.Combine(_dir, $"{stamp}.eml"),
             $"To: {to}\r\nSubject: =?UTF-8?B?{encodedSubject}?=\r\nDate: {DateTime.UtcNow:R}\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n{body}\r\n");
 
-        return Status;
+        return DomainContracts.MailOutbox;
     }
 }
