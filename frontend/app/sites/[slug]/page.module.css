@@ -1,0 +1,239 @@
+/* Site detail page (/sites/{slug}). Chapters alternate between a text layout and a photograph layout; the
+   reading column stays at about 65 characters. Mobile: one column, the detail photograph moves above the text. */
+
+.page {
+  padding-bottom: 2rem;
+}
+
+/* Name and location, very large: the place's name is the headline. */
+.title {
+  padding-block: 1rem 2rem;
+}
+.title h1 {
+  font-size: clamp(3.5rem, 8vw, 8rem);
+  margin: 0;
+  line-height: 1;
+}
+
+/* Cover photograph, full width, wide crop. */
+.hero {
+  margin: 0;
+}
+.heroFrame {
+  position: relative;
+  aspect-ratio: 2.2;
+  background: var(--surface);
+  overflow: hidden;
+}
+.heroFrame img {
+  object-fit: cover;
+}
+
+/* Chapter links: one row, separated from the cover and from the first chapter by hairlines. */
+.chapters {
+  display: flex;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+  border-block: 1px solid var(--border);
+  padding-block: 0.5rem;
+  margin-top: 2rem;
+}
+.chapters a {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* a comfortable touch target */
+  font-size: 0.875rem;
+}
+.chapters a:hover {
+  text-decoration: underline;
+}
+
+/* A text chapter: heading column on the left, reading column on the right. */
+.chapter {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: clamp(2rem, 6vw, 7rem);
+  padding-block: clamp(3rem, 6vw, 6rem);
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 6.5rem; /* chapter links land cleanly below the 88px sticky header */
+}
+.chapter h2,
+.architecture h2 {
+  font-size: clamp(2.25rem, 4vw, 4rem);
+  line-height: 1.06;
+}
+
+/* Reading column. */
+.prose {
+  max-width: 65ch;
+}
+.prose p {
+  line-height: 1.85;
+}
+.prose details {
+  border-top: 1px solid var(--border);
+  margin-top: 1.5rem;
+}
+.page summary {
+  cursor: pointer;
+  padding-block: 1rem;
+  font-size: 1rem;
+}
+
+/* The quotation beside the history heading. */
+.quote {
+  border: 0;
+  margin: 2rem 0 0;
+  max-width: 32ch;
+}
+.quote p {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.4;
+  font-style: italic;
+}
+.quote cite {
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+
+/* The architecture chapter: a tall photograph on the left that stays in view while the text is read. */
+.architecture {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(2rem, 5vw, 6rem);
+  align-items: start;
+  padding-block: clamp(3rem, 6vw, 6rem);
+  scroll-margin-top: 6.5rem;
+}
+.detailPhoto {
+  margin: 0;
+  position: sticky;
+  top: calc(88px + 1.5rem);
+  aspect-ratio: 4/5;
+  background: var(--surface);
+}
+.detailPhoto img {
+  object-fit: cover;
+}
+
+/* Further photographs, two per row. */
+.gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+.gallery figure {
+  margin: 0;
+}
+.galleryFrame {
+  position: relative;
+  aspect-ratio: 4/3;
+  background: var(--surface);
+}
+.galleryFrame img {
+  object-fit: cover;
+}
+
+/* Timeline: years in the display face on a vertical rule with terracotta waypoints — the trail again. */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.5rem;
+  border-left: 1px solid var(--border);
+}
+.timeline li {
+  position: relative;
+  padding-bottom: 2rem;
+}
+.timeline li::before {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-alt);
+  left: calc(-1.5rem - 4px);
+  top: 1rem;
+}
+.timeline span {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+}
+.timeline p {
+  margin: 0.5rem 0 0;
+  color: var(--ink-muted);
+}
+
+/* Collapsible films. */
+.mediaStudies {
+  margin-top: 2rem;
+}
+.mediaStudies details {
+  border-bottom: 1px solid var(--border);
+}
+.mediaStudies video {
+  width: min(100%, 960px);
+  aspect-ratio: 16/9;
+  background: var(--ink);
+}
+
+/* Location and programmes. */
+.visit {
+  padding-bottom: 3rem;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 6.5rem;
+}
+.visit .chapter {
+  border: 0;
+}
+.facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.facts li {
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.related {
+  padding-top: 4rem;
+}
+.related > h2 {
+  margin-bottom: 2rem;
+}
+
+@media (max-width: 800px) {
+  .chapter,
+  .architecture {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .heroFrame {
+    aspect-ratio: 4/3;
+  }
+  .detailPhoto {
+    position: relative;
+    top: auto;
+    aspect-ratio: 5/4;
+  }
+  .quote {
+    max-width: 100%;
+  }
+  .gallery {
+    gap: 1rem;
+  }
+  .galleryFrame {
+    aspect-ratio: 4/5;
+  }
+}
+@media (max-width: 450px) {
+  .gallery {
+    grid-template-columns: 1fr;
+  }
+  .galleryFrame {
+    aspect-ratio: 4/3;
+  }
+}

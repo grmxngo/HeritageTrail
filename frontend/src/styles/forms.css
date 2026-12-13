@@ -1,0 +1,53 @@
+.field-label {
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  color: var(--ink);
+  text-transform: none;
+  letter-spacing: 0;
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+/* Text fields and text areas. */
+.field-control {
+  padding: var(--input-padding);
+  background: var(--surface-raised);
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+/* Inline validation errors and accessible invalid field highlight. */
+.field-control[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.field-error {
+  margin: var(--space-2xs) 0 0;
+  color: var(--danger);
+  font-size: var(--fs-small);
+}
+
+/* The message shown when the form has validation errors or the API refused what was sent. */
+.form-error,
+.form-error-summary {
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  color: var(--danger);
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-small);
+}
+
+/* The message shown when an action succeeded ("Message sent."). */
+.form-notice {
+  border: 1px solid color-mix(in srgb, var(--success) 45%, transparent);
+  background: color-mix(in srgb, var(--success) 8%, transparent);
+  color: var(--success);
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-small);
+}

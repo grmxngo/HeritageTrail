@@ -1,0 +1,13 @@
+// Where a visitor goes after signing in. When a member-only action (register interest, invite) stops a visitor,
+// the login page is opened with ?next=<that page>. Only addresses that match a known public route are accepted,
+// so the parameter can never send anyone to another site or to a privileged page.
+
+// Only known public routes may receive a post-login redirect.
+export function safeReturnPath(value: string | null): string {
+  if (!value || !/^\/(?:account|sites\/[a-z0-9-]+|events\/[a-z0-9-]+)$/.test(value)) return '/account';
+  return value;
+}
+
+export function signInUrl(path: string): string {
+  return '/login?next=' + encodeURIComponent(safeReturnPath(path));
+}

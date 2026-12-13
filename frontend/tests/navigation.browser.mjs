@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { chromium } from 'playwright';
+
+const origin = process.env.AUDIT_WEB_URL || 'http://127.0.0.1:3000';
+let browser;
+before(async () => {
+  browser = await chromium.launch(process.env.CHROME_PATH
+    ? { executablePath: process.env.CHROME_PATH }
+    : { channel: 'chrome' });
+});
+after(async () => browser?.close());
+
+for (const method of ['mouse', 'touch', 'keyboard']) {
+  test(`filtered results → Machu Picchu → Back by ${method}, 20 fresh sessions`, async () => {
+    for (let round = 0; round < 20; round++) {
+      const page = await browser.newPage(method === 'touch'
+        ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }
+        : { viewport: { width: 1366, height: 768 } });
+      try {
+        page.setDefaultTimeout(5200);
+        await page.goto(origin + '/sites');
+        const search = page.getByRole('searchbox');
+        await search.fill('Machu');
+        await search.press('Enter');
+        await page.waitForURL(origin + '/sites?q=Machu');
+        const card = page.locator('.site-card[href="/sites/machu-picchu"]');
+        await card.scrollIntoViewIfNeeded();
+        if (method === 'touch') await card.tap();
+        else if (method === 'keyboard') await card.press('Enter');
+        else {
+          await card.hover();
+          await card.click();
+        }
+        // The results card already has a heading with the same name.
+        await Promise.all([
+          page.waitForURL(origin + '/sites/machu-picchu'),
+          page.getByRole('heading', { name: 'Machu Picchu', level: 1, exact: true }).waitFor(),
+        ]);
+        await page.goBack();
+        await page.waitForURL(origin + '/sites?q=Machu');
+        await card.waitFor();
+        assert.equal(await search.inputValue(), 'Machu');
+      } finally {
+        await page.close();
+      }
+    }
+  });
+}
+
+test('the arch never forwards a tap to the hero or locks a repeat visit', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  try {
+    await page.goto(origin + '/');
+    const skip = page.getByRole('button', { name: 'Skip the introduction' });
+    await skip.waitFor({ timeout: 3000 });
+    await page.touchscreen.tap(195, 422);
+    await skip.waitFor({ state: 'hidden', timeout: 1000 });
+    assert.equal(page.url(), origin + '/');
+    assert.equal(await page.locator('html.ht-intro, dialog[open]').count(), 0);
+    await page.reload();
+    assert.equal(await skip.count(), 0);
+  } finally {
+    await page.close();
+  }
+});

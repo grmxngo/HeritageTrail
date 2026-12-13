@@ -1,0 +1,53 @@
+/* The 404 page: everything centred, with the contour artwork framing the edges behind a soft radial mask. */
+
+.emptyState {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: 60vh;
+  gap: var(--space-sm);
+  text-align: center;
+  padding: var(--space-xl) var(--space-md);
+}
+
+.emptyState::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url(/brand/backgrounds/contours.svg) right bottom / min(680px, 95%) auto no-repeat;
+  opacity: 0.3;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 56% 52% at 50% 48%, transparent 42%, black 100%);
+  mask-image: radial-gradient(ellipse 56% 52% at 50% 48%, transparent 42%, black 100%);
+}
+
+.emptyState > * {
+  position: relative;
+  z-index: 1;
+}
+
+.mark {
+  width: 64px;
+  height: 64px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: 400;
+  max-width: 24ch;
+}
+
+.description {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: var(--space-2xs);
+}

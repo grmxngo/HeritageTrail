@@ -1,0 +1,310 @@
+/* Reset and page */
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; } /* chapter links glide instead of jumping */
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+}
+
+a { color: inherit; text-underline-offset: .2em; }
+
+button, input, textarea, select { font: inherit; }
+
+button { cursor: pointer; }
+
+button:disabled { opacity: .55; cursor: wait; }
+
+/* Keyboard users get a clear focus ring in the terracotta accent. */
+:focus-visible { outline: 3px solid var(--accent-alt); outline-offset: 4px; }
+
+img, video { display: block; max-width: 100%; height: auto; }
+
+/* Typography */
+h1, h2, h3, p { margin-top: 0; }
+
+/* Headings in the serif display face, light weight, tight leading and tracking. */
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+h1 { font-size: var(--fs-h1); margin-bottom: var(--space-md); }
+h2 { font-size: var(--fs-h2); margin-bottom: var(--space-sm); }
+h3 { font-size: var(--fs-h3); }
+
+p { max-width: 70ch; } /* lines never grow longer than a comfortable read */
+
+.foot-head {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.card-kicker { color: var(--ink-muted); }
+
+/* A short introduction line under a heading, and editorial article leads. */
+.lede { color: var(--ink-muted); max-width: 52ch; }
+.lead-line {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  line-height: 1.45;
+  color: var(--ink);
+  margin-bottom: var(--space-lg);
+  max-width: 56ch;
+}
+
+/* Page containers */
+/* The content column: at most the reading width, with the page gutter on both sides. */
+.container, .head-in, .foot-in, .foot-base {
+  width: min(var(--max-width), calc(100% - var(--gutter) * 2));
+  margin-inline: auto;
+}
+.reading { width: min(var(--reading-width), 100%); margin-inline: auto; }
+.container { min-height: 60vh; }
+
+/* Chapters of a page are separated by the largest space. */
+.container > div > section, .container > section { margin-bottom: var(--space-2xl); }
+
+/* Header and footer (structure; behaviour in shell.css) */
+.site-head {
+  border-bottom: 1px solid var(--border);
+  z-index: var(--z-nav);
+}
+.head-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-display);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+.nav a { text-decoration: none; padding-block: var(--space-xs); white-space: nowrap; }
+.nav a:hover, .nav a[aria-current=page] { color: var(--accent); }
+.nav-actions { display: flex; align-items: center; font-size: var(--fs-small); }
+.nav-actions a { white-space: nowrap; text-decoration: none; padding-block: var(--space-xs); }
+.nav-actions a:hover { color: var(--accent); }
+
+.nav-toggle { display: none !important; }
+
+/* Keyboard users can jump over the navigation; the link appears when it receives focus. */
+.skip-link {
+  position: absolute;
+  left: var(--space-sm);
+  top: -200px;
+  padding: var(--space-sm);
+  background: var(--ink);
+  color: var(--bg);
+  z-index: var(--z-overlay);
+}
+.skip-link:focus { top: var(--space-sm); }
+
+.site-foot {
+  background: var(--ink);
+  color: var(--bg);
+  padding-bottom: var(--space-md);
+  margin-top: var(--space-2xl);
+}
+.foot-in { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--space-lg); }
+.foot-in a {
+  display: block;
+  font-size: var(--fs-small);
+  color: var(--on-dark-body);
+  text-decoration: none;
+  margin-bottom: var(--space-xs);
+}
+.foot-base {
+  border-top: 1px solid var(--on-dark-border);
+  padding-top: var(--space-md);
+  margin-top: var(--space-xl);
+  font-size: var(--fs-micro);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  border: 1px solid transparent;
+  padding: var(--space-xs) var(--space-md);
+  font-size: var(--fs-small);
+  text-decoration: none;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.btn:hover { filter: brightness(.9); }
+.btn-ghost { background: transparent; color: var(--ink); }
+
+.text-link {
+  font-size: var(--fs-small);
+  text-decoration: none;
+  padding-bottom: var(--space-2xs);
+}
+
+/* Section header: a heading with its action on the right */
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-md);
+  margin-inline: 0;
+}
+.section-head h2, .section-head p { margin-bottom: var(--space-xs); }
+
+/* Cards (heritage sites, programmes on the account page) */
+.cards {
+  display: grid;
+}
+.site-card { min-width: 0; display: block; color: inherit; text-decoration: none; }
+.card-media { overflow: hidden; background: var(--surface); }
+.card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.card-body { padding-top: var(--space-md); }
+.card-title { font-family: var(--font-display); font-size: var(--fs-h3); line-height: 1.2; margin-block: var(--space-xs); }
+.card-fact {
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.image-placeholder {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: var(--space-lg);
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+}
+
+/* States */
+.empty-state, .error-state { padding-block: var(--space-xl); color: var(--ink-muted); }
+
+/* Filter chips */
+.chip {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+
+/* Breadcrumbs and paging */
+.breadcrumbs { padding-block: var(--space-md); font-size: var(--fs-small); color: var(--ink-muted); }
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.breadcrumbs li + li::before {
+  content: '/';
+  margin-right: 0.45rem;
+  color: var(--ink-muted);
+}
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-block: var(--space-lg);
+}
+
+/* Side column ("What to know", "Pages") */
+aside ul { padding: 0; list-style: none; }
+aside li { border-bottom: 1px solid var(--border); font-size: var(--fs-small); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; border-bottom: 1px solid var(--border); padding: var(--table-cell-padding); }
+.invitation-list { padding: 0; list-style: none; }
+.invitation-list li {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding-block: var(--space-sm);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-small);
+}
+
+.icon { flex-shrink: 0; vertical-align: middle; }
+.chip, .card-category { display: inline-flex; align-items: center; gap: .45rem; }
+.card-category .icon { width: 18px; height: 18px; }
+
+/* Home intro and the hero entrance (see features/home/components/Intro.tsx) */
+/* On the first visit of a session a script in the root layout adds the class "ht-intro" to <html> before the
+   first paint. Until the Intro component takes over (class "ht-intro-stage"), a plain cover hides the page. */
+.ht-intro body { overflow: hidden; }
+.ht-intro body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background: var(--bg);
+}
+.ht-intro-stage body::before { display: none; }
+
+/* Wait for the intro before revealing the hero. */
+[data-hero-enter] {
+  animation: enter-rise 700ms var(--ease-out) both;
+}
+.ht-intro [data-hero-enter] { animation: none; opacity: 0; }
+@keyframes enter-rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Narrow screens */
+@media (max-width: 640px) {
+  .section-head { align-items: start; flex-wrap: wrap; }
+  .foot-in { grid-template-columns: 1fr 1fr; }
+  .foot-in > div:first-child { grid-column: 1/-1; }
+}
+
+/* Cross-document View Transitions */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root) {
+    animation: vt-out var(--motion-base) var(--ease-in) both;
+  }
+  ::view-transition-new(root) {
+    animation: vt-in var(--motion-slow) var(--ease-out) both;
+  }
+}
+@keyframes vt-out {
+  to { opacity: 0; }
+}
+@keyframes vt-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Reduced motion: everything appears in its final state, nothing moves */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  [data-hero-enter] { opacity: 1; }
+}

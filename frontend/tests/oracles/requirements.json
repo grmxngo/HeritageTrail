@@ -1,0 +1,84 @@
+{
+  "version": "1.0.0",
+  "source": "HeritageTrail eProject brief and project acceptance criteria",
+  "reviews": [
+    {
+      "id": "brief",
+      "criteria": [
+        "Seven uniform primary menu entries",
+        "Home clearly surfaces upcoming and completed activities",
+        "Heritage details include location, history, importance, architecture, cultural background and images",
+        "About sections, four programme types and associated sites preserve original organisation scope",
+        "Interest is not booking; visitors cannot edit published content",
+        "Every layout region has a content or navigation purpose"
+      ],
+      "automatic": [
+        "content-contract",
+        "navigation",
+        "backend-contracts"
+      ],
+      "manual": "Meaning and completeness against the agreed brief; visible upcoming/past activity and useful whitespace"
+    },
+    {
+      "id": "art-direction",
+      "criteria": [
+        "Consistent subject matter, photographic grade, crop and image hierarchy",
+        "Distinctive identity with legible small-size mark",
+        "Visual narrative connects discovery, understanding and participation",
+        "Motion rhythm and transitions support this narrative",
+        "Typographic hierarchy and fine details across six pillar screens"
+      ],
+      "automatic": [
+        "brand-sync",
+        "token-parity",
+        "motion-geometry",
+        "visual"
+      ],
+      "manual": "Review screenshots and real scrolling; no automatic Awwwards score"
+    },
+    {
+      "id": "interaction-accessibility",
+      "criteria": [
+        "Keyboard/screen-reader journeys through registration, interest and account",
+        "Meaningful alt text and appropriate captions or alternatives for actual media",
+        "Non-essential JS/canvas motion disabled or controllable",
+        "Focus and hover on remaining controls, dialogs, busy/error/success states",
+        "Reflow at 320 CSS pixels and text zoom, non-Chromium compatibility"
+      ],
+      "automatic": [
+        "a11y",
+        "keyboard",
+        "motion",
+        "mobile-menu",
+        "refused-contact"
+      ],
+      "manual": "User journeys and unsupported automated accessibility results"
+    },
+    {
+      "id": "deployment",
+      "criteria": [
+        "SMTP delivered to chosen environment and errors reported accurately",
+        "S3 upload/delete permissions and image normalization",
+        "Database, objects and mail survive container recreation",
+        "Restore drill from backup; secrets and environment boundaries verified"
+      ],
+      "automatic": [
+        "backend-contracts"
+      ],
+      "manual": "Attach current deployment/integration evidence; unit tests alone do not certify services"
+    },
+    {
+      "id": "performance-field",
+      "criteria": [
+        "Representative mobile device and constrained network",
+        "Field or interaction measurements for responsiveness",
+        "Image/video loading budget and fallback behaviour",
+        "Repeatable benchmark conditions and device/browser metadata"
+      ],
+      "automatic": [
+        "performance"
+      ],
+      "manual": "Local lab samples do not establish field Core Web Vitals"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+/* Explore: one block per category with the link to the filtered list. */
+.categoryLink {
+  font-size: var(--fs-small);
+}
