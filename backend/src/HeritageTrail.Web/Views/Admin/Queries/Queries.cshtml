@@ -2,6 +2,7 @@
     Queries (GET /admin/queries): every question raised by a member, newest first, each with the reply form
     (POST /admin/queries/{id}/reply). Answered queries show the saved reply and stay open for corrections.
 *@
+@using HeritageTrail.Web.Application.Common
 @model AdminQueries
 @{
     ViewData["Title"] = "Queries";
@@ -9,7 +10,7 @@
 }
 <div class="section-head">
     <h1>Queries</h1>
-    <span class="eyebrow count">@queries.Count total · @queries.Count(q => q.Status == "Open") open</span>
+    <span class="eyebrow count">@queries.Count total · @queries.Count(q => q.Status == DomainContracts.QueryOpen) open</span>
 </div>
 
 @if (queries.Count == 0)
@@ -20,7 +21,7 @@
 @foreach (var q in queries)
 {
     var member = Model.Users.FirstOrDefault(u => u.Id == q.UserId);
-    var answered = q.Status == "Answered";
+    var answered = q.Status == DomainContracts.QueryAnswered;
     <article class="query-card" id="query-@q.Id">
         <header class="query-head">
             <span class="status status-@q.Status.ToLowerInvariant()">@q.Status</span>

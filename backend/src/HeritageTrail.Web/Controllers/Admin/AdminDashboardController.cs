@@ -1,4 +1,5 @@
 using HeritageTrail.Web.Application.Abstractions;
+using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Models.ViewModels;
 using HeritageTrail.Web.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -20,8 +21,8 @@ public sealed class AdminDashboardController : AdminControllerBase
         {
             Sites = await _db.Sites.CountDocumentsAsync(FilterDefinition<HeritageSite>.Empty),
             Events = await _db.Events.CountDocumentsAsync(FilterDefinition<Event>.Empty),
-            Members = await _db.Users.CountDocumentsAsync(user => user.Role == "user"),
-            OpenQueries = await _db.Queries.CountDocumentsAsync(query => query.Status == "Open"),
+            Members = await _db.Users.CountDocumentsAsync(user => user.Role == DomainContracts.MemberRole),
+            OpenQueries = await _db.Queries.CountDocumentsAsync(query => query.Status == DomainContracts.QueryOpen),
             ContactMessages = await _db.ContactMessages.CountDocumentsAsync(FilterDefinition<ContactMessage>.Empty),
             RecentQueries = await _db.Queries
                 .Find(FilterDefinition<Query>.Empty)

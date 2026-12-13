@@ -61,12 +61,12 @@ public static class SeedService
         // 4. Accounts: the admin, plus one demo member in demo mode (the test suite signs in with it).
         //    Passwords are hashed with the same PasswordHasher the registration API uses.
         var hasher = new PasswordHasher<User>();
-        var admin = new User { Name = "HeritageTrail Admin", Email = adminEmail.Trim().ToLowerInvariant(), Role = "admin" };
+        var admin = new User { Name = "HeritageTrail Admin", Email = adminEmail.Trim().ToLowerInvariant(), Role = DomainContracts.AdminRole };
         admin.PasswordHash = hasher.HashPassword(admin, adminPassword);
         await db.Users.InsertOneAsync(admin);
         if (demoSeed)
         {
-            var demo = new User { Name = "Demo Visitor", Email = "demo@heritagetrail.local", Role = "user" };
+            var demo = new User { Name = "Demo Visitor", Email = "demo@heritagetrail.local", Role = DomainContracts.MemberRole };
             demo.PasswordHash = hasher.HashPassword(demo, "Demo123!");
             await db.Users.InsertOneAsync(demo);
         }
@@ -579,29 +579,29 @@ public static class SeedService
         };
         await db.Events.InsertManyAsync(events);
 
-        // 10. The gallery: photographs of heritage sites and of the programmes conducted, as the brief asks.
-        //     The programme images are linked to their programme through RefId.
+        // 10. The gallery: 12 archival site plates (distinct from directory cover frames) and 6 field plates from
+        //     programmes already conducted, each explicitly linked to its site or conducted programme.
         await db.Gallery.InsertManyAsync(new[]
         {
-            new GalleryItem { Caption = "Angkor Wat, Cambodia", ImageUrl = Img("angkor-wat", 1), RefType = "site" },
-            new GalleryItem { Caption = "Petra, Jordan", ImageUrl = Img("petra", 2), RefType = "site" },
-            new GalleryItem { Caption = "Machu Picchu, Peru", ImageUrl = Img("machu-picchu", 1), RefType = "site" },
-            new GalleryItem { Caption = "Taj Mahal, India", ImageUrl = Img("taj-mahal", 3), RefType = "site" },
-            new GalleryItem { Caption = "Mutianyu, Great Wall", ImageUrl = Img("great-wall", 2), RefType = "site" },
-            new GalleryItem { Caption = "Colosseum, Rome", ImageUrl = Img("colosseum", 0), RefType = "site" },
-            new GalleryItem { Caption = "Chichen Itza, Mexico", ImageUrl = Img("chichen-itza", 1), RefType = "site" },
-            new GalleryItem { Caption = "Kinkaku-ji, Kyoto", ImageUrl = Img("kinkaku-ji", 0), RefType = "site" },
-            new GalleryItem { Caption = "Borobudur, Java", ImageUrl = Img("borobudur", 1), RefType = "site" },
-            new GalleryItem { Caption = "Alhambra, Granada", ImageUrl = Img("alhambra", 2), RefType = "site" },
-            new GalleryItem { Caption = "Rapa Nui moai, Chile", ImageUrl = Img("rapa-nui", 1), RefType = "site" },
-            new GalleryItem { Caption = "Sigiriya, Sri Lanka", ImageUrl = Img("sigiriya", 2), RefType = "site" }
-,
-            new GalleryItem { Caption = "Temple Walk — Angkor", ImageUrl = "/images/events/temple-walk-angkor.jpg", RefType = "event", RefId = events.First(e => e.Slug == "temple-walk-angkor").Id },
-            new GalleryItem { Caption = "Petra by Night", ImageUrl = "/images/events/petra-by-night.jpg", RefType = "event", RefId = events.First(e => e.Slug == "petra-by-night").Id },
-            new GalleryItem { Caption = "Colosseum Night Walk", ImageUrl = "/images/events/colosseum-night-walk.jpg", RefType = "event", RefId = events.First(e => e.Slug == "colosseum-night-walk").Id },
-            new GalleryItem { Caption = "Stonehenge Solstice Watch", ImageUrl = "/images/events/stonehenge-solstice-watch.jpg", RefType = "event", RefId = events.First(e => e.Slug == "stonehenge-solstice-watch").Id },
-            new GalleryItem { Caption = "Giza Plateau Walk", ImageUrl = "/images/events/giza-plateau-walk.jpg", RefType = "event", RefId = events.First(e => e.Slug == "giza-plateau-walk").Id },
-            new GalleryItem { Caption = "Ming Wall Walk", ImageUrl = "/images/events/ming-wall-walk.jpg", RefType = "event", RefId = events.First(e => e.Slug == "ming-wall-walk").Id }
+            new GalleryItem { Caption = "Sandstone reflection across the western moat at first light — Angkor Wat, Cambodia", ImageUrl = Img("angkor-wat", 3), RefType = "site", RefId = Site("angkor-wat").Id },
+            new GalleryItem { Caption = "Rose-red sandstone colonnades above the theatre ridge — Petra, Jordan", ImageUrl = Img("petra", 3), RefType = "site", RefId = Site("petra").Id },
+            new GalleryItem { Caption = "Granite agricultural terraces stepping toward the Urubamba gorge — Machu Picchu, Peru", ImageUrl = Img("machu-picchu", 3), RefType = "site", RefId = Site("machu-picchu").Id },
+            new GalleryItem { Caption = "Symmetrical charbagh water axis framed by red sandstone pavilions — Taj Mahal, India", ImageUrl = Img("taj-mahal", 1), RefType = "site", RefId = Site("taj-mahal").Id },
+            new GalleryItem { Caption = "Brick-faced ramparts climbing the steep Yanshan ridge — Mutianyu, Great Wall", ImageUrl = Img("great-wall", 1), RefType = "site", RefId = Site("great-wall").Id },
+            new GalleryItem { Caption = "Travertine radial vaults along the outer arcade — Colosseum, Rome", ImageUrl = Img("colosseum", 3), RefType = "site", RefId = Site("colosseum").Id },
+            new GalleryItem { Caption = "Stepped Maya limestone masonry of El Castillo from the Ballcourt side — Chichen Itza, Mexico", ImageUrl = Img("chichen-itza", 3), RefType = "site", RefId = Site("chichen-itza").Id },
+            new GalleryItem { Caption = "Gold-leaf pavilion mirrored in the Mirror Pond pine islets — Kinkaku-ji, Kyoto", ImageUrl = Img("kinkaku-ji", 1), RefType = "site", RefId = Site("kinkaku-ji").Id },
+            new GalleryItem { Caption = "Andesite stupa bells looking toward the volcanic horizon — Borobudur, Java", ImageUrl = Img("borobudur", 1), RefType = "site", RefId = Site("borobudur").Id },
+            new GalleryItem { Caption = "Stucco muqarnas arches surrounding the Court of the Lions — Alhambra, Granada", ImageUrl = Img("alhambra", 1), RefType = "site", RefId = Site("alhambra").Id },
+            new GalleryItem { Caption = "Volcanic tuff moai aligned along the coastal ahu platform — Rapa Nui, Chile", ImageUrl = Img("rapa-nui", 1), RefType = "site", RefId = Site("rapa-nui").Id },
+            new GalleryItem { Caption = "Brickwater gardens leading up to the sheer Lion Rock face — Sigiriya, Sri Lanka", ImageUrl = Img("sigiriya", 1), RefType = "site", RefId = Site("sigiriya").Id },
+
+            new GalleryItem { Caption = "Conducted walk: participants tracing the east-face reliefs above the mist — Borobudur Sunrise Walk", ImageUrl = "/images/events/borobudur-sunrise-walk.jpg", RefType = "event", RefId = events.First(e => e.Slug == "borobudur-sunrise-walk").Id },
+            new GalleryItem { Caption = "Conducted walk: stone gallery circuit along the upper lotus terraces — Borobudur Sunrise Walk", ImageUrl = Img("borobudur", 3), RefType = "event", RefId = events.First(e => e.Slug == "borobudur-sunrise-walk").Id },
+            new GalleryItem { Caption = "Conducted programme: Nasrid courtyard illuminated after closing hours — Alhambra Night Tour", ImageUrl = "/images/events/alhambra-night-tour.jpg", RefType = "event", RefId = events.First(e => e.Slug == "alhambra-night-tour").Id },
+            new GalleryItem { Caption = "Conducted programme: carved plasterwork and lantern shadow study — Alhambra Night Tour", ImageUrl = Img("alhambra", 3), RefType = "event", RefId = events.First(e => e.Slug == "alhambra-night-tour").Id },
+            new GalleryItem { Caption = "Conducted walk: beacon watchtowers along the knife-edge ridge — Ming Wall Walk", ImageUrl = "/images/events/ming-wall-walk.jpg", RefType = "event", RefId = events.First(e => e.Slug == "ming-wall-walk").Id },
+            new GalleryItem { Caption = "Conducted walk: parapet crenellations overlooking the northern pass — Ming Wall Walk", ImageUrl = Img("great-wall", 3), RefType = "event", RefId = events.First(e => e.Slug == "ming-wall-walk").Id }
         });
 
         // 11. The six "About us" pages, with exactly the sub-link names of the brief.
