@@ -36,7 +36,7 @@ export async function contentContract(api) {
     if (!expected || g.refUrl !== expected) issues.push({ gallery: g.id, refId: g.refId, expected, actual: g.refUrl });
   }
   return { ...outcome(issues), evidence: { issues, counts: { sites: sites.length, events: events.length, gallery: gallery.length, galleryReferencesChecked: gallery.filter(g => g.refId).length, about: about.length },
-    sample: { siteId: site.id, siteSlug: site.slug, eventId: event.id, eventSlug: event.slug } } };
+    sample: { aboutSlug: about[0]?.slug, siteId: site.id, siteSlug: site.slug, eventId: event.id, eventSlug: event.slug } } };
 }
 
 export function backendEvidence(file, cfg, root) {
