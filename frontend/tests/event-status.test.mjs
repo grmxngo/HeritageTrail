@@ -1,11 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import ts from 'typescript';
+import { loadTsModule } from './helpers/load-ts.mjs';
 
-const source = readFileSync(new URL('../src/features/events/lib/event-status.ts', import.meta.url), 'utf8');
-const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } });
-const { eventStatus } = await import('data:text/javascript;base64,' + Buffer.from(outputText).toString('base64'));
+const { eventStatus } = await loadTsModule('../src/features/events/lib/event-status.ts');
 const event = { startDate: '2026-12-03T09:00:00Z', endDate: '2026-12-03T11:00:00Z' };
 
 test('the programme is upcoming before its start', () => {

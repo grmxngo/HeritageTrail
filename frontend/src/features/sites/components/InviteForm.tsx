@@ -10,6 +10,7 @@ import { isUnauthorized } from '@/lib/api/http';
 import { signInUrl } from '@/features/auth/lib/auth-return';
 import { validateEmail } from '@/lib/validation';
 import { FIELD_LIMITS } from '@/lib/field-limits';
+import { MAIL_DELIVERY } from '@/lib/domain-contracts';
 
 export default function InviteForm({ slug, siteName }: { slug: string; siteName: string }) {
   const router = useRouter();
@@ -39,7 +40,7 @@ export default function InviteForm({ slug, siteName }: { slug: string; siteName:
       const cleanEmail = email.trim();
       const result = await inviteToSite(slug, cleanEmail);
       form.reset();
-      setNotice(result.delivery === 'accepted-by-mail-server'
+      setNotice(result.delivery === MAIL_DELIVERY.accepted
         ? `Invitation to explore ${siteName} sent to ${cleanEmail}.`
         : `Invitation to explore ${siteName} prepared for ${cleanEmail}.`);
     } catch (err) {

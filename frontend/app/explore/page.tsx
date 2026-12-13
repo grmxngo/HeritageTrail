@@ -3,7 +3,7 @@
 // and "Other Heritage Locations … associated with the organisation" in one overview.
 
 import styles from './page.module.css';
-import { fetchSites, fetchCategories } from '@/lib/api';
+import { fetchAllSites, fetchCategories } from '@/lib/api';
 import SiteCard from '@/features/sites/components/SiteCard';
 import PageHeader from '@/components/ui/PageHeader';
 import Link from 'next/link';
@@ -19,9 +19,9 @@ export const dynamic = 'force-dynamic';
 export default async function ExplorePage() {
   // Three requests sent together: all sites, the categories, and the associated locations only.
   const [{ items: sites }, categories, associated] = await Promise.all([
-    fetchSites('pageSize=50'),
+    fetchAllSites(),
     fetchCategories(),
-    fetchSites('associated=true&pageSize=50'),
+    fetchAllSites('associated=true'),
   ]);
 
   return (
