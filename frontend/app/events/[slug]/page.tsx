@@ -142,7 +142,7 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
                 {site.images[0] && (
                   <Image
                     src={media(site.images[0])}
-                    alt={site.name}
+                    alt=""
                     width={640}
                     height={360}
                     sizes="(max-width: 900px) 100vw, 40vw"

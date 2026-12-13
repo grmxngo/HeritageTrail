@@ -9,7 +9,7 @@
 .categories { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
 .categories a { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; min-height: 44px; font-size: .875rem; }
 .categories a:hover { text-decoration: underline; }
-.search { display: flex; max-width: 100%; flex: 0 1 260px; border-bottom: 1px solid var(--ink); }
+.search { display: flex; min-height: 44px; max-width: 100%; flex: 0 1 260px; border-bottom: 1px solid var(--ink); }
 .search input { min-width: 0; border: 0; padding-inline: 0; background: transparent; }
 .search button { flex-shrink: 0; width: 48px; border: 0; background: transparent; color: var(--ink); }
 .places { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2.5rem 3rem; margin-bottom: 2rem; }
