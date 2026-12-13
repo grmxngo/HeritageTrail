@@ -1,8 +1,58 @@
 [
   {
     "page": "/register",
+    "field": "name",
+    "max": 200
+  },
+  {
+    "page": "/register",
+    "field": "email",
+    "max": 254
+  },
+  {
+    "page": "/register",
+    "field": "password",
+    "max": 128
+  },
+  {
+    "page": "/register",
     "field": "occupation",
     "max": 200
+  },
+  {
+    "page": "/register",
+    "field": "phone",
+    "max": 50
+  },
+  {
+    "page": "/register",
+    "field": "address",
+    "max": 500
+  },
+  {
+    "page": "/register",
+    "field": "organization",
+    "max": 200
+  },
+  {
+    "page": "/login",
+    "field": "email",
+    "max": 254
+  },
+  {
+    "page": "/login",
+    "field": "password",
+    "max": 128
+  },
+  {
+    "page": "/sites",
+    "field": "q",
+    "max": 200
+  },
+  {
+    "page": "/sites/:siteSlug",
+    "field": "email",
+    "max": 254
   },
   {
     "page": "/contact",
