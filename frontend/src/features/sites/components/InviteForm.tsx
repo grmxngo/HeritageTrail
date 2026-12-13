@@ -9,6 +9,7 @@ import { inviteToSite } from '@/lib/api';
 import { isUnauthorized } from '@/lib/api/http';
 import { signInUrl } from '@/features/auth/lib/auth-return';
 import { validateEmail } from '@/lib/validation';
+import { FIELD_LIMITS } from '@/lib/field-limits';
 
 export default function InviteForm({ slug, siteName }: { slug: string; siteName: string }) {
   const router = useRouter();
@@ -62,7 +63,7 @@ export default function InviteForm({ slug, siteName }: { slug: string; siteName:
           id="invite-email"
           name="email"
           type="email"
-          maxLength={254}
+          maxLength={FIELD_LIMITS.siteInvite.email}
           required
           placeholder="name@example.com"
           aria-invalid={fieldError ? 'true' : undefined}

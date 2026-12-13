@@ -12,6 +12,7 @@ import {
   validateRequired,
   type FieldErrors,
 } from '@/lib/validation';
+import { FIELD_LIMITS } from '@/lib/field-limits';
 
 type ContactField = 'name' | 'email' | 'message';
 
@@ -69,7 +70,7 @@ export default function ContactForm() {
           id="name"
           name="name"
           required
-          maxLength={200}
+          maxLength={FIELD_LIMITS.contact.name}
           autoComplete="name"
           aria-invalid={fieldErrors.name ? 'true' : undefined}
           aria-describedby={fieldErrors.name ? 'contact-name-error' : undefined}
@@ -85,7 +86,7 @@ export default function ContactForm() {
           name="email"
           type="email"
           required
-          maxLength={254}
+          maxLength={FIELD_LIMITS.contact.email}
           autoComplete="email"
           aria-invalid={fieldErrors.email ? 'true' : undefined}
           aria-describedby={fieldErrors.email ? 'contact-email-error' : undefined}
@@ -101,7 +102,7 @@ export default function ContactForm() {
           name="message"
           rows={5}
           required
-          maxLength={5000}
+          maxLength={FIELD_LIMITS.contact.message}
           aria-invalid={fieldErrors.message ? 'true' : undefined}
           aria-describedby={fieldErrors.message ? 'contact-message-error' : undefined}
           onChange={() => clearField('message')}
