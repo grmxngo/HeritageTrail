@@ -68,7 +68,8 @@ public sealed class AccountService : ApplicationService
             return BadRequest(new { error = "Subject and message are both required." });
 
         // 2. Length limits keep a single query reasonable.
-        if (body.Subject.Length > 200 || body.Message.Length > 5000)
+        if (body.Subject.Length > FieldLimits.Max("/account", "subject") ||
+            body.Message.Length > FieldLimits.Max("/account", "message"))
             return BadRequest(new { error = "Subject or message is too long." });
 
         // 3. The status starts as "Open"; the member id comes from the sign-in cookie, never from the request.

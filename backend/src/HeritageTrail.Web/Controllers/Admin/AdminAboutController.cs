@@ -49,10 +49,25 @@ public sealed class AdminAboutController : AdminControllerBase
         var existing = await _db.AboutPages.Find(p => p.Slug == slug).FirstOrDefaultAsync();
         if (existing is null) return NotFound();
 
-        // 1. Both fields are required; when one is missing the form is shown again with what was typed and its hero image preserved.
+        // 1. Both fields are required and bounded; when invalid, show the form again with what was typed and its hero image preserved.
         if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(content))
         {
             ModelState.AddModelError(string.Empty, "Title and content are both required.");
+            return View("AboutEdit", new AdminAboutEdit
+            {
+                Page = new AboutPage
+                {
+                    Id = existing.Id,
+                    Slug = existing.Slug,
+                    HeroImage = existing.HeroImage,
+                    Title = title ?? "",
+                    Content = content ?? ""
+                }
+            });
+        }
+        if (title.Trim().Length > 80 || content.Trim().Length > 20000)
+        {
+            ModelState.AddModelError(string.Empty, "Title must be 80 characters or fewer and content 20,000 characters or fewer.");
             return View("AboutEdit", new AdminAboutEdit
             {
                 Page = new AboutPage

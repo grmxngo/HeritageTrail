@@ -44,6 +44,11 @@ public sealed class AdminGalleryController : AdminControllerBase
             TempData["Error"] = "Enter a caption for the image.";
             return RedirectToAction(nameof(Gallery));
         }
+        if (caption.Trim().Length > 160)
+        {
+            TempData["Error"] = "Caption must be 160 characters or fewer.";
+            return RedirectToAction(nameof(Gallery));
+        }
 
         var kind = refType == "event" ? "event" : "site";
         string? refId = null;
@@ -84,7 +89,7 @@ public sealed class AdminGalleryController : AdminControllerBase
         {
             finalUrl = imageUrl.Trim();
             // Only media of this site or a web address is accepted; this keeps "javascript:" and similar out.
-            if (!InputRules.IsSafeMediaUrl(finalUrl))
+            if (finalUrl.Length > 500 || !InputRules.IsSafeMediaUrl(finalUrl))
             {
                 TempData["Error"] = "Enter a valid image address (for example /images/sites/petra/img0.jpg).";
                 return RedirectToAction(nameof(Gallery));

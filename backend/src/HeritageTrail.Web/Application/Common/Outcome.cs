@@ -13,5 +13,8 @@ public enum Outcome
     Missing,
 
     /// <summary>The request conflicts with existing data, for example an e-mail already registered (HTTP 409).</summary>
-    Conflict
+    Conflict,
+
+    /// <summary>An upstream dependency such as mail delivery failed (HTTP 503).</summary>
+    Unavailable
 }

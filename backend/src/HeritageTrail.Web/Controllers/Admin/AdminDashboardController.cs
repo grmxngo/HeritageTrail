@@ -22,6 +22,7 @@ public sealed class AdminDashboardController : AdminControllerBase
             Events = await _db.Events.CountDocumentsAsync(FilterDefinition<Event>.Empty),
             Members = await _db.Users.CountDocumentsAsync(user => user.Role == "user"),
             OpenQueries = await _db.Queries.CountDocumentsAsync(query => query.Status == "Open"),
+            ContactMessages = await _db.ContactMessages.CountDocumentsAsync(FilterDefinition<ContactMessage>.Empty),
             RecentQueries = await _db.Queries
                 .Find(FilterDefinition<Query>.Empty)
                 .SortByDescending(query => query.CreatedAt)
