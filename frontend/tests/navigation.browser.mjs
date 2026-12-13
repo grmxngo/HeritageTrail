@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
 
-const origin = process.env.AUDIT_WEB_URL || 'http://127.0.0.1:3000';
+const origin = process.env.AUDIT_WEB_URL || 'http://127.0.0.1:3200';
 let browser;
 before(async () => {
   browser = await chromium.launch(process.env.CHROME_PATH
