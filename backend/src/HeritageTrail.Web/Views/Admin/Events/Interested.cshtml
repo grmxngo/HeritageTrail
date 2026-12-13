@@ -1,0 +1,40 @@
+@*
+    "Who is interested" (GET /admin/events/{id}/interested): the members who registered interest in one
+    programme, in the order they did.
+*@
+@model AdminInterested
+@{
+    ViewData["Title"] = "Interested members";
+    var ev = Model.Ev;
+}
+<div class="section-head">
+    <h1>Interested members</h1>
+    <a href="/admin/events">← Back to programmes</a>
+</div>
+<p class="lede">
+    <strong>@ev.Title</strong> — @VenueTimeZones.Local(ev.StartDate, ev.TimeZone).ToString("dd MMM yyyy HH:mm") (@ev.TimeZone)
+</p>
+
+@if (Model.Interests.Count == 0)
+{
+    <p class="empty">No members have registered interest yet.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr><th>Name</th><th>Email</th><th>Registered</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var interest in Model.Interests)
+            {
+                var member = Model.Users.FirstOrDefault(u => u.Id == interest.UserId);
+                <tr>
+                    <td>@member?.Name</td>
+                    <td>@member?.Email</td>
+                    <td>@interest.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

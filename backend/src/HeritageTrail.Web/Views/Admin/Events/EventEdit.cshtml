@@ -1,0 +1,146 @@
+@*
+    New / edit a programme: GET /admin/events/new and /admin/events/{id}/edit show this form;
+    POST /admin/events (AdminEventsController.EventSave) receives it.
+
+    Dates are typed as the venue's local clock time (datetime-local control) and sent as text; the controller
+    converts them to UTC with the chosen time zone. After a refused save this view is returned with the posted
+    values, so nothing typed is lost.
+*@
+@using HeritageTrail.Web.Models
+@model AdminEventEdit
+@{
+    var input = Model.Input;
+    ViewData["Title"] = Model.IsNew ? "New programme" : "Edit programme";
+}
+<div class="section-head">
+    <h1>@(Model.IsNew ? "New programme" : "Edit programme")</h1>
+    <a href="/admin/events">← Back to programmes</a>
+</div>
+
+@* The form can send a poster file, so it uses the multipart encoding. *@
+<form method="post" action="/admin/events" enctype="multipart/form-data" class="stack admin-form">
+    @Html.AntiForgeryToken()
+    <input asp-for="Input.Id" type="hidden" />
+
+    <partial name="_FormErrors" />
+
+    @* ---- Basics ------------------------------------------------------------------------------------------------ *@
+    <div class="form-block">
+        <h2>Basics</h2>
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="Input.Title"></label>
+                <input asp-for="Input.Title" required maxlength="160" />
+                <span asp-validation-for="Input.Title" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.Slug"></label>
+                <input asp-for="Input.Slug" maxlength="160" placeholder="auto from title" />
+                <span asp-validation-for="Input.Slug" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.Type"></label>
+                @* The four kinds of the brief: code is stored, readable name is shown. *@
+                <select asp-for="Input.Type" asp-items="ProgrammeTypes.All.Select(kind => new SelectListItem { Value = kind.Key, Text = kind.Value })"></select>
+                <span asp-validation-for="Input.Type" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.SiteId"></label>
+                <select asp-for="Input.SiteId">
+                    <option value="">— none —</option>
+                    @foreach (var s in Model.Sites)
+                    {
+                        <option value="@s.Id">@s.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="Input.SiteId" class="field-error"></span>
+            </div>
+        </div>
+    </div>
+
+    @* ---- Schedule and place ------------------------------------------------------------------------------------- *@
+    <div class="form-block">
+        <h2>Schedule &amp; place</h2>
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="Input.StartDate"></label>
+                <input asp-for="Input.StartDate" type="datetime-local" required />
+                <span asp-validation-for="Input.StartDate" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.EndDate"></label>
+                <input asp-for="Input.EndDate" type="datetime-local" required />
+                <span asp-validation-for="Input.EndDate" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.TimeZone"></label>
+                <select asp-for="Input.TimeZone">
+                    @* The zones of the seeded venues come first with a readable label; the rest follow sorted. *@
+                    @foreach (var (id, label) in VenueTimeZones.Common)
+                    {
+                        <option value="@id">@label (@id)</option>
+                    }
+                    <optgroup label="Other time zones">
+                        @foreach (var id in VenueTimeZones.Others())
+                        {
+                            <option value="@id">@id</option>
+                        }
+                    </optgroup>
+                </select>
+                <span asp-validation-for="Input.TimeZone" class="field-error"></span>
+                <small class="hint">Start and end are read in this zone; the public pages show them as the venue's local time.</small>
+            </div>
+            <div class="field">
+                <label asp-for="Input.Venue"></label>
+                <input asp-for="Input.Venue" maxlength="160" />
+            </div>
+            <div class="field">
+                <label asp-for="Input.GuideName"></label>
+                <input asp-for="Input.GuideName" maxlength="80" />
+            </div>
+        </div>
+    </div>
+
+    @* ---- Content ------------------------------------------------------------------------------------------------ *@
+    <div class="form-block">
+        <h2>Content</h2>
+        <div class="form-grid">
+            <div class="field full">
+                <label asp-for="Input.Description"></label>
+                <textarea asp-for="Input.Description" rows="4"></textarea>
+            </div>
+            <div class="field full">
+                <label asp-for="Input.ItineraryText"></label>
+                <textarea asp-for="Input.ItineraryText" rows="5" placeholder="06:45 — Meet at the west causeway"></textarea>
+                <small class="hint">One step per line, each starting with its local clock time.</small>
+            </div>
+        </div>
+    </div>
+
+    @* ---- Poster: an uploaded file replaces a typed address; "remove" clears it ----------------------------------- *@
+    <div class="form-block">
+        <h2>Poster</h2>
+        @if (!string.IsNullOrEmpty(Model.CurrentPoster) && !input.RemovePoster)
+        {
+            <div class="poster-preview">
+                <img class="thumb thumb-large" src="@MediaPaths.Thumb(Model.CurrentPoster)" alt="Current poster" width="160" height="120" />
+                <label class="check"><input asp-for="Input.RemovePoster" /> <span>Remove the current poster</span></label>
+            </div>
+        }
+        @* Carries the stored poster address so the controller knows what to keep or delete. *@
+        <input asp-for="Input.PosterUrl" type="hidden" />
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="Input.Poster">Upload a new poster</label>
+                <input asp-for="Input.Poster" type="file" accept=".jpg,.jpeg,.png,.webp" class="file-input" />
+                <span asp-validation-for="Input.Poster" class="field-error"></span>
+                <small class="hint">JPG, PNG or WebP up to 5 MB. It is checked, straightened and converted to WebP.</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="action-row">
+        <button class="btn btn-primary" type="submit">@(Model.IsNew ? "Add programme" : "Save programme")</button>
+        <a class="btn btn-ghost" href="/admin/events">Cancel</a>
+    </div>
+</form>

@@ -1,0 +1,73 @@
+@*
+    Contact (GET /admin/contact): the office details shown on the public "Contact Us" page (one editable
+    document, saved by POST /admin/contact) and the messages visitors sent through that page.
+*@
+@model AdminContact
+@{
+    ViewData["Title"] = "Contact";
+    var info = Model.Info;
+    var messages = Model.Messages;
+}
+<div class="section-head">
+    <h1>Contact</h1>
+</div>
+
+<div class="contact-columns">
+    @* ---- Office details ----------------------------------------------------------------------------------------- *@
+    <section>
+        <h2>Contact info</h2>
+        <form method="post" action="/admin/contact" class="stack admin-form">
+            @Html.AntiForgeryToken()
+            <div class="field">
+                <label for="address">Address</label>
+                <input type="text" id="address" name="address" value="@info?.Address" maxlength="200" required />
+            </div>
+            <div class="field">
+                <label for="phone">Phone</label>
+                <input type="text" id="phone" name="phone" value="@info?.Phone" maxlength="40" />
+            </div>
+            <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" value="@info?.Email" maxlength="254" required />
+            </div>
+            <div class="field">
+                <label for="note">Note</label>
+                <input type="text" id="note" name="note" value="@info?.Note" maxlength="200" />
+                <small class="hint">For example the office hours.</small>
+            </div>
+            <div class="action-row">
+                <button class="btn btn-primary" type="submit">Save contact info</button>
+            </div>
+        </form>
+    </section>
+
+    @* ---- Messages --------------------------------------------------------------------------------------------- *@
+    <section>
+        <h2>Messages <span class="eyebrow count">@messages.Count</span></h2>
+        @if (messages.Count == 0)
+        {
+            <p class="empty">No messages yet.</p>
+        }
+        else
+        {
+            <div class="table-scroll">
+                <table class="table">
+                    <thead>
+                        <tr><th>Name</th><th>Email</th><th>Message</th><th>Date</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in messages)
+                        {
+                            <tr>
+                                <td>@m.Name</td>
+                                <td><a href="mailto:@m.Email">@m.Email</a></td>
+                                <td class="message-cell">@m.Message</td>
+                                <td class="nobr">@m.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

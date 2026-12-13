@@ -1,0 +1,28 @@
+@*
+    About pages (GET /admin/about): the six sub-links named by the brief, each with an Edit link.
+*@
+@model AdminAboutPages
+@{
+    ViewData["Title"] = "About pages";
+    var pages = Model.Pages;
+}
+<div class="section-head">
+    <h1>About pages</h1>
+    <span class="eyebrow count">@pages.Count pages</span>
+</div>
+
+<table class="table">
+    <thead>
+        <tr><th>Page</th><th>Address</th><th class="actions"></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var p in pages)
+        {
+            <tr>
+                <td class="row-title">@p.Title</td>
+                <td class="muted">/about/@p.Slug</td>
+                <td class="actions"><a href="/admin/about/@p.Slug">Edit</a></td>
+            </tr>
+        }
+    </tbody>
+</table>

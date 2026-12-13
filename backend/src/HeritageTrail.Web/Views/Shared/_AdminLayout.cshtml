@@ -1,0 +1,84 @@
+@*
+    Chrome of the admin console: a dark top bar with the brand, a link to the public site, the signed-in name
+    and a log-out button; a side navigation with one entry per section; and the main area where each admin view
+    renders. admin.js adds the confirmation question to every form that deletes something.
+*@
+@using HeritageTrail.Web.Configuration
+@using HeritageTrail.Web.Presentation.Branding
+@using HeritageTrail.Web.Presentation.Media
+@inject TokenProvider Tokens
+@inject EnvironmentInfo Env
+@{
+    var title = ViewData["Title"] as string ?? "Admin";
+    var path = Context.Request.Path.Value ?? "/admin";
+    var publicSite = Env.Config.PublicSiteUrl;
+
+    // Returns "on" for the navigation entry that matches the current address, so that entry is highlighted.
+    string On(string section) => section == "/admin"
+        ? (path == "/admin" ? "on" : "")
+        : (path.StartsWith(section, StringComparison.OrdinalIgnoreCase) ? "on" : "");
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@title — HeritageTrail Admin</title>
+    <link rel="stylesheet" href="/brand/fonts/fonts.css" />
+    <link rel="icon" type="image/svg+xml" href="/brand/identity/favicon.svg" />
+    <style>@Html.Raw(Tokens.ToCss())</style>
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/shell.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+    <script src="/js/admin.js" defer></script>
+</head>
+<body class="admin-root">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="admin-top">
+    <a class="admin-brand" href="/admin">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><use href="/brand/generated/sprite.svg#mark" /></svg>
+        HeritageTrail <span>admin</span>
+    </a>
+    <div class="admin-top-right">
+        <a href="@publicSite">View site ↗</a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <span>@User.Identity.Name</span>
+            <form method="post" action="/auth/logout" class="inline-form">
+                @Html.AntiForgeryToken()
+                <button class="linkbtn" type="submit">Log out</button>
+            </form>
+        }
+    </div>
+</header>
+<div class="admin-shell">
+    <div class="admin-side">
+        <nav aria-label="Admin sections">
+            <a class="@On("/admin")" href="/admin">Dashboard</a>
+            <a class="@On("/admin/sites")" href="/admin/sites">Sites</a>
+            <a class="@On("/admin/locations")" href="/admin/locations">Other heritage locations</a>
+            <a class="@On("/admin/categories")" href="/admin/categories">Categories</a>
+            <a class="@On("/admin/events")" href="/admin/events">Programmes</a>
+            <a class="@On("/admin/about")" href="/admin/about">About pages</a>
+            <a class="@On("/admin/gallery")" href="/admin/gallery">Gallery</a>
+            <a class="@On("/admin/members")" href="/admin/members">Members</a>
+            <a class="@On("/admin/queries")" href="/admin/queries">Queries</a>
+            <a class="@On("/admin/contact")" href="/admin/contact">Contact</a>
+        </nav>
+    </div>
+    <main class="admin-main" id="main">
+        @* One-line messages set by a controller after a redirect: green for success, red for a problem. *@
+        @if (TempData["Notice"] is string notice)
+        {
+            <div class="notice" role="status">@notice</div>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <div class="notice notice-error" role="alert">@error</div>
+        }
+        @RenderBody()
+    </main>
+</div>
+</body>
+</html>

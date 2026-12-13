@@ -1,0 +1,69 @@
+using HeritageTrail.Web.Application.Authentication;
+using HeritageTrail.Web.Configuration;
+using HeritageTrail.Web.Hosting.Authentication;
+using HeritageTrail.Web.Models;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Mvc;
+
+namespace HeritageTrail.Web.Controllers;
+
+/// <summary>
+/// Cookie-based authentication for the admin console (/auth/login, /auth/logout).
+/// </summary>
+public sealed class AuthController : Controller
+{
+    private readonly AuthService _auth;
+    private readonly EnvironmentInfo _env;
+    private string PublicSite => _env.Config.PublicSiteUrl;
+
+    public AuthController(AuthService auth, EnvironmentInfo env)
+    {
+        _auth = auth;
+        _env = env;
+    }
+
+    /// <summary>GET /auth/login — the sign-in form. returnUrl is the admin page the visitor was sent away from.</summary>
+    [HttpGet("/auth/login")]
+    public IActionResult Login(string? returnUrl)
+    {
+        ViewData["ReturnUrl"] = returnUrl;
+        return View();
+    }
+
+    /// <summary>POST /auth/login — checks the credentials and writes the sign-in cookie.</summary>
+    [HttpPost("/auth/login")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Login(string? email, string? password, string? returnUrl)
+    {
+        // 1. Check the credentials. One message for "unknown address" and "wrong password".
+        var user = await _auth.ValidateAsync(email ?? "", password ?? "");
+        if (user is null)
+        {
+            ViewData["Error"] = "Invalid email or password.";
+            return View();
+        }
+
+        // 2. Write the cookie.
+        await MemberSession.SignInAsync(HttpContext, user);
+
+        // 3. An admin goes to the page that was asked for (only when it is a local address, so the redirect
+        //    cannot be abused to send people to another site), otherwise to the dashboard. Everyone else goes
+        //    to their public account page.
+        if (user.Role == "admin")
+        {
+            if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)) return Redirect(returnUrl);
+            return Redirect("/admin");
+        }
+        return Redirect($"{PublicSite}/account");
+    }
+
+    /// <summary>POST /auth/logout — clears the cookie and returns to the public home page.</summary>
+    [HttpPost("/auth/logout")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Logout()
+    {
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        return Redirect(PublicSite);
+    }
+}

@@ -1,0 +1,22 @@
+using HeritageTrail.Web.Models;
+
+namespace HeritageTrail.Web.Models.ViewModels;
+
+/// <summary>Numbers and lists shown on the admin dashboard (the first page after signing in).</summary>
+public sealed class AdminDashboard
+{
+    /// <summary>Total heritage sites, including associated locations.</summary>
+    public long Sites { get; init; }
+
+    /// <summary>Total programmes, upcoming and past.</summary>
+    public long Events { get; init; }
+
+    /// <summary>Accounts with the "user" role.</summary>
+    public long Members { get; init; }
+
+    /// <summary>Queries still waiting for a reply.</summary>
+    public long OpenQueries { get; init; }
+
+    /// <summary>The five most recent queries, so the admin sees new questions without leaving the dashboard.</summary>
+    public required List<Query> RecentQueries { get; init; }
+}

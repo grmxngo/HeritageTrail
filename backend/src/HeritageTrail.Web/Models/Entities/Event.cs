@@ -1,0 +1,57 @@
+using HeritageTrail.Web.Application.Common;
+using MongoDB.Bson.Serialization.Attributes;
+using MongoDB.Bson;
+
+namespace HeritageTrail.Web.Models;
+
+/// <summary>
+/// A programme ("Our Programmes" in the brief): a heritage walk, cultural activity, exhibition or awareness event.
+/// Stored in the <c>events</c> collection.
+/// </summary>
+[BsonIgnoreExtraElements]
+public sealed class Event
+{
+    /// <summary>Primary key: a MongoDB ObjectId kept as a 24-character hex string.</summary>
+    [BsonId, BsonRepresentation(BsonType.ObjectId)]
+    public string Id { get; set; } = ObjectId.GenerateNewId().ToString();
+
+    /// <summary>Programme title, for example "Temple Walk — Angkor".</summary>
+    public string Title { get; set; } = "";
+
+    /// <summary>URL-friendly identifier; unique, and used by the public route /events/{slug}.</summary>
+    public string Slug { get; set; } = "";
+
+    /// <summary>One of the four codes in <see cref="ProgrammeTypes"/> (walk, cultural, exhibition, awareness).</summary>
+    public string Type { get; set; } = "walk";
+
+    /// <summary>What the programme is about.</summary>
+    public string Description { get; set; } = "";
+
+    /// <summary>Id of the <see cref="HeritageSite"/> the programme takes place at; null when not tied to a site.</summary>
+    public string? SiteId { get; set; }
+
+    /// <summary>
+    /// Start of the programme as a UTC instant. The admin types the venue's local time; it is converted on save.
+    /// </summary>
+    public DateTime StartDate { get; set; }
+
+    /// <summary>End of the programme as a UTC instant.</summary>
+    public DateTime EndDate { get; set; }
+
+    /// <summary>IANA id of the venue's zone ("Asia/Phnom_Penh"); every page converts the UTC instants back with it.</summary>
+    public string TimeZone { get; set; } = "UTC";
+
+    /// <summary>Meeting place, for example "Angkor Wat west causeway".</summary>
+    public string Venue { get; set; } = "";
+
+    /// <summary>
+    /// Ordered steps of the programme, each starting with its local clock time ("06:00 — Meet at the causeway").
+    /// </summary>
+    public List<string> Itinerary { get; set; } = new();
+
+    /// <summary>Optional name of the guide leading the programme.</summary>
+    public string? GuideName { get; set; }
+
+    /// <summary>Optional poster image ("/images/events/temple-walk-angkor.jpg" or an uploaded "/uploads/…webp").</summary>
+    public string? PosterUrl { get; set; }
+}

@@ -1,0 +1,452 @@
+/* ====================================================================================================
+   admin.css — the admin console (top bar, side navigation, main area) and the sign-in / error pages.
+   Uses the design tokens and the building blocks from components.css.
+   ==================================================================================================== */
+
+/* ---- Console frame ---------------------------------------------------------------------------------- */
+.admin-root { background: var(--color-bg); }
+
+/* Dark top bar with the brand on the left and "View site · name · Log out" on the right. */
+.admin-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-md);
+    background: var(--color-ink);
+    color: var(--color-bg);
+    padding: var(--ui-topbar-padding);
+    font-size: var(--fs-small);
+}
+
+.admin-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    color: var(--color-bg);
+    text-decoration: none;
+}
+
+.admin-brand svg { color: var(--color-accent-alt-on-dark); }
+
+/* The small "admin" word after the brand name. */
+.admin-brand span {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--color-accent-alt-on-dark);
+}
+
+.admin-top-right {
+    display: flex;
+    gap: var(--space-md);
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.admin-top-right a,
+.admin-top-right .linkbtn {
+    color: var(--color-bg);
+    text-decoration: none;
+    opacity: .8;
+    font-size: var(--fs-small);
+}
+
+.admin-top-right .linkbtn {
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+}
+
+.admin-top-right a:hover,
+.admin-top-right .linkbtn:hover { opacity: 1; }
+
+.nav-user {
+    font-size: var(--fs-small);
+    color: var(--color-ink-muted);
+}
+
+/* Below the bar: a fixed-width side navigation and the main area. */
+.admin-shell {
+    display: grid;
+    grid-template-columns: var(--ui-sidebar-width) minmax(0, 1fr);
+    min-height: calc(100vh - 54px);
+}
+
+.admin-side {
+    border-right: 1px solid var(--color-border);
+    padding: var(--space-md);
+    background: var(--color-bg);
+}
+
+.admin-side nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    position: sticky;
+    top: var(--space-md);
+}
+
+.admin-side a {
+    display: block;
+    padding: var(--space-sm);
+    color: var(--color-ink-muted);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-small);
+    transition: background-color var(--motion-fast) var(--motion-ease),
+                color var(--motion-fast) var(--motion-ease);
+}
+
+.admin-side a:hover {
+    color: var(--color-ink);
+    background: var(--color-surface);
+}
+
+/* The section that is currently open. */
+.admin-side a.on {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+}
+
+.admin-main {
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-lg);
+    overflow-x: auto;
+}
+
+/* ---- Page headings ---------------------------------------------------------------------------------- */
+.page-title {
+    font-family: var(--font-display);
+    font-size: var(--fs-h1);
+    font-weight: 400;
+    letter-spacing: -.02em;
+    margin: 0 0 var(--space-lg);
+}
+
+/* A title with its actions on the right, closed by a hairline rule. */
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+    margin: var(--space-xl) 0 var(--space-lg);
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.admin-main > .section-head:first-child,
+.admin-main > .notice:first-child + .section-head { margin-top: 0; }
+
+.section-head h1,
+.section-head h2 {
+    margin: 0;
+    font-weight: 400;
+}
+
+.section-head h2 { font-size: var(--fs-h2); }
+
+.section-head a:not(.btn) {
+    color: var(--color-accent);
+    font-size: var(--fs-small);
+    text-decoration: none;
+}
+
+/* "18 sites" style counter next to a title. */
+.count { margin: 0; }
+
+/* ---- Dashboard -------------------------------------------------------------------------------------- */
+.stat-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: var(--space-md);
+    margin-bottom: var(--space-lg);
+}
+
+/* Each figure is a link to the page that manages it. */
+.stat-card {
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-lg);
+    text-decoration: none;
+    color: var(--color-ink);
+    transition: box-shadow var(--motion-fast) var(--motion-ease),
+                transform var(--motion-fast) var(--motion-ease);
+}
+
+.stat-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+}
+
+.stat-card b {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    font-weight: 400;
+    color: var(--color-accent);
+    margin-bottom: var(--space-xs);
+}
+
+.stat-card span {
+    font-size: var(--fs-micro);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+}
+
+.quick-actions {
+    display: flex;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-lg);
+}
+
+/* ---- Edit forms ------------------------------------------------------------------------------------- */
+.admin-form {
+    max-width: 46rem;
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-raised);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+}
+
+/* A field that spans both columns. */
+.form-grid .full { grid-column: 1 / -1; }
+
+/* A titled group of fields ("Basics", "Content", "Images"). The first group needs no rule above it. */
+.form-block {
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-lg);
+}
+
+.admin-form > .form-block:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.form-block h2 {
+    font-size: var(--fs-h3);
+    margin: 0 0 var(--space-md);
+}
+
+/* Images already attached: thumbnails with a "Remove" check box each. */
+.image-list {
+    list-style: none;
+    margin: 0 0 var(--space-md);
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: var(--space-md);
+}
+
+.image-item {
+    display: grid;
+    gap: var(--space-xs);
+    justify-items: start;
+}
+
+.poster-preview {
+    display: grid;
+    gap: var(--space-xs);
+    justify-items: start;
+    margin-bottom: var(--space-md);
+}
+
+/* ---- Gallery ---------------------------------------------------------------------------------------- */
+.gallery-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--space-md);
+}
+
+.gallery-item {
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    display: grid;
+    align-content: start;
+}
+
+.gallery-photo {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--color-surface);
+}
+
+.gallery-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-sm) 0;
+    font-size: var(--fs-small);
+}
+
+/* A small label such as "Site" or "Programme". */
+.badge {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    padding: var(--space-2xs) var(--space-sm);
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.gallery-item .inline-form {
+    justify-content: flex-end;
+    padding: var(--space-xs) var(--space-sm) var(--space-sm);
+}
+
+/* ---- Queries ---------------------------------------------------------------------------------------- */
+.query-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-raised);
+    padding: var(--space-md);
+    margin-bottom: var(--space-md);
+    display: grid;
+    gap: var(--space-sm);
+}
+
+.query-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    font-size: var(--fs-small);
+}
+
+.query-subject { margin: 0; font-size: var(--fs-h3); }
+
+.query-message {
+    margin: 0;
+    color: var(--color-ink-muted);
+}
+
+.query-reply {
+    margin: 0;
+    padding: var(--space-sm);
+    background: var(--color-surface);
+}
+
+.reply-form { margin-top: var(--space-xs); }
+
+.reply-form input { min-width: 20rem; }
+
+.search-form { margin-bottom: var(--space-lg); }
+
+/* ---- Contact page: the details form on the left, the messages on the right --------------------------- */
+.contact-columns {
+    display: grid;
+    grid-template-columns: minmax(18rem, 30rem) minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: start;
+}
+
+.contact-columns h2 {
+    font-size: var(--fs-h2);
+    margin-bottom: var(--space-md);
+}
+
+/* Here the form sits in a plain column, without its own card. */
+.contact-columns .admin-form {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.message-cell {
+    white-space: pre-wrap;
+    min-width: 16rem;
+}
+
+/* ---- Sign-in and error pages ------------------------------------------------------------------------ */
+.auth-doc {
+    max-width: 72rem;
+    margin: var(--space-xl) auto;
+}
+
+.auth-cols {
+    display: grid;
+    grid-template-columns: minmax(16rem, 26rem) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: center;
+}
+
+.auth-cols form { margin-top: var(--space-lg); }
+
+.auth-hint {
+    font-size: var(--fs-small);
+    color: var(--color-ink-muted);
+}
+
+/* The brand drawing beside the form scales with the column. */
+.auth-margin img {
+    width: 100%;
+    height: auto;
+}
+
+/* ---- Narrow screens --------------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+    .admin-top,
+    .admin-top-right { flex-wrap: wrap; }
+
+    .admin-shell { grid-template-columns: minmax(0, 1fr); }
+
+    .admin-side {
+        border-right: 0;
+        border-bottom: 1px solid var(--color-border);
+        padding: var(--space-sm) var(--space-md);
+    }
+
+    .admin-side nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: var(--space-2xs);
+        position: static;
+    }
+
+    .admin-side a {
+        padding: var(--space-xs) var(--space-sm);
+    }
+
+    .admin-main { padding: var(--space-md); }
+
+    .form-grid,
+    .auth-cols,
+    .contact-columns { grid-template-columns: minmax(0, 1fr); }
+
+    .auth-margin { max-width: 26rem; }
+}
+
+/* ---- Reduced motion --------------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
