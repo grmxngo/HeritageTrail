@@ -119,14 +119,20 @@ async function main() {
       const id = pageId(r, vp), page = await contexts.get(r.role).newPage();
       const errors = [];
       page.on('pageerror', e => errors.push({ type: 'pageerror', message: e.message }));
-      page.on('console', e => { if (e.type() === 'error') errors.push({ type: 'console', message: e.text() }); });
+      page.on('console', e => {
+        if (e.type() !== 'error') return;
+        const expected404 = r.expectedStatus === 404 && e.location().url === web + r.route
+          && e.text().startsWith('Failed to load resource: the server responded with a status of 404');
+        if (!expected404) errors.push({ type: 'console', message: e.text() });
+      });
       page.on('requestfailed', request => { if (!request.failure()?.errorText.includes('ERR_ABORTED')) errors.push({ type: 'network', url: request.url(), failure: request.failure() }); });
       page.on('response', response => { if (response.status() >= 400 && !(r.expectedStatus === 404 && response.request().isNavigationRequest())) errors.push({ type: 'http', url: response.url(), status: response.status() }); });
       try {
         await ledger.run(`${id}:load`, async () => {
           await page.setViewportSize({ width: vp.width, height: vp.height });
           const url = `${['admin', 'auth'].includes(r.role) ? api : web}${resolveRoute(r.route)}`;
-          await navigate(page, url, r.expectedStatus ?? 200);
+          const destination = r.route === '/about' && sample?.aboutSlug ? '/about/' + sample.aboutSlug : undefined;
+          await navigate(page, url, r.expectedStatus ?? 200, destination);
           return { status: 'PASS', evidence: { url, viewport: vp } };
         });
         if (ledger.results.get(`${id}:load`).status !== 'PASS') continue;

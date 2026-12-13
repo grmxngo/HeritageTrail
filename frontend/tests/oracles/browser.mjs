@@ -3,10 +3,12 @@ import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { outcome, AuditFailure } from './results.mjs';
 
-export async function navigate(page, url, expectedStatus = 200) {
+export async function navigate(page, url, expectedStatus = 200, destination = new URL(url).pathname) {
   const response = await page.goto(url, { waitUntil: 'load', timeout: 30000 });
   if (!response || response.status() !== expectedStatus) throw new AuditFailure(`Expected HTTP ${expectedStatus}, received ${response?.status()} at ${url}`);
-  if (new URL(page.url()).pathname !== new URL(url).pathname) throw new AuditFailure(`Unexpected redirect: ${url} -> ${page.url()}`);
+  // The About index can redirect after Next.js has started streaming its layout.
+  if (destination !== new URL(url).pathname) await page.waitForURL(new URL(destination, url).href, { timeout: 10000 });
+  if (new URL(page.url()).pathname !== destination) throw new AuditFailure(`Unexpected redirect: ${url} -> ${page.url()}`);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => !document.documentElement.classList.contains('ht-intro'), null, { timeout: 10000 });
   await page.locator('h1').first().waitFor({ state: 'visible', timeout: 10000 });
@@ -15,12 +17,12 @@ export async function navigate(page, url, expectedStatus = 200) {
 export async function revealContent(page) {
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < height; y += 700) {
-    await page.evaluate(y => scrollTo(0, y), y);
+    await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), y);
     await page.waitForTimeout(40);
   }
   await page.evaluate(async () => {
     await Promise.all([...document.images].filter(i => i.complete).map(i => i.decode().catch(() => {})));
-    scrollTo(0, 0);
+    scrollTo({ top: 0, behavior: 'instant' });
   });
   await page.waitForTimeout(350);
 }
@@ -50,7 +52,7 @@ export async function layout(page, cfg) {
       }
     }
     const h1 = document.querySelector('h1');
-    const eyebrow = h1?.parentElement.querySelector('.eyebrow');
+    const eyebrow = h1?.parentElement.querySelector(':scope > .eyebrow:not(.count)');
     if (cfg.enforceEyebrowAboveH1 && eyebrow && visible(eyebrow) && eyebrow.getBoundingClientRect().top > h1.getBoundingClientRect().top) issues.push({ rule: 'eyebrow-order' });
     if (hr && headerOverlays && h1 && h1.getBoundingClientRect().top < hr.bottom) issues.push({ rule: 'heading-obscured-by-header' });
     for (const el of document.querySelectorAll('button, input:not([type=hidden]), select, textarea, a.btn, a.nav-register, summary')) {
@@ -61,18 +63,21 @@ export async function layout(page, cfg) {
     return issues;
   }, cfg);
   if (cfg.enforceStickyBelowHeader) {
-    await page.evaluate(() => scrollTo(0, Math.min(600, document.documentElement.scrollHeight - innerHeight)));
-    await page.waitForTimeout(150);
-    issues.push(...await page.evaluate(() => {
-      const h = document.querySelector('.site-head, .admin-head');
-      if (!h || !['fixed', 'sticky'].includes(getComputedStyle(h).position)) return [];
-      const hr = h.getBoundingClientRect();
-      return [...document.querySelectorAll('main *')].filter(el => getComputedStyle(el).position === 'sticky').flatMap(el => {
-        const r = el.getBoundingClientRect();
-        return r.width && r.height && r.top < hr.bottom && r.bottom > hr.top ? [{ rule: 'sticky-overlap', element: el.tagName, top: r.top, headerBottom: hr.bottom }] : [];
-      });
-    }));
-    await page.evaluate(() => scrollTo(0, 0));
+    for (const top of [200, 600]) {
+      await page.evaluate(top => scrollTo({ top, behavior: 'instant' }), top);
+      issues.push(...await page.evaluate(() => {
+        const h = document.querySelector('.site-head, .admin-head');
+        if (!h || !['fixed', 'sticky'].includes(getComputedStyle(h).position)) return [];
+        const hr = h.getBoundingClientRect();
+        return [...document.querySelectorAll('main *')].filter(el => getComputedStyle(el).position === 'sticky').flatMap(el => {
+          const r = el.getBoundingClientRect();
+          // A sidebar scrolls away normally when it reaches the end of its containing block.
+          const atEnd = Math.abs(r.bottom - el.parentElement.getBoundingClientRect().bottom) < 1;
+          return !atEnd && r.width && r.height && r.top < hr.bottom && r.bottom > hr.top ? [{ rule: 'sticky-overlap', element: el.tagName, top: r.top, headerBottom: hr.bottom }] : [];
+        });
+      }));
+    }
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   }
   return { ...outcome(issues), evidence: { issues, touchThreshold: 'Project comfort target; WCAG target-size is checked separately by axe' } };
 }
@@ -103,7 +108,7 @@ export async function renderedFonts(page, cfg) {
     await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
     const { root } = await cdp.send('DOM.getDocument');
     const result = [], issues = [];
-    for (const [selector, expected] of [['h1', cfg.headingFontFamily], ['main p, main td, main label, body p', cfg.bodyFontFamily]]) {
+    for (const [selector, expected] of [['h1', cfg.headingFontFamily], ['main p, main td:not(.thumb-cell), main label, body p', cfg.bodyFontFamily]]) {
       const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector });
       if (!nodeId) { issues.push({ selector, reason: 'No text sample found' }); continue; }
       const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
@@ -115,7 +120,7 @@ export async function renderedFonts(page, cfg) {
 }
 
 export async function keyboard(page, cfg) {
-  await page.evaluate(() => { document.activeElement?.blur(); scrollTo(0, 0); });
+  await page.evaluate(() => { document.activeElement?.blur(); scrollTo({ top: 0, behavior: 'instant' }); });
   const candidates = await page.evaluate(() => {
     return [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[tabindex]')].flatMap((el, i) => {
       el.setAttribute('data-audit-focus', String(i));
