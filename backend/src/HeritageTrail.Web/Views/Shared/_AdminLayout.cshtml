@@ -11,12 +11,13 @@
 @{
     var title = ViewData["Title"] as string ?? "Admin";
     var path = Context.Request.Path.Value ?? "/admin";
+    var activePath = ViewData["AdminSection"] as string ?? path;
     var publicSite = Env.Config.PublicSiteUrl;
 
     // Returns "on" for the navigation entry that matches the current address, so that entry is highlighted.
     string On(string section) => section == "/admin"
-        ? (path == "/admin" ? "on" : "")
-        : (path.StartsWith(section, StringComparison.OrdinalIgnoreCase) ? "on" : "");
+        ? (activePath == "/admin" ? "on" : "")
+        : (activePath.StartsWith(section, StringComparison.OrdinalIgnoreCase) ? "on" : "");
 }
 <!DOCTYPE html>
 <html lang="en">

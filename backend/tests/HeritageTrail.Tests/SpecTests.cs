@@ -3,9 +3,16 @@ using System.Text.Json;
 using System.Text;
 using HeritageTrail.Web.Application.Abstractions;
 using HeritageTrail.Web.Application.Common;
+using HeritageTrail.Web.Application.Sites;
+using HeritageTrail.Web.Configuration;
+using HeritageTrail.Web.Controllers.Api;
 using HeritageTrail.Web.Infrastructure.Persistence;
 using HeritageTrail.Web.Models;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using System.Security.Claims;
 using MongoDB.Driver;
 using Xunit;
 
@@ -987,5 +994,91 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
         var page = await _client.GetStringAsync("/admin/sites");
         Assert.Contains("Cannot delete", page);
         Assert.Contains(site.Name, page);
+    }
+
+    private sealed class FailingEmailSender : IEmailSender
+    {
+        public Task<string> SendAsync(string to, string subject, string body) =>
+            throw new IOException("Simulated SMTP outage");
+    }
+
+    [Fact]
+    public async Task Invite_WhenMailSenderFails_Returns503AndRecordsFailedStatus()
+    {
+        var member = await _db.Users.Find(u => u.Email == "demo@heritagetrail.local").SingleAsync();
+        var env = _factory.Services.GetRequiredService<EnvironmentInfo>();
+        var service = new SitesService(_db, new FailingEmailSender(), env, NullLogger<SitesService>.Instance);
+        var controller = new SitesApiController(service)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext
+                {
+                    User = new ClaimsPrincipal(new ClaimsIdentity(new[]
+                    {
+                        new Claim(ClaimTypes.NameIdentifier, member.Id),
+                        new Claim(ClaimTypes.Name, member.Name),
+                        new Claim(ClaimTypes.Role, member.Role)
+                    }, "Test"))
+                }
+            }
+        };
+
+        var recipient = $"failed-{Guid.NewGuid():N}@example.test";
+        try
+        {
+            var action = await controller.Invite("petra", new SitesService.InviteRequest(recipient));
+            var objectResult = Assert.IsType<ObjectResult>(action);
+            Assert.Equal(StatusCodes.Status503ServiceUnavailable, objectResult.StatusCode);
+
+            var recorded = await _db.Invitations.Find(i => i.ToEmail == recipient).SingleOrDefaultAsync();
+            Assert.NotNull(recorded);
+            Assert.Equal("delivery-failed", recorded.Status);
+        }
+        finally
+        {
+            await _db.Invitations.DeleteManyAsync(i => i.ToEmail == recipient);
+        }
+    }
+
+    [Fact]
+    public async Task Admin_ContactMessage_CanBeDeleted()
+    {
+        var marker = $"msg-{Guid.NewGuid():N}";
+        var message = new ContactMessage
+        {
+            Name = "Inbox Probe",
+            Email = $"{marker}@example.test",
+            Message = "Please check this contact message."
+        };
+        await _db.ContactMessages.InsertOneAsync(message);
+        try
+        {
+            await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+            var token = await Http.TokenAsync(_client, "/admin/contact");
+            var response = await _client.PostAsync($"/admin/contact/messages/{message.Id}/delete",
+                new FormUrlEncodedContent(new Dictionary<string, string>
+                {
+                    ["__RequestVerificationToken"] = token
+                }));
+            Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+            Assert.Equal(0, await _db.ContactMessages.CountDocumentsAsync(m => m.Id == message.Id));
+        }
+        finally
+        {
+            await _db.ContactMessages.DeleteManyAsync(m => m.Id == message.Id);
+        }
+    }
+
+    [Fact]
+    public async Task Admin_AssociatedLocationEdit_HighlightsLocationsSection()
+    {
+        var location = await _db.Sites.Find(s => s.IsAssociated).FirstOrDefaultAsync();
+        Assert.NotNull(location);
+
+        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        var html = await _client.GetStringAsync($"/admin/sites/{location.Id}/edit");
+        Assert.Contains("<title>Edit location", html);
+        Assert.Matches("<a class=\"on\" href=\"/admin/locations\"", html);
     }
 }

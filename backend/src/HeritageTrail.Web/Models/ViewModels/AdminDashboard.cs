@@ -17,6 +17,9 @@ public sealed class AdminDashboard
     /// <summary>Queries still waiting for a reply.</summary>
     public long OpenQueries { get; init; }
 
+    /// <summary>Messages received through the public Contact Us form.</summary>
+    public long ContactMessages { get; init; }
+
     /// <summary>The five most recent queries, so the admin sees new questions without leaving the dashboard.</summary>
     public required List<Query> RecentQueries { get; init; }
 }

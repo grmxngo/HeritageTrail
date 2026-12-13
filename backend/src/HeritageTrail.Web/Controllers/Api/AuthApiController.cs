@@ -42,9 +42,12 @@ public sealed class AuthApiController : ControllerBase
         if (!InputRules.IsEmail(body.Email))
             return BadRequest(new { error = "Enter a valid email address." });
 
-        if (body.Name.Length > 200 || body.Password.Length > 128 ||
-            body.Phone?.Length > 50 || body.Address?.Length > 500 ||
-            occupation.Length > 200 || body.Organization?.Length > 200)
+        if (body.Name.Length > FieldLimits.Max("/register", "name") ||
+            body.Password.Length > FieldLimits.Max("/register", "password") ||
+            body.Phone?.Length > FieldLimits.Max("/register", "phone") ||
+            body.Address?.Length > FieldLimits.Max("/register", "address") ||
+            occupation.Length > FieldLimits.Max("/register", "occupation") ||
+            body.Organization?.Length > FieldLimits.Max("/register", "organization"))
             return BadRequest(new { error = "One or more account fields exceed the allowed length." });
 
         if (body.Password.Length < 8)

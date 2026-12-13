@@ -16,12 +16,14 @@ public sealed class SitesService : ApplicationService
     private readonly IHeritageTrailDb _db;
     private readonly IEmailSender _mail;
     private readonly EnvironmentInfo _env;
+    private readonly ILogger<SitesService> _logger;
 
-    public SitesService(IHeritageTrailDb db, IEmailSender mail, EnvironmentInfo env)
+    public SitesService(IHeritageTrailDb db, IEmailSender mail, EnvironmentInfo env, ILogger<SitesService> logger)
     {
         _db = db;
         _mail = mail;
         _env = env;
+        _logger = logger;
     }
 
     /// <summary>Body of the "invite a friend" request: just the friend's e-mail address.</summary>
@@ -49,14 +51,30 @@ public sealed class SitesService : ApplicationService
         // 3. Send the mail first and keep the result the sender reports ("saved-to-outbox" or
         //    "accepted-by-mail-server"), so the member's account page can say what really happened to it.
         var link = $"{_env.Config.PublicSiteUrl}/sites/{site.Slug}";
-        var delivery = await _mail.SendAsync(
-            friend,
-            $"{memberName} invites you to explore {site.Name}",
-            $"Hello,\n\n{memberName} thought you would like to explore {site.Name}.\n\n" +
-            $"{site.Name} — {site.Location}\n" +
-            "Read about its history, architecture and cultural background, and the programmes coming up:\n" +
-            $"{link}\n\n" +
-            $"You are receiving this mail because {memberName} entered your address on HeritageTrail.");
+        string delivery;
+        try
+        {
+            delivery = await _mail.SendAsync(
+                friend,
+                $"{memberName} invites you to explore {site.Name}",
+                $"Hello,\n\n{memberName} thought you would like to explore {site.Name}.\n\n" +
+                $"{site.Name} — {site.Location}\n" +
+                "Read about its history, architecture and cultural background, and the programmes coming up:\n" +
+                $"{link}\n\n" +
+                $"You are receiving this mail because {memberName} entered your address on HeritageTrail.");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Failed to deliver invitation email for site {Slug}", site.Slug);
+            await _db.Invitations.InsertOneAsync(new Invitation
+            {
+                FromUserId = memberId,
+                ToEmail = friend,
+                SiteId = site.Id,
+                Status = "delivery-failed"
+            });
+            return Unavailable(new { error = "Could not deliver the invitation email right now. Please try again shortly." });
+        }
 
         // 4. Record the invitation against the member and the site.
         await _db.Invitations.InsertOneAsync(new Invitation
