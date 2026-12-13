@@ -1,0 +1,40 @@
+{
+  "authCookieName": "ht.semester.auth",
+  "roles": {
+    "admin": "admin",
+    "member": "user"
+  },
+  "queryStatuses": {
+    "open": "Open",
+    "answered": "Answered"
+  },
+  "mailDelivery": {
+    "accepted": "accepted-by-mail-server",
+    "outbox": "saved-to-outbox",
+    "failed": "delivery-failed"
+  },
+  "thumbsPrefix": "/images/thumbs/",
+  "imagesPrefix": "/images/",
+  "programmeTypes": [
+    {
+      "code": "awareness",
+      "singular": "Heritage awareness",
+      "plural": "Heritage awareness"
+    },
+    {
+      "code": "cultural",
+      "singular": "Cultural activity",
+      "plural": "Cultural activities"
+    },
+    {
+      "code": "exhibition",
+      "singular": "Exhibition",
+      "plural": "Exhibitions"
+    },
+    {
+      "code": "walk",
+      "singular": "Heritage walk",
+      "plural": "Heritage walks"
+    }
+  ]
+}

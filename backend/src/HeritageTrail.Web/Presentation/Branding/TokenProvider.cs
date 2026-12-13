@@ -21,31 +21,30 @@ public sealed class TokenProvider
     }
 
     /// <summary>
-    /// Builds a CSS rule such as <c>:root{--color-bg:#f7f8f4;--font-body:…;}</c>. Every group becomes one family
-    /// of custom properties: color → --color-*, fonts → --font-*, fluid sizes → --fs-*, and so on. The admin
-    /// stylesheets then only use var(--color-bg) etc., so a change in tokens.json restyles the console.
+    /// Builds a CSS rule matching <c>frontend/build/tokens.mjs</c> 1:1 so public and admin stylesheets use one
+    /// unified set of design token variable names.
     /// </summary>
     public string ToCss()
     {
         var sb = new StringBuilder(":root{");
-        AddGroup(sb, "color-", _root["color"]?.AsObject());
-        AddGroup(sb, "color-", _root["semantic"]?.AsObject());
+        AddGroup(sb, "", _root["color"]?.AsObject());
+        AddGroup(sb, "", _root["semantic"]?.AsObject());
+        AddGroup(sb, "", _root["ui"]?.AsObject());
+        AddGroup(sb, "", _root["layout"]?.AsObject());
         AddGroup(sb, "font-", _root["fonts"]?.AsObject());
         AddGroup(sb, "fs-", _root["fluid"]?["fs"]?.AsObject());
         AddGroup(sb, "space-", _root["fluid"]?["space"]?.AsObject());
         AddGroup(sb, "radius-", _root["radius"]?.AsObject());
         AddGroup(sb, "shadow-", _root["shadow"]?.AsObject());
-        AddGroup(sb, "z-", _root["z"]?.AsObject());
-        AddGroup(sb, "motion-", _root["motion"]?.AsObject());
-        AddGroup(sb, "ui-", _root["ui"]?.AsObject());
-
-        // The layout group has three single values that are used directly by name.
-        if (_root["layout"] is JsonObject layout)
+        if (_root["motion"] is JsonObject motion)
         {
-            AppendVar(sb, "--gutter", layout["gutter"]);
-            AppendVar(sb, "--maxw", layout["maxWidth"]);
-            AppendVar(sb, "--grid-min", layout["gridMin"]);
+            foreach (var (key, value) in motion)
+            {
+                var prefix = key.StartsWith("ease", StringComparison.Ordinal) ? "" : "motion-";
+                AppendVar(sb, "--" + prefix + CssNaming.Kebab(key), value);
+            }
         }
+        AddGroup(sb, "z-", _root["z"]?.AsObject());
 
         sb.Append('}');
         return sb.ToString();
