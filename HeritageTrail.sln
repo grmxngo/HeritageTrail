@@ -1,0 +1,40 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "backend", "backend", "{7B01F4E8-ACB4-42DB-BE1A-D876227A3A8E}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{6F313CD3-DD71-4D09-A48F-F383673E28C1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HeritageTrail.Web", "backend\src\HeritageTrail.Web\HeritageTrail.Web.csproj", "{B8924F41-49AA-4100-83E3-67DD0C2B3EF9}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{65D59C16-D3B4-40B6-A9A1-51EC17FD3FFE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HeritageTrail.Tests", "backend\tests\HeritageTrail.Tests\HeritageTrail.Tests.csproj", "{81AA2AC0-689F-42AA-BDC6-DF5BB9EAC865}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B8924F41-49AA-4100-83E3-67DD0C2B3EF9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B8924F41-49AA-4100-83E3-67DD0C2B3EF9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B8924F41-49AA-4100-83E3-67DD0C2B3EF9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B8924F41-49AA-4100-83E3-67DD0C2B3EF9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{81AA2AC0-689F-42AA-BDC6-DF5BB9EAC865}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{81AA2AC0-689F-42AA-BDC6-DF5BB9EAC865}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{81AA2AC0-689F-42AA-BDC6-DF5BB9EAC865}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{81AA2AC0-689F-42AA-BDC6-DF5BB9EAC865}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{6F313CD3-DD71-4D09-A48F-F383673E28C1} = {7B01F4E8-ACB4-42DB-BE1A-D876227A3A8E}
+		{B8924F41-49AA-4100-83E3-67DD0C2B3EF9} = {6F313CD3-DD71-4D09-A48F-F383673E28C1}
+		{65D59C16-D3B4-40B6-A9A1-51EC17FD3FFE} = {7B01F4E8-ACB4-42DB-BE1A-D876227A3A8E}
+		{81AA2AC0-689F-42AA-BDC6-DF5BB9EAC865} = {65D59C16-D3B4-40B6-A9A1-51EC17FD3FFE}
+	EndGlobalSection
+EndGlobal
