@@ -4,7 +4,7 @@
 // Where the API lives. On the server (rendering a page) the request goes straight to the backend origin; in
 // the browser it goes to "/backend/…", a path the Next.js server proxies to the same origin. Using a relative
 // address in the browser keeps the API on the site's own origin, so cookies and CORS stay simple.
-const API_ORIGIN = process.env.HT_API_ORIGIN || 'http://127.0.0.1:5182';
+const API_ORIGIN = process.env.HT_API_ORIGIN || 'http://127.0.0.1:5382';
 export const API_BASE = typeof window === 'undefined' ? API_ORIGIN : '/backend';
 
 // Media (photographs, films, uploads) are served by the backend too; in the browser they go through the

@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   title: { default: 'HeritageTrail', template: '%s | HeritageTrail' },
   description:
     'Explore heritage places through their history, architecture and living cultures. Discover events, share a site and join the conversation.',
-  metadataBase: new URL(process.env.HT_PUBLIC_URL || 'http://127.0.0.1:3000'),
+  metadataBase: new URL(process.env.HT_PUBLIC_URL || 'http://127.0.0.1:3200'),
   alternates: { canonical: '/' },
   icons: { icon: '/brand/identity/favicon.svg' },
   openGraph: {

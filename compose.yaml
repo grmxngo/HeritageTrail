@@ -1,0 +1,149 @@
+name: heritagetrail
+
+services:
+  mongo:
+    image: mongo:8.0
+    ports:
+      - "127.0.0.1:27218:27017"
+    volumes:
+      - database:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_DISABLE_VERSION_CHECK: "true"
+    ports:
+      - "127.0.0.1:8225:8025"
+      - "127.0.0.1:1225:1025"
+    volumes:
+      - mailpit:/data
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  storage:
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_ACCESS_KEY: ${HT_S3_KEY:?Set HT_S3_KEY in .env}
+      RUSTFS_SECRET_KEY: ${HT_S3_SECRET:?Set HT_S3_SECRET in .env}
+      RUSTFS_CONSOLE_CORS_ALLOWED_ORIGINS: http://127.0.0.1:9201
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:9200:9000"
+      - "127.0.0.1:9201:9001"
+    volumes:
+      - objects:/data
+      - storage-logs:/logs
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 20
+
+  storage-init:
+    image: amazon/aws-cli:2.43.2
+    environment:
+      AWS_ACCESS_KEY_ID: ${HT_S3_KEY:?Set HT_S3_KEY in .env}
+      AWS_SECRET_ACCESS_KEY: ${HT_S3_SECRET:?Set HT_S3_SECRET in .env}
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_EC2_METADATA_DISABLED: "true"
+    entrypoint: ["/bin/sh", "/init/init-storage.sh"]
+    volumes:
+      - ./docker/storage:/init:ro
+    depends_on:
+      storage:
+        condition: service_healthy
+
+  api:
+    image: heritagetrail-api:local
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      HT_MONGO_URI: mongodb://mongo:27017
+      HT_DB_NAME: heritagetrail_semester
+      HT_SEED: Once
+      HT_DEMO_SEED: ${HT_DEMO_SEED:-false}
+      HT_ADMIN_EMAIL: ${HT_ADMIN_EMAIL:-}
+      HT_ADMIN_PASSWORD: ${HT_ADMIN_PASSWORD:-}
+      HT_DATA_ROOT: /data
+      HT_PUBLIC_URL: http://127.0.0.1:3200
+      HT_UPLOADS: /data/uploads
+      HT_MAIL: /data/mail
+      HT_SMTP_HOST: mailpit
+      HT_SMTP_PORT: "1025"
+      HT_SMTP_SECURITY: none
+      HT_SMTP_FROM: HeritageTrail <noreply@heritagetrail.local>
+      HT_S3_PROVIDER: s3
+      HT_S3_ENDPOINT: http://storage:9000
+      HT_S3_KEY: ${HT_S3_KEY:?Set HT_S3_KEY in .env}
+      HT_S3_SECRET: ${HT_S3_SECRET:?Set HT_S3_SECRET in .env}
+      HT_S3_BUCKET: heritagetrail
+      HT_S3_PUBLIC: http://127.0.0.1:9200/heritagetrail
+    volumes:
+      - uploads:/data/uploads
+      - mail:/data/mail
+      - keys:/data/keys
+    ports:
+      - "127.0.0.1:5382:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      retries: 10
+    depends_on:
+      mongo:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
+
+  web:
+    image: heritagetrail-web:local
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.web
+      args:
+        HT_S3_PUBLIC: http://127.0.0.1:9200/heritagetrail
+        HT_PUBLIC_URL: http://127.0.0.1:3200
+    environment:
+      HT_API_ORIGIN: http://api:8080
+      HT_PUBLIC_URL: http://127.0.0.1:3200
+      HT_S3_PUBLIC: http://127.0.0.1:9200/heritagetrail
+    ports:
+      - "127.0.0.1:3200:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      start_period: 15s
+      retries: 10
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  database:
+  uploads:
+  mail:
+  keys:
+  mailpit:
+  objects:
+  storage-logs:
