@@ -1,0 +1,55 @@
+.home > section { margin-bottom: 0; }
+.discover, .programmes { padding-block: clamp(3rem, 5vw, 5.5rem); scroll-margin-top: 6.5rem; }
+.heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; margin-bottom: 2.5rem; }
+.heading h2 { font-size: clamp(2.5rem, 4.2vw, 4.6rem); line-height: 1.04; margin: 0; }
+.heading h2 em { color: var(--accent-alt); font-weight: 400; }
+.heading p { margin-bottom: 1rem; }
+.heading > a { flex-shrink: 0; padding-block: .75rem; }
+.discoveryTools { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; padding-block: .75rem; border-block: 1px solid var(--border); }
+.categories { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.categories a { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; min-height: 44px; font-size: .875rem; }
+.categories a:hover { text-decoration: underline; }
+.search { display: flex; max-width: 100%; flex: 0 1 260px; border-bottom: 1px solid var(--ink); }
+.search input { min-width: 0; border: 0; padding-inline: 0; background: transparent; }
+.search button { flex-shrink: 0; width: 48px; border: 0; background: transparent; color: var(--ink); }
+.places { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2.5rem 3rem; margin-bottom: 2rem; }
+.place { min-width: 0; text-decoration: none; }
+.place:nth-child(even) { padding-top: 2.5rem; }
+.placeImage { position: relative; aspect-ratio: 3/2; overflow: hidden; background: var(--surface); }
+.placeImage img { object-fit: cover; transition: transform 850ms var(--ease-out); }
+.place:hover img, .place:focus-visible img { transform: scale(1.035); }
+.placeCaption { padding-top: 1rem; }
+.placeCaption h3 { font-size: clamp(1.8rem, 2.8vw, 2.75rem); margin: .25rem 0; }
+.placeCaption span { font-size: .875rem; color: var(--ink-muted); }
+.programmes { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); background: var(--surface); }
+.groupTitle { font-family: var(--font-body); font-size: 1rem; font-weight: 600; margin-bottom: 1.5rem; letter-spacing: 0; }
+.archive { display: grid; grid-template-columns: .75fr 1fr 1fr; gap: 2rem; padding-top: 2rem; margin-top: 2.5rem; border-top: 1px solid var(--border); }
+.archive h3 { font-size: 1.75rem; margin: 0; }
+.archive a { display: flex; flex-direction: column; gap: .5rem; text-decoration: none; }
+.archive a:hover > span { text-decoration: underline; }
+.archive time { font-size: .875rem; color: var(--ink-muted); }
+.focus { padding-bottom: 2rem; }
+.film { border-block: 1px solid var(--border); }
+.film summary { cursor: pointer; padding: 1.25rem 0; font-size: 1rem; }
+.film > section { margin: 0; padding: 0 1.5rem 1.5rem; }
+.organisation { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(2rem, 5vw, 6rem); padding-block: clamp(3rem, 6vw, 6rem); }
+.organisationImage { position: relative; aspect-ratio: 5/4; background: var(--surface); overflow: hidden; }
+.organisationImage img { object-fit: cover; }
+.organisationCopy h2 { font-size: clamp(2.25rem, 3.6vw, 4rem); line-height: 1.08; }
+.organisationCopy h2 em { font-weight: 400; color: var(--accent-alt); }
+.organisationCopy > p:not(:first-child) { max-width: 42ch; color: var(--ink-muted); margin-block: 1.5rem; }
+.organisationLinks { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; }
+.organisationLinks a { min-height: 44px; display: inline-flex; align-items: center; }
+@media (max-width: 700px) {
+  .heading { align-items: start; flex-direction: column; gap: 1rem; }
+  .heading h2 { font-size: clamp(2.4rem, 9vw, 3.5rem); }
+  .places, .organisation { grid-template-columns: 1fr; gap: 2rem; }
+  .place:nth-child(even) { padding-top: 0; }
+  .discoveryTools { gap: .75rem; }
+  .search { flex-basis: 100%; }
+  .categories { gap: .25rem 1rem; }
+  .archive { grid-template-columns: 1fr; gap: 1.25rem; }
+  .archive a + a { border-top: 1px solid var(--border); padding-top: 1.25rem; }
+  .film > section { padding-inline: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .placeImage img { transition: none; } }

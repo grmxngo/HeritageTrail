@@ -1,0 +1,11 @@
+/* Footer: the brand block and its one-line description. */
+.brand {
+  color: var(--bg);
+}
+
+.description {
+  font-size: var(--fs-small);
+  color: var(--on-dark-body);
+  margin-top: var(--space-xs);
+  max-width: 34ch;
+}

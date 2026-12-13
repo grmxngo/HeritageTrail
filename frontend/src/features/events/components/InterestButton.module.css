@@ -1,0 +1,19 @@
+/* The "register interest" control: a status line above the button, the error line under it. */
+.control {
+  display: grid;
+  gap: var(--space-2xs);
+  justify-items: start;
+}
+
+.status {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.error {
+  color: var(--danger);
+  font-size: var(--fs-small);
+}

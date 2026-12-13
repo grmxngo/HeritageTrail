@@ -1,0 +1,27 @@
+/* The "invite a friend" form: the email field grows, the button sits at its foot; the result line spans the row. */
+.form {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.emailField {
+  flex: 1 1 220px;
+}
+
+
+
+.notice {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--success);
+  font-size: var(--fs-small);
+}
+
+.error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--fs-small);
+}

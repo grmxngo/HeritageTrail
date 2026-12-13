@@ -1,0 +1,160 @@
+/* Gallery: previews in a three-column masonry; the viewer is a dark full-screen dialog. */
+
+.grid {
+  columns: 3;
+  column-gap: var(--space-lg);
+  margin-block: var(--space-lg);
+}
+.item {
+  break-inside: avoid;
+  border: 0;
+  padding: 0;
+  margin: 0 0 var(--space-lg);
+}
+
+/* The preview itself is the button that opens the viewer. */
+.imageButton {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--surface);
+  overflow: hidden;
+}
+.imageButton img {
+  width: 100%;
+  height: auto;
+  transition: transform var(--motion-slower) var(--ease-out);
+}
+.imageButton:hover img {
+  transform: scale(1.035);
+}
+
+/* Small label in the corner; the button's accessible name carries the same words for screen readers. */
+.enlarge {
+  position: absolute;
+  bottom: var(--space-sm);
+  right: var(--space-sm);
+  padding: var(--space-2xs) var(--space-sm);
+  background: var(--ink);
+  color: var(--on-accent);
+  font-size: var(--fs-micro);
+  border-radius: var(--radius-pill);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity var(--motion-base) var(--ease), transform var(--motion-base) var(--ease);
+}
+.imageButton:hover .enlarge,
+.imageButton:focus-visible .enlarge {
+  opacity: 1;
+  transform: translateY(0);
+}
+.item figcaption,
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-xs);
+  padding-block: var(--space-sm);
+  font-size: var(--fs-small);
+}
+.refLink {
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+.refLink:hover {
+  text-decoration: underline;
+}
+.viewerLink {
+  display: inline-block;
+  margin-top: var(--space-2xs);
+  font-size: var(--fs-small);
+  color: var(--link-on-dark);
+}
+
+/* The viewer. */
+.dialog {
+  width: min(1200px, 95vw);
+  max-height: 95svh;
+  padding: 0;
+  border: 1px solid var(--on-dark-border);
+  background: var(--ink);
+  color: var(--on-accent);
+  opacity: 0;
+  transform: scale(0.98);
+  transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-slow) var(--ease-out),
+    overlay var(--motion-base) allow-discrete, display var(--motion-base) allow-discrete;
+}
+.dialog[open] {
+  opacity: 1;
+  transform: scale(1);
+}
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+.dialog::backdrop {
+  background: var(--modal-backdrop);
+  backdrop-filter: blur(8px);
+}
+.viewer {
+  padding: var(--space-md);
+}
+.viewer > img {
+  max-height: 66svh;
+  width: 100%;
+  object-fit: contain;
+}
+.toolbar,
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-block: var(--space-sm);
+}
+.caption p {
+  margin: 0;
+}
+.controls {
+  display: flex;
+  gap: var(--space-sm);
+}
+.dialog button {
+  border: 1px solid var(--on-dark-border);
+  padding: var(--space-xs) var(--space-sm);
+  background: transparent;
+  color: var(--on-accent);
+  border-radius: var(--radius-pill);
+  min-height: 44px;
+}
+.dialog button:hover {
+  background: var(--on-dark-border);
+}
+
+@media (max-width: 900px) {
+  .grid {
+    columns: 2;
+  }
+}
+@media (max-width: 640px) {
+  .grid {
+    columns: 1;
+  }
+  .caption {
+    align-items: start;
+    flex-direction: column;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog {
+    transition: none;
+    transform: none;
+  }
+}
