@@ -1,0 +1,22 @@
+{
+  "/videos/explainers/angkor-wat.webm": {
+    "summary": "Angkor Wat · Latin narration with English subtitles",
+    "track": {
+      "kind": "subtitles",
+      "src": "/assets/captions/angkor-wat.en.vtt",
+      "srcLang": "en",
+      "label": "English",
+      "default": true
+    }
+  },
+  "/videos/explainers/stonehenge.webm": {
+    "summary": "Site footage",
+    "track": {
+      "kind": "captions",
+      "src": "/assets/captions/stonehenge.vtt",
+      "srcLang": "en",
+      "label": "English captions",
+      "default": false
+    }
+  }
+}

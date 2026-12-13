@@ -3,16 +3,17 @@
 
 import { cookies } from 'next/headers';
 import { API_BASE } from '@/lib/config';
+import { AUTH_COOKIE_NAME } from '@/lib/domain-contracts';
 import Nav from '@/components/layout/Nav';
 import Footer from '@/components/layout/Footer';
 import RouteMotion from './RouteMotion';
 
 async function hasSession() {
-  const ticket = (await cookies()).get('ht.semester.auth')?.value;
+  const ticket = (await cookies()).get(AUTH_COOKIE_NAME)?.value;
   if (!ticket) return false;
   try {
     const response = await fetch(API_BASE + '/api/v1/auth/me', {
-      headers: { Cookie: 'ht.semester.auth=' + encodeURIComponent(ticket) },
+      headers: { Cookie: `${AUTH_COOKIE_NAME}=` + encodeURIComponent(ticket) },
       cache: 'no-store',
       redirect: 'error',
       signal: AbortSignal.timeout(2000),

@@ -3,7 +3,7 @@
 // A filter narrows the list to one of the four programme kinds (?type=walk, cultural, exhibition, awareness).
 
 import styles from './page.module.css';
-import { fetchEvents, fetchSites } from '@/lib/api';
+import { fetchAllSites, fetchEvents } from '@/lib/api';
 import type { EventItem } from '@/lib/api/contracts';
 import PageHeader from '@/components/ui/PageHeader';
 import ProgrammeCards from '@/features/events/components/ProgrammeCards';
@@ -32,7 +32,7 @@ export default async function EventsPage({
   const type = isProgrammeType(sp.type) ? sp.type : undefined;
   const [{ items }, sites] = await Promise.all([
     fetchEvents(true, type),
-    fetchSites('pageSize=50'),
+    fetchAllSites(),
   ]);
   const now = Date.now();
   const byStart = (a: EventItem, b: EventItem) =>

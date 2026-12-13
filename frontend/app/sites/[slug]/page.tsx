@@ -3,7 +3,7 @@ import styles from './page.module.css';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { ApiError } from '@/lib/api/http';
-import { fetchEvents, fetchSites, media } from '@/lib/api';
+import { fetchSiteEvents, fetchSites, media } from '@/lib/api';
 import { getCachedSite } from '@/lib/api/server-cache';
 import type { Site } from '@/lib/api/contracts';
 import Link from 'next/link';
@@ -16,6 +16,12 @@ import JsonLd from '@/components/seo/JsonLd';
 import { locationMapUrl } from '@/lib/config';
 import { PUBLIC_SITE_URL, summariseText } from '@/lib/seo';
 import { coverImage, architectureImage } from '@/features/sites/lib/cover-image';
+import siteFilms from '@/features/sites/site-films.json';
+
+type FilmMeta = {
+  summary: string;
+  track?: { kind: 'subtitles' | 'captions'; src: string; srcLang: string; label: string; default?: boolean };
+};
 
 // The browser tab and social shares show the site's name, summary and cover photograph.
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -49,12 +55,12 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
 
   // 1. Read the site (deduplicated with generateMetadata via React cache), its category neighbours and events.
   let site: Site;
-  let events: Awaited<ReturnType<typeof fetchEvents>>;
+  let siteEvents: Awaited<ReturnType<typeof fetchSiteEvents>>;
   let categorySites: Awaited<ReturnType<typeof fetchSites>>;
   try {
     site = await getCachedSite(slug);
-    [events, categorySites] = await Promise.all([
-      fetchEvents(true),
+    [siteEvents, categorySites] = await Promise.all([
+      fetchSiteEvents(slug),
       fetchSites(`category=${encodeURIComponent(site.category)}&pageSize=6`),
     ]);
   } catch (error) {
@@ -63,9 +69,7 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
   }
 
   // 2. Derive what the page shows.
-  const siteEvents = events.items
-    .filter((event) => event.siteId === site.id)
-    .sort((a, b) => Date.parse(b.startDate) - Date.parse(a.startDate));
+  const orderedEvents = [...siteEvents].sort((a, b) => Date.parse(b.startDate) - Date.parse(a.startDate));
   // Up to three other sites of the same category.
   const related = categorySites.items
     .filter((item) => item.category === site.category && item.id !== site.id)
@@ -76,7 +80,9 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
   const cover = coverImage(site);
   const architecture = architectureImage(site);
   const gallery = site.images.filter((image) => image !== cover && image !== architecture);
-  const narrated = site.explainerVideo === '/videos/explainers/angkor-wat.webm';
+  const explainerMeta = site.explainerVideo
+    ? (siteFilms as Record<string, FilmMeta>)[site.explainerVideo]
+    : undefined;
   const siteUrl = `${PUBLIC_SITE_URL}/sites/${site.slug}`;
 
   return (
@@ -259,18 +265,21 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
           )}
           {site.explainerVideo && (
             <details>
-              <summary>{narrated ? 'Angkor Wat · Latin narration with English subtitles' : 'Site footage'}</summary>
+              <summary>{explainerMeta?.summary ?? 'Site footage'}</summary>
               <video
                 controls
                 preload="none"
                 poster={cover ? media(cover) : undefined}
                 src={media(site.explainerVideo)}
               >
-                {narrated && (
-                  <track kind="subtitles" src="/assets/captions/angkor-wat.en.vtt" srcLang="en" label="English" default />
-                )}
-                {site.explainerVideo === '/videos/explainers/stonehenge.webm' && (
-                  <track kind="captions" src="/assets/captions/stonehenge.vtt" srcLang="en" label="English captions" />
+                {explainerMeta?.track && (
+                  <track
+                    kind={explainerMeta.track.kind}
+                    src={explainerMeta.track.src}
+                    srcLang={explainerMeta.track.srcLang}
+                    label={explainerMeta.track.label}
+                    default={explainerMeta.track.default}
+                  />
                 )}
               </video>
             </details>
@@ -298,10 +307,10 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
             {site.guideName && <li>Guide: {site.guideName}</li>}
           </ul>
         </div>
-        {siteEvents.length > 0 && (
+        {orderedEvents.length > 0 && (
           <>
             <h3>Programmes at this site</h3>
-            <ProgrammeCards events={siteEvents} sites={[site]} />
+            <ProgrammeCards events={orderedEvents} sites={[site]} />
           </>
         )}
       </section>

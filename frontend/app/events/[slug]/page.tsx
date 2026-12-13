@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import type { EventItem, Site } from '@/lib/api/contracts';
 import { ApiError } from '@/lib/api/http';
-import { fetchSites, media } from '@/lib/api';
+import { fetchAllSites, media } from '@/lib/api';
 import { getCachedEvent } from '@/lib/api/server-cache';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -48,7 +48,7 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
   try {
     programme = await getCachedEvent(slug);
     if (programme.siteId) {
-      const all = await fetchSites('pageSize=50');
+      const all = await fetchAllSites();
       site = all.items.find((item: Site) => item.id === programme.siteId) || null;
     }
   } catch (error) {
@@ -121,7 +121,7 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
 
       <div className={styles.layout}>
         <article>
-          <h2>About this event</h2>
+          <h2>About this programme</h2>
           <p>{programme.description}</p>
 
           {/* The itinerary as a numbered list: one step per line in the admin console. */}

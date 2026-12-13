@@ -1,4 +1,5 @@
 import { API_BASE, MEDIA_BASE } from '../config';
+import { MEDIA_PREFIXES } from '../domain-contracts';
 import { createApiClient } from './http';
 import type {
   Site, EventItem, AboutPage, Category, GalleryItem, ContactInfo,
@@ -20,8 +21,8 @@ export const media = (path: string) =>
  * or falls back to the full URL for uploads and external links.
  */
 export const mediaThumb = (path: string) => {
-  if (!path.startsWith('/images/') || path.startsWith('/images/thumbs/')) return media(path);
-  return media('/images/thumbs/' + path.slice('/images/'.length).replace(/\.[^.]+$/, '') + '.webp');
+  if (!path.startsWith(MEDIA_PREFIXES.images) || path.startsWith(MEDIA_PREFIXES.thumbs)) return media(path);
+  return media(MEDIA_PREFIXES.thumbs + path.slice(MEDIA_PREFIXES.images.length).replace(/\.[^.]+$/, '') + '.webp');
 };
 
 // ---- The request function -----------------------------------------------------------------------------
@@ -35,7 +36,29 @@ const post = <T>(path: string, body: unknown) => request<T>(path, {
 /** Paged list; `params` is a ready query string such as "category=Temples&q=petra&page=1". */
 export const fetchSites = (params?: string) =>
   get<{ total: number; page: number; pageSize: number; items: Site[] }>(`/api/v1/sites${params ? '?' + params : ''}`);
+
+/** Exhausts all site pages so callers needing the full directory never drop records beyond pageSize 50. */
+export async function fetchAllSites(filterParams?: string): Promise<{ total: number; items: Site[] }> {
+  const base = new URLSearchParams(filterParams ?? '');
+  base.set('pageSize', '50');
+  base.set('page', '1');
+  const first = await fetchSites(base.toString());
+  if (first.items.length >= first.total) {
+    return { total: first.total, items: first.items };
+  }
+  const totalPages = Math.ceil(first.total / first.pageSize);
+  const pages = await Promise.all(
+    Array.from({ length: totalPages - 1 }, (_, i) => {
+      const next = new URLSearchParams(base);
+      next.set('page', String(i + 2));
+      return fetchSites(next.toString());
+    }),
+  );
+  return { total: first.total, items: [first, ...pages].flatMap((p) => p.items) };
+}
+
 export const fetchSite = (slug: string) => get<Site>(`/api/v1/sites/${encodeURIComponent(slug)}`);
+export const fetchSiteEvents = (slug: string) => get<EventItem[]>(`/api/v1/sites/${encodeURIComponent(slug)}/events`);
 /** Sends an invitation mail for one site (members only). */
 export const inviteToSite = (slug: string, email: string) =>
   post<{ ok: boolean; delivery: string }>(`/api/v1/sites/${encodeURIComponent(slug)}/invite`, { email });
