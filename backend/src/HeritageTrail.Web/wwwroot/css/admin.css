@@ -55,6 +55,7 @@
 }
 
 .admin-top-right .linkbtn {
+    min-height: 44px;
     background: none;
     border: 0;
     cursor: pointer;

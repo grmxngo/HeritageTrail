@@ -119,7 +119,7 @@ select {
 input:focus,
 textarea:focus,
 select:focus {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-accent-alt);
     outline-offset: 1px;
     border-color: var(--color-accent);
 }
@@ -243,6 +243,7 @@ a.row-title:hover {
 
 /* A button that looks like a link and deletes something ("Delete", "Remove"). admin.js asks first. */
 .inline-del {
+    min-height: 44px;
     background: none;
     border: 0;
     color: var(--color-danger);
