@@ -18,17 +18,17 @@
     text-decoration: none;
     border: 1px solid transparent;
     cursor: pointer;
-    transition: transform var(--motion-fast) var(--motion-ease),
-                box-shadow var(--motion-fast) var(--motion-ease),
-                background-color var(--motion-fast) var(--motion-ease),
-                border-color var(--motion-fast) var(--motion-ease),
-                color var(--motion-fast) var(--motion-ease);
+    transition: transform var(--motion-fast) var(--ease),
+                box-shadow var(--motion-fast) var(--ease),
+                background-color var(--motion-fast) var(--ease),
+                border-color var(--motion-fast) var(--ease),
+                color var(--motion-fast) var(--ease);
 }
 
 /* The one primary action of a page (Save, Add, Log in). */
 .btn-primary {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+    background: var(--accent);
+    color: var(--on-accent);
     box-shadow: var(--shadow-sm);
 }
 
@@ -39,14 +39,14 @@
 
 /* Secondary actions (Cancel, Search, New …). */
 .btn-ghost {
-    border-color: var(--color-border);
-    color: var(--color-ink);
-    background: var(--color-surface-raised);
+    border-color: var(--border);
+    color: var(--ink);
+    background: var(--surface-raised);
 }
 
 .btn-ghost:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
 .action-row {
@@ -73,7 +73,7 @@ form.stack {
 
 .field label {
     font-size: var(--fs-small);
-    color: var(--color-ink-muted);
+    color: var(--ink-muted);
 }
 
 .field .hint {
@@ -89,7 +89,7 @@ form.form-mono label {
     font-size: var(--fs-micro);
     letter-spacing: .08em;
     text-transform: uppercase;
-    color: var(--color-ink-muted);
+    color: var(--ink-muted);
 }
 
 /* Text-like controls share one look: white surface, hairline border, the page's small radius. */
@@ -107,21 +107,21 @@ select {
     width: 100%;
     padding: var(--space-xs) var(--space-sm);
     min-height: 42px;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    background: var(--color-surface-raised);
-    color: var(--color-ink);
+    background: var(--surface-raised);
+    color: var(--ink);
     font: inherit;
     font-size: var(--fs-small);
-    transition: border-color var(--motion-fast) var(--motion-ease);
+    transition: border-color var(--motion-fast) var(--ease);
 }
 
 input:focus,
 textarea:focus,
 select:focus {
-    outline: 2px solid var(--color-accent-alt);
+    outline: 2px solid var(--accent-alt);
     outline-offset: 1px;
-    border-color: var(--color-accent);
+    border-color: var(--accent);
 }
 
 textarea {
@@ -135,14 +135,14 @@ textarea {
 input.input-validation-error,
 textarea.input-validation-error,
 select.input-validation-error {
-    border-color: var(--color-danger);
+    border-color: var(--danger);
 }
 
 /* The message under that control. */
 .field-error {
     display: block;
     font-size: var(--fs-small);
-    color: var(--color-danger);
+    color: var(--danger);
 }
 
 /* A check box with its label on one line ("Remove", "Other heritage location"). */
@@ -159,23 +159,23 @@ select.input-validation-error {
     height: 18px;
     min-height: 0;
     margin: 0;
-    accent-color: var(--color-accent);
+    accent-color: var(--accent);
 }
 
 /* File chooser: lighter, so the browser's own "Choose file" control stays readable. */
 .file-input {
     padding: var(--space-xs);
-    background: var(--color-bg);
+    background: var(--bg);
     font-size: var(--fs-small);
 }
 
 .file-input::file-selector-button {
     margin-right: var(--space-sm);
     padding: var(--space-2xs) var(--space-sm);
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    background: var(--color-surface);
-    color: var(--color-ink);
+    background: var(--surface);
+    color: var(--ink);
     font: inherit;
     cursor: pointer;
 }
@@ -199,7 +199,7 @@ select.input-validation-error {
     width: 100%;
     border-collapse: collapse;
     font-size: var(--fs-small);
-    background: var(--color-surface-raised);
+    background: var(--surface-raised);
 }
 
 .table th {
@@ -209,18 +209,18 @@ select.input-validation-error {
     font-weight: 500;
     letter-spacing: .1em;
     text-transform: uppercase;
-    color: var(--color-ink-muted);
+    color: var(--ink-muted);
     padding: var(--space-sm);
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--border);
 }
 
 .table td {
     padding: var(--space-sm);
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--border);
     vertical-align: middle;
 }
 
-.table tbody tr:hover { background: var(--color-surface); }
+.table tbody tr:hover { background: var(--surface); }
 
 /* The last column holds the row's links and delete form; they never wrap. */
 .table .actions { white-space: nowrap; }
@@ -231,13 +231,13 @@ select.input-validation-error {
 
 /* The name column of a row links to the edit form. */
 .row-title {
-    color: var(--color-ink);
+    color: var(--ink);
     font-weight: 600;
     text-decoration: none;
 }
 
 a.row-title:hover {
-    color: var(--color-accent);
+    color: var(--accent);
     text-decoration: underline;
 }
 
@@ -246,7 +246,7 @@ a.row-title:hover {
     min-height: 44px;
     background: none;
     border: 0;
-    color: var(--color-danger);
+    color: var(--danger);
     font: inherit;
     font-size: var(--fs-small);
     cursor: pointer;
@@ -256,7 +256,7 @@ a.row-title:hover {
 .inline-del:hover { text-decoration: underline; }
 
 .inline-del:disabled {
-    color: var(--color-ink-muted);
+    color: var(--ink-muted);
     cursor: not-allowed;
     text-decoration: none;
 }
@@ -273,7 +273,7 @@ a.row-title:hover {
     height: 54px;
     object-fit: cover;
     border-radius: var(--radius-sm);
-    background: var(--color-surface);
+    background: var(--surface);
 }
 
 .thumb-large {
@@ -296,10 +296,10 @@ a.row-title:hover {
 }
 
 /* "Open" uses the darkened amber warning token (5.75:1 contrast on light surfaces). */
-.status-open { color: var(--color-warning); }
-.status-answered { color: var(--color-success); }
+.status-open { color: var(--warning); }
+.status-answered { color: var(--success); }
 
 .empty {
-    color: var(--color-ink-muted);
+    color: var(--ink-muted);
     padding-block: var(--space-md);
 }

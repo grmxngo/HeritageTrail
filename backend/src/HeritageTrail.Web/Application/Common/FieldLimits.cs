@@ -22,7 +22,7 @@ public static class FieldLimits
 
     private static FrozenDictionary<(string Page, string Field), int> Load()
     {
-        var path = ResolvePath();
+        var path = DomainContracts.ResolveContractPath("fields.json");
         using var document = JsonDocument.Parse(File.ReadAllText(path));
         var map = new Dictionary<(string Page, string Field), int>();
 
@@ -35,24 +35,5 @@ public static class FieldLimits
         }
 
         return map.ToFrozenDictionary();
-    }
-
-    private static string ResolvePath()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null)
-        {
-            var shared = Path.Combine(dir.FullName, "shared", "contracts", "fields.json");
-            if (File.Exists(shared)) return shared;
-            dir = dir.Parent;
-        }
-
-        var baseCopy = Path.Combine(AppContext.BaseDirectory, "Content", "contracts", "fields.json");
-        if (File.Exists(baseCopy)) return baseCopy;
-
-        var cwdCopy = Path.Combine(Directory.GetCurrentDirectory(), "Content", "contracts", "fields.json");
-        if (File.Exists(cwdCopy)) return cwdCopy;
-
-        throw new FileNotFoundException("Could not locate shared/contracts/fields.json.");
     }
 }
