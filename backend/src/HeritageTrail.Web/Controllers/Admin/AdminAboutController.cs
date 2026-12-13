@@ -41,7 +41,10 @@ public sealed class AdminAboutController : AdminControllerBase
     /// <summary>POST /admin/about/{slug} — saves the title and the text of one page.</summary>
     [HttpPost("/admin/about/{slug}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AboutSave(string slug, string? title, string? content)
+    public async Task<IActionResult> AboutSave(
+        string slug,
+        [FromForm(Name = "Page.Title")] string? title,
+        [FromForm(Name = "Page.Content")] string? content)
     {
         var existing = await _db.AboutPages.Find(p => p.Slug == slug).FirstOrDefaultAsync();
         if (existing is null) return NotFound();

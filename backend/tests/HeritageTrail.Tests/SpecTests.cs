@@ -66,6 +66,36 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
         $"{prefix}-{Guid.NewGuid():N}@test.local";
 
     [Fact]
+    public async Task Admin_AboutEdit_SavesTheRenderedFormAndUpdatesPublicContent()
+    {
+        const string path = "/admin/about/what-we-do";
+        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        var form = await _client.GetStringAsync(path);
+        Assert.Contains("name=\"Page.Title\"", form);
+        Assert.Contains("name=\"Page.Content\"", form);
+        var original = await _db.AboutPages.Find(x => x.Slug == "what-we-do").FirstAsync();
+        var marker = Guid.NewGuid().ToString("N");
+        try
+        {
+            var response = await _client.PostAsync(path, new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["__RequestVerificationToken"] = await Http.TokenAsync(_client, path),
+                ["Page.Title"] = "Our work " + marker,
+                ["Page.Content"] = "Public update " + marker,
+            }));
+            Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+            using var visitor = _factory.NewClient();
+            var pages = await visitor.GetStringAsync("/api/v1/about");
+            Assert.Contains("Our work " + marker, pages);
+            Assert.Contains("Public update " + marker, pages);
+        }
+        finally
+        {
+            await _db.AboutPages.ReplaceOneAsync(x => x.Id == original.Id, original);
+        }
+    }
+
+    [Fact]
     public async Task CrossOrigin_mutation_is_rejected_without_creating_member()
     {
         var email = UniqueEmail();
