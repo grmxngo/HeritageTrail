@@ -1,7 +1,8 @@
 /* Reset and page */
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; } /* chapter links glide instead of jumping */
+html { scroll-behavior: smooth; }
+html:has(:focus-visible) { scroll-behavior: auto; }
 
 body {
   margin: 0;
