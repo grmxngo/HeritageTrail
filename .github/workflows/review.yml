@@ -1,0 +1,23 @@
+name: Review
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Reject private files and local build output
+        run: |
+          if git ls-files | grep -Ei '(^|/)(node_modules|bin|obj|\.next|TestResults)/|^frontend/public/brand/|^frontend/src/styles/tokens\.generated\.css$|(^|/)\.env($|\.)|\.(pem|pfx|dump|bak|zip|trx)$' | grep -vE '(^|/)\.env\.example$'; then
+            echo "::error::Review the listed files before merging."
+            exit 1
+          fi

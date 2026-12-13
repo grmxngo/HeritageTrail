@@ -1,0 +1,17 @@
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# Web files and solution files are indented by two spaces.
+[*.{json,yml,yaml,html,css,js,mjs,cjs,ts,tsx,svg}]
+indent_size = 2
+
+# Trailing spaces are a line break in Markdown, so they are left alone.
+[*.md]
+trim_trailing_whitespace = false
+indent_size = 2

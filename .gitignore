@@ -1,0 +1,48 @@
+# .NET build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.db
+*.db-shm
+*.db-wal
+
+# Node
+node_modules/
+
+# Frontend build output
+frontend/.next/
+frontend/.next-*/
+frontend/next-env.d.ts
+*.tsbuildinfo
+
+# Logs
+*.log
+logs/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Editor and agent tooling
+.idea/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+*.zip
+
+frontend/public/brand/
+frontend/src/styles/tokens.generated.css
+*.trx
+*.pem
+*.pfx
+*.bak
+*.dump
+coverage/
+playwright-report/
+test-results/
