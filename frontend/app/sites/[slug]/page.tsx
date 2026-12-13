@@ -76,6 +76,7 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
   const cover = coverImage(site);
   const architecture = architectureImage(site);
   const gallery = site.images.filter((image) => image !== cover && image !== architecture);
+  const narrated = site.explainerVideo === '/videos/explainers/angkor-wat.webm';
   const siteUrl = `${PUBLIC_SITE_URL}/sites/${site.slug}`;
 
   return (
@@ -258,14 +259,19 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
           )}
           {site.explainerVideo && (
             <details>
-              <summary>Illustrated explainer</summary>
+              <summary>{narrated ? 'Angkor Wat · Latin narration with English subtitles' : 'Site footage'}</summary>
               <video
                 controls
                 preload="none"
                 poster={cover ? media(cover) : undefined}
                 src={media(site.explainerVideo)}
               >
-                <track kind="captions" src="/assets/captions/site-explainer.vtt" srcLang="en" label="English captions" default />
+                {narrated && (
+                  <track kind="subtitles" src="/assets/captions/angkor-wat.en.vtt" srcLang="en" label="English" default />
+                )}
+                {site.explainerVideo === '/videos/explainers/stonehenge.webm' && (
+                  <track kind="captions" src="/assets/captions/stonehenge.vtt" srcLang="en" label="English captions" />
+                )}
               </video>
             </details>
           )}
@@ -315,7 +321,7 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
           <h2 id="related-title">More {site.category.toLowerCase()} to explore</h2>
           <div className="cards">
             {related.map((item) => (
-              <SiteCard key={item.id} site={item} teaser={false} />
+              <SiteCard key={item.id} site={item} />
             ))}
           </div>
         </section>

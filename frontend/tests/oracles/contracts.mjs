@@ -24,9 +24,11 @@ export async function contentContract(api) {
   for (const [name, list] of Object.entries({ sites, events, gallery, about })) if (!list.length) issues.push({ resource: name, reason: 'No content to assess' });
   const site = sites.find(s => !s.isAssociated) ?? sites[0], event = events[0];
   if (!site?.slug || !event?.slug) throw new Error('Missing representative site/programme');
-  const detail = await jsonGet(`${api}/api/v1/sites/${site.slug}`);
-  for (const field of ['name', 'location', 'historicalBackground', 'architectureSignificance', 'culturalBackground', 'images']) {
-    if (!detail[field]?.length) issues.push({ resource: site.slug, field, reason: 'Required heritage content missing' });
+  for (const item of sites) {
+    const detail = await jsonGet(`${api}/api/v1/sites/${item.slug}`);
+    for (const field of ['name', 'location', 'historicalBackground', 'architectureSignificance', 'culturalBackground', 'images']) {
+      if (!detail[field]?.length) issues.push({ resource: item.slug, field, reason: 'Required heritage content missing' });
+    }
   }
   for (const g of gallery.filter(g => g.refId)) {
     const target = (g.refType === 'event' ? events : sites).find(x => x.id === g.refId);
