@@ -2,15 +2,15 @@
 
 ## Chạy demo trên máy mới
 
-Mở Docker Desktop ở chế độ Linux containers. Cần Git, PowerShell (Windows PowerShell 5.1 hoặc PowerShell 7), Docker Compose v2 trở lên và kết nối Internet cho lần tải đầu. Từ thư mục chứa bản clone, chạy trong PowerShell.
+Mở Docker Desktop ở chế độ Linux containers. Cần Git, Docker Compose hỗ trợ `env_file.required` và kết nối Internet cho lần tải đầu. Chạy trong terminal.
 
-```powershell
+```sh
 git clone https://github.com/grmxngo/HeritageTrail.git
-Set-Location HeritageTrail
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\demo.ps1
+cd HeritageTrail
+docker compose up -d --build --wait
 ```
 
-Trên máy dùng PowerShell 7 có thể chạy `pwsh -NoProfile -File ./demo.ps1`. Nếu dùng gói từ GitHub Actions, giải nén, chạy `docker load -i images.tar.gz` rồi chạy cùng lệnh demo trong thư mục gói.
+Nếu dùng gói từ GitHub Actions, giải nén, chạy `docker load -i images.tar.gz` rồi `docker compose up -d --no-build --wait` trong thư mục gói.
 
 | Nơi mở | Cách dùng |
 |---|---|
@@ -21,9 +21,9 @@ Trên máy dùng PowerShell 7 có thể chạy `pwsh -NoProfile -File ./demo.ps1
 
 Demo chỉ dành cho máy cá nhân. Các cổng 3200, 5382, 27218, 8225, 1225, 9200 và 9201 cần còn trống. Nếu bản cũ đang chạy, dừng đúng dự án đó trước. Luôn dùng địa chỉ 127.0.0.1 cho web và Admin.
 
-Lần đầu, script tạo `.env.demo` cục bộ, chuẩn bị kho ảnh và nạp nội dung mẫu vào dự án Compose `heritagetrail-demo`. Giữ tệp này cùng dữ liệu trên máy. Ảnh mẫu đi kèm ứng dụng. Ảnh Admin tải lên nằm trong RustFS, còn MongoDB lưu đường dẫn. Sao lưu cả hai cùng thời điểm khi cần khôi phục.
+Compose dùng dự án `heritagetrail-demo`. Lần đầu, kho ảnh tự tạo khóa riêng trong volume `storage-key`. Máy mới không cần tạo tệp cấu hình. Nếu nâng cấp từ bản đã có `.env.demo`, giữ tệp này tại gốc repo để nhập khóa cũ khi volume khóa còn trống. Giữ bản sao khóa ở nơi riêng tư. Ảnh mẫu đi kèm ứng dụng. Ảnh Admin tải lên nằm trong RustFS, còn MongoDB lưu đường dẫn. Sao lưu dữ liệu, kho ảnh và khóa cùng thời điểm.
 
-Dùng `./demo.ps1 ps` để xem trạng thái, `./demo.ps1 stop` để dừng và chạy lại lệnh demo để mở. Nếu bị gián đoạn khi khởi tạo, khắc phục nguyên nhân rồi chạy lại. Lần chạy sau giữ nội dung đã sửa. Không xóa volume để cập nhật ứng dụng.
+Dùng `docker compose ps` để xem trạng thái, `docker compose stop` để dừng và chạy lại lệnh mở ở trên để cập nhật. Nếu bị gián đoạn khi khởi tạo, khắc phục nguyên nhân rồi chạy lại. Lần chạy sau giữ nội dung đã sửa. Không xóa volume để cập nhật ứng dụng.
 
 ## Phát triển trên Windows
 
