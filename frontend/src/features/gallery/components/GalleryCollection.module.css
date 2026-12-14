@@ -1,15 +1,17 @@
-/* Gallery: previews in a three-column masonry; the viewer is a dark full-screen dialog. */
-
-.grid {
-  columns: 3;
-  column-gap: var(--space-lg);
-  margin-block: var(--space-lg);
+.filters {
+  display:flex;align-items:center;gap:var(--space-xs);flex-wrap:wrap;
 }
-.item {
-  break-inside: avoid;
-  border: 0;
-  padding: 0;
-  margin: 0 0 var(--space-lg);
+.filters span {margin-left:auto;font-size:var(--fs-small)}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:var(--space-lg) var(--space-md);
+  margin-block:var(--space-lg);
+}
+.item {margin:0;overflow-wrap:anywhere}
+.number {
+  position:absolute;top:0;left:0;padding:.5rem .8rem;
+  background:var(--accent);color:var(--on-accent);font-size:var(--fs-small);
 }
 
 /* The preview itself is the button that opens the viewer. */
@@ -25,6 +27,7 @@
 .imageButton img {
   width: 100%;
   height: auto;
+  aspect-ratio:4/3;object-fit:cover;display:block;
   transition: transform var(--motion-slower) var(--ease-out);
 }
 .imageButton:hover img {
@@ -140,12 +143,12 @@
 
 @media (max-width: 900px) {
   .grid {
-    columns: 2;
+    grid-template-columns:repeat(2,minmax(0,1fr));
   }
 }
 @media (max-width: 640px) {
   .grid {
-    columns: 1;
+    grid-template-columns:minmax(0,1fr);
   }
   .caption {
     align-items: start;

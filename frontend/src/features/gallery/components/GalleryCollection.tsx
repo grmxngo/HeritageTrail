@@ -2,45 +2,62 @@
 // The gallery: a grid of small previews and a full-screen viewer. It is a client component because it keeps
 // which photograph is open and reacts to clicks and arrow keys. The grid loads only the previews
 // (mediaThumb); the full photograph is downloaded when a visitor opens it.
-import { useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import type { GalleryItem } from '@/lib/api/contracts';
 import { media, mediaThumb } from '@/lib/api';
 import styles from './GalleryCollection.module.css';
 
 export default function GalleryCollection({ items }: { items: GalleryItem[] }) {
+  const params = useSearchParams();
+  const kind = params.get('kind');
+  const photos = kind === 'site' || kind === 'event' ? items.filter(item => item.refType === kind) : items;
+  const index = photos.findIndex(item => item.id === params.get('photo'));
+  const selected = photos[index];
   const dialog = useRef<HTMLDialogElement>(null);
-  // Which photograph the viewer shows, and whether it is open.
-  const [index, setIndex] = useState(0);
-  const [open, setOpen] = useState(false);
-  const selected = items[index];
 
-  // Opens the viewer on one photograph. showModal() puts the dialog on top and makes the rest inert.
+  useEffect(() => {
+    if (selected && !dialog.current?.open) dialog.current?.showModal();
+  }, [selected]);
+
+  // Replace the current entry so Back from a source restores the photograph
+  // without making the visitor step through every picture they viewed.
   function show(at: number) {
-    setIndex(at);
-    setOpen(true);
-    dialog.current?.showModal();
+    const url = new URL(window.location.href);
+    url.searchParams.set('photo', photos[at].id);
+    window.history.replaceState(null, '', url);
   }
 
-  // Moves to the neighbour, wrapping around at both ends.
   function step(direction: number) {
-    setIndex((current) => (current + direction + items.length) % items.length);
+    show((index + direction + photos.length) % photos.length);
   }
 
   function close() {
     dialog.current?.close();
-    setOpen(false);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('photo');
+    window.history.replaceState(null, '', url);
+    document.getElementById('photo-' + selected.id)?.focus();
   }
 
   return (
     <>
+      <nav className={styles.filters} aria-label="Filter photographs">
+        <Link className="chip" href="/gallery" aria-current={!['site', 'event'].includes(kind || '') ? 'true' : undefined}>All photographs</Link>
+        <Link className="chip" href="/gallery?kind=site" aria-current={kind === 'site' ? 'true' : undefined}>Heritage sites</Link>
+        <Link className="chip" href="/gallery?kind=event" aria-current={kind === 'event' ? 'true' : undefined}>Programmes</Link>
+        <span aria-live="polite">{photos.length} of {items.length}</span>
+      </nav>
+      {!photos.length && <p>No photographs in this selection. <Link href="/gallery">Show all photographs</Link></p>}
       <div className={styles.grid}>
-        {items.map((item, at) => {
+        {photos.map((item, at) => {
           const captionId = `gallery-caption-${item.id}`;
           return (
             <figure key={item.id} className={`${styles.item} gallery-item`}>
               <button
                 type="button"
+                id={'photo-' + item.id}
                 className={styles.imageButton}
                 onClick={() => show(at)}
                 aria-label="Enlarge photograph"
@@ -55,6 +72,7 @@ export default function GalleryCollection({ items }: { items: GalleryItem[] }) {
                   loading="lazy"
                   decoding="async"
                 />
+                <span aria-hidden="true" className={styles.number}>{String(at + 1).padStart(2, '0')}</span>
                 <span className={styles.enlarge} aria-hidden="true">View photograph</span>
               </button>
               <figcaption id={captionId} className={styles.meta}>
@@ -76,7 +94,7 @@ export default function GalleryCollection({ items }: { items: GalleryItem[] }) {
           className={styles.dialog}
           aria-label="Photograph viewer"
           onClick={(event) => { if (event.target === event.currentTarget) close(); }}
-          onClose={() => setOpen(false)}
+          onCancel={event => { event.preventDefault(); close(); }}
           onKeyDown={(event) => {
             if (event.key === 'ArrowRight') { event.preventDefault(); step(1); }
             if (event.key === 'ArrowLeft') { event.preventDefault(); step(-1); }
@@ -84,17 +102,17 @@ export default function GalleryCollection({ items }: { items: GalleryItem[] }) {
         >
           <div className={styles.viewer}>
             <div className={styles.toolbar}>
-              <span>{index + 1} / {items.length}</span>
+              <span>{index + 1} / {photos.length}</span>
               <button autoFocus onClick={close}>Close</button>
             </div>
             {/* A new element per photograph, so the previous one is never shown while the next one loads.
                 It exists only while the viewer is open: the full photograph is not downloaded before that. */}
-            {open && <img key={selected.id} src={media(selected.imageUrl)} alt={selected.caption} />}
+            <img key={selected.id} src={media(selected.imageUrl)} alt={selected.caption} />
             <div className={styles.caption} aria-live="polite">
               <div>
                 <p>{selected.caption}</p>
                 {selected.refUrl ? (
-                  <Link href={selected.refUrl} className={styles.viewerLink} onClick={close}>
+                  <Link href={selected.refUrl} className={styles.viewerLink}>
                     {selected.refType === 'event' ? 'View programme' : 'Explore site'} →
                   </Link>
                 ) : null}
