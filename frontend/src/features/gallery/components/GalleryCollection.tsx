@@ -4,7 +4,6 @@
 // (mediaThumb); the full photograph is downloaded when a visitor opens it.
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import Link from 'next/link';
 import type { GalleryItem } from '@/lib/api/contracts';
 import { media, mediaThumb } from '@/lib/api';
 import styles from './GalleryCollection.module.css';
@@ -29,6 +28,15 @@ export default function GalleryCollection({ items }: { items: GalleryItem[] }) {
     window.history.replaceState(null, '', url);
   }
 
+  // Both collections are already in memory. Keep native link behaviour for
+  // new tabs, and let Back restore the last filter without a server request.
+  function filter(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const href = event.currentTarget.href;
+    if (href !== window.location.href) window.history.pushState(null, '', href);
+  }
+
   function step(direction: number) {
     show((index + direction + photos.length) % photos.length);
   }
@@ -44,12 +52,12 @@ export default function GalleryCollection({ items }: { items: GalleryItem[] }) {
   return (
     <>
       <nav className={styles.filters} aria-label="Filter photographs">
-        <Link className="chip" href="/gallery" aria-current={!['site', 'event'].includes(kind || '') ? 'true' : undefined}>All photographs</Link>
-        <Link className="chip" href="/gallery?kind=site" aria-current={kind === 'site' ? 'true' : undefined}>Heritage sites</Link>
-        <Link className="chip" href="/gallery?kind=event" aria-current={kind === 'event' ? 'true' : undefined}>Programmes</Link>
+        <a className="chip" onClick={filter} href="/gallery" aria-current={!['site', 'event'].includes(kind || '') ? 'true' : undefined}>All photographs</a>
+        <a className="chip" onClick={filter} href="/gallery?kind=site" aria-current={kind === 'site' ? 'true' : undefined}>Heritage sites</a>
+        <a className="chip" onClick={filter} href="/gallery?kind=event" aria-current={kind === 'event' ? 'true' : undefined}>Programmes</a>
         <span aria-live="polite">{photos.length} of {items.length}</span>
       </nav>
-      {!photos.length && <p>No photographs in this selection. <Link href="/gallery">Show all photographs</Link></p>}
+      {!photos.length && <p>No photographs in this selection. <a href="/gallery">Show all photographs</a></p>}
       <div className={styles.grid}>
         {photos.map((item, at) => {
           const captionId = `gallery-caption-${item.id}`;
@@ -78,9 +86,9 @@ export default function GalleryCollection({ items }: { items: GalleryItem[] }) {
               <figcaption id={captionId} className={styles.meta}>
                 <span>{item.caption}</span>
                 {item.refUrl ? (
-                  <Link href={item.refUrl} className={styles.refLink}>
+                  <a href={item.refUrl} className={styles.refLink}>
                     {item.refType === 'event' ? 'View programme' : 'Explore site'} →
-                  </Link>
+                  </a>
                 ) : null}
               </figcaption>
             </figure>
@@ -112,9 +120,9 @@ export default function GalleryCollection({ items }: { items: GalleryItem[] }) {
               <div>
                 <p>{selected.caption}</p>
                 {selected.refUrl ? (
-                  <Link href={selected.refUrl} className={styles.viewerLink}>
+                  <a href={selected.refUrl} className={styles.viewerLink}>
                     {selected.refType === 'event' ? 'View programme' : 'Explore site'} →
-                  </Link>
+                  </a>
                 ) : null}
               </div>
               <div className={styles.controls}>

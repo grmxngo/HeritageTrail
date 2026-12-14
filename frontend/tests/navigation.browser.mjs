@@ -192,6 +192,7 @@ for (const kind of ['site', 'event']) {
     await navigate(page, origin + '/gallery');
     await page.locator('main a[href="/gallery?kind=' + kind + '"]').click();
     await page.waitForURL(origin + '/gallery?kind=' + kind);
+    await page.locator('main a[aria-current="true"][href="/gallery?kind=' + kind + '"]').waitFor();
     const triggers = page.getByRole('button', { name: 'Enlarge photograph' });
     const target = await triggers.nth(1).getAttribute('id');
     const url = origin + '/gallery?kind=' + kind + '&photo=' + target.slice(6);
