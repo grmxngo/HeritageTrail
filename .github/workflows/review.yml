@@ -21,3 +21,25 @@ jobs:
             echo "::error::Review the listed files before merging."
             exit 1
           fi
+
+  shared:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate the shared contracts and artwork
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          import xml.etree.ElementTree as ET
+          root = Path("shared")
+          fields = json.loads((root / "contracts/fields.json").read_text())
+          assert fields and all(f["max"] > 0 for f in fields)
+          assert len({(f["page"], f["field"]) for f in fields}) == len(fields)
+          tokens = json.loads((root / "design/tokens.json").read_text())
+          assert all(tokens.get(group) for group in ("color", "fonts", "motion", "layout"))
+          for file in (root / "brand").rglob("*.svg"):
+              ET.parse(file)
+          PY
