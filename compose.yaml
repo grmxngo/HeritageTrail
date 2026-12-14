@@ -69,7 +69,7 @@ services:
         condition: service_healthy
 
   api:
-    image: heritagetrail-api:local
+    image: ${COMPOSE_PROJECT_NAME}-api:local
     build:
       context: .
       dockerfile: docker/Dockerfile.api
@@ -116,7 +116,7 @@ services:
         condition: service_completed_successfully
 
   web:
-    image: heritagetrail-web:local
+    image: ${COMPOSE_PROJECT_NAME}-web:local
     build:
       context: .
       dockerfile: docker/Dockerfile.web
