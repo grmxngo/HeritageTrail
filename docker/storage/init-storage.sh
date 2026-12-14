@@ -1,6 +1,9 @@
 #!/bin/sh
 set -eu
 
+AWS_SECRET_ACCESS_KEY=$(cat /run/storage/secret)
+export AWS_SECRET_ACCESS_KEY
+
 endpoint=http://storage:9000
 bucket=heritagetrail
 if ! aws --endpoint-url "$endpoint" s3api head-bucket --bucket "$bucket" >/dev/null 2>&1; then
