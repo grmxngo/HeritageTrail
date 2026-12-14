@@ -2,6 +2,7 @@ using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Configuration;
 using HeritageTrail.Web.Models;
 using Microsoft.AspNetCore.Identity;
+using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace HeritageTrail.Web.Infrastructure.Persistence;
@@ -25,11 +26,21 @@ public static class SeedService
         if (env.IsProduction() && config.SeedMode == "Reset")
             throw new InvalidOperationException("Reset seeding is disabled in Production.");
 
-        var userCount = await db.Users.CountDocumentsAsync(FilterDefinition<User>.Empty);
-        if (config.SeedMode != "Reset" && userCount > 0)
+        // A standalone MongoDB has no multi-document transactions. Save the small seed batch
+        // before any writes so retries keep the same IDs, links, dates and account hashes.
+        var pending = db.Database.GetCollection<BsonDocument>("pendingSeed");
+        var key = new BsonDocument("_id", "initial");
+        if (config.SeedMode != "Reset")
         {
-            // Mode "Once" on a database that already has accounts: leave everything as it is.
-            return;
+            var interrupted = await pending.Find(key).FirstOrDefaultAsync();
+            if (interrupted != null)
+            {
+                logger.LogWarning("Resuming interrupted initial load of {Database}", db.DatabaseName);
+                await ApplyAsync(db, interrupted);
+                return;
+            }
+            // Includes existing installations created before the journal was introduced.
+            if (await db.Users.Find(FilterDefinition<User>.Empty).AnyAsync()) return;
         }
 
         // 2. Work out the admin account. In demo mode a well-known account is created; otherwise the
@@ -43,6 +54,7 @@ public static class SeedService
         // 3. In Reset mode, drop the content collections first (members' accounts go too).
         if (config.SeedMode == "Reset")
         {
+            await pending.DeleteOneAsync(key);
             foreach (var name in new[]
             {
                 "users", "categories", "sites", "events", "interests", "gallery",
@@ -63,23 +75,23 @@ public static class SeedService
         var hasher = new PasswordHasher<User>();
         var admin = new User { Name = "HeritageTrail Admin", Email = adminEmail.Trim().ToLowerInvariant(), Role = DomainContracts.AdminRole };
         admin.PasswordHash = hasher.HashPassword(admin, adminPassword);
-        await db.Users.InsertOneAsync(admin);
+        var users = new List<User> { admin };
         if (demoSeed)
         {
             var demo = new User { Name = "Demo Visitor", Email = "demo@heritagetrail.local", Role = DomainContracts.MemberRole };
             demo.PasswordHash = hasher.HashPassword(demo, "Demo123!");
-            await db.Users.InsertOneAsync(demo);
+            users.Add(demo);
         }
 
         // 5. The five categories named by the brief.
-        await db.Categories.InsertManyAsync(new[]
+        var categories = new[]
         {
             new Category { Name = "Temples" },
             new Category { Name = "Monuments" },
             new Category { Name = "Forts" },
             new Category { Name = "Palaces" },
             new Category { Name = "Museums" }
-        });
+        };
 
         // 6. The heritage sites. Each one carries the fields of the brief's "Heritage Site Link" (name, location,
         //    historical background, architecture and significance) plus cultural background, facts, coordinates,
@@ -465,8 +477,6 @@ public static class SeedService
             }
         }
 
-        await db.Sites.InsertManyAsync(sites);
-
         // 9. Programmes. Their dates are written relative to today so the database always has a past to show
         //    ("conducted") and a future to announce ("going to happen"), whatever day it is seeded.
         var now = DateTime.UtcNow.Date;
@@ -577,11 +587,10 @@ public static class SeedService
                 Itinerary = new() { "10:00 — Doors open: the casts in the gallery, lit by the glass walls as the temple's own stones were.", "11:00 — Guided viewing: the west frieze and the horsemen, read panel by panel.", "14:00 — Researcher's talk: how a cast is made, and why the gaps are left empty.", "15:00 — Open viewing; questions answered in the gallery until 16:00." },
             }
         };
-        await db.Events.InsertManyAsync(events);
 
         // 10. The gallery: 12 archival site plates (distinct from directory cover frames) and 6 field plates from
         //     programmes already conducted, each explicitly linked to its site or conducted programme.
-        await db.Gallery.InsertManyAsync(new[]
+        var gallery = new[]
         {
             new GalleryItem { Caption = "Sandstone reflection across the western moat at first light — Angkor Wat, Cambodia", ImageUrl = Img("angkor-wat", 3), RefType = "site", RefId = Site("angkor-wat").Id },
             new GalleryItem { Caption = "Rose-red sandstone colonnades above the theatre ridge — Petra, Jordan", ImageUrl = Img("petra", 3), RefType = "site", RefId = Site("petra").Id },
@@ -602,10 +611,10 @@ public static class SeedService
             new GalleryItem { Caption = "Conducted programme: carved plasterwork and lantern shadow study — Alhambra Night Tour", ImageUrl = Img("alhambra", 3), RefType = "event", RefId = events.First(e => e.Slug == "alhambra-night-tour").Id },
             new GalleryItem { Caption = "Conducted walk: beacon watchtowers along the knife-edge ridge — Ming Wall Walk", ImageUrl = "/images/events/ming-wall-walk.jpg", RefType = "event", RefId = events.First(e => e.Slug == "ming-wall-walk").Id },
             new GalleryItem { Caption = "Conducted walk: parapet crenellations overlooking the northern pass — Ming Wall Walk", ImageUrl = Img("great-wall", 3), RefType = "event", RefId = events.First(e => e.Slug == "ming-wall-walk").Id }
-        });
+        };
 
         // 11. The six "About us" pages, with exactly the sub-link names of the brief.
-        await db.AboutPages.InsertManyAsync(new[]
+        var aboutPages = new[]
         {
             new AboutPage { Slug = "what-we-do", Title = "What we do", HeroImage = "/images/about/what-we-do.jpg", Content = "We plan and run heritage programmes — walks, talks and exhibitions — at sites across the world, working with the local site authorities on access and timing. Nothing runs without their agreement, and nothing runs without someone who knows the ground.\n\nEvery programme is led by a guide or a researcher who can explain what survives and why it matters: a dawn gallery at Angkor, the hypogeum of the Colosseum after the gates close, the serpent shadow at Chichen Itza on the equinox.\n\nWhat we publish follows the same rule. Each site page carries the documented facts — dates, dimensions, inscriptions — beside the legends that communities actually tell.\n\nBoth are labelled for what they are, because both are true in different ways: one to the archaeologists, one to the people who live with the site." },
             new AboutPage { Slug = "mission", Title = "Our mission", HeroImage = "/images/about/mission.jpg", Content = "We make heritage sites legible: what survives, what it means, and when you can see it.\n\nA visit should be informed, not just photographed. So we publish the facts first — measured, dated, sourced — and then the stories, clearly marked as stories.\n\nWe keep the two apart on purpose. The facts tell you what is standing in front of you; the stories tell you how it was remembered. A place deserves both, and a visitor deserves to know which is which.\n\nWe work only with sites that are open to the public, and only with the authorities that keep them so." },
@@ -613,17 +622,41 @@ public static class SeedService
             new AboutPage { Slug = "achievements", Title = "Our achievements", HeroImage = "/images/about/achievements.jpg", Content = "Since 2019 we have delivered 64 walks, 12 exhibitions and 9 talks, all with site partners. Every number below is one we can point to a date for.\n\nThe early years were small: 7 walks at 3 sites in 2019. Programmes paused in 2021, but the research never did. In 2023 the exhibitions programme began, with the Parthenon casts at the Acropolis Museum.\n\n2025 was our busiest season yet, with 21 walks.\n\nEvery site on this website now has its own page of documented history, architecture and cultural background, with photographs and film made at the place itself." },
             new AboutPage { Slug = "supporters", Title = "Our supporters", HeroImage = "/images/about/supporters.jpg", Content = "The programmes are funded by member contributions and supported in kind by our site partners. Between them, they cover everything a programme needs.\n\nMembers fund the guiding and the research. Site partners provide the parts no tour company can buy: access, timing and conservation clearance.\n\nWe take no commission on tickets or travel. What you pay to enter a site goes to the site.\n\nRegistered members record their interest in any announced programme, and those interest numbers decide how often a programme runs. Interest is how a one-off becomes a fixture." },
             new AboutPage { Slug = "read-about-us", Title = "Read About us", HeroImage = "/images/about/read-about-us.jpg", Content = "HeritageTrail began in 2019 as a small walking group and grew into a cross-border programme organisation. The name comes from the trails our guides follow at each site.\n\nThe first walk was Angkor at dawn: twelve visitors and one guide. The first talk grew out of a question asked at its end — why does the temple face west?\n\nFinding the answer became our method: check the record, then tell the story honestly.\n\nToday that method runs across eighteen sites on five continents, and the question at the end of every walk still writes the next programme." }
-        });
+        };
 
         // 12. The office details for the "Contact Us" page.
-        await db.ContactInfos.InsertOneAsync(new ContactInfo
+        var contact = new ContactInfo
         {
             Address = "HeritageTrail, 12 Heritage Lane, London",
             Phone = "+44 20 7946 0018",
             Email = "hello@heritagetrail.org",
             Note = "Office hours: Mon–Fri 09:00–17:00."
-        });
+        };
 
+        static BsonArray Rows<T>(IEnumerable<T> items) => new(items.Select(item => item.ToBsonDocument()));
+        var batch = new BsonDocument
+        {
+            { "_id", "initial" }, { "users", Rows(users) }, { "categories", Rows(categories) },
+            { "sites", Rows(sites) }, { "events", Rows(events) }, { "gallery", Rows(gallery) },
+            { "aboutPages", Rows(aboutPages) }, { "contactInfos", Rows(new[] { contact }) }
+        };
+        await pending.InsertOneAsync(batch);
+        await ApplyAsync(db, batch);
         logger.LogInformation("Seed complete: {Sites} sites, {Events} events", sites.Length, events.Length);
+    }
+
+    // Replaying an acknowledged write must never overwrite a row or orphan an image.
+    private static async Task ApplyAsync(MongoContext db, BsonDocument batch)
+    {
+        foreach (var name in new[] { "categories", "sites", "events", "gallery", "aboutPages", "contactInfos", "users" })
+        {
+            var target = db.Database.GetCollection<BsonDocument>(name);
+            var writes = batch[name].AsBsonArray.Select(item =>
+                new UpdateOneModel<BsonDocument>(new BsonDocument("_id", item["_id"]),
+                    new BsonDocument("$setOnInsert", item.AsBsonDocument)) { IsUpsert = true });
+            await target.BulkWriteAsync(writes);
+        }
+        await db.Database.GetCollection<BsonDocument>("pendingSeed")
+            .DeleteOneAsync(new BsonDocument("_id", batch["_id"]));
     }
 }
