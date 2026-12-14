@@ -4,7 +4,8 @@
 
 import styles from './page.module.css';
 import { fetchSites, fetchCategories } from '@/lib/api';
-import SiteCard from '@/features/sites/components/SiteCard';
+import { coverImage } from '@/features/sites/lib/cover-image';
+import { mediaThumb } from '@/lib/api';
 import PageHeader from '@/components/ui/PageHeader';
 import Link from 'next/link';
 import { siteSearchUrl } from '@/features/sites/lib/site-search';
@@ -46,7 +47,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
 
   return (
     <div>
-      <PageHeader eyebrow="Explore · Worldwide" title="Heritage Sites" lede={lede} />
+      <PageHeader eyebrow="Directory · Worldwide" title="Heritage Sites" lede={lede} />
 
       <form method="GET" className={styles.searchForm} role="search">
         <input
@@ -88,12 +89,27 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
       </nav>
 
       {items.length === 0 ? (
-        <p className="lede">We couldn't find any sites matching your search. Try a different name or country.</p>
+        <p className="lede">No places match these filters. <Link href="/sites">Clear search and filters</Link></p>
       ) : (
         <section aria-labelledby="sites-results-heading">
           <h2 id="sites-results-heading" className="sr-only">Matching heritage sites</h2>
-          <div className="cards">
-            {items.map(site => <SiteCard key={site.id} site={site} />)}
+          <div className={styles.directory}>
+            {items.map((site, index) => {
+              const image = coverImage(site);
+              return (
+                <a key={site.id} href={'/sites/' + site.slug} className={`site-card ${styles.row}`}>
+                  <span className={styles.number}>{String((page - 1) * pageSize + index + 1).padStart(2, '0')}</span>
+                  {image ? <img src={mediaThumb(image)} loading="lazy" alt="" /> : <span className={styles.missing}>No photograph</span>}
+                  <div>
+                    <span className="eyebrow">{site.category}{site.isAssociated ? ' · Associated' : ''}</span>
+                    <h3>{site.name}</h3>
+                    <span>{site.location}</span>
+                  </div>
+                  <p>{site.historicalBackground}</p>
+                  <span className={styles.arrow} aria-hidden="true">↗</span>
+                </a>
+              );
+            })}
           </div>
         </section>
       )}
