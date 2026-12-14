@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
+import { layout, navigate, revealContent } from './oracles/browser.mjs';
+import invariants from './oracles/invariants.json' with { type: 'json' };
 
 const origin = process.env.AUDIT_WEB_URL || 'http://127.0.0.1:3200';
 let browser;
@@ -63,4 +65,17 @@ test('the arch never forwards a tap to the hero or locks a repeat visit', async 
   } finally {
     await page.close();
   }
+});
+
+test('mobile search, registration and the About landing page preserve usable targets', async () => {
+  const page = await browser.newPage({ viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true });
+  try {
+    for (const path of ['/', '/register', '/about']) {
+      await navigate(page, origin + path, 200, path === '/about' ? '/about/what-we-do' : path);
+      await revealContent(page);
+      assert.equal(await page.evaluate(() => scrollY), 0);
+      const result = await layout(page, invariants.layout);
+      assert.deepEqual(result.evidence.issues, [], path + ' layout');
+    }
+  } finally { await page.close(); }
 });
