@@ -1,0 +1,96 @@
+@*
+    Gallery (GET /admin/gallery): the images the admin added, as a grid of thumbnails with caption and type,
+    and the "add image" form (an uploaded file or an address in the media library).
+*@
+@model AdminGallery
+@{
+    ViewData["Title"] = "Gallery";
+    var items = Model.Items;
+}
+<div class="section-head">
+    <h1>Gallery</h1>
+    <span class="eyebrow count">@items.Count image@(items.Count == 1 ? "" : "s")</span>
+</div>
+
+@if (items.Count == 0)
+{
+    <p class="empty">No images yet. Add the first one below.</p>
+}
+else
+{
+    <ul class="gallery-grid">
+        @foreach (var item in items)
+        {
+            <li class="gallery-item">
+                <img class="gallery-photo" src="@MediaPaths.Thumb(item.ImageUrl)" alt="" width="400" height="300" loading="lazy" />
+                <div class="gallery-meta">
+                    <span class="row-title">@item.Caption</span>
+                    <span class="badge">@(item.RefType == "event" ? "Programme" : "Site")</span>
+                </div>
+                <form method="post" action="/admin/gallery/@item.Id/delete" class="inline-form"
+                      data-confirm="Remove “@item.Caption” from the gallery?">
+                    @Html.AntiForgeryToken()
+                    <button class="inline-del" type="submit">Remove</button>
+                </form>
+            </li>
+        }
+    </ul>
+}
+
+<div class="section-head">
+    <h2>Add image</h2>
+</div>
+@* The form can send a file, so it uses the multipart encoding. *@
+<form method="post" action="/admin/gallery" enctype="multipart/form-data" class="stack admin-form">
+    @Html.AntiForgeryToken()
+    <div class="field">
+        <label for="photo">Upload image</label>
+        <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,.webp" class="file-input" />
+        <small class="hint">JPG, PNG or WebP up to 5 MB. It is checked, straightened and converted to WebP.</small>
+    </div>
+    <div class="field">
+        <label for="imageUrl">… or image address</label>
+        <input type="text" id="imageUrl" name="imageUrl" placeholder="/images/sites/petra/img0.jpg" maxlength="500" />
+        <small class="hint">A photograph from the media library. An uploaded file above takes precedence.</small>
+    </div>
+    <div class="form-grid">
+        <div class="field">
+            <label for="caption">Caption</label>
+            <input type="text" id="caption" name="caption" maxlength="160" required />
+        </div>
+        <div class="field">
+            <label for="refType">What it shows</label>
+            <select id="refType" name="refType">
+                <option value="site">A heritage site</option>
+                <option value="event">A programme</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="refTarget">Linked site or programme (optional)</label>
+            <select id="refTarget" name="refTarget">
+                <option value="">None — general gallery photograph</option>
+                @if (Model.Sites.Count > 0)
+                {
+                    <optgroup label="Heritage sites">
+                        @foreach (var s in Model.Sites)
+                        {
+                            <option value="site:@s.Id">@s.Name</option>
+                        }
+                    </optgroup>
+                }
+                @if (Model.Events.Count > 0)
+                {
+                    <optgroup label="Programmes">
+                        @foreach (var e in Model.Events)
+                        {
+                            <option value="event:@e.Id">@e.Title</option>
+                        }
+                    </optgroup>
+                }
+            </select>
+        </div>
+    </div>
+    <div class="action-row">
+        <button class="btn btn-primary" type="submit">Add image</button>
+    </div>
+</form>

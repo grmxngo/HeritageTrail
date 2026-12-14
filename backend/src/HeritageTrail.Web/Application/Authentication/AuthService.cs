@@ -1,0 +1,82 @@
+using HeritageTrail.Web.Application.Abstractions;
+using HeritageTrail.Web.Models;
+using Microsoft.AspNetCore.Identity;
+using MongoDB.Driver;
+
+namespace HeritageTrail.Web.Application.Authentication;
+
+/// <summary>
+/// Creates member accounts and checks sign-in credentials.
+/// </summary>
+/// <remarks>
+/// Passwords are hashed with ASP.NET Core Identity's <see cref="PasswordHasher{TUser}"/> using a random salt.
+/// The hash string embeds its own algorithm parameters,
+/// so no separate salt column is needed. The plain password is never stored.
+/// </remarks>
+public sealed class AuthService
+{
+    private readonly IHeritageTrailDb _db;
+    private readonly PasswordHasher<User> _hasher = new();
+
+    public AuthService(IHeritageTrailDb db) => _db = db;
+
+    /// <summary>
+    /// Registers a new member. Returns the created user, or an error text when the e-mail address is already in use.
+    /// </summary>
+    public async Task<(User? User, string? Error)> RegisterAsync(
+        string name, string email, string password,
+        string? phone, string? address, string? occupation, string? organization)
+    {
+        // Addresses are stored in lower case so that A@x.com and a@x.com are the same account.
+        email = email.Trim().ToLowerInvariant();
+
+        // A friendly check first gives a clear message; the unique index on users.email is the guarantee that
+        // two requests arriving at the same moment still cannot create the same account twice.
+        if (await _db.Users.CountDocumentsAsync(user => user.Email == email) > 0)
+        {
+            return (null, "Email already registered.");
+        }
+
+        var user = new User
+        {
+            Name = name.Trim(),
+            Email = email,
+            Phone = phone,
+            Address = address,
+            Occupation = occupation,
+            Organization = organization,
+            Role = "user"
+        };
+
+        // HashPassword generates a new random salt each time, so two members with the same password get
+        // different hash strings.
+        user.PasswordHash = _hasher.HashPassword(user, password);
+
+        try
+        {
+            await _db.Users.InsertOneAsync(user);
+        }
+        catch (MongoWriteException ex) when (ex.WriteError.Category == ServerErrorCategory.DuplicateKey)
+        {
+            // The unique index rejected a concurrent registration with the same address.
+            return (null, "Email already registered.");
+        }
+
+        return (user, null);
+    }
+
+    /// <summary>
+    /// Checks an e-mail address and password. Returns the member when they match, otherwise null.
+    /// One result for "unknown address" and "wrong password" keeps the two cases indistinguishable to callers.
+    /// </summary>
+    public async Task<User?> ValidateAsync(string email, string password)
+    {
+        email = email.Trim().ToLowerInvariant();
+        var user = await _db.Users.Find(u => u.Email == email).FirstOrDefaultAsync();
+        if (user is null) return null;
+
+        // VerifyHashedPassword re-computes the hash with the salt stored inside the saved string and compares.
+        var result = _hasher.VerifyHashedPassword(user, user.PasswordHash, password);
+        return result == PasswordVerificationResult.Failed ? null : user;
+    }
+}

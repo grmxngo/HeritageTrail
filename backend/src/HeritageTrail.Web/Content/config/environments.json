@@ -1,0 +1,34 @@
+{
+  "environments": {
+    "Staging": {
+      "mongoPort": 27017,
+      "database": "heritagetrail_staging",
+      "uploads": "uploads/staging",
+      "mailOutbox": "mail/staging",
+      "seedMode": "Once",
+      "publicSiteUrl": "http://127.0.0.1:3000",
+      "corsOrigins": [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000"
+      ],
+      "storage": {
+        "provider": "local"
+      }
+    },
+    "Production": {
+      "mongoPort": 27017,
+      "database": "heritagetrail_prod",
+      "uploads": "uploads/prod",
+      "mailOutbox": "mail/prod",
+      "seedMode": "Once",
+      "publicSiteUrl": "http://127.0.0.1:3000",
+      "corsOrigins": [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000"
+      ],
+      "storage": {
+        "provider": "local"
+      }
+    }
+  }
+}

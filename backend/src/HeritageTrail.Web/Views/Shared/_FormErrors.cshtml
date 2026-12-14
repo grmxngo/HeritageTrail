@@ -1,0 +1,17 @@
+@*
+    Lists the validation errors of the form that was just posted, as a red notice at the top of the page.
+    The errors come from ModelState, which the controllers fill when they refuse a save.
+    Shown with: <partial name="_FormErrors" />
+*@
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="notice notice-error" role="alert">
+        <strong>Please check the form.</strong>
+        <ul class="error-list">
+            @foreach (var error in ViewData.ModelState.Values.SelectMany(value => value.Errors))
+            {
+                <li>@error.ErrorMessage</li>
+            }
+        </ul>
+    </div>
+}

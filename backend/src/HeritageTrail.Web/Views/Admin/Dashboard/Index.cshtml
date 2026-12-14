@@ -1,0 +1,51 @@
+@*
+    Dashboard (GET /admin): counts of everything the admin manages, shortcuts to the "new" forms, and the
+    five most recent queries so a new question is seen without opening the Queries page.
+*@
+@model AdminDashboard
+@{
+    ViewData["Title"] = "Dashboard";
+    var recent = Model.RecentQueries;
+}
+<h1 class="page-title">Dashboard</h1>
+
+@* Each figure links to the page that manages it. *@
+<div class="stat-cards">
+    <a class="stat-card" href="/admin/sites"><b>@Model.Sites</b><span>@(Model.Sites == 1 ? "heritage site" : "heritage sites")</span></a>
+    <a class="stat-card" href="/admin/events"><b>@Model.Events</b><span>@(Model.Events == 1 ? "programme" : "programmes")</span></a>
+    <a class="stat-card" href="/admin/members"><b>@Model.Members</b><span>@(Model.Members == 1 ? "registered member" : "registered members")</span></a>
+    <a class="stat-card" href="/admin/queries"><b>@Model.OpenQueries</b><span>@(Model.OpenQueries == 1 ? "open query" : "open queries")</span></a>
+</div>
+
+<div class="quick-actions">
+    <a class="btn btn-primary" href="/admin/sites/new">+ New site</a>
+    <a class="btn btn-ghost" href="/admin/events/new">+ New programme</a>
+    <a class="btn btn-ghost" href="/admin/gallery">Add a gallery image</a>
+</div>
+
+<div class="section-head">
+    <h2>Recent queries</h2>
+    <a href="/admin/queries">All queries →</a>
+</div>
+@if (recent.Count == 0)
+{
+    <p class="empty">No queries yet.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr><th>Subject</th><th>Status</th><th>Created</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var q in recent)
+            {
+                <tr>
+                    <td>@q.Subject</td>
+                    <td><span class="status status-@q.Status.ToLowerInvariant()">@q.Status</span></td>
+                    <td>@q.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

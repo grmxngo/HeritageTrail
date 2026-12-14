@@ -1,0 +1,36 @@
+@*
+    Edit one About us page: GET /admin/about/{slug} shows this form;
+    POST /admin/about/{slug} (AdminAboutController.AboutSave) receives it.
+    The title and the text can be changed; the address (slug) is fixed so the public link keeps working.
+*@
+@model AdminAboutEdit
+@{
+    var aboutPage = Model.Page;
+    ViewData["Title"] = "Edit " + aboutPage.Title.ToLowerInvariant();
+}
+<div class="section-head">
+    <h1>Edit — @aboutPage.Title</h1>
+    <a href="/admin/about">← Back to About pages</a>
+</div>
+
+<form method="post" action="/admin/about/@aboutPage.Slug" class="stack admin-form">
+    @Html.AntiForgeryToken()
+
+    <partial name="_FormErrors" />
+
+    <div class="field">
+        <label asp-for="Page.Title"></label>
+        <input asp-for="Page.Title" required maxlength="80" />
+    </div>
+    <div class="field">
+        <label asp-for="Page.Content"></label>
+        @* One paragraph per line on the public page. *@
+        <textarea asp-for="Page.Content" rows="12" required></textarea>
+        <small class="hint">One paragraph per line.</small>
+    </div>
+
+    <div class="action-row">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <a class="btn btn-ghost" href="/admin/about">Cancel</a>
+    </div>
+</form>

@@ -1,0 +1,57 @@
+@*
+    Categories (GET /admin/categories): every category with the number of sites that use it, a delete button
+    (blocked while sites still use the category) and the "add" form.
+*@
+@model AdminCategories
+@{
+    ViewData["Title"] = "Categories";
+    var categories = Model.Categories;
+    var counts = Model.Counts;
+}
+<div class="section-head">
+    <h1>Categories</h1>
+    <span class="eyebrow count">@categories.Count categor@(categories.Count == 1 ? "y" : "ies")</span>
+</div>
+
+@if (categories.Count == 0)
+{
+    <p class="empty">No categories yet. Add the first one below.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr><th>Name</th><th>Sites</th><th class="actions"></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var c in categories)
+            {
+                var used = counts.GetValueOrDefault(c.Name);
+                <tr>
+                    <td class="row-title">@c.Name</td>
+                    <td>@used</td>
+                    <td class="actions">
+                        @* The controller refuses the delete while the count is above zero; the button is switched off too. *@
+                        <form method="post" action="/admin/categories/@c.Id/delete" class="inline-form"
+                              data-confirm="Delete the category “@c.Name”?">
+                            @Html.AntiForgeryToken()
+                            <button class="inline-del" type="submit"
+                                    disabled="@(used > 0 ? "disabled" : null)"
+                                    title="@(used > 0 ? "Sites still use this category" : null)">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<div class="section-head">
+    <h2>Add category</h2>
+</div>
+<form method="post" action="/admin/categories" class="inline-form">
+    @Html.AntiForgeryToken()
+    <label class="sr-only" for="category-name">Category name</label>
+    <input id="category-name" name="name" placeholder="Category name" maxlength="40" required />
+    <button class="btn btn-primary" type="submit">Add</button>
+</form>
