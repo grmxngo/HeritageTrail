@@ -1,3 +1,4 @@
+import RelatedPhotographs from '@/features/gallery/components/RelatedPhotographs';
 // Programme detail page: /events/{slug}. Shows what the programme is, its itinerary step by step, the site it
 // takes place at, the facts a visitor needs (start, end, venue, guide), and the button to register interest.
 import styles from './page.module.css';
@@ -171,6 +172,7 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
           <InterestButton slug={programme.slug} startDate={programme.startDate} />
         </aside>
       </div>
+      <RelatedPhotographs kind="event" id={programme.id} />
     </div>
   );
 }

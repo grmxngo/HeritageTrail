@@ -16,6 +16,24 @@ export default function InterestButton({ slug, startDate }: { slug: string; star
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
+  const [started, setStarted] = useState(false);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    function checkStart() {
+      clearTimeout(timer);
+      const remaining = Date.parse(startDate) - Date.now();
+      setStarted(remaining <= 0);
+      if (remaining > 0) timer = setTimeout(checkStart, Math.min(remaining, 2_147_483_647));
+    }
+    checkStart();
+    document.addEventListener('visibilitychange', checkStart);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', checkStart);
+    };
+  }, [startDate]);
+
   // On arrival, ask whether this member already registered interest.
   useEffect(() => {
     // `active` stops a late response for a previous programme from overwriting the current one.
@@ -33,11 +51,14 @@ export default function InterestButton({ slug, startDate }: { slug: string; star
   }, [slug]);
 
   // Interest is only possible for programmes that have not taken place yet: hide the control for past ones.
-  const past = new Date(startDate) < new Date();
-  if (past) return null;
+  if (started) return null;
 
   // The first click registers interest; the next one withdraws it (the API is a toggle).
   async function onToggle() {
+    if (Date.parse(startDate) <= Date.now()) {
+      setStarted(true);
+      return;
+    }
     setBusy(true);
     setError('');
     try {

@@ -70,7 +70,7 @@ public sealed class EventsService : ApplicationService
         // 1. The programme must exist and still be ahead of us.
         var ev = await _db.Events.Find(e => e.Slug == slug).FirstOrDefaultAsync();
         if (ev is null) return NotFound(new { error = $"Event '{slug}' not found" });
-        if (ev.StartDate < DateTime.UtcNow)
+        if (ev.StartDate <= DateTime.UtcNow)
             return BadRequest(new { error = "This programme has already taken place." });
 
         // 2. Look for an existing record for this member and programme.

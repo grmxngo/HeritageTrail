@@ -19,7 +19,7 @@ import { FIELD_LIMITS } from '@/lib/field-limits';
 
 type RegisterField = 'name' | 'email' | 'password' | 'occupation';
 
-export default function RegistrationPanel() {
+export default function RegistrationPanel({ destination }: { destination: string }) {
   const router = useRouter();
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<RegisterField>>({});
@@ -67,7 +67,7 @@ export default function RegistrationPanel() {
         address: String(data.get('address') || '').trim() || undefined,
         organization: String(data.get('organization') || '').trim() || undefined,
       });
-      router.push('/account');
+      router.push(destination);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create the account.');
@@ -181,7 +181,7 @@ export default function RegistrationPanel() {
         </button>
       </form>
 
-      <p className={styles.loginLink}>Already a member? <Link href="/login">Log in</Link></p>
+      <p className={styles.loginLink}>Already a member? <Link href={destination === '/account' ? '/login' : '/login?next=' + encodeURIComponent(destination)}>Log in</Link></p>
     </div>
   );
 }
