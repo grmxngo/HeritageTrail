@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { fetchGallery } from '@/lib/api';
 
 export default async function RelatedPhotographs({ kind, id }: { kind: 'event' | 'site'; id: string }) {
@@ -12,9 +11,9 @@ export default async function RelatedPhotographs({ kind, id }: { kind: 'event' |
       <h2>From the gallery</h2>
       {related.map(photo => (
         <p key={photo.id}>
-          <Link className="text-link" href={'/gallery?kind=' + kind + '&photo=' + encodeURIComponent(photo.id)}>
+          <a className="text-link" href={'/gallery?kind=' + kind + '&photo=' + encodeURIComponent(photo.id)}>
             {photo.caption} →
-          </Link>
+          </a>
         </p>
       ))}
     </section>

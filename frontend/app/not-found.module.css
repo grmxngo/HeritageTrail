@@ -12,8 +12,7 @@
   padding: var(--space-xl) var(--space-md);
 }
 
-.emptyState::before {
-  content: '';
+.contours {
   position: absolute;
   inset: 0;
   background: url(/brand/backgrounds/contours.svg) right bottom / min(680px, 95%) auto no-repeat;
@@ -23,7 +22,7 @@
   mask-image: radial-gradient(ellipse 56% 52% at 50% 48%, transparent 42%, black 100%);
 }
 
-.emptyState > * {
+.emptyState > :not(.contours) {
   position: relative;
   z-index: 1;
 }
