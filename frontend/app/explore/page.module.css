@@ -3,7 +3,7 @@
 .index small {color:var(--accent-alt)}
 .index a:hover {text-decoration:underline}
 .chapter {display:grid;grid-template-columns:1.15fr 1fr;align-items:start;gap:clamp(2rem,6vw,6rem);border-top:1px solid var(--border);padding-block:var(--space-xl);scroll-margin-top:100px}
-.photo {position:sticky;top:110px;display:block;padding:0 5% 5% 0}
+.photo {position:relative;display:block;padding:0 5% 5% 0}
 .photo img {display:block;object-fit:cover;width:100%;height:clamp(350px,58vh,700px)}
 .photo img+img {position:absolute;width:35%;height:39%;right:0;bottom:0;border:6px solid var(--bg);transition:transform var(--motion-slow) var(--ease-out)}
 .photo:hover img+img {transform:translate(-5%,-5%)}
@@ -20,7 +20,6 @@
 .places small {display:block;font:var(--fs-small) var(--font-body);color:var(--ink-muted);margin-top:.25rem}
 @media(max-width:800px){
  .chapter {grid-template-columns:1fr;gap:1rem}
- .chapter .photo {position:relative;top:auto}
  .photo img {height:auto;aspect-ratio:1.55}
  .chapter:nth-of-type(even) .photo {order:0}
  .index {gap:0 1rem}

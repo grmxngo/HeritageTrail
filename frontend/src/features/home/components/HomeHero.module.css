@@ -21,7 +21,7 @@
 .image:hover img,.image:focus-visible img {transform:scale(1.03)}
 .feature figcaption {display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;padding-top:.8rem;font-size:var(--fs-small)}
 .feature figcaption div {display:flex;gap:4px}
-.feature button {min-height:44px;padding:.45rem .95rem;border:1px solid var(--border);color:var(--ink);background:transparent;border-radius:var(--radius-pill)}
+.feature button {min-width:0;overflow-wrap:anywhere;min-height:44px;padding:.45rem .95rem;border:1px solid var(--border);color:var(--ink);background:transparent;border-radius:var(--radius-pill)}
 .feature button[aria-pressed=true] {color:var(--on-accent);background:var(--accent)}
 .feature button:hover {border-color:var(--accent)}
 @media(prefers-reduced-motion:no-preference){.image img{animation:enter var(--motion-slower) var(--ease-out)}}

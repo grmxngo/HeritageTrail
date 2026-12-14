@@ -240,3 +240,20 @@ test('Explore lists each place once and keeps associated places in their own cha
   await page.waitForURL(origin + '/sites');
   await page.locator('.site-card').first().waitFor();
 });
+
+test('text at 200% keeps the header, menu and footer usable across breakpoints', async t => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  t.after(() => page.close());
+  await navigate(page, origin + '/');
+  await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+  for (const width of [1440, 768, 360]) {
+    await page.setViewportSize({ width, height: 960 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    const toggle = page.locator('button[aria-controls="primary-navigation"]');
+    await toggle.click();
+    await page.locator('#primary-navigation a').first().waitFor();
+    assert.equal(await page.locator('#primary-navigation').evaluate(el => el.scrollWidth - el.clientWidth), 0);
+    await page.keyboard.press('Escape');
+    await page.locator('#primary-navigation').waitFor({ state: 'hidden' });
+  }
+});
