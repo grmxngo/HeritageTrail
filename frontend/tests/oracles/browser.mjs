@@ -26,7 +26,14 @@ export async function revealContent(page) {
     await Promise.all([...document.images].filter(i => i.complete).map(i => i.decode().catch(() => {})));
     scrollTo({ top: 0, behavior: 'instant' });
   });
-  await page.waitForTimeout(350);
+  // IntersectionObserver may schedule staggered reveals after the final scroll.
+  // Measure the finished text, without disabling motion or waiting on scroll timelines.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  await page.waitForFunction(() => !document.getAnimations().some(animation =>
+    animation.timeline === document.timeline &&
+    Number.isFinite(animation.effect?.getComputedTiming().endTime) &&
+    (animation.pending || animation.playState === 'running')
+  ), null, { timeout: 10000 });
 }
 
 export async function accessibility(page, cfg = { tags: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }) {
