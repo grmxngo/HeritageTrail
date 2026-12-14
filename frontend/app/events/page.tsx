@@ -3,16 +3,16 @@
 // A filter narrows the list to one of the four programme kinds (?type=walk, cultural, exhibition, awareness).
 
 import styles from './page.module.css';
-import { fetchAllSites, fetchEvents } from '@/lib/api';
+import { fetchAllSites, fetchEvents, mediaThumb } from '@/lib/api';
 import type { EventItem } from '@/lib/api/contracts';
 import PageHeader from '@/components/ui/PageHeader';
-import ProgrammeCards from '@/features/events/components/ProgrammeCards';
+
 import Link from 'next/link';
 import {
-  PROGRAMME_TYPES,
+  PROGRAMME_TYPES, programmeLabel,
   isProgrammeType,
 } from '@/features/events/lib/programme-types';
-import { eventDate } from '@/features/events/lib/event-time';
+import { eventClock } from '@/features/events/lib/event-time';
 import { eventStatus } from '@/features/events/lib/event-status';
 
 export const metadata = {
@@ -75,49 +75,36 @@ export default async function EventsPage({
           </Link>
         ))}
       </nav>
-      {ongoing.length > 0 && (
-        <section className={styles.upcoming} aria-labelledby="ongoing-heading">
-          <div className="section-head"><h2 id="ongoing-heading">Happening now</h2></div>
-          <ProgrammeCards events={ongoing} sites={sites.items} />
+      <p className={styles.note}>Start times are local to each venue. You can register interest until the programme begins.</p>
+      {[
+        { title: 'Happening now', programmes: ongoing },
+        { title: 'Upcoming', programmes: upcoming },
+        { title: 'Past events', programmes: past },
+      ].map(({ title, programmes }) => (programmes.length || programmes === upcoming) ? (
+        <section className={styles.schedule} key={title}>
+          <h2>{title}</h2>
+          {!programmes.length && <p>No upcoming dates in this selection.</p>}
+          {programmes.map(event => {
+            const clock = eventClock(event.startDate, event.timeZone);
+            const image = event.posterUrl || sites.items.find(site => site.id === event.siteId)?.images[0];
+            return <Link key={event.id} className={styles.row} href={'/events/' + event.slug}>
+              <time dateTime={event.startDate}>
+                <strong>{clock.day}</strong> {clock.month} {clock.year}
+              </time>
+              <div className={styles.info}>
+                <span className="eyebrow">{programmeLabel(event.type)}</span>
+                <h3>{event.title}</h3>
+                <span>{event.venue}</span>
+              </div>
+              <div className={styles.clock}>
+                {clock.weekday} · {clock.time}
+                <small>{clock.zone} ({clock.offset})</small>
+              </div>
+              {image && <img alt="" src={mediaThumb(image)} loading="lazy" />}
+            </Link>;
+          })}
         </section>
-      )}
-      <section className={styles.upcoming}>
-        <div className={`section-head ${styles.heading}`}>
-          <h2>Upcoming</h2>
-
-          <span className={styles.note}>
-            Clock times are local to each venue
-          </span>
-        </div>
-        {upcoming.length ? (
-          <ProgrammeCards events={upcoming} sites={sites.items} />
-        ) : (
-          <p className="empty-state">
-            New programmes will be announced here. You can explore our past
-            events below.
-          </p>
-        )}
-      </section>
-      {past.length > 0 && (
-        <section className={styles.past}>
-          <div className="section-head">
-            <h2>Past events</h2>
-          </div>
-          {past.map((ev) => (
-            <Link
-              key={ev.id}
-              href={`/events/${ev.slug}`}
-              className={styles.pastEvent}
-            >
-              <span>{ev.title}</span>
-
-              <span className={styles.eventMeta}>
-                {eventDate(ev.startDate, ev.timeZone)} · {ev.venue}
-              </span>
-            </Link>
-          ))}
-        </section>
-      )}
+      ) : null)}
     </div>
   );
 }
