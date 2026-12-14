@@ -1,70 +1,36 @@
 'use client';
-
-// The two views connect the site's setting with its architectural detail.
 import { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { media } from '@/lib/api';
+import Image from 'next/image';
+import { media, type Site } from '@/lib/api';
 import art from '../home-art.json';
-import styles from './PlaceStudy.module.css';
+import styles from './HomeHero.module.css';
 
-export default function PlaceStudy() {
-  const views = art.views;
-  // Index of the selected view in the list.
-  const [selected, setSelected] = useState(0);
-  const view = views[selected];
+export default function PlaceStudy({ site, featured }: { site: Site; featured: boolean }) {
+  const [detail, setDetail] = useState(true);
+  const view = featured ? art.views[detail ? 1 : 0] : undefined;
+  const src = view?.image || site.images[0];
   return (
-    <section
-      id="look-closer"
-      className={styles.study}
-      aria-labelledby="study-title"
-    >
-      <div className={styles.copy}>
-        <p className="eyebrow">Look closer · Alhambra</p>
-        <h2 id="study-title">
-          From landscape
-          <br />
-          <em>to carved stone.</em>
-        </h2>
-        <p className={styles.detail} aria-live="polite">
-          {view.detail}
-        </p>
-        {/* aria-pressed marks the chosen view; aria-live announces the new detail line below. */}
-        <div
-          role="group"
-          className={styles.choices}
-          aria-label="Choose an architectural view"
-        >
-          {views.map((item, index) => (
-            <button
-              key={item.label}
-              type="button"
-              aria-pressed={selected === index}
-              onClick={() => setSelected(index)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-        <Link className="text-link" href={'/sites/' + art.siteSlug}>
-          Explore the Alhambra
-        </Link>
-      </div>
-      <figure className={styles.frame}>
-        <div className={styles.image}>
-          <Image
-            key={view.image}
-            src={media(view.image)}
-            alt={view.caption}
-            fill
-            sizes="(max-width: 800px) 100vw, 65vw"
-            unoptimized={/^https?:/.test(view.image)}
-          />
-        </div>
-        <figcaption>
-          <span>{view.caption}</span>
-        </figcaption>
-      </figure>
-    </section>
+    <figure className={styles.feature} data-hero-enter>
+      <Link href={'/sites/' + site.slug} className={styles.image} aria-label={'Discover ' + site.name}>
+        {featured && detail ? (
+          <picture>
+            <source media="(max-width: 700px)" srcSet={art.hero.mobile} />
+            <img src={art.hero.desktop} alt={art.hero.alt} width="1600" height="1063" fetchPriority="high" />
+          </picture>
+        ) : (
+          <Image src={media(src)} alt={view?.caption || site.name} fill sizes="(max-width: 700px) 100vw, 56vw" priority unoptimized={/^https?:/.test(src)} />
+        )}
+      </Link>
+      <figcaption>
+        <span aria-live="polite">{view?.caption || site.location}</span>
+        {featured && <div role="group" aria-label="Choose an architectural view">
+          {art.views.map((item, index) => <button key={item.label} type="button"
+            aria-pressed={detail === (index === 1)} onClick={() => setDetail(index === 1)}>
+            {item.label}
+          </button>)}
+        </div>}
+      </figcaption>
+    </figure>
   );
 }
