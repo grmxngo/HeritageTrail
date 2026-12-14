@@ -125,10 +125,14 @@
   }
 }
 
-/* ---- "loop": the loading state. The portal stands still; the sun breathes and a gap travels along the trail. */
+/* ---- "loop": the loading state. A clear gap travels along the trail while the arch and sun breathe. */
 .loop .trail {
-  stroke-dasharray: 0.85 0.15;
+  stroke-dasharray: 0.58 0.42;
   animation: trail-flow var(--motion-loading) linear infinite;
+}
+
+.loop .arch {
+  animation: arch-breathe var(--motion-loading) var(--ease) infinite alternate;
 }
 
 .loop .sun {
@@ -143,14 +147,23 @@
   }
 }
 
-@keyframes sun-breathe {
+@keyframes arch-breathe {
   from {
-    opacity: 0.55;
-    transform: scale(0.85);
+    opacity: 0.72;
   }
   to {
     opacity: 1;
-    transform: scale(1.2);
+  }
+}
+
+@keyframes sun-breathe {
+  from {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.22);
   }
 }
 
@@ -173,5 +186,10 @@
   .draw .trail,
   .draw .arch {
     stroke-dashoffset: 0;
+  }
+  /* A streaming fallback can still be visible before hydration or during a preference change. */
+  .loop .trail {
+    stroke-dasharray: none;
+    stroke-linecap: round;
   }
 }

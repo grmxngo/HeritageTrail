@@ -19,10 +19,35 @@
   font-size: 1rem;
 }
 
+textarea.field-control {
+  resize: vertical;
+}
+
+/* Keep exclusions at zero specificity so invalid fields and the home search can override this. */
+input:where(:not([type="checkbox"], [type="radio"], [type="file"])):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  outline-offset: 2px;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+/* High contrast modes suppress shadows. */
+@media (forced-colors: active) {
+  :is(input, textarea, select):focus-visible { outline: 2px solid Highlight; }
+}
+
 /* Inline validation errors and accessible invalid field highlight. */
 .field-control[aria-invalid="true"],
 textarea[aria-invalid="true"] {
   border-color: var(--danger);
+}
+
+.field-control[aria-invalid="true"]:focus-visible,
+textarea[aria-invalid="true"]:focus-visible {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger), 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent);
 }
 
 .field-error {

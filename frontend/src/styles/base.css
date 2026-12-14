@@ -19,7 +19,7 @@ button, input, textarea, select { font: inherit; }
 
 button { cursor: pointer; }
 
-button:disabled { opacity: .55; cursor: wait; }
+button:disabled { opacity: .55; cursor: not-allowed; }
 
 /* Keyboard users get a clear focus ring in the terracotta accent. */
 :focus-visible { outline: 3px solid var(--accent-alt); outline-offset: 4px; }
@@ -281,26 +281,6 @@ th, td { text-align: left; border-bottom: 1px solid var(--border); padding: var(
   .section-head { align-items: start; flex-wrap: wrap; }
   .foot-in { grid-template-columns: 1fr 1fr; }
   .foot-in > div:first-child { grid-column: 1/-1; }
-}
-
-/* Cross-document View Transitions */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-  ::view-transition-old(root) {
-    animation: vt-out var(--motion-base) var(--ease-in) both;
-  }
-  ::view-transition-new(root) {
-    animation: vt-in var(--motion-slow) var(--ease-out) both;
-  }
-}
-@keyframes vt-out {
-  to { opacity: 0; }
-}
-@keyframes vt-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
 }
 
 /* Reduced motion: everything appears in its final state, nothing moves */

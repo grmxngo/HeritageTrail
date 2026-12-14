@@ -186,7 +186,7 @@ export default function AccountDashboard() {
               aria-invalid={fieldErrors.message ? 'true' : undefined}
               aria-describedby={fieldErrors.message ? 'query-message-error' : undefined}
               onChange={() => clearField('message')}
-              className={styles.message}
+              className="field-control"
             ></textarea>
             {fieldErrors.message ? <p id="query-message-error" className="field-error">{fieldErrors.message}</p> : null}
           </div>

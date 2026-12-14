@@ -116,12 +116,17 @@ select {
     transition: border-color var(--motion-fast) var(--ease);
 }
 
-input:focus,
+input:where(:not([type="checkbox"], [type="radio"], [type="file"])):focus,
 textarea:focus,
 select:focus {
-    outline: 2px solid var(--accent-alt);
-    outline-offset: 1px;
+    outline: none;
+    outline-offset: 2px;
     border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+@media (forced-colors: active) {
+    :is(input, textarea, select):focus-visible { outline: 2px solid Highlight; }
 }
 
 textarea {
