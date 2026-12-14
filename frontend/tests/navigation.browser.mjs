@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { keyboard, layout, navigate, revealContent } from './oracles/browser.mjs';
 import invariants from './oracles/invariants.json' with { type: 'json' };
@@ -33,6 +34,9 @@ test('Machu Picchu cover loads and decodes at desktop width', async () => {
 for (const method of ['mouse', 'touch', 'keyboard']) {
   test(`filtered results → Machu Picchu → Back by ${method}, 20 fresh sessions`, async () => {
     for (let round = 0; round < 20; round++) {
+      // Each round loads several listings and a profile through the same web server.
+      // Space out fresh sessions so this navigation test does not become a load test.
+      const started = performance.now();
       const page = await browser.newPage(method === 'touch'
         ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }
         : { viewport: { width: 1366, height: 768 } });
@@ -64,6 +68,8 @@ for (const method of ['mouse', 'touch', 'keyboard']) {
       } finally {
         await page.close();
       }
+      const remaining = 2000 - (performance.now() - started);
+      if (remaining > 0) await delay(remaining);
     }
   });
 }

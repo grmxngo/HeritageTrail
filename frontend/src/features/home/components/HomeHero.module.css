@@ -18,6 +18,8 @@
 .frame picture { clip-path: inset(0); }
 .feature[data-detail=false] picture { clip-path: inset(0 0 0 100%); }
 .caption {
+  position: relative;
+  background: var(--bg);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

@@ -106,6 +106,16 @@ export async function visualLanguage(page, cfg) {
         }
       }
     }
+    // A fresh installation has no queries and therefore no status pills.
+    // Check the actual empty state instead of seeding a member's conversation.
+    const empty = [...document.querySelectorAll('main .empty')].filter(el => el.getClientRects().length);
+    matches['main .empty'] = empty.length;
+    for (const el of empty) {
+      const css = getComputedStyle(el);
+      if (!el.textContent.trim() || Math.min(parseFloat(css.paddingTop), parseFloat(css.paddingBottom)) < parseFloat(css.fontSize)) {
+        issues.push({ selector: 'main .empty', rule: 'empty-state-text-and-spacing' });
+      }
+    }
     return { status: Object.values(matches).every(n => n === 0) ? 'SKIP' : issues.length ? 'FAIL' : 'PASS',
       evidence: { issues, matches, reason: 'Selectors with zero matches are not tested instances; fonts verified separately using rendered platform fonts' } };
   }, cfg);
@@ -117,7 +127,16 @@ export async function renderedFonts(page, cfg) {
     await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
     const { root } = await cdp.send('DOM.getDocument');
     const result = [], issues = [];
-    for (const [selector, expected] of [['h1', cfg.headingFontFamily], ['main p, main td:not(.thumb-cell), main label, body p', cfg.bodyFontFamily]]) {
+    // The editorial lead and wordmark intentionally use the display face. On
+    // photo or schedule pages the first paragraph may be the footer wordmark.
+    const samples = [
+      ['h1', cfg.headingFontFamily],
+      ['main p:not(.lead-line, .card-title), main td:not(.thumb-cell), main label, main .chip, body p:not(.lead-line, .wordmark, .card-title)', cfg.bodyFontFamily],
+    ];
+    for (const display of ['.lead-line', '.site-foot .wordmark']) {
+      if (await page.locator(display).count()) samples.push([display, cfg.headingFontFamily]);
+    }
+    for (const [selector, expected] of samples) {
       const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector });
       if (!nodeId) { issues.push({ selector, reason: 'No text sample found' }); continue; }
       const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
