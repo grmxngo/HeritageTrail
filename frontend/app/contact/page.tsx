@@ -1,3 +1,4 @@
+import Link from 'next/link';
 // Contact Us page (the brief: "Contact Us page must be designed"): the message form and the office details.
 // The details are edited by the admin. Until they have been saved once the API answers 404, and the form stands alone.
 
@@ -25,8 +26,9 @@ export default async function ContactPage() {
 
   return (
     <div className="reading">
-      <PageHeader eyebrow="Contact us" title="Contact us" lede="Ask us anything — we answer every message within two working days." />
+      <PageHeader eyebrow="Contact us" title="Contact us" lede="Send a message without signing in. We’ll reply by email." />
 
+      <p>Want to keep a history of questions and replies? <Link href="/account">Ask from your account</Link>.</p>
       <div className={styles.layout}>
         <ContactForm />
 

@@ -1,3 +1,4 @@
+import RelatedPhotographs from '@/features/gallery/components/RelatedPhotographs';
 // Site detail page (/sites/{slug}). Server-rendered dynamically so admin updates appear immediately.
 import styles from './page.module.css';
 import type { Metadata } from 'next';
@@ -324,6 +325,7 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
         <InviteForm slug={site.slug} siteName={site.name} />
       </section>
 
+      <RelatedPhotographs kind="site" id={site.id} />
       {/* More places of the same kind. */}
       {related.length > 0 && (
         <section className={styles.related} aria-labelledby="related-title">

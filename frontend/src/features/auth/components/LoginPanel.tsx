@@ -8,7 +8,6 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { loginUser } from '@/lib/api';
-import { safeReturnPath } from '@/features/auth/lib/auth-return';
 import {
   firstErrorKey,
   validateEmail,
@@ -20,7 +19,7 @@ import { FIELD_LIMITS } from '@/lib/field-limits';
 
 type LoginField = 'email' | 'password';
 
-export default function LoginPanel() {
+export default function LoginPanel({ destination }: { destination: string }) {
   const router = useRouter();
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<LoginField>>({});
@@ -55,7 +54,7 @@ export default function LoginPanel() {
     try {
       await loginUser(email.trim(), password);
       // safeReturnPath turns an unknown or foreign address into /account.
-      router.push(safeReturnPath(new URLSearchParams(window.location.search).get('next')));
+      router.push(destination);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not log in.');
@@ -110,7 +109,7 @@ export default function LoginPanel() {
         </button>
       </form>
 
-      <p className={styles.registerLink}>No account yet? <Link href="/register">Register</Link></p>
+      <p className={styles.registerLink}>No account yet? <Link href={destination === '/account' ? '/register' : '/register?next=' + encodeURIComponent(destination)}>Register</Link></p>
     </div>
   );
 }
