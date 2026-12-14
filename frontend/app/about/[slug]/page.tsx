@@ -45,6 +45,9 @@ export default async function AboutPage({ params }: { params: Promise<{ slug: st
   // 1. All pages are read once per request via React cache and used for both the article and the next link.
   const pages: AboutPage[] = await getCachedAboutPages();
   const page = pages.find((item) => item.slug === slug);
+  if (!pages.length && slug === 'what-we-do') {
+    return <article><h1>About us</h1><p className="lede">Our story is being updated. Please check back shortly.</p></article>;
+  }
   if (!page) notFound();
 
   // 2. The text is stored with one paragraph per line; an empty first paragraph is dropped.
