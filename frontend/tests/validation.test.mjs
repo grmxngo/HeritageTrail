@@ -1,21 +1,18 @@
-// Unit tests for shared form validation rules. Run with: npm test
+// Unit tests for shared form validation rules and field-limit contracts. Run with: npm test
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import ts from 'typescript';
+import { loadTsModule } from './helpers/load-ts.mjs';
 
-const source = readFileSync(new URL('../src/lib/validation.ts', import.meta.url), 'utf8');
-const { outputText } = ts.transpileModule(source, {
-  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-});
 const {
   validateRequired,
   validateEmail,
   validatePassword,
   validateFields,
   firstErrorKey,
-} = await import('data:text/javascript;base64,' + Buffer.from(outputText).toString('base64'));
+} = await loadTsModule('../src/lib/validation.ts');
+const { fieldMax, FIELD_LIMITS } = await loadTsModule('../src/lib/field-limits.ts');
 
 test('validateRequired rejects empty and whitespace-only values', () => {
   assert.equal(validateRequired('', 'Name'), 'Name is required.');
@@ -58,14 +55,8 @@ test('validateFields collects only failing fields and firstErrorKey picks the fi
   assert.equal(firstErrorKey(valid), undefined);
 });
 
-test('FIELD_LIMITS matches every entry in shared/contracts/fields.json', async () => {
+test('FIELD_LIMITS matches every entry in shared/contracts/fields.json', () => {
   const contracts = JSON.parse(readFileSync(new URL('../../shared/contracts/fields.json', import.meta.url), 'utf8'));
-  const fieldLimitsRaw = readFileSync(new URL('../src/lib/field-limits.ts', import.meta.url), 'utf8')
-    .replace("import contracts from '../../../shared/contracts/fields.json';", `const contracts = ${JSON.stringify(contracts)};`);
-  const { outputText: limitsJs } = ts.transpileModule(fieldLimitsRaw, {
-    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-  });
-  const { fieldMax, FIELD_LIMITS } = await import('data:text/javascript;base64,' + Buffer.from(limitsJs).toString('base64'));
   assert.ok(contracts.length >= 16);
   for (const entry of contracts) {
     assert.equal(fieldMax(entry.page, entry.field), entry.max);

@@ -15,8 +15,8 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
     margin: 0;
-    background: var(--color-bg);
-    color: var(--color-ink);
+    background: var(--bg);
+    color: var(--ink);
     font-family: var(--font-body);
     font-size: var(--fs-body);
     line-height: 1.55;
@@ -24,7 +24,7 @@ body {
     font-synthesis: none;
 }
 
-a { color: var(--color-accent); }
+a { color: var(--accent); }
 
 img { max-width: 100%; display: block; }
 
@@ -52,22 +52,22 @@ p { margin: 0 0 var(--space-md); }
     font-size: var(--fs-micro);
     letter-spacing: .16em;
     text-transform: uppercase;
-    color: var(--color-accent);
+    color: var(--accent);
     margin: 0 0 var(--space-xs);
 }
 
 /* A short introduction line under a page heading. */
 .lede {
-    color: var(--color-ink-muted);
+    color: var(--ink-muted);
     max-width: 60ch;
     margin: 0 0 var(--space-lg);
 }
 
-.muted { color: var(--color-ink-muted); }
+.muted { color: var(--ink-muted); }
 
 /* Explanatory line under a form field. */
 .hint,
-small { font-size: var(--fs-small); color: var(--color-ink-muted); }
+small { font-size: var(--fs-small); color: var(--ink-muted); }
 
 .nobr { white-space: nowrap; }
 
@@ -86,7 +86,7 @@ small { font-size: var(--fs-small); color: var(--color-ink-muted); }
 
 /* Keyboard users get a clear focus ring in the terracotta accent, matching the public website. */
 :focus-visible {
-    outline: 3px solid var(--color-accent-alt);
+    outline: 3px solid var(--accent-alt);
     outline-offset: 4px;
 }
 

@@ -1,10 +1,11 @@
+using HeritageTrail.Web.Application.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson;
 
 namespace HeritageTrail.Web.Controllers.Admin;
 
-[Authorize(Roles = "admin")]
+[Authorize(Roles = DomainContracts.AdminRoleConst)]
 public abstract class AdminControllerBase(string viewFolder) : Controller
 {
     protected static bool IsValidId(string? id) => ObjectId.TryParse(id, out _);

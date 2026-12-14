@@ -1,14 +1,9 @@
 // Unit test — safeReturnPath / signInUrl: the post-login redirect only accepts known public routes.
-// The TypeScript source is transpiled in memory and imported as a data: module, so the real code is tested
-// without a bundler or a running server. Run with: npm test
-
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import ts from 'typescript';
-const source = readFileSync(new URL('../src/features/auth/lib/auth-return.ts', import.meta.url), 'utf8');
-const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } });
-const { safeReturnPath, signInUrl } = await import('data:text/javascript;base64,' + Buffer.from(outputText).toString('base64'));
+import { loadTsModule } from './helpers/load-ts.mjs';
+
+const { safeReturnPath, signInUrl } = await loadTsModule('../src/features/auth/lib/auth-return.ts');
 
 test('sign-in returns to the heritage site or programme that required membership', () => {
   assert.equal(safeReturnPath('/sites/angkor-wat'), '/sites/angkor-wat');

@@ -1,4 +1,5 @@
 using HeritageTrail.Web.Application.Abstractions;
+using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Configuration;
 using MailKit.Net.Smtp;
 using MailKit;
@@ -26,6 +27,6 @@ public sealed class SmtpEmailSender(EmailSettings settings) : IEmailSender
             await client.AuthenticateAsync(settings.User, settings.Password);
         await client.SendAsync(message);
         await client.DisconnectAsync(true);
-        return "accepted-by-mail-server";
+        return DomainContracts.MailAccepted;
     }
 }
