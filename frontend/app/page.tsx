@@ -14,6 +14,7 @@ import { eventDate } from '@/features/events/lib/event-time';
 import { eventStatus } from '@/features/events/lib/event-status';
 import styles from './page.module.css';
 import art from '@/features/home/home-art.json';
+import { FIELD_LIMITS } from '@/lib/field-limits';
 
 export const dynamic = 'force-dynamic';
 
@@ -74,7 +75,7 @@ export default async function Home() {
           </nav>
           <form action="/sites" method="GET" role="search" className={styles.search}>
             <label className="sr-only" htmlFor="home-search">Search heritage sites</label>
-            <input id="home-search" type="search" name="q" maxLength={200} placeholder="Place or country" />
+            <input id="home-search" type="search" name="q" maxLength={FIELD_LIMITS.sites.q} placeholder="Place or country" />
             <button type="submit" aria-label="Search heritage sites"><Icon name="search" /></button>
           </form>
         </div>

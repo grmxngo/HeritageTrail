@@ -15,6 +15,7 @@ import {
   validateRequired,
   type FieldErrors,
 } from '@/lib/validation';
+import { FIELD_LIMITS } from '@/lib/field-limits';
 
 type RegisterField = 'name' | 'email' | 'password' | 'occupation';
 
@@ -91,7 +92,7 @@ export default function RegistrationPanel() {
             id="name"
             name="name"
             autoComplete="name"
-            maxLength={200}
+            maxLength={FIELD_LIMITS.register.name}
             required
             aria-invalid={fieldErrors.name ? 'true' : undefined}
             aria-describedby={fieldErrors.name ? 'reg-name-error' : undefined}
@@ -107,7 +108,7 @@ export default function RegistrationPanel() {
             name="email"
             type="email"
             autoComplete="email"
-            maxLength={254}
+            maxLength={FIELD_LIMITS.register.email}
             required
             aria-invalid={fieldErrors.email ? 'true' : undefined}
             aria-describedby={fieldErrors.email ? 'reg-email-error' : undefined}
@@ -124,7 +125,7 @@ export default function RegistrationPanel() {
             type="password"
             autoComplete="new-password"
             minLength={8}
-            maxLength={128}
+            maxLength={FIELD_LIMITS.register.password}
             required
             aria-invalid={fieldErrors.password ? 'true' : undefined}
             aria-describedby={fieldErrors.password ? 'reg-password-error' : undefined}
@@ -142,7 +143,7 @@ export default function RegistrationPanel() {
             list="occupations"
             autoComplete="organization-title"
             placeholder="Choose or type your occupation"
-            maxLength={200}
+            maxLength={FIELD_LIMITS.register.occupation}
             required
             aria-invalid={fieldErrors.occupation ? 'true' : undefined}
             aria-describedby={fieldErrors.occupation ? 'reg-occupation-error' : undefined}
@@ -162,15 +163,15 @@ export default function RegistrationPanel() {
           <div className={styles.optionalFields}>
             <div>
               <label htmlFor="phone" className="field-label">Phone (optional)</label>
-              <input id="phone" name="phone" autoComplete="tel" maxLength={50} className="field-control" />
+              <input id="phone" name="phone" autoComplete="tel" maxLength={FIELD_LIMITS.register.phone} className="field-control" />
             </div>
             <div>
               <label htmlFor="address" className="field-label">Address (optional)</label>
-              <input id="address" name="address" autoComplete="street-address" maxLength={500} className="field-control" />
+              <input id="address" name="address" autoComplete="street-address" maxLength={FIELD_LIMITS.register.address} className="field-control" />
             </div>
             <div>
               <label htmlFor="organization" className="field-label">Organisation (optional)</label>
-              <input id="organization" name="organization" autoComplete="organization" maxLength={200} className="field-control" />
+              <input id="organization" name="organization" autoComplete="organization" maxLength={FIELD_LIMITS.register.organization} className="field-control" />
             </div>
           </div>
         </details>

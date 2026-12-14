@@ -27,6 +27,7 @@ public abstract class ApiControllerBase : ControllerBase
         Outcome.Invalid => BadRequest(result.Value),
         Outcome.Missing => NotFound(result.Value),
         Outcome.Conflict => Conflict(result.Value),
+        Outcome.Unavailable => StatusCode(StatusCodes.Status503ServiceUnavailable, result.Value),
         _ => throw new InvalidOperationException("Unknown application outcome.")
     };
 }

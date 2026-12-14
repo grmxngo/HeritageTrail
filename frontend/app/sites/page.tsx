@@ -9,6 +9,7 @@ import PageHeader from '@/components/ui/PageHeader';
 import Link from 'next/link';
 import { siteSearchUrl } from '@/features/sites/lib/site-search';
 import Icon, { categoryIcon } from '@/components/brand/Icon';
+import { FIELD_LIMITS } from '@/lib/field-limits';
 
 export const metadata = {
   title: 'Heritage Sites',
@@ -22,10 +23,13 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const associatedOnly = sp.associated === 'true';
   const page = Math.max(1, Number.parseInt(sp.page ?? '', 10) || 1);
+  const rawQuery = sp.q ?? '';
+  const queryClipped = rawQuery.length > FIELD_LIMITS.sites.q;
+  const cleanQuery = queryClipped ? rawQuery.slice(0, FIELD_LIMITS.sites.q) : rawQuery;
   // The active filters and the page number are passed on to the API unchanged.
   const params = new URLSearchParams();
   if (sp.category) params.set('category', sp.category);
-  if (sp.q) params.set('q', sp.q);
+  if (cleanQuery) params.set('q', cleanQuery);
   if (associatedOnly) params.set('associated', 'true');
   if (page > 1) params.set('page', String(page));
 
@@ -35,7 +39,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
   ]);
   // Kept for building the paging links, which must keep the filters that are active.
   const active = sp.category;
-  const filters = { query: sp.q, category: active, associated: associatedOnly ? 'true' : undefined, page };
+  const filters = { query: cleanQuery || undefined, category: active, associated: associatedOnly ? 'true' : undefined, page };
   const lede = associatedOnly
     ? `${total} historical and cultural location${total === 1 ? '' : 's'} associated with the organisation.`
     : `${total} site${total === 1 ? '' : 's'} — search by name or filter by category.`;
@@ -48,7 +52,8 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
         <input
           type="search"
           name="q"
-          defaultValue={sp.q ?? ''}
+          defaultValue={cleanQuery}
+          maxLength={FIELD_LIMITS.sites.q}
           placeholder="Search by name or country…"
           aria-label="Search heritage sites"
           className={styles.searchInput}
@@ -57,13 +62,16 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
         {associatedOnly ? <input type="hidden" name="associated" value="true" /> : null}
         <button type="submit" className="btn btn-ghost">Search</button>
       </form>
+      {queryClipped ? (
+        <p className="lede" role="status">Showing matches for the first {FIELD_LIMITS.sites.q} characters.</p>
+      ) : null}
 
       <nav aria-label="Filter by category" className={styles.filters}>
-        <Link href={siteSearchUrl({ query: sp.q })} className="chip" aria-current={!active && !associatedOnly ? 'true' : undefined}>All</Link>
+        <Link href={siteSearchUrl({ query: cleanQuery || undefined })} className="chip" aria-current={!active && !associatedOnly ? 'true' : undefined}>All</Link>
         {categories.map(c => (
           <Link
             key={c.id}
-            href={siteSearchUrl({ query: sp.q, category: c.name })}
+            href={siteSearchUrl({ query: cleanQuery || undefined, category: c.name })}
             className="chip"
             aria-current={active === c.name ? 'true' : undefined}
           >
@@ -71,7 +79,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
           </Link>
         ))}
         <Link
-          href={siteSearchUrl({ query: sp.q, associated: 'true' })}
+          href={siteSearchUrl({ query: cleanQuery || undefined, associated: 'true' })}
           className="chip"
           aria-current={associatedOnly ? 'true' : undefined}
         >

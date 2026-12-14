@@ -9,7 +9,6 @@
 @model AdminSiteEdit
 @{
     var input = Model.Input;
-    ViewData["Title"] = Model.IsNew ? "New site" : "Edit site";
     // Which list the entry belongs to — and therefore which list the admin returns to.
     var isLocation = input.IsAssociated;
     var listUrl = isLocation ? "/admin/locations" : "/admin/sites";
@@ -17,6 +16,8 @@
     var heading = Model.IsNew
         ? (isLocation ? "New location" : "New site")
         : (isLocation ? "Edit location" : "Edit site");
+    ViewData["Title"] = heading;
+    ViewData["AdminSection"] = listUrl;
     var saveLabel = Model.IsNew ? (isLocation ? "Add location" : "Add site") : "Save";
 }
 <div class="section-head">

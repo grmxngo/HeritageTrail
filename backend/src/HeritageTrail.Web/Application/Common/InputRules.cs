@@ -12,7 +12,7 @@ public static class InputRules
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     /// <summary>Longest search text accepted on the Heritage Sites page.</summary>
-    public const int SearchLength = 200;
+    public static int SearchLength => FieldLimits.Max("/sites", "q");
 
     private static readonly Regex EmailPattern = new(
         @"^[^@\s]+@[^@\s]+\.[^@\s]+$",
@@ -25,7 +25,7 @@ public static class InputRules
     /// time limit stops a pathological address from keeping the CPU busy.
     /// </summary>
     public static bool IsEmail(string? value) =>
-        value is { Length: <= 254 } && EmailPattern.IsMatch(value.Trim());
+        value is not null && value.Length <= FieldLimits.Max("/contact", "email") && EmailPattern.IsMatch(value.Trim());
 
     /// <summary>
     /// Escapes a search text so that every regular-expression character in it is matched literally.
