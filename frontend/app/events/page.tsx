@@ -6,10 +6,10 @@ import styles from './page.module.css';
 import { fetchAllSites, fetchEvents, mediaThumb } from '@/lib/api';
 import type { EventItem } from '@/lib/api/contracts';
 import PageHeader from '@/components/ui/PageHeader';
-
 import Link from 'next/link';
 import {
-  PROGRAMME_TYPES, programmeLabel,
+  PROGRAMME_TYPES,
+  programmeLabel,
   isProgrammeType,
 } from '@/features/events/lib/programme-types';
 import { eventClock } from '@/features/events/lib/event-time';
@@ -98,7 +98,7 @@ export default async function EventsPage({
               </div>
               <div className={styles.clock}>
                 {clock.weekday} · {clock.time}
-                <small>{clock.zone} ({clock.offset})</small>
+                <small>{clock.zone.replaceAll('_', ' ')} ({clock.offset})</small>
               </div>
               {image && <img alt="" src={mediaThumb(image)} loading="lazy" />}
             </Link>;
