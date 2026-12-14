@@ -26,11 +26,11 @@ public sealed class EventsService : ApplicationService
         if (!string.IsNullOrWhiteSpace(type) && !ProgrammeTypes.IsValid(type))
             return BadRequest(new { error = "Unknown programme type." });
 
-        // 2. Build the filter: all programmes, or only those that have not started yet.
+        // 2. Build the filter: all programmes, or active ones (upcoming or still in progress).
         var now = DateTime.UtcNow;
         var filter = all
             ? Builders<Event>.Filter.Empty
-            : Builders<Event>.Filter.Gte(e => e.StartDate, now);
+            : (Builders<Event>.Filter.Gte(e => e.StartDate, now) | Builders<Event>.Filter.Gt(e => e.EndDate, now));
         if (!string.IsNullOrWhiteSpace(type))
             filter &= Builders<Event>.Filter.Eq(e => e.Type, type);
 

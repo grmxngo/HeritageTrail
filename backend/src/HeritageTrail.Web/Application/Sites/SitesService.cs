@@ -71,7 +71,7 @@ public sealed class SitesService : ApplicationService
                 FromUserId = memberId,
                 ToEmail = friend,
                 SiteId = site.Id,
-                Status = "delivery-failed"
+                Status = DomainContracts.MailFailed
             });
             return Unavailable(new { error = "Could not deliver the invitation email right now. Please try again shortly." });
         }

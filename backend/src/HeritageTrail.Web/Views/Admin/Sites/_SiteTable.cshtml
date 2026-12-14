@@ -1,0 +1,60 @@
+@*
+    Shared heritage site/location table used by both /admin/sites and /admin/locations.
+*@
+@using HeritageTrail.Web.Configuration
+@using HeritageTrail.Web.Presentation.Media
+@model AdminSiteTable
+@inject EnvironmentInfo Env
+
+@if (Model.Sites.Count == 0)
+{
+    <p class="empty">@Model.EmptyMessage</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Programmes</th>
+                <th class="actions">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model.Sites)
+            {
+                var programmes = Model.ProgrammeCounts.GetValueOrDefault(s.Id);
+                <tr>
+                    <td class="thumb-cell">
+                        @if (s.Images.Count > 0)
+                        {
+                            <img class="thumb" src="@MediaPaths.Thumb(s.Images[0])" alt="@s.Name" width="72" height="54" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span class="empty">No image</span>
+                        }
+                    </td>
+                    <td><a class="row-title" href="/admin/sites/@s.Id/edit">@s.Name</a></td>
+                    <td>@s.Category</td>
+                    <td>@s.Location</td>
+                    <td>@programmes</td>
+                    <td class="actions">
+                        <a href="/admin/sites/@s.Id/edit">Edit</a>
+                        <a href="@(Env.Config.PublicSiteUrl)/sites/@s.Slug">View</a>
+                        <form method="post" action="/admin/sites/@s.Id/delete" class="inline-form"
+                              data-confirm="Delete “@s.Name”? Its uploaded photographs are deleted too. This cannot be undone.">
+                            @Html.AntiForgeryToken()
+                            <button class="inline-del" type="submit"
+                                    disabled="@(programmes > 0 ? "disabled" : null)"
+                                    title="@(programmes > 0 ? Model.DeleteBlockedReason : null)">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

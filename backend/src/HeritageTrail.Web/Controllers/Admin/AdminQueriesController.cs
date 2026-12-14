@@ -1,4 +1,5 @@
 using HeritageTrail.Web.Application.Abstractions;
+using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Models.ViewModels;
 using HeritageTrail.Web.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -64,7 +65,7 @@ public sealed class AdminQueriesController : AdminControllerBase
             q => q.Id == id,
             Builders<Query>.Update
                 .Set(q => q.Reply, answer)
-                .Set(q => q.Status, "Answered")
+                .Set(q => q.Status, DomainContracts.QueryAnswered)
                 .Set(q => q.RepliedAt, DateTime.UtcNow));
 
         // 3. Mail a copy to the member, so the answer also reaches people who do not return to the site.

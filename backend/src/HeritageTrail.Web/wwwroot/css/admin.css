@@ -4,7 +4,7 @@
    ==================================================================================================== */
 
 /* ---- Console frame ---------------------------------------------------------------------------------- */
-.admin-root { background: var(--color-bg); }
+.admin-root { background: var(--bg); }
 
 /* Dark top bar with the brand on the left and "View site · name · Log out" on the right. */
 .admin-top {
@@ -12,9 +12,9 @@
     justify-content: space-between;
     align-items: center;
     gap: var(--space-md);
-    background: var(--color-ink);
-    color: var(--color-bg);
-    padding: var(--ui-topbar-padding);
+    background: var(--ink);
+    color: var(--bg);
+    padding: var(--topbar-padding);
     font-size: var(--fs-small);
 }
 
@@ -24,11 +24,11 @@
     gap: .6rem;
     font-family: var(--font-display);
     font-size: var(--fs-h3);
-    color: var(--color-bg);
+    color: var(--bg);
     text-decoration: none;
 }
 
-.admin-brand svg { color: var(--color-accent-alt-on-dark); }
+.admin-brand svg { color: var(--accent-alt-on-dark); }
 
 /* The small "admin" word after the brand name. */
 .admin-brand span {
@@ -36,7 +36,7 @@
     font-size: var(--fs-micro);
     letter-spacing: .12em;
     text-transform: uppercase;
-    color: var(--color-accent-alt-on-dark);
+    color: var(--accent-alt-on-dark);
 }
 
 .admin-top-right {
@@ -48,7 +48,7 @@
 
 .admin-top-right a,
 .admin-top-right .linkbtn {
-    color: var(--color-bg);
+    color: var(--bg);
     text-decoration: none;
     opacity: .8;
     font-size: var(--fs-small);
@@ -67,20 +67,20 @@
 
 .nav-user {
     font-size: var(--fs-small);
-    color: var(--color-ink-muted);
+    color: var(--ink-muted);
 }
 
 /* Below the bar: a fixed-width side navigation and the main area. */
 .admin-shell {
     display: grid;
-    grid-template-columns: var(--ui-sidebar-width) minmax(0, 1fr);
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
     min-height: calc(100vh - 54px);
 }
 
 .admin-side {
-    border-right: 1px solid var(--color-border);
+    border-right: 1px solid var(--border);
     padding: var(--space-md);
-    background: var(--color-bg);
+    background: var(--bg);
 }
 
 .admin-side nav {
@@ -94,23 +94,23 @@
 .admin-side a {
     display: block;
     padding: var(--space-sm);
-    color: var(--color-ink-muted);
+    color: var(--ink-muted);
     text-decoration: none;
     border-radius: var(--radius-sm);
     font-size: var(--fs-small);
-    transition: background-color var(--motion-fast) var(--motion-ease),
-                color var(--motion-fast) var(--motion-ease);
+    transition: background-color var(--motion-fast) var(--ease),
+                color var(--motion-fast) var(--ease);
 }
 
 .admin-side a:hover {
-    color: var(--color-ink);
-    background: var(--color-surface);
+    color: var(--ink);
+    background: var(--surface);
 }
 
 /* The section that is currently open. */
 .admin-side a.on {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+    background: var(--accent);
+    color: var(--on-accent);
 }
 
 .admin-main {
@@ -138,7 +138,7 @@
     flex-wrap: wrap;
     margin: var(--space-xl) 0 var(--space-lg);
     padding-bottom: var(--space-xs);
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--border);
 }
 
 .admin-main > .section-head:first-child,
@@ -153,7 +153,7 @@
 .section-head h2 { font-size: var(--fs-h2); }
 
 .section-head a:not(.btn) {
-    color: var(--color-accent);
+    color: var(--accent);
     font-size: var(--fs-small);
     text-decoration: none;
 }
@@ -171,14 +171,14 @@
 
 /* Each figure is a link to the page that manages it. */
 .stat-card {
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-border);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     padding: var(--space-lg);
     text-decoration: none;
-    color: var(--color-ink);
-    transition: box-shadow var(--motion-fast) var(--motion-ease),
-                transform var(--motion-fast) var(--motion-ease);
+    color: var(--ink);
+    transition: box-shadow var(--motion-fast) var(--ease),
+                transform var(--motion-fast) var(--ease);
 }
 
 .stat-card:hover {
@@ -191,7 +191,7 @@
     font-family: var(--font-display);
     font-size: var(--fs-h2);
     font-weight: 400;
-    color: var(--color-accent);
+    color: var(--accent);
     margin-bottom: var(--space-xs);
 }
 
@@ -199,7 +199,7 @@
     font-size: var(--fs-micro);
     letter-spacing: .1em;
     text-transform: uppercase;
-    color: var(--color-ink-muted);
+    color: var(--ink-muted);
 }
 
 .quick-actions {
@@ -213,9 +213,9 @@
 .admin-form {
     max-width: 46rem;
     padding: var(--space-lg);
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    background: var(--color-surface-raised);
+    background: var(--surface-raised);
 }
 
 .form-grid {
@@ -229,7 +229,7 @@
 
 /* A titled group of fields ("Basics", "Content", "Images"). The first group needs no rule above it. */
 .form-block {
-    border-top: 1px solid var(--color-border);
+    border-top: 1px solid var(--border);
     padding-top: var(--space-lg);
 }
 
@@ -277,8 +277,8 @@
 }
 
 .gallery-item {
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-border);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     overflow: hidden;
     display: grid;
@@ -289,7 +289,7 @@
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: cover;
-    background: var(--color-surface);
+    background: var(--surface);
 }
 
 .gallery-meta {
@@ -307,8 +307,8 @@
     font-size: var(--fs-micro);
     letter-spacing: .08em;
     text-transform: uppercase;
-    color: var(--color-ink-muted);
-    border: 1px solid var(--color-border);
+    color: var(--ink-muted);
+    border: 1px solid var(--border);
     border-radius: var(--radius-pill);
     padding: var(--space-2xs) var(--space-sm);
     line-height: 1.4;
@@ -322,9 +322,9 @@
 
 /* ---- Queries ---------------------------------------------------------------------------------------- */
 .query-card {
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    background: var(--color-surface-raised);
+    background: var(--surface-raised);
     padding: var(--space-md);
     margin-bottom: var(--space-md);
     display: grid;
@@ -343,13 +343,13 @@
 
 .query-message {
     margin: 0;
-    color: var(--color-ink-muted);
+    color: var(--ink-muted);
 }
 
 .query-reply {
     margin: 0;
     padding: var(--space-sm);
-    background: var(--color-surface);
+    background: var(--surface);
 }
 
 .reply-form { margin-top: var(--space-xs); }
@@ -400,7 +400,7 @@
 
 .auth-hint {
     font-size: var(--fs-small);
-    color: var(--color-ink-muted);
+    color: var(--ink-muted);
 }
 
 /* The brand drawing beside the form scales with the column. */
@@ -418,7 +418,7 @@
 
     .admin-side {
         border-right: 0;
-        border-bottom: 1px solid var(--color-border);
+        border-bottom: 1px solid var(--border);
         padding: var(--space-sm) var(--space-md);
     }
 

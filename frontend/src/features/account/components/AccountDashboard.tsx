@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { fetchMe, fetchAccount, sendAccountQuery, logoutUser } from '@/lib/api';
 import { isUnauthorized } from '@/lib/api/http';
 import { eventDate } from '@/features/events/lib/event-time';
+import { MAIL_DELIVERY } from '@/lib/domain-contracts';
 import type { AccountData } from '@/lib/api';
 import {
   firstErrorKey,
@@ -214,7 +215,7 @@ export default function AccountDashboard() {
                   ) : null}
                 </span>
                 <span>
-                  {formatDate(invite.sentAt)} · {invite.status === 'accepted-by-mail-server' ? 'Sent' : invite.status === 'delivery-failed' ? 'Delivery failed' : 'Prepared'}
+                  {formatDate(invite.sentAt)} · {invite.status === MAIL_DELIVERY.accepted ? 'Sent' : invite.status === MAIL_DELIVERY.failed ? 'Delivery failed' : 'Prepared'}
                 </span>
               </li>
             ))}

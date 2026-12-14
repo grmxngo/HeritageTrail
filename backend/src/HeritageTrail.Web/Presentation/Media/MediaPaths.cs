@@ -1,3 +1,5 @@
+using HeritageTrail.Web.Application.Common;
+
 namespace HeritageTrail.Web.Presentation.Media;
 
 /// <summary>
@@ -6,9 +8,9 @@ namespace HeritageTrail.Web.Presentation.Media;
 public static class MediaPaths
 {
     /// <summary>Address prefix of every preview.</summary>
-    public const string ThumbsRoot = "/images/thumbs/";
+    public static string ThumbsRoot => DomainContracts.ThumbsPrefix;
 
-    private const string ImagesRoot = "/images/";
+    private static string ImagesRoot => DomainContracts.ImagesPrefix;
 
     /// <summary>
     /// Returns the preview address of a media-library photograph. Anything that has no preview — an uploaded

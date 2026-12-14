@@ -1,3 +1,4 @@
+using HeritageTrail.Web.Application.Common;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson;
 
@@ -21,7 +22,7 @@ public sealed class Query
     public string Message { get; set; } = "";
 
     /// <summary>"Open" until the admin replies, then "Answered".</summary>
-    public string Status { get; set; } = "Open";
+    public string Status { get; set; } = DomainContracts.QueryOpen;
 
     /// <summary>The admin's answer; null while the query is open.</summary>
     public string? Reply { get; set; }

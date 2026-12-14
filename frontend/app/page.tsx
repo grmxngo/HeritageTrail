@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import Icon, { categoryIcon } from '@/components/brand/Icon';
-import { fetchSites, fetchEvents, media } from '@/lib/api';
+import { fetchAllSites, fetchEvents, media } from '@/lib/api';
 import { getCachedAboutPages, getCachedCategories } from '@/lib/api/server-cache';
 import JsonLd from '@/components/seo/JsonLd';
 import { PUBLIC_SITE_URL } from '@/lib/seo';
@@ -20,7 +20,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function Home() {
   const [sitesRes, eventsRes, categories, aboutPages] = await Promise.all([
-    fetchSites('pageSize=50'), fetchEvents(true), getCachedCategories(), getCachedAboutPages(),
+    fetchAllSites(), fetchEvents(true), getCachedCategories(), getCachedAboutPages(),
   ]);
   const featured = sitesRes.items.find(site => site.slug === art.siteSlug && site.images.length > 0);
   const selected = art.places.flatMap(({ slug }) => sitesRes.items.filter(site => site.slug === slug && site.images.length));
