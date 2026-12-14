@@ -11,6 +11,7 @@ export default function RouteMotion({ children }: { children: React.ReactNode })
   const prevPath = useRef<string | null>(null);
 
   useEffect(() => {
+    if (root.current) root.current.dataset.ready = 'true';
     const firstMount = prevPath.current === null;
     const changed = !firstMount && prevPath.current !== pathname;
     prevPath.current = pathname;

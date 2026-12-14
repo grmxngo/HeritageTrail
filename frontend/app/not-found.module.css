@@ -28,6 +28,11 @@
   z-index: 1;
 }
 
+/* Keep the contour artwork outside the text and action backgrounds. */
+.emptyState > :is(h1, p, .actions) {
+  background: var(--bg);
+}
+
 .mark {
   width: 64px;
   height: 64px;
