@@ -145,3 +145,98 @@ test('Contact keeps a visible focus indicator on invalid fields and in forced co
     }));
   } finally { await page.close(); }
 });
+
+test('Alhambra changes view by touch and keyboard and the programme time matches the calendar', async t => {
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 360, height: 800 }, reducedMotion: 'reduce' });
+  t.after(() => page.close());
+  await navigate(page, origin + '/');
+  const hero = page.locator('section[aria-labelledby="home-title"]');
+  await hero.getByRole('button', { name: 'The setting' }).tap();
+  await hero.getByText('Alhambra · Sabika hill').waitFor();
+  assert.match(await hero.locator('img').getAttribute('src'), /img0/);
+  await hero.getByRole('button', { name: 'The stone' }).press('Enter');
+  await hero.getByText('Columns, carved surfaces and light').waitFor();
+  assert.match(await hero.locator('img').getAttribute('src'), /alhambra-arches/);
+  const href = await hero.locator('a[href^="/events/"]').getAttribute('href');
+  const start = await hero.locator('time').getAttribute('datetime');
+  const time = (await hero.locator('time').innerText()).match(/\d{2}:\d{2}/)[0];
+  await navigate(page, origin + '/events');
+  const row = page.locator('main a[href="' + href + '"]');
+  assert.equal(await row.locator('time').getAttribute('datetime'), start);
+  assert.ok((await row.innerText()).includes(time));
+  await row.click();
+  await page.waitForURL(origin + href);
+  await page.locator('aside li').filter({ hasText: time }).first().waitFor();
+});
+
+test('a programme closes for interest while the visitor stays on its page', async t => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await navigate(page, origin + '/events');
+  const next = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Upcoming' }) }).locator('a:has(time)').first();
+  const start = Date.parse(await next.locator('time').getAttribute('datetime'));
+  const path = await next.getAttribute('href');
+  await page.clock.install({ time: new Date(start - 60000) });
+  await navigate(page, origin + path);
+  const button = page.getByRole('button', { name: 'Register interest' });
+  await button.waitFor();
+  await page.clock.fastForward(60001);
+  await button.waitFor({ state: 'detached' });
+});
+
+for (const kind of ['site', 'event']) {
+  test('Gallery → ' + kind + ' → same photo and keyboard focus', async t => {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    page.setDefaultTimeout(9000);
+    t.after(() => page.close());
+    await navigate(page, origin + '/gallery');
+    await page.locator('main a[href="/gallery?kind=' + kind + '"]').click();
+    await page.waitForURL(origin + '/gallery?kind=' + kind);
+    const triggers = page.getByRole('button', { name: 'Enlarge photograph' });
+    const target = await triggers.nth(1).getAttribute('id');
+    const url = origin + '/gallery?kind=' + kind + '&photo=' + target.slice(6);
+    await triggers.first().press('Enter');
+    const viewer = page.getByRole('dialog');
+    await viewer.waitFor();
+    await page.keyboard.press('ArrowRight');
+    await page.waitForURL(url);
+    const link = viewer.getByRole('link');
+    const href = await link.getAttribute('href');
+    assert.ok(href.startsWith('/' + kind + 's/'));
+    await link.click();
+    await page.waitForURL(origin + href);
+    const back = page.locator('main a[href="' + new URL(url).pathname + new URL(url).search + '"]');
+    await back.waitFor();
+    await page.goBack();
+    await page.waitForURL(url);
+    await viewer.waitFor();
+    await page.keyboard.press('Escape');
+    await viewer.waitFor({ state: 'detached' });
+    assert.equal(await page.evaluate(() => document.activeElement.id), target);
+    assert.equal(page.url(), origin + '/gallery?kind=' + kind);
+    await page.goto(origin + href);
+    await back.click();
+    await page.waitForURL(url);
+    await viewer.waitFor();
+  });
+}
+
+test('Explore lists each place once and keeps associated places in their own chapter', async t => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  const response = await page.request.get(origin + '/backend/api/v1/sites?pageSize=100');
+  assert.ok(response.ok());
+  const { items, total } = await response.json();
+  assert.equal(items.length, total);
+  await navigate(page, origin + '/explore');
+  const places = await page.locator('main section a:has(small)').evaluateAll(links =>
+    links.map(link => ({ path: link.pathname, associated: !!link.closest('#associated') })));
+  const byPath = (a, b) => a.path.localeCompare(b.path);
+  assert.deepEqual(places.sort(byPath), items.map(site => ({
+    path: '/sites/' + site.slug, associated: site.isAssociated,
+  })).sort(byPath));
+  await navigate(page, origin + '/sites?q=not-a-site-12562');
+  await page.getByRole('link', { name: 'Clear search and filters' }).click();
+  await page.waitForURL(origin + '/sites');
+  await page.locator('.site-card').first().waitFor();
+});

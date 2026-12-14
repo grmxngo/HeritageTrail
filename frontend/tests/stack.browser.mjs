@@ -5,8 +5,10 @@ import { test } from 'node:test';
 import { chromium } from 'playwright';
 import { contentContract } from './oracles/contracts.mjs';
 
-const web = 'http://127.0.0.1:3200';
-const api = 'http://127.0.0.1:5382';
+const offset = Number(process.env.HT_TEST_PORT_OFFSET || 0);
+const local = port => 'http://127.0.0.1:' + (port + offset);
+const web = local(3200);
+const api = local(5382);
 
 test('fresh Compose stack connects members, admins, Mailpit and S3', async t => {
   // This test writes fixtures. Run only against a disposable Compose project.
@@ -23,7 +25,12 @@ test('fresh Compose stack connects members, admins, Mailpit and S3', async t => 
   assert.equal(details.evidence.counts.sites, 18);
   assert.equal(details.evidence.counts.about, 6);
 
-  await visitor.goto(web + '/register');
+  const programme = '/events/sunrise-walk-machu-picchu';
+  await visitor.goto(web + programme);
+  await visitor.getByRole('button', { name: 'Register interest' }).click();
+  await visitor.waitForURL(web + '/login?next=' + encodeURIComponent(programme));
+  await visitor.locator('main a[href^="/register"]').click();
+  await visitor.waitForURL(web + '/register?next=' + encodeURIComponent(programme));
   await visitor.locator('#name').fill('Test member');
   await visitor.locator('#email').fill(id + '@example.test');
   await visitor.locator('#password').fill('Sample-' + id);
@@ -34,7 +41,9 @@ test('fresh Compose stack connects members, admins, Mailpit and S3', async t => 
   assert.equal(await visitor.locator('#occupations option[value="Student"]').count(), 1);
   await visitor.locator('#occupation').fill('Student');
   await register.click();
-  await visitor.waitForURL(web + '/account');
+  await visitor.waitForURL(web + programme);
+  await visitor.getByRole('button', { name: 'Register interest' }).waitFor();
+  await visitor.goto(web + '/account');
   await visitor.getByRole('heading', { name: 'Test member' }).waitFor();
   await visitor.locator('header a[href="/account"]').waitFor();
 
@@ -42,14 +51,17 @@ test('fresh Compose stack connects members, admins, Mailpit and S3', async t => 
   await visitor.locator('#invite-email').fill(recipient);
   await visitor.getByRole('button', { name: 'Send invitation' }).click();
   await visitor.getByRole('status').filter({ hasText: recipient }).waitFor();
-  const mail = await visitor.request.get('http://127.0.0.1:8225/api/v1/messages');
+  const mail = await visitor.request.get(local(8225) + '/api/v1/messages');
   const message = (await mail.json()).messages.find(m => m.To.some(to => to.Address === recipient));
   assert.ok(message, 'Mailpit received the invitation');
-  const delivered = await visitor.request.get('http://127.0.0.1:8225/api/v1/message/' + message.ID);
+  const delivered = await visitor.request.get(local(8225) + '/api/v1/message/' + message.ID);
   assert.match(await delivered.text(), /sites\/machu-picchu/);
 
-  const programme = '/events/sunrise-walk-machu-picchu';
   await visitor.locator('main a[href="' + programme + '"]').first().click();
+  await visitor.getByRole('button', { name: 'Register interest' }).click();
+  await visitor.getByRole('button', { name: 'Withdraw interest' }).click();
+  await visitor.getByRole('button', { name: 'Register interest' }).waitFor();
+  await visitor.reload();
   await visitor.getByRole('button', { name: 'Register interest' }).click();
   await visitor.getByRole('button', { name: 'Withdraw interest' }).waitFor();
   await visitor.goto(web + '/account');
@@ -72,6 +84,26 @@ test('fresh Compose stack connects members, admins, Mailpit and S3', async t => 
   await visitor.reload();
   await visitor.getByText('Reply: At the visitor centre.').waitFor();
 
+  const other = await browser.newPage();
+  await other.goto(web + '/contact');
+  await other.locator('#name').fill('Visitor');
+  await other.locator('#email').fill('contact-' + id + '@example.test');
+  await other.locator('#message').fill('A general enquiry ' + id);
+  await other.locator('main form button[type=submit]').click();
+  await other.getByText(/Message sent/).waitFor();
+  const site = '/sites/machu-picchu';
+  await other.goto(web + '/register?next=' + encodeURIComponent(site));
+  await other.locator('main a[href^="/login"]').click();
+  await other.waitForURL(web + '/login?next=' + encodeURIComponent(site));
+  await other.locator('#email').fill('demo@heritagetrail.local');
+  await other.locator('#password').fill('Demo123!');
+  await other.locator('main button[type=submit]').click();
+  await other.waitForURL(web + site);
+  await other.goto(web + '/account');
+  await other.getByRole('heading', { name: 'Demo Visitor' }).waitFor();
+  assert.equal(await other.getByText(id, { exact: false }).count(), 0);
+  await other.close();
+
   await admin.goto(api + '/admin/about/what-we-do');
   await admin.locator('textarea[name="Page.Content"]').fill('Updated by the organisation ' + id);
   await admin.locator('.admin-form button[type=submit]').click();
@@ -88,7 +120,12 @@ test('fresh Compose stack connects members, admins, Mailpit and S3', async t => 
   const gallery = await visitor.request.get(api + '/api/v1/gallery');
   const uploaded = (await gallery.json()).find(item => item.caption === id);
   assert.ok(uploaded);
-  assert.match(uploaded.imageUrl, /^http:\/\/127\.0\.0\.1:9200\/heritagetrail\/[a-f0-9]{32}\.webp$/);
+  assert.equal(new URL(uploaded.imageUrl).origin, local(9200));
+  assert.match(new URL(uploaded.imageUrl).pathname, /^\/heritagetrail\/[a-f0-9]{32}\.webp$/);
+  await visitor.goto(web + '/gallery');
+  const added = visitor.locator('figure').filter({ hasText: id });
+  await added.waitFor();
+  assert.equal(await added.locator('a').count(), 0);
   const image = await visitor.request.get(uploaded.imageUrl);
   assert.equal(image.status(), 200);
   assert.equal(image.headers()['content-type'], 'image/webp');
