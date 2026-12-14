@@ -1,0 +1,25 @@
+/* The contact form: fields stacked, the message area taller, the Send button left-aligned. */
+.form {
+  display: grid;
+  gap: 0.8rem;
+}
+
+
+
+
+
+
+.message {
+  width: 100%;
+  padding: var(--input-padding);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font-size: 1rem;
+  resize: vertical;
+}
+
+.submit {
+  justify-self: start;
+}

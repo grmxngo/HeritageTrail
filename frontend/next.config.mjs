@@ -1,0 +1,47 @@
+// Next.js configuration of the public website.
+//   • rewrites: every /backend/… request of the browser is proxied to the ASP.NET Core backend, so the API and the
+//     media live on the site's own origin (one origin: cookies work, no CORS in the browser).
+//   • headers: security headers including CSP and HSTS (in production).
+//   • output standalone: a small self-contained server folder for deployment.
+
+const origin = process.env.HT_API_ORIGIN || 'http://127.0.0.1:5182';
+const assetOrigin = new URL(process.env.HT_S3_PUBLIC || 'http://127.0.0.1:9000/heritagetrail').origin;
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: https: ${assetOrigin}`,
+  "media-src 'self' https:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+].join('; ');
+
+const securityHeaders = [
+  { key: 'Content-Security-Policy', value: csp },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  ...(process.env.NODE_ENV === 'production'
+    ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }]
+    : []),
+];
+
+const config = {
+  output: 'standalone',
+  poweredByHeader: false,
+  images: {
+    formats: ['image/avif', 'image/webp'],
+  },
+  async headers() {
+    return [{ source: '/:path*', headers: securityHeaders }];
+  },
+  async rewrites() {
+    return [{ source: '/backend/:path*', destination: `${origin}/:path*` }];
+  },
+};
+export default config;

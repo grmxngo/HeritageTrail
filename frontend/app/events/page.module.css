@@ -1,0 +1,42 @@
+/* Programmes & events: the kind filter, then the upcoming grid and the list of past events. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  margin-bottom: var(--space-md);
+}
+
+.upcoming {
+  margin-top: var(--space-lg);
+}
+
+.heading {
+  margin-top: 0;
+}
+
+.note {
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+}
+
+.past {
+  margin-top: var(--space-xl);
+}
+
+.pastEvent {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+  align-items: center;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+  text-decoration: none;
+  color: inherit;
+}
+
+.eventMeta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+}

@@ -1,0 +1,96 @@
+/* Chapter "A place. Many layers.": the text with two view buttons on the left, the photograph on the right. */
+.study {
+  display: grid;
+  grid-template-columns: 0.8fr 1.5fr;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 6rem);
+  padding-block: clamp(3rem, 5vw, 5rem);
+  scroll-margin-top: 6.5rem;
+}
+.copy h2 {
+  font-size: clamp(2.4rem, 3.8vw, 4rem);
+  line-height: 1;
+  margin-bottom: 2rem;
+}
+.copy h2 em {
+  color: var(--accent-alt);
+  font-weight: 400;
+}
+.detail {
+  min-height: 3.5em;
+  max-width: 34ch;
+  color: var(--ink-muted);
+}
+.choices {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+}
+.choices button {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 0.75rem 0;
+  min-height: 48px;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+.choices button[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.frame {
+  margin: 0;
+}
+.image {
+  position: relative;
+  aspect-ratio: 5/4;
+  overflow: hidden;
+  background: var(--surface);
+}
+.image img {
+  object-fit: cover;
+  animation: detail-in 650ms var(--ease-out);
+}
+.frame figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.875rem;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+.frame figcaption a {
+  color: var(--ink);
+}
+@keyframes detail-in {
+  from {
+    clip-path: inset(0 0 0 100%);
+    transform: scale(1.04);
+  }
+  to {
+    clip-path: inset(0);
+    transform: scale(1);
+  }
+}
+@media (max-width: 800px) {
+  .study {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding-block: 3.5rem;
+  }
+  .copy {
+    max-width: 38rem;
+  }
+  .detail {
+    min-height: 0;
+    max-width: none;
+  }
+  .choices {
+    margin-bottom: 1rem;
+  }
+  .frame figcaption {
+    flex-wrap: wrap;
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "heritagetrail-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "predev": "node build/shared.mjs",
+    "prebuild": "node build/shared.mjs",
+    "pretest": "node build/shared.mjs",
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "test": "node --test tests/*.test.mjs",
+    "audit": "node tests/oracles/run-audit.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "next": "^15",
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "0.28.2",
+    "playwright": "^1.65.2",
+    "postcss": "8.5.34",
+    "sharp": "0.35.5",
+    "typescript": "^5"
+  },
+  "overrides": {
+    "postcss": "8.5.34"
+  }
+}

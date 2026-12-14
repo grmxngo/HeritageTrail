@@ -1,0 +1,125 @@
+{
+  "$comment": "Project acceptance checks. Automated results do not certify WCAG conformance or creative quality.",
+  "version": "4.0.0",
+  "viewports": [
+    {
+      "name": "mobile-360",
+      "width": 360,
+      "height": 780
+    },
+    {
+      "name": "tablet-768",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "name": "tight-nav-1024",
+      "width": 1024,
+      "height": 800
+    },
+    {
+      "name": "desktop-1440",
+      "width": 1440,
+      "height": 900
+    }
+  ],
+  "visual": {
+    "minBrandSvgIoU": 0.96,
+    "enforceTokenHexParityInSvgAndOg": true,
+    "enforceBrandFolderSha256Sync": true,
+    "requireReducedMotionChecks": true
+  },
+  "visualLanguage": {
+    "pillSelectors": [
+      ".btn",
+      ".chip",
+      ".nav-register",
+      ".card-category",
+      ".status",
+      ".badge"
+    ],
+    "minPillRadiusPx": 16,
+    "cutStoneSelectors": [
+      ".card-media",
+      ".field-control",
+      ".table"
+    ],
+    "maxCutStoneRadiusPx": 4,
+    "headingFontFamily": "Newsreader",
+    "bodyFontFamily": "Manrope",
+    "focusRingRgb": "rgb(141, 67, 46)"
+  },
+  "layout": {
+    "maxHorizontalOverflowPx": 1,
+    "minChapterH2TopGapPx": 24,
+    "enforceEyebrowAboveH1": true,
+    "enforceStickyBelowHeader": true,
+    "minInteractiveTouchTargetPx": 40
+  },
+  "a11y": {
+    "tags": [
+      "wcag2a",
+      "wcag2aa",
+      "wcag21aa",
+      "wcag22aa",
+      "best-practice"
+    ]
+  },
+  "functional": {
+    "requireIsolatedBackendEvidence": true
+  },
+  "performance": {
+    "maxLcpMs": 2500,
+    "maxCls": 0.1,
+    "maxResourceBytes": 8000000,
+    "samples": 3,
+    "scope": "Unthrottled cold-context local lab samples; not field Core Web Vitals"
+  },
+  "publicRoutes": [
+    "/",
+    "/sites",
+    "/explore",
+    "/sites/:siteSlug",
+    "/events",
+    "/events/:eventSlug",
+    "/gallery",
+    "/about",
+    "/about/what-we-do",
+    "/contact",
+    "/login",
+    "/register",
+    "/privacy",
+    "/terms"
+  ],
+  "adminRoutes": [
+    "/admin",
+    "/admin/sites",
+    "/admin/locations",
+    "/admin/categories",
+    "/admin/events",
+    "/admin/about",
+    "/admin/gallery",
+    "/admin/members",
+    "/admin/queries",
+    "/admin/contact",
+    "/admin/sites/new",
+    "/admin/locations/new",
+    "/admin/events/new",
+    "/admin/sites/:siteId/edit",
+    "/admin/events/:eventId/edit",
+    "/admin/about/what-we-do"
+  ],
+  "requiredBackendCases": [
+    "Registration_RequiresValidOccupation",
+    "Registration_TrimsOccupation",
+    "Audit_Contact_Length_Boundaries",
+    "Audit_Query_Length_Boundaries",
+    "Audit_Delete_Guards_Preserve_References",
+    "Audit_Deletion_Does_Not_Orphan_Gallery",
+    "Audit_Admin_Validation_Preserves_Input",
+    "CrossOrigin_mutation_is_rejected_without_creating_member",
+    "Every_admin_section_rejects_members",
+    "Gallery_missing_caption_preserves_existing_uploaded_image",
+    "Upload_Exe_IsRejected"
+  ]
+}

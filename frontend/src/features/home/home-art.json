@@ -1,0 +1,33 @@
+{
+  "siteSlug": "alhambra",
+  "hero": {
+    "source": "/images/sites/alhambra/img3.jpg",
+    "desktop": "/assets/backgrounds/alhambra-arches-wide.webp",
+    "mobile": "/assets/backgrounds/alhambra-arches-portrait.webp",
+    "alt": "Carved arches and columns opening onto the light at the Alhambra"
+  },
+  "views": [
+    {
+      "label": "The setting",
+      "image": "/images/sites/alhambra/img0.jpg",
+      "detail": "The palace above Granada.",
+      "caption": "Alhambra · Sabika hill"
+    },
+    {
+      "label": "The stone",
+      "image": "/images/sites/alhambra/img3.jpg",
+      "detail": "Follow the repeated arches, slender columns and carved surfaces.",
+      "caption": "Columns, carved surfaces and light"
+    }
+  ],
+  "film": {
+    "source": "/videos/field/alhambra-fountain.mp4",
+    "poster": "/videos/field/alhambra-fountain-poster.jpg"
+  },
+  "places": [
+    { "slug": "angkor-wat", "image": "/images/sites/angkor-wat/img0.jpg" },
+    { "slug": "petra", "image": "/images/sites/petra/img2.jpg" },
+    { "slug": "machu-picchu", "image": "/images/sites/machu-picchu/img0.jpg" },
+    { "slug": "colosseum", "image": "/images/sites/colosseum/img0.jpg" }
+  ]
+}

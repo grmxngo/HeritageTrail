@@ -1,0 +1,107 @@
+/* The Account page: heading row with the log-out button, then one block per section. */
+.loading {
+  margin: 4rem 0;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 2rem 0 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: 400;
+}
+
+.intro {
+  margin-top: var(--space-xs);
+}
+
+.emptyEvents {
+  margin: 0.5rem 0 2rem;
+}
+
+.error {
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  color: var(--danger);
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-small);
+  margin-bottom: var(--space-sm);
+}
+
+.notice {
+  color: var(--success);
+  font-size: var(--fs-small);
+  margin-bottom: var(--space-sm);
+}
+
+.queryForm {
+  display: grid;
+  gap: 0.8rem;
+  max-width: 560px;
+  margin: 0.5rem 0 2rem;
+}
+
+
+
+.message {
+  width: 100%;
+  padding: var(--input-padding);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font-size: 1rem;
+  resize: vertical;
+}
+
+.submit {
+  justify-self: start;
+}
+
+.queryList {
+  margin: 0.5rem 0 3rem;
+}
+
+.query {
+  border-top: 1px solid var(--border);
+  padding: 0.9rem 0;
+}
+
+.queryStatus {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--ink-muted);
+}
+
+.querySubject {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+}
+
+.queryMessage {
+  color: var(--ink-muted);
+  font-size: var(--fs-small);
+  max-width: 70ch;
+}
+
+.reply {
+  margin-top: var(--space-2xs);
+  font-size: var(--fs-small);
+  border-left: 2px solid var(--accent-alt);
+  padding-left: var(--space-sm);
+  color: var(--ink);
+}
+
+.header { gap: var(--space-md); flex-wrap: wrap; padding-block: var(--space-xl) var(--space-lg); }
+.queryForm { max-width: 680px; padding: var(--space-lg); background: var(--surface); border-radius: var(--radius-md); gap: var(--space-md); }
+.query { padding: var(--space-lg); background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-md); margin-bottom: var(--space-sm); }
+.message { background: var(--surface-raised); border-radius: var(--radius-sm); padding: var(--input-padding); }
