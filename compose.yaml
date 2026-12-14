@@ -1,4 +1,4 @@
-name: heritagetrail
+name: heritagetrail-demo
 
 services:
   mongo:
@@ -31,13 +31,17 @@ services:
 
   storage:
     image: rustfs/rustfs:1.0.7
+    # Older local installations already have a private storage key.
+    env_file:
+      - path: .env.demo
+        required: false
+    entrypoint: ["/bin/sh", "/init/start-storage.sh"]
     environment:
       RUSTFS_VOLUMES: /data
       RUSTFS_ADDRESS: 0.0.0.0:9000
       RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
       RUSTFS_CONSOLE_ENABLE: "true"
-      RUSTFS_ACCESS_KEY: ${HT_S3_KEY:?Set HT_S3_KEY in .env}
-      RUSTFS_SECRET_KEY: ${HT_S3_SECRET:?Set HT_S3_SECRET in .env}
+      RUSTFS_ACCESS_KEY: heritagetrail-demo
       RUSTFS_CONSOLE_CORS_ALLOWED_ORIGINS: http://127.0.0.1:9201
     security_opt:
       - no-new-privileges:true
@@ -47,6 +51,8 @@ services:
     volumes:
       - objects:/data
       - storage-logs:/logs
+      - storage-key:/home/rustfs
+      - ./docker/storage:/init:ro
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:9000/health"]
       interval: 5s
@@ -57,19 +63,26 @@ services:
   storage-init:
     image: amazon/aws-cli:2.43.2
     environment:
-      AWS_ACCESS_KEY_ID: ${HT_S3_KEY:?Set HT_S3_KEY in .env}
-      AWS_SECRET_ACCESS_KEY: ${HT_S3_SECRET:?Set HT_S3_SECRET in .env}
+      AWS_ACCESS_KEY_ID: heritagetrail-demo
       AWS_DEFAULT_REGION: us-east-1
       AWS_EC2_METADATA_DISABLED: "true"
     entrypoint: ["/bin/sh", "/init/init-storage.sh"]
     volumes:
       - ./docker/storage:/init:ro
+      - storage-key:/run/storage:ro
     depends_on:
       storage:
         condition: service_healthy
 
   api:
     image: ${COMPOSE_PROJECT_NAME}-api:local
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        HT_S3_SECRET=$$(cat /run/storage/secret)
+        export HT_S3_SECRET
+        exec dotnet HeritageTrail.Web.dll
     build:
       context: .
       dockerfile: docker/Dockerfile.api
@@ -78,7 +91,7 @@ services:
       HT_MONGO_URI: mongodb://mongo:27017
       HT_DB_NAME: heritagetrail_semester
       HT_SEED: Once
-      HT_DEMO_SEED: ${HT_DEMO_SEED:-false}
+      HT_DEMO_SEED: ${HT_DEMO_SEED:-true}
       HT_ADMIN_EMAIL: ${HT_ADMIN_EMAIL:-}
       HT_ADMIN_PASSWORD: ${HT_ADMIN_PASSWORD:-}
       HT_DATA_ROOT: /data
@@ -91,14 +104,14 @@ services:
       HT_SMTP_FROM: HeritageTrail <noreply@heritagetrail.local>
       HT_S3_PROVIDER: s3
       HT_S3_ENDPOINT: http://storage:9000
-      HT_S3_KEY: ${HT_S3_KEY:?Set HT_S3_KEY in .env}
-      HT_S3_SECRET: ${HT_S3_SECRET:?Set HT_S3_SECRET in .env}
+      HT_S3_KEY: heritagetrail-demo
       HT_S3_BUCKET: heritagetrail
       HT_S3_PUBLIC: http://127.0.0.1:9200/heritagetrail
     volumes:
       - uploads:/data/uploads
       - mail:/data/mail
       - keys:/data/keys
+      - storage-key:/run/storage:ro
     ports:
       - "127.0.0.1:5382:8080"
     healthcheck:
@@ -147,3 +160,4 @@ volumes:
   mailpit:
   objects:
   storage-logs:
+  storage-key:

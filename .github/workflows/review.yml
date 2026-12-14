@@ -104,7 +104,7 @@ jobs:
       - run: npm ci
         working-directory: frontend
       - name: Start the demo from a clean checkout
-        run: pwsh -NoProfile -File ./demo.ps1
+        run: docker compose up -d --build --wait --wait-timeout 180
       - name: Verify navigation, member and admin actions, SMTP and object storage
         working-directory: frontend
         run: node --test --test-concurrency=1 tests/navigation.browser.mjs tests/stack.browser.mjs
@@ -112,11 +112,11 @@ jobs:
         shell: bash
         run: |
           mkdir delivery delivery/docker
-          cp compose.yaml demo.ps1 README.md delivery/
+          cp compose.yaml README.md delivery/
           cp -R docker/storage delivery/docker/
           cd delivery
           docker image save heritagetrail-demo-api:local heritagetrail-demo-web:local | gzip -1 > images.tar.gz
-          sha256sum images.tar.gz compose.yaml demo.ps1 README.md docker/storage/* > SHA256SUMS
+          sha256sum images.tar.gz compose.yaml README.md docker/storage/* > SHA256SUMS
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: HeritageTrail-linux-amd64-${{ github.sha }}
@@ -125,5 +125,5 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 3
-      - if: always() && hashFiles('.env.demo') != ''
-        run: docker compose -p heritagetrail-demo --env-file .env.demo down -v
+      - if: always()
+        run: docker compose down -v
