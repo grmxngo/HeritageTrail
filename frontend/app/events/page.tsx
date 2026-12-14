@@ -87,7 +87,7 @@ export default async function EventsPage({
           {programmes.map(event => {
             const clock = eventClock(event.startDate, event.timeZone);
             const image = event.posterUrl || sites.items.find(site => site.id === event.siteId)?.images[0];
-            return <Link key={event.id} className={styles.row} href={'/events/' + event.slug}>
+            return <a key={event.id} className={styles.row} href={'/events/' + event.slug}>
               <time dateTime={event.startDate}>
                 <strong>{clock.day}</strong> {clock.month} {clock.year}
               </time>
@@ -101,7 +101,7 @@ export default async function EventsPage({
                 <small>{clock.zone.replaceAll('_', ' ')} ({clock.offset})</small>
               </div>
               {image && <img alt="" src={mediaThumb(image)} loading="lazy" />}
-            </Link>;
+            </a>;
           })}
         </section>
       ) : null)}
