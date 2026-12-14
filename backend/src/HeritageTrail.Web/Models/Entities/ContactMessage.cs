@@ -1,0 +1,22 @@
+using MongoDB.Bson.Serialization.Attributes;
+using MongoDB.Bson;
+
+namespace HeritageTrail.Web.Models;
+
+/// <summary>
+/// A message a visitor sent through the "Contact Us" form, stored in <c>contactMessages</c> and read by the admin.
+/// </summary>
+[BsonIgnoreExtraElements]
+public sealed class ContactMessage
+{
+    /// <summary>Primary key: a MongoDB ObjectId kept as a 24-character hex string.</summary>
+    [BsonId, BsonRepresentation(BsonType.ObjectId)]
+    public string Id { get; set; } = ObjectId.GenerateNewId().ToString();
+
+    public string Name { get; set; } = "";
+    public string Email { get; set; } = "";
+    public string Message { get; set; } = "";
+
+    /// <summary>UTC moment the message was sent.</summary>
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}

@@ -1,0 +1,88 @@
+@*
+    Layout of the few pages that live on the backend host itself: the admin sign-in page and the error page.
+    The design tokens are compiled to CSS variables once (TokenProvider.ToCss), so the same stylesheets as the
+    admin console can be reused here.
+*@
+@using HeritageTrail.Web.Configuration
+@using HeritageTrail.Web.Presentation.Branding
+@using HeritageTrail.Web.Presentation.Media
+@inject TokenProvider Tokens
+@inject EnvironmentInfo Env
+@{
+    var title = ViewData["Title"] as string ?? "HeritageTrail";
+    var desc = ViewData["Description"] as string ?? "Heritage walks, talks and exhibitions at heritage sites worldwide.";
+    var publicSite = Env.Config.PublicSiteUrl;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@title — HeritageTrail</title>
+    <meta name="description" content="@desc" />
+    @if (Env.IsStaging)
+    {
+        @* Test installations stay out of search engines. *@
+        <meta name="robots" content="noindex" />
+    }
+    <link rel="stylesheet" href="/brand/fonts/fonts.css" />
+    <link rel="icon" type="image/svg+xml" href="/brand/identity/favicon.svg" />
+    <style>@Html.Raw(Tokens.ToCss())</style>
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/shell.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-head">
+    <div class="shell head-in">
+        <a class="brand wordmark" href="@publicSite">
+            <svg class="logo-mark" viewBox="0 0 64 64" width="48" height="48" aria-hidden="true"><use href="/brand/generated/sprite.svg#mark" /></svg>
+            HeritageTrail
+        </a>
+        <div class="nav-actions">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <span class="nav-user">Signed in as @User.Identity.Name</span>
+                @* A signed-in admin can go straight to the console; everyone else can only leave. *@
+                @if (User.IsInRole("admin"))
+                {
+                    <a class="nav-register" href="/admin">Admin</a>
+                }
+                <form method="post" action="/auth/logout" class="inline-form">
+                    @Html.AntiForgeryToken()
+                    <button class="linkbtn" type="submit">Log out</button>
+                </form>
+            }
+            else
+            {
+                <a href="@publicSite">Public site ↗</a>
+            }
+        </div>
+    </div>
+</header>
+<main class="page" id="main">
+    @* One-line messages set by a controller after a redirect: green for success, red for a problem. *@
+    @if (TempData["Notice"] is string notice)
+    {
+        <div class="notice" role="status">@notice</div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="notice notice-error" role="alert">@error</div>
+    }
+    @RenderBody()
+</main>
+<footer class="site-foot">
+    <div class="shell foot-in">
+        <div class="foot-brand">
+            <p class="foot-mission"><a href="@publicSite">HeritageTrail</a></p>
+        </div>
+        <div class="foot-base">
+            <span>© @DateTime.UtcNow.Year HeritageTrail</span>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

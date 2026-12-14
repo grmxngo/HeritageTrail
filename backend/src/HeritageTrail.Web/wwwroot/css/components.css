@@ -1,0 +1,304 @@
+/* ====================================================================================================
+   components.css — building blocks shared by all backend pages: buttons, form fields, tables, status badges.
+   The admin pages combine these with admin.css.
+   ==================================================================================================== */
+
+/* ---- Buttons ---------------------------------------------------------------------------------------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-lg);
+    min-height: 44px;
+    border-radius: var(--radius-pill);
+    font-family: inherit;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform var(--motion-fast) var(--motion-ease),
+                box-shadow var(--motion-fast) var(--motion-ease),
+                background-color var(--motion-fast) var(--motion-ease),
+                border-color var(--motion-fast) var(--motion-ease),
+                color var(--motion-fast) var(--motion-ease);
+}
+
+/* The one primary action of a page (Save, Add, Log in). */
+.btn-primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Secondary actions (Cancel, Search, New …). */
+.btn-ghost {
+    border-color: var(--color-border);
+    color: var(--color-ink);
+    background: var(--color-surface-raised);
+}
+
+.btn-ghost:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+.action-row {
+    display: flex;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+/* ---- Forms ------------------------------------------------------------------------------------------ */
+/* A form whose fields are stacked vertically (edit forms). */
+form.stack {
+    display: grid;
+    gap: var(--space-md);
+    margin: var(--space-md) 0 var(--space-lg);
+}
+
+/* One field: label, control, error line and optional hint. */
+.field {
+    display: grid;
+    gap: var(--space-2xs);
+    align-content: start;
+}
+
+.field label {
+    font-size: var(--fs-small);
+    color: var(--color-ink-muted);
+}
+
+.field .hint {
+    display: block;
+    margin: 0;
+}
+
+/* Sign-in form: uppercase labels in the small face. */
+form.form-mono label {
+    display: grid;
+    gap: var(--space-2xs);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+}
+
+/* Text-like controls share one look: white surface, hairline border, the page's small radius. */
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="password"],
+input[type="tel"],
+input[type="url"],
+input[type="number"],
+input[type="datetime-local"],
+input:not([type]),
+textarea,
+select {
+    width: 100%;
+    padding: var(--space-xs) var(--space-sm);
+    min-height: 42px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-raised);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: var(--fs-small);
+    transition: border-color var(--motion-fast) var(--motion-ease);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+    border-color: var(--color-accent);
+}
+
+textarea {
+    min-height: auto;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+/* The class MVC adds to a control whose value failed validation. */
+.input-validation-error,
+input.input-validation-error,
+textarea.input-validation-error,
+select.input-validation-error {
+    border-color: var(--color-danger);
+}
+
+/* The message under that control. */
+.field-error {
+    display: block;
+    font-size: var(--fs-small);
+    color: var(--color-danger);
+}
+
+/* A check box with its label on one line ("Remove", "Other heritage location"). */
+.check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--fs-small);
+    cursor: pointer;
+}
+
+.check input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    margin: 0;
+    accent-color: var(--color-accent);
+}
+
+/* File chooser: lighter, so the browser's own "Choose file" control stays readable. */
+.file-input {
+    padding: var(--space-xs);
+    background: var(--color-bg);
+    font-size: var(--fs-small);
+}
+
+.file-input::file-selector-button {
+    margin-right: var(--space-sm);
+    padding: var(--space-2xs) var(--space-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font: inherit;
+    cursor: pointer;
+}
+
+/* A form whose controls sit on one line (search, add category, reply, delete, log out). */
+.inline-form {
+    display: inline-flex;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.inline-form input {
+    width: auto;
+    flex: 1 1 14rem;
+    min-width: 0;
+}
+
+/* ---- Tables ----------------------------------------------------------------------------------------- */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-small);
+    background: var(--color-surface-raised);
+}
+
+.table th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    font-weight: 500;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+    padding: var(--space-sm);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.table td {
+    padding: var(--space-sm);
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
+}
+
+.table tbody tr:hover { background: var(--color-surface); }
+
+/* The last column holds the row's links and delete form; they never wrap. */
+.table .actions { white-space: nowrap; }
+
+.table .actions > * + * { margin-left: var(--space-sm); }
+
+.table .actions .inline-form { display: inline; }
+
+/* The name column of a row links to the edit form. */
+.row-title {
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+a.row-title:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+}
+
+/* A button that looks like a link and deletes something ("Delete", "Remove"). admin.js asks first. */
+.inline-del {
+    background: none;
+    border: 0;
+    color: var(--color-danger);
+    font: inherit;
+    font-size: var(--fs-small);
+    cursor: pointer;
+    padding: 0;
+}
+
+.inline-del:hover { text-decoration: underline; }
+
+.inline-del:disabled {
+    color: var(--color-ink-muted);
+    cursor: not-allowed;
+    text-decoration: none;
+}
+
+/* Lets a wide table scroll sideways on a narrow screen instead of breaking the layout. */
+.table-scroll {
+    overflow-x: auto;
+}
+
+/* Small square-cropped images in lists and edit forms. */
+.thumb {
+    display: block;
+    width: 72px;
+    height: 54px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+}
+
+.thumb-large {
+    width: 160px;
+    height: 120px;
+}
+
+/* ---- Status and empty states ------------------------------------------------------------------------ */
+/* A short label with the state of something: "Open" / "Answered". */
+.status {
+    display: inline-block;
+    padding: var(--space-2xs) var(--space-sm);
+    border: 1px solid currentColor;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    line-height: 1.4;
+}
+
+/* "Open" uses the darkened amber warning token (5.75:1 contrast on light surfaces). */
+.status-open { color: var(--color-warning); }
+.status-answered { color: var(--color-success); }
+
+.empty {
+    color: var(--color-ink-muted);
+    padding-block: var(--space-md);
+}

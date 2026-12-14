@@ -1,0 +1,21 @@
+@*
+    Friendly error page for the backend host. Reached through /error/{code} when a request fails with a plain
+    status (404, 403 …) or when an unhandled exception occurred (500).
+*@
+@using HeritageTrail.Web.Configuration
+@using HeritageTrail.Web.Presentation.Branding
+@using HeritageTrail.Web.Presentation.Media
+@inject EnvironmentInfo Env
+@model ErrorShow
+@{
+    var code = Model.Code;
+}
+<section class="auth-doc">
+    <p class="eyebrow">Error @code</p>
+    <h1>@(code == 404 ? "Page not found" : code == 403 ? "Access denied" : "Something went wrong")</h1>
+    <p class="lede">@Model.Message</p>
+    <div class="action-row">
+        <a class="btn btn-primary" href="@Env.Config.PublicSiteUrl">Back to home</a>
+        <a class="btn btn-ghost" href="@(Env.Config.PublicSiteUrl)/sites">Explore sites</a>
+    </div>
+</section>

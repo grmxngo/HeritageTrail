@@ -1,0 +1,67 @@
+using System.Text.RegularExpressions;
+
+namespace HeritageTrail.Web.Application.Common;
+
+/// <summary>
+/// Small validation rules that several services share. Each one is pure (no database, no HTTP), so each is
+/// covered by a plain unit test in InputRulesTests.
+/// </summary>
+public static class InputRules
+{
+    public static string? CleanOptional(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    /// <summary>Longest search text accepted on the Heritage Sites page.</summary>
+    public const int SearchLength = 200;
+
+    private static readonly Regex EmailPattern = new(
+        @"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+        RegexOptions.Compiled,
+        TimeSpan.FromMilliseconds(100));
+
+    /// <summary>
+    /// True for a short, well-formed address: something, an @, something, a dot, something, and no spaces.
+    /// The pattern deliberately rejects line breaks, which closes the door on injected mail headers. The
+    /// time limit stops a pathological address from keeping the CPU busy.
+    /// </summary>
+    public static bool IsEmail(string? value) =>
+        value is { Length: <= 254 } && EmailPattern.IsMatch(value.Trim());
+
+    /// <summary>
+    /// Escapes a search text so that every regular-expression character in it is matched literally.
+    /// Without this, a visitor typing ".*" would match every site and "(" would make the query fail.
+    /// </summary>
+    public static string LiteralSearch(string value) => Regex.Escape(value.Trim());
+
+    /// <summary>
+    /// Keeps paging inside safe limits: 1–50 items per page, page numbers from 1 up, and an offset that never
+    /// overflows, whatever numbers are put in the address bar.
+    /// </summary>
+    public static (int Page, int Size, int Skip) Pagination(int page, int size)
+    {
+        size = Math.Clamp(size, 1, 50);
+        // The upper bound for the page number is chosen so that (page - 1) * size still fits in an int.
+        page = Math.Clamp(page, 1, int.MaxValue / size);
+        return (page, size, (page - 1) * size);
+    }
+
+    /// <summary>
+    /// True for a media address an admin may attach to content: a path inside this site's own media library or
+    /// upload folder ("/images/…", "/uploads/…", "/videos/…") or a full http(s) address. Everything else —
+    /// notably "javascript:" — is refused.
+    /// </summary>
+    public static bool IsSafeMediaUrl(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return false;
+        var url = value.Trim();
+
+        var isLocalPath = url.StartsWith('/') && !url.StartsWith("//")
+            && (url.StartsWith("/images/", StringComparison.Ordinal)
+                || url.StartsWith("/uploads/", StringComparison.Ordinal)
+                || url.StartsWith("/videos/", StringComparison.Ordinal));
+        var isHttp = Uri.TryCreate(url, UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+
+        return isLocalPath || isHttp;
+    }
+}

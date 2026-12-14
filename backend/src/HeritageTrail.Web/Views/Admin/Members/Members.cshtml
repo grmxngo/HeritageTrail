@@ -1,0 +1,61 @@
+@*
+    Members (GET /admin/members): every registered member with the personal and professional data they gave.
+    The search box filters by name or e-mail address (GET parameter "q").
+*@
+@model AdminMembers
+@{
+    ViewData["Title"] = "Members";
+    var members = Model.Members;
+}
+<div class="section-head">
+    <h1>Members</h1>
+    <span class="eyebrow count">@members.Count registered</span>
+</div>
+
+@* A plain GET form: submitting it reloads this page with ?q=… and nothing is changed on the server. *@
+<form method="get" action="/admin/members" class="inline-form search-form" role="search">
+    <label class="sr-only" for="member-search">Search members</label>
+    <input type="search" id="member-search" name="q" value="@Model.Query" placeholder="Search by name or email" maxlength="200" />
+    <button class="btn btn-ghost" type="submit">Search</button>
+    @if (Model.Query is not null)
+    {
+        <a class="btn btn-ghost" href="/admin/members">Clear</a>
+    }
+</form>
+
+@if (members.Count == 0)
+{
+    <p class="empty">@(Model.Query is null ? "No members yet." : "No members match the search.")</p>
+}
+else
+{
+    <div class="table-scroll">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>Occupation</th>
+                    <th>Organisation</th>
+                    <th>Registered</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in members)
+                {
+                    <tr>
+                        <td class="row-title">@m.Name</td>
+                        <td>@m.Email</td>
+                        <td>@m.Phone</td>
+                        <td>@m.Address</td>
+                        <td>@m.Occupation</td>
+                        <td>@m.Organization</td>
+                        <td class="nobr">@m.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

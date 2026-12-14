@@ -1,0 +1,177 @@
+@*
+    New / edit a heritage site or an associated location: GET /admin/sites/new, /admin/locations/new,
+    /admin/sites/{id}/edit show this form; POST /admin/sites (AdminSitesController.SiteSave) receives it.
+
+    Every input is bound with asp-for to a property of SiteInput ("Input.Name" posts as the field "Input.Name").
+    After a refused save the controller returns this same view with the posted values, so nothing typed is lost.
+*@
+@using HeritageTrail.Web.Models
+@model AdminSiteEdit
+@{
+    var input = Model.Input;
+    ViewData["Title"] = Model.IsNew ? "New site" : "Edit site";
+    // Which list the entry belongs to — and therefore which list the admin returns to.
+    var isLocation = input.IsAssociated;
+    var listUrl = isLocation ? "/admin/locations" : "/admin/sites";
+    var listName = isLocation ? "locations" : "sites";
+    var heading = Model.IsNew
+        ? (isLocation ? "New location" : "New site")
+        : (isLocation ? "Edit location" : "Edit site");
+    var saveLabel = Model.IsNew ? (isLocation ? "Add location" : "Add site") : "Save";
+}
+<div class="section-head">
+    <h1>@heading</h1>
+    <a href="@listUrl">← Back to @listName</a>
+</div>
+
+@* The form also sends files, so it uses the multipart encoding. *@
+<form method="post" action="/admin/sites" enctype="multipart/form-data" class="stack admin-form">
+    @Html.AntiForgeryToken()
+    @* Empty for a new entry: the controller inserts instead of updating. *@
+    <input asp-for="Input.Id" type="hidden" />
+
+    <partial name="_FormErrors" />
+
+    @* ---- Basics: the "Heritage Site Link" fields of the brief ----------------------------------------------- *@
+    <div class="form-block">
+        <h2>Basics</h2>
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="Input.Name"></label>
+                <input asp-for="Input.Name" required maxlength="120" />
+                <span asp-validation-for="Input.Name" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.Slug"></label>
+                <input asp-for="Input.Slug" maxlength="120" placeholder="auto from name" />
+                <span asp-validation-for="Input.Slug" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.Category"></label>
+                <select asp-for="Input.Category"
+                        asp-items="Model.Categories.Select(c => new SelectListItem { Value = c.Name, Text = c.Name })"></select>
+                <span asp-validation-for="Input.Category" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.Location"></label>
+                <input asp-for="Input.Location" required maxlength="120" />
+                <span asp-validation-for="Input.Location" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.Lat"></label>
+                <input asp-for="Input.Lat" inputmode="decimal" placeholder="for example 41.355" />
+                <span asp-validation-for="Input.Lat" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.Lon"></label>
+                <input asp-for="Input.Lon" inputmode="decimal" placeholder="for example -2.139" />
+                <span asp-validation-for="Input.Lon" class="field-error"></span>
+            </div>
+        </div>
+    </div>
+
+    @* ---- Content shown on the public site page ------------------------------------------------------------- *@
+    <div class="form-block">
+        <h2>Content</h2>
+        <div class="form-grid">
+            <div class="field full">
+                <label asp-for="Input.HistoricalBackground"></label>
+                <textarea asp-for="Input.HistoricalBackground" rows="5" required></textarea>
+                <span asp-validation-for="Input.HistoricalBackground" class="field-error"></span>
+            </div>
+            <div class="field full">
+                <label asp-for="Input.ArchitectureSignificance"></label>
+                <textarea asp-for="Input.ArchitectureSignificance" rows="5" required></textarea>
+                <span asp-validation-for="Input.ArchitectureSignificance" class="field-error"></span>
+            </div>
+            <div class="field full">
+                <label asp-for="Input.CulturalBackground"></label>
+                <textarea asp-for="Input.CulturalBackground" rows="3"></textarea>
+            </div>
+            <div class="field full">
+                <label asp-for="Input.Story"></label>
+                <textarea asp-for="Input.Story" rows="2"></textarea>
+                <small class="hint">A legend or folklore text, shown in the collapsible "The story" block.</small>
+            </div>
+            <div class="field full">
+                <label asp-for="Input.TimelineText"></label>
+                <textarea asp-for="Input.TimelineText" rows="4" placeholder="1238 | Ibn al-Ahmar founds the Nasrid emirate"></textarea>
+                <small class="hint">One row per line, written as: year | text</small>
+            </div>
+            <div class="field full">
+                <label asp-for="Input.QuoteText"></label>
+                <textarea asp-for="Input.QuoteText" rows="2" placeholder="Give him grace, and may God give him victory | inscription, Comares Hall"></textarea>
+                <small class="hint">Written as: quotation | source</small>
+            </div>
+            <div class="field full">
+                <label asp-for="Input.FactsText"></label>
+                <textarea asp-for="Input.FactsText" rows="3" placeholder="One fact per line"></textarea>
+                <span asp-validation-for="Input.FactsText" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.GuideName"></label>
+                <input asp-for="Input.GuideName" maxlength="80" />
+            </div>
+        </div>
+    </div>
+
+    @* ---- Images: the ones already attached (each can be removed) and new uploads -------------------------- *@
+    <div class="form-block">
+        <h2>Images</h2>
+        @* The controller starts from this list, removes the ticked ones and adds the new uploads. *@
+        <input asp-for="Input.ImagesCsv" type="hidden" />
+        @if (Model.Images.Count > 0)
+        {
+            <ul class="image-list">
+                @foreach (var image in Model.Images)
+                {
+                    <li class="image-item">
+                        <img class="thumb thumb-large" src="@MediaPaths.Thumb(image)" alt="" width="160" height="120" loading="lazy" />
+                        <label class="check">
+                            <input type="checkbox" name="Input.RemoveImages" value="@image" /> Remove
+                        </label>
+                    </li>
+                }
+            </ul>
+            <p class="hint">The first photograph is the cover of the site.</p>
+        }
+        <div class="field">
+            <label asp-for="Input.Photos">Add photographs</label>
+            <input asp-for="Input.Photos" type="file" accept=".jpg,.jpeg,.png,.webp" multiple class="file-input" />
+            <span asp-validation-for="Input.Photos" class="field-error"></span>
+            <small class="hint">JPG, PNG or WebP up to 5 MB each. Every file is checked, straightened and converted to WebP. New photographs are added after the existing ones.</small>
+        </div>
+    </div>
+
+    @* ---- Films from the media library ------------------------------------------------------------------------ *@
+    <div class="form-block">
+        <h2>Films</h2>
+        <div class="form-grid">
+            <div class="field full">
+                <label asp-for="Input.Video"></label>
+                <input asp-for="Input.Video" placeholder="/videos/petra.webm" />
+                <span asp-validation-for="Input.Video" class="field-error"></span>
+                <small class="hint">A short film about the site, shown as "View photographic study".</small>
+            </div>
+            <div class="field full">
+                <label asp-for="Input.ExplainerVideo"></label>
+                <input asp-for="Input.ExplainerVideo" placeholder="/videos/explainers/angkor-wat.webm" />
+                <span asp-validation-for="Input.ExplainerVideo" class="field-error"></span>
+                <small class="hint">An illustrated explainer film (optional).</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-block">
+        @* Ticked by default for a location: the entry then belongs to "Other heritage locations". *@
+        <label class="check">
+            <input asp-for="Input.IsAssociated" />
+            <span>Other heritage location (associated with the organisation)</span>
+        </label>
+    </div>
+
+    <div class="action-row">
+        <button class="btn btn-primary" type="submit">@saveLabel</button>
+        <a class="btn btn-ghost" href="@listUrl">Cancel</a>
+    </div>
+</form>

@@ -1,0 +1,71 @@
+@*
+    "Our Programmes" list (GET /admin/events): every programme with its poster, kind, start time in the venue's
+    zone, venue and the number of members interested.
+*@
+@using HeritageTrail.Web.Models
+@model AdminEvents
+@using HeritageTrail.Web.Configuration
+@using HeritageTrail.Web.Presentation.Branding
+@using HeritageTrail.Web.Presentation.Media
+@inject EnvironmentInfo Env
+@{
+    ViewData["Title"] = "Programmes";
+    var events = Model.Events;
+    var counts = Model.InterestCounts;
+}
+<div class="section-head">
+    <h1>Our Programmes</h1>
+    <a class="btn btn-primary" href="/admin/events/new">+ New programme</a>
+</div>
+
+@if (events.Count == 0)
+{
+    <p class="empty">No programmes yet. Add the first one.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Title</th>
+                <th>Type</th>
+                <th>Start</th>
+                <th>Venue</th>
+                <th>Interested</th>
+                <th class="actions"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var ev in events)
+            {
+                <tr>
+                    <td class="thumb-cell">
+                        @if (!string.IsNullOrEmpty(ev.PosterUrl))
+                        {
+                            <img class="thumb" src="@MediaPaths.Thumb(ev.PosterUrl)" alt="" width="72" height="54" loading="lazy" />
+                        }
+                    </td>
+                    <td><a class="row-title" href="/admin/events/@ev.Id/edit">@ev.Title</a></td>
+                    <td>@ProgrammeTypes.All.GetValueOrDefault(ev.Type, ev.Type)</td>
+                    <td class="nobr">
+                        @* The stored UTC instant is shown in the venue's clock time, next to its zone. *@
+                        @VenueTimeZones.Local(ev.StartDate, ev.TimeZone).ToString("dd MMM yyyy HH:mm")
+                        <small class="muted">@ev.TimeZone</small>
+                    </td>
+                    <td>@ev.Venue</td>
+                    <td><a href="/admin/events/@ev.Id/interested">@(counts.TryGetValue(ev.Id, out var c) ? c : 0)</a></td>
+                    <td class="actions">
+                        <a href="/admin/events/@ev.Id/edit">Edit</a>
+                        <a href="@(Env.Config.PublicSiteUrl)/events/@ev.Slug">View</a>
+                        <form method="post" action="/admin/events/@ev.Id/delete" class="inline-form"
+                              data-confirm="Delete the programme “@ev.Title”? Members' interest in it is removed too. This cannot be undone.">
+                            @Html.AntiForgeryToken()
+                            <button class="inline-del" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
