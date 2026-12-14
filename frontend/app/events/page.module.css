@@ -5,9 +5,9 @@
   margin-bottom: var(--space-md);
 }
 
-.note {font-size:var(--fs-small);color:var(--ink-muted)}
-.schedule {margin-block:var(--space-xl)}
-.schedule h2 {border-bottom:2px solid var(--accent);padding-bottom:.4em;margin:0}
+.note {font:var(--fs-small) var(--font-body);color:var(--ink-muted);letter-spacing:normal}
+.schedule {margin-block:var(--space-lg)}
+.schedule h2 {display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem;justify-content:space-between;font-size:var(--fs-h3);border-bottom:1px solid var(--ink);padding-bottom:.4em;margin:0}
 .row {
   display:grid;
   grid-template-columns:6rem 1fr 22% 16%;
@@ -35,4 +35,12 @@
   .row {grid-template-columns:4.5rem 1fr;font-size:var(--fs-small)}
   .row img {grid-area:2 / 1}
   .row time strong {font-size:2.7rem}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row {transition: background-color 180ms;}
+  .row img {transition: transform .45s var(--ease-out);}
+  .row time strong {transition: transform .35s var(--ease-out);}
+  .row:is(:hover,:focus-visible) img {transform: translateX(-4%) rotate(-1deg);}
+  .row:is(:hover,:focus-visible) time strong {transform: translateY(-.08em);}
 }

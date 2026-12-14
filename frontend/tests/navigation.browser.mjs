@@ -38,7 +38,8 @@ for (const method of ['mouse', 'touch', 'keyboard']) {
         : { viewport: { width: 1366, height: 768 } });
       try {
         page.setDefaultTimeout(5200);
-        await page.goto(origin + '/sites', documentReady);
+        const response = await page.goto(origin + '/sites', documentReady);
+        assert.equal(response?.status(), 200, 'Sites response in round ' + (round + 1));
         const search = page.getByRole('searchbox');
         await search.fill('Machu');
         await search.press('Enter');
@@ -153,13 +154,15 @@ test('Alhambra changes view by touch and keyboard and the programme time matches
   const hero = page.locator('section[aria-labelledby="home-title"]');
   await hero.getByRole('button', { name: 'The setting' }).tap();
   await hero.getByText('Alhambra · Sabika hill').waitFor();
-  assert.match(await hero.locator('img').getAttribute('src'), /img0/);
+  assert.match(await hero.getByRole('img').getAttribute('src'), /img0/);
   await hero.getByRole('button', { name: 'The stone' }).press('Enter');
   await hero.getByText('Columns, carved surfaces and light').waitFor();
-  assert.match(await hero.locator('img').getAttribute('src'), /alhambra-arches/);
-  const href = await hero.locator('a[href^="/events/"]').getAttribute('href');
-  const start = await hero.locator('time').getAttribute('datetime');
-  const time = (await hero.locator('time').innerText()).match(/\d{2}:\d{2}/)[0];
+  assert.match(await hero.getByRole('img').getAttribute('src'), /alhambra-arches/);
+  assert.equal(await hero.locator('time, a[href^="/events"]').count(), 0);
+  const next = page.locator('#programmes a:has(time)').first();
+  const href = await next.getAttribute('href');
+  const start = await next.locator('time').getAttribute('datetime');
+  const time = (await next.locator('time').innerText()).match(/\d{2}:\d{2}/)[0];
   await navigate(page, origin + '/events');
   const row = page.locator('main a[href="' + href + '"]');
   assert.equal(await row.locator('time').getAttribute('datetime'), start);
@@ -257,4 +260,47 @@ test('text at 200% keeps the header, menu and footer usable across breakpoints',
     await page.keyboard.press('Escape');
     await page.locator('#primary-navigation').waitFor({ state: 'hidden' });
   }
+});
+
+test('swiping photographs respects direction, vertical scrolling and reduced motion', async t => {
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  t.after(() => page.close());
+  async function swipe(image, dx, dy = 0) {
+    await image.evaluate((node, delta) => {
+      const point = (x, y) => new Touch({ identifier: 1, target: node, clientX: x, clientY: y });
+      node.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [point(180, 190)] }));
+      node.dispatchEvent(new TouchEvent('touchend', {
+        bubbles: true, changedTouches: [point(180 + delta.dx, 190 + delta.dy)],
+      }));
+    }, { dx, dy });
+  }
+  await navigate(page, origin + '/');
+  const hero = page.locator('section[aria-labelledby="home-title"]');
+  const image = hero.getByRole('img');
+  const setting = hero.getByRole('button', { name: 'The setting' });
+  await swipe(image, 60, 150);
+  assert.equal(await setting.getAttribute('aria-pressed'), 'false');
+  await hero.locator('picture').evaluate(node => {
+    node.addEventListener('transitionrun', event => {
+      if (event.propertyName === 'clip-path') node.dataset.wipeStarted = 'yes';
+    });
+  });
+  await swipe(image, 120);
+  await hero.locator('button[aria-label="The setting"][aria-pressed=true]').waitFor();
+  await hero.locator('picture[data-wipe-started=yes]').waitFor({ state: 'attached' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await swipe(image, -120);
+  await hero.locator('button[aria-label="The stone"][aria-pressed=true]').waitFor();
+  assert.equal(await hero.evaluate(node => node.getAnimations({ subtree: true }).length), 0);
+  await navigate(page, origin + '/gallery');
+  await page.getByRole('button', { name: 'Enlarge photograph' }).first().tap();
+  const viewer = page.getByRole('dialog');
+  await viewer.waitFor();
+  const first = page.url();
+  await swipe(viewer.getByRole('img'), -120);
+  await page.waitForURL(url => url.href !== first);
+  await swipe(viewer.getByRole('img'), 120);
+  await page.waitForURL(first);
+  await viewer.getByRole('button', { name: 'Close' }).tap();
+  await viewer.waitFor({ state: 'detached' });
 });

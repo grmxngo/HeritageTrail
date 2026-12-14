@@ -11,7 +11,7 @@ export const metadata = {
 export default function PrivacyPage() {
   return (
     <article className="reading">
-      <PageHeader eyebrow="Legal" title="Privacy policy" lede="Last updated: November 2026" />
+      <PageHeader title="Privacy policy" lede="Last updated: November 2026" />
 
       <h2>What we collect</h2>
       <p>When you register an account, we store your name, email address, and any optional details you provide (phone, address, occupation, organisation). We use this to manage your membership and send you event information you have asked for.</p>

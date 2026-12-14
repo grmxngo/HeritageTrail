@@ -64,15 +64,14 @@ export default async function AboutPage({ params }: { params: Promise<{ slug: st
 
   return (
     <article>
-      <p className="eyebrow">Organisation</p>
       <h1 className={styles.title}>{page.title}</h1>
 
       {illustration ? (
-        <div className={styles.illustration} aria-hidden="true">
+        <div className={styles.illustration} data-reveal aria-hidden="true">
           <img src={illustration} alt="" width="1200" height="500" />
         </div>
       ) : page.heroImage ? (
-        <figure className={styles.hero}>
+        <figure className={styles.hero} data-reveal>
           <Image src={media(page.heroImage)} alt={page.title} width={1600} height={686} sizes="100vw" unoptimized={/^https?:/.test(page.heroImage)} />
         </figure>
       ) : null}

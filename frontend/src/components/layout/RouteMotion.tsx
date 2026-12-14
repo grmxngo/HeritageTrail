@@ -1,61 +1,45 @@
 'use client';
 
-// Reveals blocks with a staggered fade + 24px rise as they enter the viewport, and maintains
-// the header scroll-progress variable on browsers without CSS scroll-driven animations.
+// Reveal photographs once. Keep text, focus outlines and controls in place.
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 
 export default function RouteMotion({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  const prevPath = useRef<string | null>(null);
 
   useEffect(() => {
-    if (root.current) root.current.dataset.ready = 'true';
-    const firstMount = prevPath.current === null;
-    const changed = !firstMount && prevPath.current !== pathname;
-    prevPath.current = pathname;
-    if (!changed || !root.current) return;
+    if (!root.current) return;
+    root.current.dataset.ready = 'true';
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
-    if (preference.matches) return;
-    const transition = root.current.animate(
-      [
-        { opacity: 0.08, transform: 'translateY(8px)' },
-        { opacity: 1, transform: 'translateY(0)' },
-      ],
-      { duration: 220, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
-    );
-    const stop = () => { if (preference.matches) transition.cancel(); };
-    preference.addEventListener('change', stop);
-    return () => { transition.cancel(); preference.removeEventListener('change', stop); };
-  }, [pathname]);
-
-  useEffect(() => {
-    // The preference can change while the page is open, so it is read live rather than once.
-    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    if (!('IntersectionObserver' in window)) return;
     const animations = new Set<Animation>();
     const observer = new IntersectionObserver(entries => {
-      let batchIndex = 0;
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        observer.unobserve(entry.target);
-        if (preference.matches) return;
-        const delay = Math.min(batchIndex * 55, 220);
-        batchIndex += 1;
-        const animation = entry.target.animate([
-          { opacity: 0, transform: 'translateY(24px)' },
-          { opacity: 1, transform: 'translateY(0)' },
-        ], { duration: 700, delay, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' });
+      let n = 0;
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        if (preference.matches || target.closest(':focus-within')) continue;
+        const animation = target.animate(
+          [{ clipPath: 'inset(0 0 22% 0)', opacity: .65 }, { clipPath: 'inset(0)', opacity: 1 }],
+          { duration: 580, delay: Math.min(n++, 2) * 65, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' },
+        );
         animations.add(animation);
         animation.onfinish = () => animations.delete(animation);
-      });
-    }, { threshold: 0.08 });
-    // Each block is observed once: when it comes into view it is animated and then released.
-    root.current?.querySelectorAll('[data-reveal], .site-card, .page-header, .gallery-item, [data-timeline-item]').forEach(element => observer.observe(element));
-    // If the visitor switches to reduced motion mid-animation, running animations are cancelled.
-    const stop = () => { if (preference.matches) animations.forEach(animation => animation.cancel()); };
+      }
+    }, { threshold: .05 });
+    root.current.querySelectorAll('[data-reveal], .card-media, .gallery-item button img')
+      .forEach(element => observer.observe(element));
+    const stop = () => {
+      animations.forEach(animation => animation.cancel());
+      animations.clear();
+    };
     preference.addEventListener('change', stop);
-    return () => { observer.disconnect(); animations.forEach(animation => animation.cancel()); preference.removeEventListener('change', stop); };
+    return () => {
+      observer.disconnect();
+      stop();
+      preference.removeEventListener('change', stop);
+    };
   }, [pathname, children]);
 
   // Fallback for browsers where CSS `animation-timeline: scroll()` is unsupported.

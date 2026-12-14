@@ -2,7 +2,7 @@
 // Log-in: /login. Client component because it holds the form state and sends the request from the browser.
 // `?next=/sites/petra` (added when a visitor was stopped at a sign-in prompt) sends the member back to that
 // page afterwards; only known public routes are accepted for it (auth-return.ts).
-import styles from './LoginPanel.module.css';
+import styles from './AuthPanel.module.css';
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -64,11 +64,10 @@ export default function LoginPanel({ destination }: { destination: string }) {
 
   return (
     <div className={styles.panel}>
-      <p className="eyebrow">Members</p>
       <h1 className={styles.title}>Log in</h1>
-      <p className={`lede ${styles.intro}`}>
-        Log in to manage your programme interest, queries and invitations.
-      </p>
+      {destination !== '/account' && (
+        <p className={styles.intro}>Continue to {destination.startsWith('/events/') ? 'the programme' : 'the site'} after login.</p>
+      )}
 
       <form onSubmit={onSubmit} noValidate className={styles.form}>
         {error ? <p role="alert" className="form-error">{error}</p> : null}
@@ -109,7 +108,7 @@ export default function LoginPanel({ destination }: { destination: string }) {
         </button>
       </form>
 
-      <p className={styles.registerLink}>No account yet? <Link href={destination === '/account' ? '/register' : '/register?next=' + encodeURIComponent(destination)}>Register</Link></p>
+      <p className={styles.alternate}>No account yet? <Link href={destination === '/account' ? '/register' : '/register?next=' + encodeURIComponent(destination)}>Register</Link></p>
     </div>
   );
 }

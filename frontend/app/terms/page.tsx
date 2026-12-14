@@ -11,7 +11,7 @@ export const metadata = {
 export default function TermsPage() {
   return (
     <article className="reading">
-      <PageHeader eyebrow="Legal" title="Terms of use" lede="Last updated: November 2026" />
+      <PageHeader title="Terms of use" lede="Last updated: November 2026" />
 
       <h2>Using this site</h2>
       <p>HeritageTrail provides information about heritage sites and programmes for educational and planning purposes. Content is provided in good faith but may change; always confirm details with the site or venue before travelling.</p>

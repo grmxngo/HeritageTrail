@@ -26,9 +26,9 @@ export default async function ContactPage() {
 
   return (
     <div className="reading">
-      <PageHeader eyebrow="Contact us" title="Contact us" lede="Send a message without signing in. We’ll reply by email." />
+      <PageHeader title="Contact us" lede="We’ll reply by email." />
 
-      <p>Want to keep a history of questions and replies? <Link href="/account">Ask from your account</Link>.</p>
+      <p><Link href="/account">Ask from your account</Link> to keep a history of replies.</p>
       <div className={styles.layout}>
         <ContactForm />
 

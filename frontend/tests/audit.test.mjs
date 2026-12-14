@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { Ledger, reviewEvidence } from './oracles/results.mjs';
-import { allowsAuditRequest } from './oracles/contracts.mjs';
+import { allowsAuditRequest, isStackFixture } from './oracles/contracts.mjs';
 import { brandSync, tokenParity } from './oracles/static.mjs';
 import { flattenTokens } from '../build/tokens.mjs';
 
@@ -100,4 +100,13 @@ test('unavailable services/browser still produce a complete planned report', t =
   assert.equal(report.status, 'ERROR'); assert.ok(report.coverage.planned > 100);
   assert.ok(report.counts.SKIP > 0);
   assert.ok(report.results.some(r => r.id === 'content-contract' && r.status === 'ERROR'));
+});
+
+test('public content audit recognises the integration test without rejecting ordinary copy', () => {
+  const id = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+  assert.equal(isStackFixture(id), true);
+  assert.equal(isStackFixture('Updated by the organisation ' + id), true);
+  assert.equal(isStackFixture('Interest is how a one-off becomes a fixture.'), false);
+  assert.equal(isStackFixture('Image ' + id + '.webp'), false);
+  assert.equal(isStackFixture(null), false);
 });

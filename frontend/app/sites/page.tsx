@@ -41,12 +41,12 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
   const active = sp.category;
   const filters = { query: cleanQuery || undefined, category: active, associated: associatedOnly ? 'true' : undefined, page };
   const lede = associatedOnly
-    ? `${total} historical and cultural location${total === 1 ? '' : 's'} associated with the organisation.`
-    : `${total} site${total === 1 ? '' : 's'} — search by name or filter by category.`;
+    ? `${total} location${total === 1 ? '' : 's'} associated with the organisation.`
+    : `${total} site${total === 1 ? '' : 's'}`;
 
   return (
     <div>
-      <PageHeader eyebrow="Directory · Worldwide" title="Heritage Sites" lede={lede} />
+      <PageHeader title="Heritage Sites" lede={lede} />
 
       <form method="GET" className={styles.searchForm} role="search">
         <input
@@ -54,7 +54,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
           name="q"
           defaultValue={cleanQuery}
           maxLength={FIELD_LIMITS.sites.q}
-          placeholder="Search by name or country…"
+          placeholder="Name or country"
           aria-label="Search heritage sites"
           className={styles.searchInput}
         />
@@ -93,18 +93,16 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
         <section aria-labelledby="sites-results-heading">
           <h2 id="sites-results-heading" className="sr-only">Matching heritage sites</h2>
           <div className={styles.directory}>
-            {items.map((site, index) => {
+            {items.map(site => {
               const image = coverImage(site);
               return (
                 <a key={site.id} href={'/sites/' + site.slug} className={`site-card ${styles.row}`}>
-                  <span className={styles.number}>{String((page - 1) * pageSize + index + 1).padStart(2, '0')}</span>
                   {image ? <img src={mediaThumb(image)} loading="lazy" alt="" /> : <span className={styles.missing}>No photograph</span>}
                   <div>
                     <span className="eyebrow">{site.category}{site.isAssociated ? ' · Associated' : ''}</span>
                     <h3>{site.name}</h3>
                     <span>{site.location}</span>
                   </div>
-                  <p>{site.historicalBackground}</p>
                   <span className={styles.arrow} aria-hidden="true">↗</span>
                 </a>
               );

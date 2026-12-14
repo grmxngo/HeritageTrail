@@ -1,8 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import Icon, { categoryIcon } from '@/components/brand/Icon';
+import Icon from '@/components/brand/Icon';
 import { fetchAllSites, fetchEvents, media } from '@/lib/api';
-import { getCachedAboutPages, getCachedCategories } from '@/lib/api/server-cache';
+import { getCachedAboutPages } from '@/lib/api/server-cache';
 import JsonLd from '@/components/seo/JsonLd';
 import { PUBLIC_SITE_URL } from '@/lib/seo';
 import HomeHero from '@/features/home/components/HomeHero';
@@ -18,12 +18,15 @@ import { FIELD_LIMITS } from '@/lib/field-limits';
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [sitesRes, eventsRes, categories, aboutPages] = await Promise.all([
-    fetchAllSites(), fetchEvents(true), getCachedCategories(), getCachedAboutPages(),
+  const [sitesRes, eventsRes, aboutPages] = await Promise.all([
+    fetchAllSites(), fetchEvents(true), getCachedAboutPages(),
   ]);
   const featured = sitesRes.items.find(site => site.slug === art.siteSlug && site.images.length > 0);
   const selected = art.places.flatMap(({ slug }) => sitesRes.items.filter(site => site.slug === slug && site.images.length));
-  const places = selected.length ? selected : sitesRes.items.filter(site => site.images.length).slice(0, 4);
+  const photographed = sitesRes.items.filter(site => site.images.length);
+  const lead = featured || selected[0] || photographed[0];
+  const places = [...selected, ...photographed.filter(site => !selected.includes(site))]
+    .filter(site => site.id !== lead?.id).slice(0, 4);
   const now = Date.now();
   // An event remains current until it ends; an ongoing programme is not an archive item.
   const current = eventsRes.items.filter(event => eventStatus(event, now) !== 'past')
@@ -58,20 +61,10 @@ export default async function Home() {
         }}
       />
       <Intro />
-      <HomeHero site={featured || places[0]} programme={current[0]} />
+      <HomeHero site={lead} />
       <section id="discover" className={styles.discover} aria-labelledby="discover-title">
-        <div className={styles.heading} data-reveal>
-          <div><p className="eyebrow">The heritage collection</p><h2 id="discover-title">Places and<br /><em>their histories.</em></h2></div>
-          <Link className="text-link" href="/sites">All {sitesRes.total} heritage sites</Link>
-        </div>
-        <div className={styles.discoveryTools}>
-          <nav className={styles.categories} aria-label="Explore heritage categories">
-            {categories.map(category => (
-              <Link key={category.id} href={'/sites?category=' + encodeURIComponent(category.name)}>
-                <Icon name={categoryIcon(category.name)} />{category.name}
-              </Link>
-            ))}
-          </nav>
+        <div className={styles.heading}>
+          <h2 id="discover-title">Heritage sites</h2>
           <form action="/sites" method="GET" role="search" className={styles.search}>
             <label className="sr-only" htmlFor="home-search">Search heritage sites</label>
             <input id="home-search" type="search" name="q" maxLength={FIELD_LIMITS.sites.q} placeholder="Place or country" />
@@ -84,9 +77,9 @@ export default async function Home() {
             // A curated crop is used only while the photo remains in the site's published collection.
             const image = selectedImage && site.images.includes(selectedImage) ? selectedImage : site.images[0];
             return (
-              <Link key={site.id} href={'/sites/' + site.slug} className={styles.place} data-reveal>
-                <div className={styles.placeImage}>
-                  <Image src={media(image)} alt={site.name} fill sizes="(max-width: 700px) 100vw, 45vw" unoptimized={/^https?:/.test(image)} />
+              <Link key={site.id} href={'/sites/' + site.slug} className={styles.place}>
+                <div className={styles.placeImage} data-reveal>
+                  <Image src={media(image)} alt="" fill sizes="(max-width: 700px) 100vw, 45vw" unoptimized={/^https?:/.test(image)} />
                 </div>
                 <div className={styles.placeCaption}>
                   <span>{site.category}</span><h3>{site.name}</h3><span>{site.location}</span>
@@ -95,15 +88,15 @@ export default async function Home() {
             );
           })}
         </div>
-        <Link href="/explore" className="text-link">Explore places connected with HeritageTrail</Link>
+        <Link href="/sites" className="text-link">All {sitesRes.total} sites →</Link>
       </section>
 
       <section id="programmes" className={styles.programmes} aria-labelledby="events-heading">
-        <div className={styles.heading} data-reveal>
-          <div><p className="eyebrow">Walks, exhibitions &amp; cultural encounters</p><h2 id="events-heading">Discover more,<br /><em>together.</em></h2></div>
+        <div className={styles.heading}>
+          <h2 id="events-heading">Programmes</h2>
           <Link className="text-link" href="/events">All programmes</Link>
         </div>
-        <h3 className={styles.groupTitle}>In the calendar</h3>
+
         {current.length ? <ProgrammeCards events={current} sites={sitesRes.items} /> : <p>New programmes will be announced here.</p>}
         <div className={styles.archive}>
           <h3>Past programmes</h3>
@@ -130,13 +123,11 @@ export default async function Home() {
             <Image src={media(organisation.heroImage)} alt="Visitors exploring a heritage site during a HeritageTrail programme" fill sizes="(max-width: 700px) 100vw, 45vw" unoptimized={/^https?:/.test(organisation.heroImage)} />
           </div>
         )}
-        <div className={styles.organisationCopy} data-reveal>
-          <p className="eyebrow">About HeritageTrail</p>
-          <h2 id="mission-heading">A shared curiosity.<br /><em>A closer connection.</em></h2>
+        <div className={styles.organisationCopy}>
+          <h2 id="mission-heading">About HeritageTrail</h2>
           <p>Heritage walks, cultural activities and exhibitions offer ways to learn about these places together.</p>
           <div className={styles.organisationLinks}>
             <Link className="btn" href="/about/what-we-do">Our work</Link>
-            <Link className="text-link" href="/about/team">Meet the team</Link>
             <Link className="text-link" href="/contact">Get in touch</Link>
           </div>
         </div>

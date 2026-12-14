@@ -3,7 +3,8 @@
 // which photograph is open and reacts to clicks and arrow keys. The grid loads only the previews
 // (mediaThumb); the full photograph is downloaded when a visitor opens it.
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useHorizontalSwipe } from '@/components/ui/useHorizontalSwipe';
+import { useEffect, useRef, useState } from 'react';
 import type { GalleryItem } from '@/lib/api/contracts';
 import { media, mediaThumb } from '@/lib/api';
 import styles from './GalleryCollection.module.css';
@@ -15,6 +16,9 @@ export default function GalleryCollection({ items }: { items: GalleryItem[] }) {
   const index = photos.findIndex(item => item.id === params.get('photo'));
   const selected = photos[index];
   const dialog = useRef<HTMLDialogElement>(null);
+
+  const [direction, setDirection] = useState(0);
+  const swipe = useHorizontalSwipe(step);
 
   useEffect(() => {
     if (selected && !dialog.current?.open) dialog.current?.showModal();
@@ -38,10 +42,12 @@ export default function GalleryCollection({ items }: { items: GalleryItem[] }) {
   }
 
   function step(direction: number) {
+    setDirection(direction);
     show((index + direction + photos.length) % photos.length);
   }
 
   function close() {
+    setDirection(0);
     dialog.current?.close();
     const url = new URL(window.location.href);
     url.searchParams.delete('photo');
@@ -80,8 +86,7 @@ export default function GalleryCollection({ items }: { items: GalleryItem[] }) {
                   loading="lazy"
                   decoding="async"
                 />
-                <span aria-hidden="true" className={styles.number}>{String(at + 1).padStart(2, '0')}</span>
-                <span className={styles.enlarge} aria-hidden="true">View photograph</span>
+                <span className={styles.enlarge} aria-hidden="true">⤢</span>
               </button>
               <figcaption id={captionId} className={styles.meta}>
                 <span>{item.caption}</span>
@@ -115,7 +120,7 @@ export default function GalleryCollection({ items }: { items: GalleryItem[] }) {
             </div>
             {/* A new element per photograph, so the previous one is never shown while the next one loads.
                 It exists only while the viewer is open: the full photograph is not downloaded before that. */}
-            <img key={selected.id} src={media(selected.imageUrl)} alt={selected.caption} />
+            <img key={selected.id} data-direction={direction} {...swipe} src={media(selected.imageUrl)} alt={selected.caption} />
             <div className={styles.caption} aria-live="polite">
               <div>
                 <p>{selected.caption}</p>

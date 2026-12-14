@@ -9,11 +9,6 @@
   margin-block:var(--space-lg);
 }
 .item {margin:0;overflow-wrap:anywhere}
-.number {
-  position:absolute;top:0;left:0;padding:.5rem .8rem;
-  background:var(--accent);color:var(--on-accent);font-size:var(--fs-small);
-}
-
 /* The preview itself is the button that opens the viewer. */
 .imageButton {
   position: relative;
@@ -34,15 +29,16 @@
   transform: scale(1.035);
 }
 
-/* Small label in the corner; the button's accessible name carries the same words for screen readers. */
+/* The button keeps its accessible name when only the expand mark is visible. */
 .enlarge {
   position: absolute;
   bottom: var(--space-sm);
   right: var(--space-sm);
-  padding: var(--space-2xs) var(--space-sm);
+  width: 2.5rem;
+  line-height: 2.5rem;
   background: var(--ink);
   color: var(--on-accent);
-  font-size: var(--fs-micro);
+  font-size: 1.4rem;
   border-radius: var(--radius-pill);
   opacity: 0;
   transform: translateY(4px);
@@ -64,7 +60,10 @@
   font-size: var(--fs-small);
 }
 .refLink {
-  font-size: var(--fs-micro);
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--fs-small);
   font-weight: 600;
   color: var(--accent);
   text-decoration: none;
@@ -110,7 +109,8 @@
   padding: var(--space-md);
 }
 .viewer > img {
-  max-height: 66svh;
+  height: min(60svh, 65vw);
+  touch-action: pan-y pinch-zoom;
   width: 100%;
   object-fit: contain;
 }
@@ -160,4 +160,17 @@
     transition: none;
     transform: none;
   }
+}
+
+@media (hover:none) {
+  .enlarge {opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .viewer > img[data-direction="1"] {--from:3%;animation:change .32s var(--ease-out)}
+  .viewer > img[data-direction="-1"] {--from:-3%;animation:change .32s var(--ease-out)}
+  .dialog button {transition:background-color .18s}
+}
+@keyframes change {
+  from {opacity:.25;transform:translateX(var(--from))}
+  to {opacity:1;transform:none}
 }

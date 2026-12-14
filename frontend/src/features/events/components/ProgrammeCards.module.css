@@ -1,5 +1,4 @@
-/* Programme cards: three per row (two on medium screens, one on phones). The date sits as a limestone label on
-   the photograph; the site name sits as an ink label when the photograph is the site's and not a poster. */
+/* Lead with one date on each programme photograph. */
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -40,15 +39,6 @@
   font-size: 2rem;
   line-height: 1;
   font-weight: 400;
-}
-.place {
-  position: absolute;
-  bottom: 0.75rem;
-  left: 0.75rem;
-  background: var(--ink);
-  color: var(--on-accent);
-  padding: 0.25rem 0.5rem;
-  font-size: 0.875rem;
 }
 .meta {
   display: flex;
