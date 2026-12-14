@@ -91,8 +91,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      HT_DEMO_SEED: 'true'
-      HT_S3_KEY: heritagetrail-ci
       HT_DISPOSABLE_STACK: '1'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -105,12 +103,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
         working-directory: frontend
-      - name: Deploy an isolated demo on the runner
-        run: |
-          secret=$(openssl rand -hex 32)
-          echo "::add-mask::$secret"
-          echo "HT_S3_SECRET=$secret" >> "$GITHUB_ENV"
-          HT_S3_SECRET="$secret" docker compose up --build -d --wait --wait-timeout 180
+      - name: Start the demo from a clean checkout
+        run: pwsh -NoProfile -File ./demo.ps1
       - name: Verify navigation, member and admin actions, SMTP and object storage
         working-directory: frontend
         run: node --test --test-concurrency=1 tests/navigation.browser.mjs tests/stack.browser.mjs
@@ -118,11 +112,11 @@ jobs:
         shell: bash
         run: |
           mkdir delivery delivery/docker
-          cp compose.yaml .env.example delivery/
+          cp compose.yaml demo.ps1 README.md delivery/
           cp -R docker/storage delivery/docker/
           cd delivery
-          docker image save heritagetrail-api:local heritagetrail-web:local | gzip -1 > images.tar.gz
-          sha256sum images.tar.gz compose.yaml .env.example docker/storage/* > SHA256SUMS
+          docker image save heritagetrail-demo-api:local heritagetrail-demo-web:local | gzip -1 > images.tar.gz
+          sha256sum images.tar.gz compose.yaml demo.ps1 README.md docker/storage/* > SHA256SUMS
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: HeritageTrail-linux-amd64-${{ github.sha }}
@@ -131,5 +125,5 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 3
-      - if: always() && env.HT_S3_SECRET != ''
-        run: docker compose down -v
+      - if: always() && hashFiles('.env.demo') != ''
+        run: docker compose -p heritagetrail-demo --env-file .env.demo down -v

@@ -29,10 +29,11 @@ using (var scope = app.Services.CreateScope())
     {
         await SeedService.RunAsync(db, envConfig, logger, app.Environment);
     }
-    catch (Exception ex) when (ex is MongoDB.Driver.MongoException or TimeoutException)
+    catch (Exception ex) when (envConfig.SeedMode == "None" &&
+                               ex is MongoDB.Driver.MongoException or TimeoutException)
     {
-        // A stopped database must not keep the website from starting: the health endpoint reports "degraded"
-        // and the public pages show their "could not load" state instead of an empty response.
+        // Without initialization the API may start degraded. A failed seed must stop startup
+        // so the next launch can finish it before any edits are accepted.
         logger.LogWarning(ex, "Seed skipped — MongoDB unreachable? Health endpoint will report degraded.");
     }
 }

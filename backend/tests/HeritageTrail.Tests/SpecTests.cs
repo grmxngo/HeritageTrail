@@ -15,6 +15,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using System.Security.Claims;
+using MongoDB.Bson;
 using MongoDB.Driver;
 using Xunit;
 
@@ -31,6 +32,51 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
         _factory = factory;
         _client = factory.NewClient();
         _db = factory.Services.GetRequiredService<MongoContext>();
+    }
+
+    [Fact]
+    public async Task Once_resumes_a_partial_gallery_write_and_preserves_later_edits()
+    {
+        var config = _factory.Services.GetRequiredService<EnvironmentConfig>() with
+        {
+            Database = "heritagetrail_test_resume_" + Guid.NewGuid().ToString("N"), SeedMode = "Once"
+        };
+        var db = new MongoContext(config);
+        Task Start() => SeedService.RunAsync(db, config, NullLogger.Instance,
+            _factory.Services.GetRequiredService<IWebHostEnvironment>());
+        try
+        {
+            // Let site photos through, then interrupt the batch at the first event photo.
+            await db.Database.RunCommandAsync<BsonDocument>(new BsonDocument
+            {
+                { "create", "gallery" }, { "validator", new BsonDocument("RefType", "site") }
+            });
+            await Assert.ThrowsAsync<MongoBulkWriteException<BsonDocument>>(Start);
+            var first = await db.Gallery.Find(_ => true).FirstAsync();
+            await db.Database.RunCommandAsync<BsonDocument>(new BsonDocument
+            {
+                { "collMod", "gallery" }, { "validator", new BsonDocument() }
+            });
+            await Start();
+            var photos = await db.Gallery.Find(_ => true).ToListAsync();
+            Assert.Equal(18, photos.Count);
+            Assert.Contains(photos, p => p.Id == first.Id);
+            var sites = await db.Sites.Find(_ => true).ToListAsync();
+            var events = await db.Events.Find(_ => true).ToListAsync();
+            foreach (var photo in photos)
+            {
+                if (photo.RefType == "site") Assert.Contains(sites, s => s.Id == photo.RefId);
+                else Assert.Contains(events, e => e.Id == photo.RefId && e.EndDate < DateTime.UtcNow);
+            }
+            await db.Gallery.UpdateOneAsync(p => p.Id == first.Id,
+                Builders<GalleryItem>.Update.Set(p => p.Caption, "Edited after recovery"));
+            await Start();
+            Assert.Equal("Edited after recovery", (await db.Gallery.Find(p => p.Id == first.Id).SingleAsync()).Caption);
+        }
+        finally
+        {
+            await db.Database.Client.DropDatabaseAsync(config.Database);
+        }
     }
 
     [Theory]
