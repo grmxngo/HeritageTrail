@@ -50,7 +50,7 @@ export default function MotionMark({
               fill="none"
               stroke="#ffffff"
               strokeWidth={16}
-              strokeLinecap="round"
+              strokeLinecap={variant === 'loop' ? 'butt' : 'round'}
             />
           </mask>
         </defs>
