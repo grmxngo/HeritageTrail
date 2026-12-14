@@ -20,7 +20,13 @@ export async function motionGeometry(page, root, web, minimum, output) {
     await page.locator('#draw svg').waitFor();
     await page.waitForFunction(() => document.getAnimations().length > 0);
     // Capture the rendered animated strokes immediately before their crossfade to the static sprite.
-    await page.evaluate(() => document.getAnimations().forEach(a => { a.pause(); a.currentTime = 1420; }));
+    const handover = await page.evaluate(() => {
+      const sprite = document.querySelector('#draw svg > use');
+      const delay = sprite?.getAnimations()[0]?.effect.getTiming().delay;
+      if (!delay) throw new Error('Missing mark handover animation');
+      document.getAnimations().forEach(a => { a.pause(); a.currentTime = delay; });
+      return delay;
+    });
     const draw = await page.locator('#draw svg').screenshot({ omitBackground: true });
     const canonical = await page.locator('#static svg').screenshot({ omitBackground: true });
     await sharp(draw).toFile(path.join(output, 'motion-draw.png'));
@@ -37,7 +43,7 @@ export async function motionGeometry(page, root, web, minimum, output) {
     const reduced = await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length);
     return { status: iou >= minimum && reduced === 0 ? 'PASS' : 'FAIL',
       evidence: { iou, minimum, intersection, union, reducedRunning: reduced,
-        method: 'Actual React component and CSS bundled into a test-only intercepted page; rendered draw at 1420ms vs deployed static sprite',
+        method: `Drawn mark at ${handover}ms compared with the deployed static sprite`,
         images: ['motion-draw.png', 'motion-static.png'] } };
   } finally { await page.unroute(url); await page.emulateMedia({ reducedMotion: 'no-preference' }); }
 }
