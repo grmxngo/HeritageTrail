@@ -101,7 +101,6 @@ export default function AccountDashboard() {
   if (!data && error) {
     return (
       <section className="reading" role="alert">
-        <p className="eyebrow">Members</p>
         <h1 className={styles.title}>Account</h1>
         <p>{error}</p>
         <button className="btn" onClick={() => { setError(''); void load(); }}>Retry</button>
@@ -113,7 +112,6 @@ export default function AccountDashboard() {
       <div className="reading">
         <div className={styles.header}>
           <div>
-            <p className="eyebrow">Members</p>
             <h1 className={styles.title}>Account</h1>
             <p className={`lede ${styles.intro}`}>Loading your account…</p>
           </div>
@@ -126,19 +124,17 @@ export default function AccountDashboard() {
     <div className="reading">
       <div className={styles.header}>
         <div>
-          <p className="eyebrow">Members</p>
           <h1 className={styles.title}>{name}</h1>
-          <p className={`lede ${styles.intro}`}>Your programme interest, queries and invitations.</p>
         </div>
         <button type="button" className="btn btn-ghost" onClick={onSignOut}>Log out</button>
       </div>
 
       {/* Programmes the member registered interest in. */}
       <section>
-        <div className="section-head"><h2>Programmes you registered interest in</h2></div>
+        <div className="section-head"><h2>Programme interests</h2></div>
         {data.events.length === 0 ? (
           <p className={`lede ${styles.emptyEvents}`}>
-            You have not registered interest in any programmes yet. <Link href="/events">Browse events</Link> to take part in an upcoming programme.
+            No saved interests yet. <Link href="/events">Browse events</Link>
           </p>
         ) : (
           <div className="cards">
@@ -147,7 +143,6 @@ export default function AccountDashboard() {
                 <div className="card-body">
                   <p className="card-kicker">{eventDate(event.startDate, event.timeZone)} · {event.venue}</p>
                   <p className="card-title">{event.title}</p>
-                  <p className="card-fact">{event.description}</p>
                 </div>
               </Link>
             ))}
@@ -158,8 +153,8 @@ export default function AccountDashboard() {
       {/* Raise a query. */}
       <section>
         <div className="section-head"><h2>Raise a query</h2></div>
-        {error ? <p className={styles.error} role="alert">{error}</p> : null}
-        {notice ? <p className={styles.notice} role="status">{notice}</p> : null}
+        {error ? <p className="form-error" role="alert">{error}</p> : null}
+        {notice ? <p className="form-notice" role="status">{notice}</p> : null}
         <form onSubmit={onQuery} noValidate className={styles.queryForm}>
           <div>
             <label htmlFor="subject" className="field-label">Subject</label>
@@ -196,11 +191,30 @@ export default function AccountDashboard() {
         </form>
       </section>
 
+      {/* Queries with replies. */}
+      <section>
+        <div className="section-head"><h2>Queries</h2></div>
+        {data.queries.length === 0 ? (
+          <p className={`lede ${styles.queryList}`}>You have not raised a query yet.</p>
+        ) : (
+          <div className={styles.queryList}>
+            {data.queries.map((query) => (
+              <div key={query.id} className={styles.query}>
+                <p className={styles.queryStatus}>{formatDate(query.createdAt)} · {query.status}</p>
+                <p className={styles.querySubject}>{query.subject}</p>
+                <p className={styles.queryMessage}>{query.message}</p>
+                {query.reply ? <p className={styles.reply}>Reply: {query.reply}</p> : null}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       {/* Invitations sent, with what happened to each mail. */}
       <section>
-        <div className="section-head"><h2>Your invitations</h2></div>
+        <div className="section-head"><h2>Invitations</h2></div>
         {data.invitations.length === 0 ? (
-          <p>No invitations yet. Open a heritage site and use “Send this place to a friend”.</p>
+          <p>No invitations yet. <Link href="/sites">Choose a site to share</Link></p>
         ) : (
           <ul className="invitation-list">
             {data.invitations.map((invite) => (
@@ -220,25 +234,6 @@ export default function AccountDashboard() {
               </li>
             ))}
           </ul>
-        )}
-      </section>
-
-      {/* Queries with replies. */}
-      <section>
-        <div className="section-head"><h2>Your queries</h2></div>
-        {data.queries.length === 0 ? (
-          <p className={`lede ${styles.queryList}`}>You have not raised a query yet.</p>
-        ) : (
-          <div className={styles.queryList}>
-            {data.queries.map((query) => (
-              <div key={query.id} className={styles.query}>
-                <p className={styles.queryStatus}>{formatDate(query.createdAt)} · {query.status}</p>
-                <p className={styles.querySubject}>{query.subject}</p>
-                <p className={styles.queryMessage}>{query.message}</p>
-                {query.reply ? <p className={styles.reply}>Reply: {query.reply}</p> : null}
-              </div>
-            ))}
-          </div>
         )}
       </section>
     </div>

@@ -51,11 +51,7 @@ export default async function EventsPage({
 
   return (
     <div>
-      <PageHeader
-        eyebrow="Experience these places"
-        title="Programmes & events"
-        lede="Walks, exhibitions and cultural encounters."
-      />
+      <PageHeader title="Programmes & events" />
       <nav aria-label="Filter by programme type" className={styles.filters}>
         <Link
           href="/events"
@@ -75,14 +71,14 @@ export default async function EventsPage({
           </Link>
         ))}
       </nav>
-      <p className={styles.note}>Start times are local to each venue. You can register interest until the programme begins.</p>
+
       {[
         { title: 'Happening now', programmes: ongoing },
         { title: 'Upcoming', programmes: upcoming },
         { title: 'Past events', programmes: past },
       ].map(({ title, programmes }) => (programmes.length || programmes === upcoming) ? (
         <section className={styles.schedule} key={title}>
-          <h2>{title}</h2>
+          <h2>{title} <small className={styles.note}>Local time</small></h2>
           {!programmes.length && <p>No upcoming dates in this selection.</p>}
           {programmes.map(event => {
             const clock = eventClock(event.startDate, event.timeZone);

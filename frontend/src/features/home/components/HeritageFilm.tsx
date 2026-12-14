@@ -29,11 +29,7 @@ export default function HeritageFilm() {
       aria-labelledby="film-title"
     >
       <div className={styles.copy}>
-        <h2 id="film-title">
-          And then,
-          <br />
-          <em>the water.</em>
-        </h2>
+        <h2 id="film-title">The Alhambra fountain</h2>
         <Link href={'/sites/' + art.siteSlug}>
           The Alhambra’s history &amp; architecture
         </Link>

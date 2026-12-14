@@ -104,3 +104,25 @@
 @media (prefers-reduced-motion: reduce) {
   .scroll-progress { display: none; }
 }
+
+.nav a:not(.btn) {position:relative}
+.nav a:not(.btn)::after {
+  content:"";
+  position:absolute;
+  inset:auto 0 -2px;
+  height:2px;
+  background:currentColor;
+  transform:scaleX(0);
+  transform-origin:left;
+}
+.nav a:not(.btn):is(:hover,:focus-visible,[aria-current=page])::after {transform:scaleX(1)}
+.site-foot a:not(.wordmark):is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:.25em}
+@media (prefers-reduced-motion:no-preference) {
+  .nav a::after {transition:transform .3s var(--ease-out)}
+  .nav-open {animation:open-menu .23s var(--ease-out)}
+  .btn:active {transform:scale(.98)}
+}
+@keyframes open-menu {
+  from {clip-path:inset(0 0 75% 0);opacity:.5}
+  to {clip-path:inset(0);opacity:1}
+}

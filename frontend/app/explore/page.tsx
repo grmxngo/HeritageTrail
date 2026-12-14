@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
 import { fetchAllSites, fetchCategories, media, mediaThumb } from '@/lib/api';
-import { coverImage, architectureImage } from '@/features/sites/lib/cover-image';
+import { coverImage } from '@/features/sites/lib/cover-image';
 import styles from './page.module.css';
 
 export const metadata = {
@@ -33,23 +33,20 @@ export default async function ExplorePage() {
   });
 
   return <div>
-    <PageHeader eyebrow="Field guide" title="Explore heritage" lede="Look for the details that connect places across continents." />
+    <PageHeader title="Explore" />
     {chapters.length ? <nav className={styles.index} aria-label="Chapters">
       {chapters.map((c, i) => <a href={'#' + c.id} key={c.id}><small>{String(i + 1).padStart(2, '0')}</small> {c.title}</a>)}
     </nav> : <p>New chapters will appear as places are added.</p>}
     {chapters.map(({ title, id, sites, href }, i) => {
       const lead = sites.find(site => site.images.length) || sites[0];
       const cover = coverImage(lead);
-      const detail = architectureImage(lead);
       return <section key={id} id={id} className={styles.chapter} aria-labelledby={id + '-title'}>
-        {cover && <Link href={'/sites/' + lead.slug} className={styles.photo} data-reveal>
-          <img src={media(cover)} alt={lead.name} loading={i ? 'lazy' : 'eager'} />
-          {detail && detail !== cover && <img src={mediaThumb(detail)} alt="" loading="lazy" />}
+        {cover && <Link href={'/sites/' + lead.slug} className={styles.photo}>
+          <img data-reveal src={media(cover)} alt={lead.name} loading={i ? 'lazy' : 'eager'} />
         </Link>}
         <div className={styles.copy}>
-          <p className="eyebrow">Chapter {String(i + 1).padStart(2, '0')} / {title}</p>
+          <p className="eyebrow">{title}</p>
           <h2 id={id + '-title'}>{questions[title] || (id === 'associated' ? 'Where else does the trail lead?' : title)}</h2>
-          <p className={styles.text}>{lead.architectureSignificance || lead.historicalBackground}</p>
           <div className={styles.places}>
             {[lead, ...sites.filter(site => site.id !== lead.id)].map(site => {
               const img = coverImage(site);

@@ -1,5 +1,4 @@
-// Programme cards in a three-column grid: photograph with the date on it, time and kind, title, venue, and
-// "View programme". A card links to the programme page.
+// Programme dates follow the venue’s clock.
 
 import Image from 'next/image';
 import Link from 'next/link';
@@ -31,7 +30,7 @@ export default function ProgrammeCards({
             href={'/events/' + event.slug}
             className={styles.card}
           >
-            <div className={styles.image}>
+            <div className={styles.image} data-reveal>
               {image && (
                 <Image
                   src={media(image)}
@@ -47,18 +46,15 @@ export default function ProgrammeCards({
                   {clock.month} {clock.year}
                 </span>
               </span>
-              {site && !event.posterUrl && (
-                <span className={styles.place}>{site.name}</span>
-              )}
             </div>
             <div className={styles.meta}>
-              <span>{clock.time} · local time</span>
+              <time dateTime={event.startDate}>{clock.time} · {clock.offset}</time>
               <span>{programmeLabel(event.type)}</span>
             </div>
             <h3>{event.title}</h3>
             <p>{event.venue}</p>
             <span className={styles.action}>
-              {{ upcoming: 'View programme', ongoing: 'Happening now', past: 'Past programme' }[eventStatus(event)]}
+              {{ upcoming: 'Upcoming', ongoing: 'Happening now', past: 'Past programme' }[eventStatus(event)]} ↗
             </span>
           </Link>
         );

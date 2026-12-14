@@ -184,13 +184,6 @@ p { max-width: 70ch; } /* lines never grow longer than a comfortable read */
 }
 .card-body { padding-top: var(--space-md); }
 .card-title { font-family: var(--font-display); font-size: var(--fs-h3); line-height: 1.2; margin-block: var(--space-xs); }
-.card-fact {
-  font-size: var(--fs-small);
-  color: var(--ink-muted);
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
 .image-placeholder {
   min-height: 100%;
   display: grid;
@@ -268,16 +261,6 @@ th, td { text-align: left; border-bottom: 1px solid var(--border); padding: var(
 }
 .ht-intro-stage body::before { display: none; }
 
-/* Wait for the intro before revealing the hero. */
-[data-hero-enter] {
-  animation: enter-rise 700ms var(--ease-out) both;
-}
-.ht-intro [data-hero-enter] { animation: none; opacity: 0; }
-@keyframes enter-rise {
-  from { transform: translateY(24px); }
-  to { transform: none; }
-}
-
 /* Narrow screens */
 @media (max-width: 640px) {
   .section-head { align-items: start; flex-wrap: wrap; }
@@ -287,5 +270,4 @@ th, td { text-align: left; border-bottom: 1px solid var(--border); padding: var(
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  [data-hero-enter] { opacity: 1; }
 }
