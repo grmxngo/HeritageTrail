@@ -8,11 +8,11 @@ import Footer from '@/components/layout/Footer';
 import RouteMotion from './RouteMotion';
 
 async function hasSession() {
-  const ticket = (await cookies()).get('ht.auth')?.value;
+  const ticket = (await cookies()).get('ht.semester.auth')?.value;
   if (!ticket) return false;
   try {
     const response = await fetch(API_BASE + '/api/v1/auth/me', {
-      headers: { Cookie: 'ht.auth=' + encodeURIComponent(ticket) },
+      headers: { Cookie: 'ht.semester.auth=' + encodeURIComponent(ticket) },
       cache: 'no-store',
       redirect: 'error',
       signal: AbortSignal.timeout(2000),

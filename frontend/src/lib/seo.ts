@@ -1,6 +1,6 @@
 // Shared metadata and structured-data helpers.
 
-export const PUBLIC_SITE_URL = (process.env.HT_PUBLIC_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
+export const PUBLIC_SITE_URL = (process.env.HT_PUBLIC_URL || 'http://127.0.0.1:3200').replace(/\/$/, '');
 
 /** Collapses whitespace and trims text cleanly at a word boundary for meta descriptions. */
 export function summariseText(text: string, maxLength = 158): string {

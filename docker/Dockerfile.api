@@ -1,0 +1,21 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0.404-noble AS build
+ARG TARGETARCH
+WORKDIR /src
+COPY global.json ./
+COPY backend/src/HeritageTrail.Web/HeritageTrail.Web.csproj backend/src/HeritageTrail.Web/
+RUN dotnet restore backend/src/HeritageTrail.Web/HeritageTrail.Web.csproj -a "$TARGETARCH"
+COPY backend/src/HeritageTrail.Web/ backend/src/HeritageTrail.Web/
+COPY shared/ shared/
+RUN dotnet publish backend/src/HeritageTrail.Web/HeritageTrail.Web.csproj -a "$TARGETARCH" --no-self-contained -c Release --no-restore -o /publish /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY --from=build /publish .
+RUN mkdir -p /data/uploads /data/mail /data/keys /data/logs \
+    && chown -R app:app /data
+USER app
+ENV ASPNETCORE_URLS=http://+:8080
+EXPOSE 8080
+HEALTHCHECK --interval=10s --timeout=3s --start-period=30s --retries=5 CMD curl --fail --silent http://127.0.0.1:8080/healthz || exit 1
+ENTRYPOINT ["dotnet", "HeritageTrail.Web.dll"]

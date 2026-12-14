@@ -17,8 +17,8 @@ const requirements = JSON.parse(fs.readFileSync(path.join(here, 'requirements.js
 const args = process.argv.slice(2);
 function option(name) { const i = args.indexOf(name); if (i < 0) return undefined; if (!args[i + 1] || args[i + 1].startsWith('--')) throw new Error(`Missing value for ${name}`); return args[i + 1]; }
 const output = path.resolve(option('--out') ?? path.join(root, '../review/audit', new Date().toISOString().replaceAll(':', '-')));
-const web = (process.env.AUDIT_WEB_URL ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
-const api = (process.env.AUDIT_API_URL ?? 'http://127.0.0.1:5182').replace(/\/$/, '');
+const web = (process.env.AUDIT_WEB_URL ?? 'http://127.0.0.1:3200').replace(/\/$/, '');
+const api = (process.env.AUDIT_API_URL ?? 'http://127.0.0.1:5382').replace(/\/$/, '');
 const sourceHash = sourceDigest(root);
 const ledger = new Ledger(path.join(output, 'report.json'), { version: config.version, sourceHash, web, api,
   startedAt: new Date().toISOString(), node: process.version, requirements,

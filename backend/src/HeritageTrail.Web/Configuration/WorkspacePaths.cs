@@ -7,12 +7,12 @@ public static class WorkspacePaths
 {
     /// <summary>
     /// Root folder for everything that must survive a new build: databases, uploads, mail, logs and keys.
-    /// HT_DATA_ROOT overrides it (the test suite and Docker use that); by default it is %LOCALAPPDATA%\HeritageTrail,
+    /// HT_DATA_ROOT overrides it (the test suite and Docker use that); by default it is %LOCALAPPDATA%\HeritageTrail\Semester,
     /// which keeps all of it out of the source repository.
     /// </summary>
     public static string DataRoot => Environment.GetEnvironmentVariable("HT_DATA_ROOT") is { Length: > 0 } path
         ? Path.GetFullPath(path)
-        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HeritageTrail");
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HeritageTrail", "Semester");
 
     /// <summary>
     /// Finds the root of the source checkout, recognised by HeritageTrail.sln next to a "backend" folder, by

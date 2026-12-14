@@ -105,12 +105,12 @@ public static class ServiceRegistration
         });
 
         // ---- Cookie authentication -------------------------------------------------------------------------------------
-        // The member's identity lives in an encrypted, HttpOnly cookie named "ht.auth". HttpOnly means page
+        // The member's identity lives in an encrypted, HttpOnly cookie named "ht.semester.auth". HttpOnly means page
         // scripts cannot read it; SameSite=Lax means other sites cannot send it with their forms.
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
             {
-                options.Cookie.Name = "ht.auth";
+                options.Cookie.Name = "ht.semester.auth";
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SameSite = SameSiteMode.Lax;
                 // "Secure" is switched on only when the public site is served over https, so local http demos still work.

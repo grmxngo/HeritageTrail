@@ -4,7 +4,7 @@ import { fetchAboutPages, fetchEvents, fetchSites } from '@/lib/api';
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = (process.env.HT_PUBLIC_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
+  const baseUrl = (process.env.HT_PUBLIC_URL || 'http://127.0.0.1:3200').replace(/\/$/, '');
   const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [

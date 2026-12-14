@@ -4,8 +4,8 @@
 //   • headers: security headers including CSP and HSTS (in production).
 //   • output standalone: a small self-contained server folder for deployment.
 
-const origin = process.env.HT_API_ORIGIN || 'http://127.0.0.1:5182';
-const assetOrigin = new URL(process.env.HT_S3_PUBLIC || 'http://127.0.0.1:9000/heritagetrail').origin;
+const origin = process.env.HT_API_ORIGIN || 'http://127.0.0.1:5382';
+const assetOrigin = new URL(process.env.HT_S3_PUBLIC || 'http://127.0.0.1:9200/heritagetrail').origin;
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
