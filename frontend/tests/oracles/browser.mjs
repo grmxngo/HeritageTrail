@@ -6,8 +6,6 @@ import { outcome, AuditFailure } from './results.mjs';
 export async function navigate(page, url, expectedStatus = 200, destination = new URL(url).pathname) {
   const response = await page.goto(url, { waitUntil: 'load', timeout: 30000 });
   if (!response || response.status() !== expectedStatus) throw new AuditFailure(`Expected HTTP ${expectedStatus}, received ${response?.status()} at ${url}`);
-  // The About index can redirect after Next.js has started streaming its layout.
-  if (destination !== new URL(url).pathname) await page.waitForURL(new URL(destination, url).href, { timeout: 10000 });
   if (new URL(page.url()).pathname !== destination) throw new AuditFailure(`Unexpected redirect: ${url} -> ${page.url()}`);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => !document.documentElement.classList.contains('ht-intro'), null, { timeout: 10000 });

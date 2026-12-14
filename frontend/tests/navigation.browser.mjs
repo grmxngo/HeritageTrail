@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
-import { layout, navigate, revealContent } from './oracles/browser.mjs';
+import { keyboard, layout, navigate, revealContent } from './oracles/browser.mjs';
 import invariants from './oracles/invariants.json' with { type: 'json' };
 
 const origin = process.env.AUDIT_WEB_URL || 'http://127.0.0.1:3200';
@@ -77,5 +77,20 @@ test('mobile search, registration and the About landing page preserve usable tar
       const result = await layout(page, invariants.layout);
       assert.deepEqual(result.evidence.issues, [], path + ' layout');
     }
+  } finally { await page.close(); }
+});
+
+test('rapid Tab through Contact and opening About from the header', async () => {
+  const page = await browser.newPage({ viewport: { width: 1024, height: 800 } });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  try {
+    await navigate(page, origin + '/contact');
+    const result = await keyboard(page, invariants.visualLanguage);
+    assert.deepEqual(result.evidence.issues, []);
+    await page.locator('#primary-navigation a[href="/about"]').click();
+    await page.waitForURL(origin + '/about/what-we-do', { timeout: 10000 });
+    await page.locator('main h1').waitFor();
+    assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });
