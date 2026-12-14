@@ -13,6 +13,23 @@ before(async () => {
 });
 after(async () => browser?.close());
 
+// A slow image can delay window.load after the route is usable. Check media separately.
+const documentReady = { waitUntil: 'domcontentloaded' };
+
+test('Machu Picchu cover loads and decodes at desktop width', async () => {
+  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  try {
+    await page.goto(origin + '/sites/machu-picchu', { waitUntil: 'load', timeout: 30000 });
+    const cover = page.locator('main figure img[alt="Machu Picchu"]').first();
+    await cover.waitFor({ state: 'visible' });
+    const width = await cover.evaluate(async image => {
+      await image.decode();
+      return image.naturalWidth;
+    });
+    assert.ok(width > 0);
+  } finally { await page.close(); }
+});
+
 for (const method of ['mouse', 'touch', 'keyboard']) {
   test(`filtered results → Machu Picchu → Back by ${method}, 20 fresh sessions`, async () => {
     for (let round = 0; round < 20; round++) {
@@ -21,11 +38,11 @@ for (const method of ['mouse', 'touch', 'keyboard']) {
         : { viewport: { width: 1366, height: 768 } });
       try {
         page.setDefaultTimeout(5200);
-        await page.goto(origin + '/sites');
+        await page.goto(origin + '/sites', documentReady);
         const search = page.getByRole('searchbox');
         await search.fill('Machu');
         await search.press('Enter');
-        await page.waitForURL(origin + '/sites?q=Machu');
+        await page.waitForURL(origin + '/sites?q=Machu', documentReady);
         const card = page.locator('.site-card[href="/sites/machu-picchu"]');
         await card.scrollIntoViewIfNeeded();
         if (method === 'touch') await card.tap();
@@ -36,11 +53,11 @@ for (const method of ['mouse', 'touch', 'keyboard']) {
         }
         // The results card already has a heading with the same name.
         await Promise.all([
-          page.waitForURL(origin + '/sites/machu-picchu'),
+          page.waitForURL(origin + '/sites/machu-picchu', documentReady),
           page.getByRole('heading', { name: 'Machu Picchu', level: 1, exact: true }).waitFor(),
         ]);
-        await page.goBack();
-        await page.waitForURL(origin + '/sites?q=Machu');
+        await page.goBack(documentReady);
+        await page.waitForURL(origin + '/sites?q=Machu', documentReady);
         await card.waitFor();
         assert.equal(await search.inputValue(), 'Machu');
       } finally {
