@@ -7,7 +7,7 @@
 .photo img {display:block;object-fit:cover;width:100%;height:clamp(350px,58vh,700px)}
 .chapter:nth-of-type(even) .photo {order:1}
 .chapter:not(:has(.photo)) {grid-template-columns:1fr}
-.copy {min-width:0;overflow-wrap:anywhere}
+.copy {position:relative;background:var(--bg);min-width:0;overflow-wrap:anywhere}
 .copy h2 {font-size:clamp(2rem,3.3vw,3.5rem);line-height:1.04;margin:.4em 0}
 .places {margin-bottom:var(--space-md)}
 .places a {display:flex;align-items:center;gap:.85rem;padding:.7rem 0;border-bottom:1px solid var(--border);text-decoration:none;font:1.35rem var(--font-display)}
