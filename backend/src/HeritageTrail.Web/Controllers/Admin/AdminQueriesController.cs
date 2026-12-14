@@ -14,11 +14,13 @@ public sealed class AdminQueriesController : AdminControllerBase
 {
     private readonly IHeritageTrailDb _db;
     private readonly IEmailSender _mail;
+    private readonly ILogger<AdminQueriesController> _logger;
 
-    public AdminQueriesController(IHeritageTrailDb db, IEmailSender mail) : base("Queries")
+    public AdminQueriesController(IHeritageTrailDb db, IEmailSender mail, ILogger<AdminQueriesController> logger) : base("Queries")
     {
         _db = db;
         _mail = mail;
+        _logger = logger;
     }
 
     /// <summary>GET /admin/queries — every query, newest first, with the member who raised it.</summary>
@@ -51,6 +53,11 @@ public sealed class AdminQueriesController : AdminControllerBase
             TempData["Error"] = "Write a reply before saving.";
             return RedirectToAction(nameof(Queries));
         }
+        if (answer.Length > 5000)
+        {
+            TempData["Error"] = "Reply must be 5000 characters or fewer.";
+            return RedirectToAction(nameof(Queries));
+        }
 
         // 2. Store the reply and close the query.
         await _db.Queries.UpdateOneAsync(
@@ -64,8 +71,17 @@ public sealed class AdminQueriesController : AdminControllerBase
         var user = await _db.Users.Find(u => u.Id == query.UserId).FirstOrDefaultAsync();
         if (user is not null)
         {
-            await _mail.SendAsync(user.Email, $"Reply: {query.Subject}",
-                $"Hello {user.Name},\n\nYou asked: {query.Subject}\n\nOur reply:\n{answer}\n\nHeritageTrail");
+            try
+            {
+                await _mail.SendAsync(user.Email, $"Reply: {query.Subject}",
+                    $"Hello {user.Name},\n\nYou asked: {query.Subject}\n\nOur reply:\n{answer}\n\nHeritageTrail");
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "Failed to email reply notification for query {QueryId}", id);
+                TempData["Error"] = "Reply saved to the member's account, but the email notification could not be sent.";
+                return RedirectToAction(nameof(Queries));
+            }
         }
 
         TempData["Notice"] = "Reply saved.";

@@ -37,7 +37,8 @@ public sealed class ContactService : ApplicationService
             return BadRequest(new { error = "Enter a valid email address." });
 
         // 3. Length limits.
-        if (body.Name.Length > 200 || body.Message.Length > 5000)
+        if (body.Name.Length > FieldLimits.Max("/contact", "name") ||
+            body.Message.Length > FieldLimits.Max("/contact", "message"))
             return BadRequest(new { error = "Name or message is too long." });
 
         await _db.ContactMessages.InsertOneAsync(new ContactMessage
