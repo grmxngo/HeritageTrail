@@ -1,46 +1,32 @@
 import Link from 'next/link';
-import Image from 'next/image';
+import type { Site, EventItem } from '@/lib/api/contracts';
+import { eventClock } from '@/features/events/lib/event-time';
+import PlaceStudy from './PlaceStudy';
 import art from '../home-art.json';
-import { media } from '@/lib/api';
-import type { Site } from '@/lib/api/contracts';
 import styles from './HomeHero.module.css';
 
-export default function HomeHero({ site }: { site?: Site }) {
-  const isFeatured = site?.slug === art.siteSlug && site.images.includes(art.hero.source);
-  const photograph = site?.images[0];
-
+export default function HomeHero({ site, programme }: { site?: Site; programme?: EventItem }) {
+  const featured = site?.slug === art.siteSlug && art.views.every(view => site.images.includes(view.image));
+  const clock = programme && eventClock(programme.startDate, programme.timeZone);
   return (
     <section className={styles.hero} aria-labelledby="home-title">
       <div className={styles.content} data-hero-enter>
-        <p className="eyebrow">History, architecture &amp; culture</p>
-        <h1 id="home-title">Places hold<br /><em>our stories.</em></h1>
-        <p className={styles.introduction}>
-          Discover the places, people and traditions that shape our shared heritage.
-        </p>
+        <p className="eyebrow">{featured ? 'Field notes · Granada, Spain' : 'History, architecture & culture'}</p>
+        <h1 id="home-title">{featured ? <>Inside the<br /><em>Alhambra.</em></> : <>Places hold<br /><em>our stories.</em></>}</h1>
+        <p className={styles.introduction}>{featured
+          ? 'Start on the hill above Granada. Then look closer at the carved arches and the shadows they cast across the courtyard.'
+          : 'Explore the places, people and traditions that shape our shared heritage.'}</p>
         <div className={styles.actions}>
-          <a className="btn" href="#discover">Explore heritage sites</a>
-          <a className="text-link" href="#programmes">Find a programme</a>
+          <a className="btn" href={site ? '/sites/' + site.slug : '/sites'}>{site ? 'Visit ' + site.name : 'Heritage Sites'} →</a>
+          <a className="text-link" href="#discover">Browse all places</a>
         </div>
-        <p className={styles.note}>Look closely. There is a history in every detail.</p>
       </div>
-      {site && photograph && (
-        <figure className={styles.feature} data-hero-enter>
-          <Link href={'/sites/' + site.slug} className={styles.image} aria-label={'Discover ' + site.name}>
-            {isFeatured ? (
-              <picture>
-                <source media="(max-width: 700px)" srcSet={art.hero.mobile} />
-                <img src={art.hero.desktop} alt={art.hero.alt} width="1600" height="1063" fetchPriority="high" />
-              </picture>
-            ) : (
-              <Image src={media(photograph)} alt={site.name} fill sizes="(max-width: 700px) 100vw, 55vw" priority unoptimized={/^https?:/.test(photograph)} />
-            )}
-          </Link>
-          <figcaption>
-            <span><span className={styles.label}>In focus</span><Link href={'/sites/' + site.slug}>{site.name}</Link></span>
-            <span>{site.location}</span>
-          </figcaption>
-        </figure>
-      )}
+      {site?.images.length ? <PlaceStudy site={site} featured={!!featured} /> : null}
+      <Link className={styles.calendar} href={programme ? '/events/' + programme.slug : '/events'}>
+        <span className="eyebrow">On the calendar</span>
+        {clock && programme && <time dateTime={programme.startDate}>{clock.day} {clock.month} {clock.year} · {clock.time} {clock.offset}</time>}
+        <strong>{programme?.title || 'Browse past programmes'} ↗</strong>
+      </Link>
     </section>
   );
 }

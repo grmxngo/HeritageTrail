@@ -6,7 +6,6 @@ import { getCachedAboutPages, getCachedCategories } from '@/lib/api/server-cache
 import JsonLd from '@/components/seo/JsonLd';
 import { PUBLIC_SITE_URL } from '@/lib/seo';
 import HomeHero from '@/features/home/components/HomeHero';
-import PlaceStudy from '@/features/home/components/PlaceStudy';
 import HeritageFilm from '@/features/home/components/HeritageFilm';
 import Intro from '@/features/home/components/Intro';
 import ProgrammeCards from '@/features/events/components/ProgrammeCards';
@@ -59,7 +58,7 @@ export default async function Home() {
         }}
       />
       <Intro />
-      <HomeHero site={featured || places[0]} />
+      <HomeHero site={featured || places[0]} programme={current[0]} />
       <section id="discover" className={styles.discover} aria-labelledby="discover-title">
         <div className={styles.heading} data-reveal>
           <div><p className="eyebrow">The heritage collection</p><h2 id="discover-title">Places and<br /><em>their histories.</em></h2></div>
@@ -118,7 +117,6 @@ export default async function Home() {
 
       {featured && art.views.every(view => featured.images.includes(view.image)) && (
         <div className={styles.focus}>
-          <PlaceStudy />
           <details className={styles.film}>
             <summary>Watch the Alhambra fountain</summary>
             <HeritageFilm />
