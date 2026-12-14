@@ -94,3 +94,37 @@ test('rapid Tab through Contact and opening About from the header', async () => 
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });
+
+test('Contact keeps a visible focus indicator on invalid fields and in forced colors', async () => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  try {
+    await navigate(page, origin + '/contact');
+    const name = page.locator('#name');
+    await name.click();
+    const normal = await name.evaluate(el => getComputedStyle(el).borderColor);
+    await page.keyboard.press('Tab');
+    assert.ok(await page.locator('#email').evaluate(el => el.matches(':focus-visible')));
+
+    await page.locator('main form button[type=submit]').click();
+    await page.locator('#contact-name-error').waitFor();
+    const invalid = await name.evaluate(el => {
+      const style = getComputedStyle(el);
+      return {
+        focused: el.matches(':focus-visible[aria-invalid=true]'),
+        border: style.borderColor,
+        error: getComputedStyle(document.getElementById('contact-name-error')).color,
+        shadow: style.boxShadow,
+      };
+    });
+    assert.ok(invalid.focused);
+    assert.notEqual(invalid.border, normal);
+    assert.equal(invalid.border, invalid.error);
+    assert.ok(invalid.shadow.includes(invalid.border));
+
+    await page.emulateMedia({ forcedColors: 'active' });
+    assert.ok(await name.evaluate(el => {
+      const style = getComputedStyle(el);
+      return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2;
+    }));
+  } finally { await page.close(); }
+});

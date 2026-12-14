@@ -1,13 +1,11 @@
 /* The Account page: heading row with the log-out button, then one block per section. */
-.loading {
-  margin: 4rem 0;
-}
-
 .header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  padding: 2rem 0 1rem;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  padding-block: var(--space-xl) var(--space-lg);
   border-bottom: 1px solid var(--border);
 }
 
@@ -43,22 +41,12 @@
 
 .queryForm {
   display: grid;
-  gap: 0.8rem;
-  max-width: 560px;
+  gap: var(--space-md);
+  max-width: 680px;
   margin: 0.5rem 0 2rem;
-}
-
-
-
-.message {
-  width: 100%;
-  padding: var(--input-padding);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
-  color: var(--ink);
-  font-size: 1rem;
-  resize: vertical;
+  padding: var(--space-lg);
+  background: var(--surface);
+  border-radius: var(--radius-md);
 }
 
 .submit {
@@ -70,8 +58,11 @@
 }
 
 .query {
-  border-top: 1px solid var(--border);
-  padding: 0.9rem 0;
+  padding: var(--space-lg);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-sm);
 }
 
 .queryStatus {
@@ -100,8 +91,3 @@
   padding-left: var(--space-sm);
   color: var(--ink);
 }
-
-.header { gap: var(--space-md); flex-wrap: wrap; padding-block: var(--space-xl) var(--space-lg); }
-.queryForm { max-width: 680px; padding: var(--space-lg); background: var(--surface); border-radius: var(--radius-md); gap: var(--space-md); }
-.query { padding: var(--space-lg); background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-md); margin-bottom: var(--space-sm); }
-.message { background: var(--surface-raised); border-radius: var(--radius-sm); padding: var(--input-padding); }
