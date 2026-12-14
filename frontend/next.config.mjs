@@ -8,7 +8,10 @@ const origin = process.env.HT_API_ORIGIN || 'http://127.0.0.1:5382';
 const assetOrigin = new URL(process.env.HT_S3_PUBLIC || 'http://127.0.0.1:9200/heritagetrail').origin;
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  // The development bundler evaluates modules during hot reload.
+  process.env.NODE_ENV === 'development'
+    ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
+    : "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: https: ${assetOrigin}`,
   "media-src 'self' https:",
