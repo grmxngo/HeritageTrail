@@ -3,9 +3,8 @@
 // filtered list can be bookmarked and shared.
 
 import styles from './page.module.css';
-import { fetchSites, fetchCategories } from '@/lib/api';
+import { fetchSites, fetchCategories, mediaThumb } from '@/lib/api';
 import { coverImage } from '@/features/sites/lib/cover-image';
-import { mediaThumb } from '@/lib/api';
 import PageHeader from '@/components/ui/PageHeader';
 import Link from 'next/link';
 import { siteSearchUrl } from '@/features/sites/lib/site-search';
@@ -89,7 +88,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
       </nav>
 
       {items.length === 0 ? (
-        <p className="lede">No places match these filters. <Link href="/sites">Clear search and filters</Link></p>
+        <p className="lede">No sites match these filters. <Link href="/sites">Clear search and filters</Link></p>
       ) : (
         <section aria-labelledby="sites-results-heading">
           <h2 id="sites-results-heading" className="sr-only">Matching heritage sites</h2>

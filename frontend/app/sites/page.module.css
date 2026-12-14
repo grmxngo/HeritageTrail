@@ -1,4 +1,4 @@
-/* Heritage Sites: the search row, the filter chips, the card grid and the paging line. */
+/* Heritage Sites: the search row, the filter chips, the directory and the paging line. */
 .searchForm {
   display: flex;
   flex-wrap: wrap;
@@ -46,5 +46,5 @@
 }
 @media(max-width:550px){
   .row .arrow{display:none}.directory .row{grid-template-columns:29% minmax(0,1fr);font-size:var(--fs-small)}
-  .row h3{font-size:1.55rem}.searchInput{min-width:0}
+  .row h3{font-size:1.55rem}.searchInput{min-width:0;flex-basis:10rem}
 }

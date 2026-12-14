@@ -6,7 +6,7 @@ import styles from './page.module.css';
 
 export const metadata = {
   title: 'Explore',
-  description: 'A field guide to five architectural forms and the places connected with HeritageTrail.',
+  description: 'A field guide to architectural forms and the places connected with HeritageTrail.',
   alternates: { canonical: '/explore' },
 };
 export const dynamic = 'force-dynamic';
@@ -35,7 +35,7 @@ export default async function ExplorePage() {
   return <div>
     <PageHeader eyebrow="Field guide" title="Explore heritage" lede="Look for the details that connect places across continents." />
     {chapters.length ? <nav className={styles.index} aria-label="Chapters">
-      {chapters.map((c, i) => <a href={'#' + c.id} key={c.id}><small>0{i + 1}</small> {c.title}</a>)}
+      {chapters.map((c, i) => <a href={'#' + c.id} key={c.id}><small>{String(i + 1).padStart(2, '0')}</small> {c.title}</a>)}
     </nav> : <p>New chapters will appear as places are added.</p>}
     {chapters.map(({ title, id, sites, href }, i) => {
       const lead = sites.find(site => site.images.length) || sites[0];
@@ -55,7 +55,7 @@ export default async function ExplorePage() {
               const img = coverImage(site);
               return <Link key={site.id} href={'/sites/' + site.slug}>
                 {img && <img src={mediaThumb(img)} alt="" loading="lazy" />}
-                <span>{site.name}<small>{site.location}</small></span><span aria-hidden="true">↗</span>
+                <span>{site.name}<small>{site.isAssociated && site.category + ' · '}{site.location}</small></span><span aria-hidden="true">↗</span>
               </Link>;
             })}
           </div>
