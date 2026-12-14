@@ -1,0 +1,95 @@
+/* Header on a normal page */
+.site-head {
+  position: sticky;
+  top: 0;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.head-in { min-height: 88px; padding-block: var(--space-sm); flex-wrap: nowrap; }
+.wordmark { font-size: var(--fs-h3); gap: var(--space-sm); letter-spacing: -.045em; }
+.wordmark svg { flex-shrink: 0; }
+
+/* Subtle 2px reading-progress hairline along the bottom edge of the sticky header. */
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent-alt);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--scroll-progress, 0));
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: scroll-progress-grow linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes scroll-progress-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Menu entries: a comfortable touch target, a rule that is transparent until hovered, a soft colour change. */
+.nav { width: auto; gap: var(--space-md); font-size: var(--fs-small); }
+.nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 2px solid transparent;
+  transition: color var(--motion-base) var(--ease);
+}
+.nav .nav-register { padding: var(--space-xs) var(--space-md); font-size: var(--fs-micro); letter-spacing: .05em; }
+.nav .nav-register[aria-current=page] { color: var(--on-accent); border-color: transparent; }
+.nav .nav-mobile-only { display: none; }
+.nav-actions { gap: var(--space-sm); }
+
+/* Footer line */
+.site-foot { border-radius: 0; padding-top: var(--space-2xl); }
+.foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md); }
+.foot-base a { color: inherit; }
+
+.route-content > section { margin-bottom: var(--space-2xl); }
+
+/* Buttons lift slightly on hover */
+.btn { transition: transform var(--motion-base) var(--ease), filter var(--motion-base) var(--ease); }
+.btn:hover { transform: translateY(-2px); }
+
+/* The same photograph zoom for keyboard focus as for hover. */
+.site-card:focus-visible .card-media img { transform: scale(1.035); }
+.section-head h2 { text-wrap: balance; }
+
+/* Narrow screens: tighten at 1150 px, fold behind Menu at 960 px */
+@media (max-width: 1150px) {
+  .nav { gap: var(--space-sm); }
+}
+@media (max-width: 960px) {
+  .head-in { flex-wrap: wrap; min-height: 80px; gap: 0 var(--space-sm); }
+  .wordmark { flex: 1; }
+  .nav-actions { order: 2; margin-left: auto; }
+  .nav-toggle { display: inline-flex !important; min-height: 44px; padding: var(--space-xs) var(--space-sm); }
+  .nav { display: none; width: 100%; order: 3; }
+
+  .nav-open { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs) var(--space-md);
+    padding-block: var(--space-sm); max-height: calc(100dvh - 90px); overflow-y: auto; overscroll-behavior: contain; }
+  .nav a { white-space: normal; }
+  .nav .nav-register { justify-content: center; }
+}
+@media (max-width: 640px) {
+  .head-in { min-height: 76px; }
+  .wordmark { font-size: 1.4rem; }
+  .wordmark svg { width: 28px; height: 36px; }
+  .nav-actions > a { display: none; }
+  .nav-open .nav-mobile-only { display: flex; }
+  .nav-open { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 360px) {
+  .site-head .wordmark { font-size: 1.2rem; gap: var(--space-xs); }
+  .nav-toggle { gap: var(--space-2xs); padding-inline: var(--space-xs); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress { display: none; }
+}

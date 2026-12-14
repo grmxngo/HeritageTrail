@@ -1,0 +1,40 @@
+/* Programme detail: the article on the left, the facts and the interest button in a narrow column on the right. */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, .4fr);
+  gap: var(--space-xl);
+  margin-top: var(--space-lg);
+}
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Programme poster, wide crop. */
+.poster {
+  margin: 0 0 var(--space-lg);
+}
+.poster img {
+  width: 100%;
+  display: block;
+  aspect-ratio: 21 / 9;
+  object-fit: cover;
+}
+
+/* The site link: a small photograph above the site's name. */
+.siteLink {
+  display: inline-block;
+  margin-bottom: var(--space-sm);
+}
+.siteLink img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.asideTitle {
+  font-size: var(--fs-h3);
+}

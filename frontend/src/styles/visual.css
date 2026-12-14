@@ -1,0 +1,115 @@
+/* Header: sizes and the highlighted menu entry */
+.nav { font-weight: 500; }
+
+/* The open entry carries a rule in the accent colour. */
+.nav a[aria-current=page] { border-bottom: 2px solid var(--accent); }
+
+.nav .nav-register {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 0;
+  border-radius: var(--radius-pill);
+}
+.nav .nav-register:hover,
+.nav .nav-register:focus-visible {
+  background: var(--ink);
+  color: var(--on-accent);
+}
+
+/* Labels: the sans face, semi-bold, tracked out. */
+.eyebrow { text-transform: uppercase; font-family: var(--font-body); font-size: var(--fs-micro); font-weight: 650; letter-spacing: .16em; color: var(--accent); }
+
+/* Buttons and links */
+.btn {
+  min-height: 48px;
+  border-radius: var(--radius-pill);
+  padding-inline: var(--space-lg);
+  font-weight: 600;
+}
+.btn-ghost { border-color: var(--ink); }
+.btn-ghost:hover,
+.btn-ghost:focus-visible { background: var(--ink); color: var(--bg); filter: none; }
+.text-link { border: 0; font-weight: 600; color: var(--accent); white-space: normal; }
+.text-link:hover { text-decoration: underline; }
+
+/* Visible to screen readers only (labels that would repeat visible text). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Section headers: no rule, just the heading */
+.section-head { border: 0; margin-top: var(--space-xl); margin-bottom: var(--space-md); padding: 0; }
+.section-head h2 { max-width: 24ch; }
+
+/* Cards: three per row, photograph on top, a rule under the text */
+.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); }
+.site-card { border-bottom: 1px solid var(--border); padding-bottom: var(--space-sm); }
+.site-card:not(:has(.card-media)) { border-top: 1px solid var(--border); }
+.card-media { position: relative; border-radius: var(--radius-md); aspect-ratio: 5/4; }
+.card-media img { transition: transform var(--motion-slower) var(--ease-out); }
+.site-card:hover .card-media img { transform: scale(1.045); }
+
+/* The category badge on the photograph (a small limestone label, like a specimen label). */
+.card-category {
+  position: absolute;
+  left: var(--space-sm);
+  top: var(--space-sm);
+  background: var(--bg);
+  color: var(--ink);
+  padding: var(--space-2xs) var(--space-sm);
+  font-size: var(--fs-micro);
+  border-radius: var(--radius-pill);
+}
+.card-kicker { font-family: var(--font-body); text-transform: none; letter-spacing: 0; font-size: var(--fs-small); margin-bottom: var(--space-xs); }
+.card-title { display: flex; justify-content: space-between; gap: var(--space-xs); margin-bottom: var(--space-sm); }
+.card-fact { -webkit-line-clamp: 2; margin-bottom: var(--space-xs); }
+
+/* Filter chips: the active one (and the hovered one) is ink with limestone text */
+.chip { padding: var(--space-xs) var(--space-md); background: transparent; }
+.chip:hover, .chip[aria-current=true] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+/* Page header: a rule under the heading, the heading in the display size */
+.page-header {
+  padding-block: var(--space-xl) var(--space-lg);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--space-lg);
+}
+.page-header h1 { font-size: var(--fs-display); }
+.page-header .lede { margin-bottom: 0; }
+
+/* Forms and side columns */
+input, textarea, select { background: var(--surface-raised); }
+aside {
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--radius-md);
+  align-self: start;
+  padding: var(--space-lg);
+}
+aside li { padding-block: var(--space-sm); }
+
+/* Article text: room above every heading except the first (or immediately under a page header). */
+article > h2, .reading > h2 { margin-top: var(--space-xl); }
+article > h2:first-child, .page-header + h2 { margin-top: 0; }
+article.reading { padding-bottom: var(--space-xl); }
+
+/* Footer */
+.foot-in a:hover { color: var(--on-accent); text-decoration: underline; }
+.foot-head { color: var(--bg); }
+.foot-base { color: var(--on-dark-body); }
+
+/* Narrow screens: two cards, then one */
+@media (max-width: 900px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .cards { grid-template-columns: minmax(0, 1fr); }
+}

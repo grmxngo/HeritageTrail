@@ -1,0 +1,98 @@
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xl);
+  min-height: 65vh;
+  padding-block: var(--space-xl);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.mark {
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--space-sm);
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  margin-bottom: var(--space-2xs);
+}
+
+.label {
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+  margin-bottom: 0;
+}
+
+.skeleton {
+  width: 100%;
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.skeletonHeader {
+  display: grid;
+  gap: var(--space-xs);
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--border);
+}
+
+.skeletonEyebrow,
+.skeletonTitle,
+.skeletonCard {
+  display: block;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  animation: skeleton-pulse var(--motion-loading) var(--ease) infinite alternate;
+}
+
+.skeletonEyebrow {
+  width: 8rem;
+  height: 0.75rem;
+}
+
+.skeletonTitle {
+  width: min(26rem, 75%);
+  height: 2.5rem;
+}
+
+.skeletonCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+
+.skeletonCard {
+  aspect-ratio: 5 / 4;
+}
+
+@keyframes skeleton-pulse {
+  from { opacity: 0.45; }
+  to { opacity: 0.85; }
+}
+
+@media (max-width: 900px) {
+  .skeletonCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .skeletonCards { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonEyebrow,
+  .skeletonTitle,
+  .skeletonCard {
+    animation: none;
+    opacity: 0.65;
+  }
+}

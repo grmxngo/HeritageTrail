@@ -1,0 +1,6 @@
+/* Log-in: a single centred panel with the form. */
+.panel { max-width: 540px; margin: var(--space-xl) auto; padding: var(--space-lg); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: var(--shadow-sm); }
+.title { font-family: var(--font-display); font-size: var(--fs-h1); font-weight: 400; }
+.intro { margin-top: var(--space-xs); margin-bottom: var(--space-lg); color: var(--ink-muted); }
+.form { display: grid; gap: var(--space-md); }
+.registerLink { margin-top: var(--space-lg); font-size: var(--fs-small); color: var(--ink-muted); }
