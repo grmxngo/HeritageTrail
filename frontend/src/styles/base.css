@@ -68,7 +68,8 @@ p { max-width: 70ch; } /* lines never grow longer than a comfortable read */
   margin-inline: auto;
 }
 .reading { width: min(var(--reading-width), 100%); margin-inline: auto; }
-.container { min-height: 60vh; }
+.container { min-height: 60vh; overflow-wrap: anywhere; }
+.btn, .chip { max-width: 100%; overflow-wrap: anywhere; }
 
 /* Chapters of a page are separated by the largest space. */
 .container > div > section, .container > section { margin-bottom: var(--space-2xl); }
@@ -89,7 +90,8 @@ p { max-width: 70ch; } /* lines never grow longer than a comfortable read */
   align-items: center;
   font-family: var(--font-display);
   text-decoration: none;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .nav {
   display: flex;
@@ -279,8 +281,6 @@ th, td { text-align: left; border-bottom: 1px solid var(--border); padding: var(
 /* Narrow screens */
 @media (max-width: 640px) {
   .section-head { align-items: start; flex-wrap: wrap; }
-  .foot-in { grid-template-columns: 1fr 1fr; }
-  .foot-in > div:first-child { grid-column: 1/-1; }
 }
 
 /* Reduced motion: everything appears in its final state, nothing moves */

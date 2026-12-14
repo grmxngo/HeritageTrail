@@ -88,7 +88,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
       </nav>
 
       {items.length === 0 ? (
-        <p className="lede">No sites match these filters. <Link href="/sites">Clear search and filters</Link></p>
+        <p className="lede">No sites match these filters. <a href="/sites">Clear search and filters</a></p>
       ) : (
         <section aria-labelledby="sites-results-heading">
           <h2 id="sites-results-heading" className="sr-only">Matching heritage sites</h2>
