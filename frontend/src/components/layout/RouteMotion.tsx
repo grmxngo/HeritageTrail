@@ -8,6 +8,27 @@ import { usePathname } from 'next/navigation';
 export default function RouteMotion({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const prevPath = useRef<string | null>(null);
+
+  useEffect(() => {
+    const firstMount = prevPath.current === null;
+    const changed = !firstMount && prevPath.current !== pathname;
+    prevPath.current = pathname;
+    if (!changed || !root.current) return;
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    if (preference.matches) return;
+    const transition = root.current.animate(
+      [
+        { opacity: 0.08, transform: 'translateY(8px)' },
+        { opacity: 1, transform: 'translateY(0)' },
+      ],
+      { duration: 220, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+    );
+    const stop = () => { if (preference.matches) transition.cancel(); };
+    preference.addEventListener('change', stop);
+    return () => { transition.cancel(); preference.removeEventListener('change', stop); };
+  }, [pathname]);
+
   useEffect(() => {
     // The preference can change while the page is open, so it is read live rather than once.
     const preference = matchMedia('(prefers-reduced-motion: reduce)');

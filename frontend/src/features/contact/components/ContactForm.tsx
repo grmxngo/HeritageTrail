@@ -106,7 +106,7 @@ export default function ContactForm() {
           aria-invalid={fieldErrors.message ? 'true' : undefined}
           aria-describedby={fieldErrors.message ? 'contact-message-error' : undefined}
           onChange={() => clearField('message')}
-          className={styles.message}
+          className="field-control"
         ></textarea>
         {fieldErrors.message ? <p id="contact-message-error" className="field-error">{fieldErrors.message}</p> : null}
       </div>
