@@ -286,7 +286,7 @@ test('swiping photographs respects direction, vertical scrolling and reduced mot
   const setting = hero.getByRole('button', { name: 'The setting' });
   await swipe(image, 60, 150);
   assert.equal(await setting.getAttribute('aria-pressed'), 'false');
-  await hero.locator('picture').evaluate(node => {
+  await hero.locator('picture').first().evaluate(node => {
     node.addEventListener('transitionrun', event => {
       if (event.propertyName === 'clip-path') node.dataset.wipeStarted = 'yes';
     });
@@ -309,4 +309,69 @@ test('swiping photographs respects direction, vertical scrolling and reduced mot
   await page.waitForURL(first);
   await viewer.getByRole('button', { name: 'Close' }).tap();
   await viewer.waitFor({ state: 'detached' });
+});
+
+test('the hero advances on its own, yields to the visitor and never changes the destination', async t => {
+  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  t.after(() => page.close());
+  await navigate(page, origin + '/');
+  const hero = page.locator('section[aria-labelledby="home-title"]');
+  const first = await hero.getByRole('img').getAttribute('alt');
+  const title = hero.getByRole('link');
+  const destination = await title.getAttribute('href');
+  await hero.locator('figure[data-running=true]').waitFor({ timeout: 10000 });
+  await page.waitForFunction(alt => document.querySelector('picture[aria-hidden=false] img')?.alt !== alt,
+    first, { timeout: 9500 });
+  assert.equal(await title.getAttribute('href'), destination);
+  await title.hover();
+  await hero.locator('figure[data-running=false]').waitFor();
+  await page.mouse.move(0, 0);
+  await hero.locator('figure[data-running=true]').waitFor();
+  await hero.getByRole('button', { name: 'Pause slideshow' }).click();
+  await hero.getByRole('button', { name: 'Start slideshow' }).waitFor();
+  await page.mouse.move(0, 0);
+  await hero.locator('figure[data-running=false]').waitFor();
+  await hero.getByRole('button', { name: 'Start slideshow' }).click();
+  await hero.locator('figure[data-running=true]').waitFor();
+  await page.keyboard.press('Tab');
+  await hero.locator('figure[data-automatic=false]').waitFor();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await hero.locator('button[aria-label$="slideshow"]').waitFor({ state: 'detached' });
+});
+
+test('home search opens a result directly, and clearing restores the selected photographs', async t => {
+  const page = await browser.newPage({ viewport: { width: 360, height: 800 }, reducedMotion: 'reduce' });
+  t.after(() => page.close());
+  await navigate(page, origin + '/');
+  const section = page.locator('#discover');
+  const field = section.getByRole('searchbox');
+  const count = await section.getByRole('link').count();
+  await field.fill('zz-no-match');
+  await section.getByText(/No matching sites/).waitFor();
+  await field.press('Escape');
+  assert.equal(await section.getByRole('link').count(), count);
+  await field.fill('Machu');
+  await section.getByRole('link', { name: /Machu Picchu/ }).click();
+  await page.waitForURL(origin + '/sites/machu-picchu');
+});
+
+test('the fountain plays silently only in view and respects pause and reduced motion', async t => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  t.after(() => page.close());
+  await navigate(page, origin + '/');
+  const video = page.locator('#heritage-in-motion video');
+  assert.equal(await video.evaluate(v => v.paused), true);
+  await video.evaluate(v => v.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForFunction(() => !document.querySelector('video').paused, null, { timeout: 6000 });
+  assert.equal(await video.evaluate(v => v.muted && v.controls), true);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForFunction(() => document.querySelector('video').paused);
+  await video.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  assert.equal(await video.evaluate(v => v.paused), true);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await navigate(page, origin + '/');
+  await video.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  assert.equal(await video.evaluate(v => v.paused && v.controls), true);
 });

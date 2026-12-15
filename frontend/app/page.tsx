@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import Icon from '@/components/brand/Icon';
+import HomeSites from './HomeSites';
 import { fetchAllSites, fetchEvents, media } from '@/lib/api';
 import { getCachedAboutPages } from '@/lib/api/server-cache';
 import JsonLd from '@/components/seo/JsonLd';
@@ -13,7 +13,6 @@ import { eventDate } from '@/features/events/lib/event-time';
 import { eventStatus } from '@/features/events/lib/event-status';
 import styles from './page.module.css';
 import art from '@/features/home/home-art.json';
-import { FIELD_LIMITS } from '@/lib/field-limits';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,15 +61,9 @@ export default async function Home() {
       />
       <Intro />
       <HomeHero site={lead} />
-      <section id="discover" className={styles.discover} aria-labelledby="discover-title">
-        <div className={styles.heading}>
-          <h2 id="discover-title">Heritage sites</h2>
-          <form action="/sites" method="GET" role="search" className={styles.search}>
-            <label className="sr-only" htmlFor="home-search">Search heritage sites</label>
-            <input id="home-search" type="search" name="q" maxLength={FIELD_LIMITS.sites.q} placeholder="Place or country" />
-            <button type="submit" aria-label="Search heritage sites"><Icon name="search" /></button>
-          </form>
-        </div>
+      <HomeSites sites={sitesRes.items.map(({ slug, name, location, images }) => ({
+        slug, name, location, image: images[0],
+      }))}>
         <div className={styles.places}>
           {places.map(site => {
             const selectedImage = art.places.find(place => place.slug === site.slug)?.image;
@@ -88,8 +81,7 @@ export default async function Home() {
             );
           })}
         </div>
-        <Link href="/sites" className="text-link">All {sitesRes.total} sites →</Link>
-      </section>
+      </HomeSites>
 
       <section id="programmes" className={styles.programmes} aria-labelledby="events-heading">
         <div className={styles.heading}>
@@ -108,14 +100,7 @@ export default async function Home() {
         </div>
       </section>
 
-      {featured && art.views.every(view => featured.images.includes(view.image)) && (
-        <div className={styles.focus}>
-          <details className={styles.film}>
-            <summary>Watch the Alhambra fountain</summary>
-            <HeritageFilm />
-          </details>
-        </div>
-      )}
+      {featured?.images.includes(art.hero.source) && <HeritageFilm />}
 
       <section className={styles.organisation} aria-labelledby="mission-heading">
         {organisation?.heroImage && (

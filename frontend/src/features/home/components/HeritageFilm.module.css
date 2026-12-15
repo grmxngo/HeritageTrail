@@ -1,84 +1,18 @@
-/* Chapter "And then, the water.": an ink-green band with the heading and link on top, the film below, and the
-   caption line under it. The play button sits centred on the poster until the film starts. */
 .section {
   margin-inline: calc(-1 * var(--gutter));
-  padding: 0 var(--gutter) 3rem;
   background: var(--ink);
   color: var(--on-accent);
-  scroll-margin-top: 1rem;
+  scroll-margin-top: 6rem;
 }
-.copy {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 2rem;
-  padding-block: 3.5rem 2rem;
-}
-.copy h2 {
-  font-size: clamp(2.6rem, 5vw, 5rem);
-  line-height: 1;
-  margin: 0;
-}
-.copy h2 em {
-  font-weight: 400;
-}
-.copy a {
-  color: inherit;
-  font-size: 0.875rem;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-}
-.frame {
-  position: relative;
-  background: var(--ink);
-  overflow: hidden;
-}
-.frame video {
-  width: 100%;
-  aspect-ratio: 21/10;
-  object-fit: cover;
-}
-.play {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: fit-content;
-  height: fit-content;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 1rem 1.5rem;
-  border: 1px solid var(--on-dark-border);
-  border-radius: 0;
-  background: rgba(7, 22, 17, 0.86);
-  color: var(--on-accent);
-  font-size: 1rem;
-}
-.caption {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  padding-top: 1rem;
-  font-size: 0.875rem;
-  color: var(--on-dark-high);
-}
+.frame {position:relative}
+.frame video {display:block;width:100%;height:clamp(16rem,48vw,68svh);object-fit:cover}
+.section h2 {margin:0;font-size:clamp(1.5rem,2.3vw,2rem);padding:1.15rem var(--gutter)}
+.section a {color:inherit;text-decoration:none}
+.section a:is(:hover,:focus-visible) {text-decoration:underline}
 .error {
-  position: absolute;
-  inset: auto 1rem 1rem;
-  background: var(--ink);
-  color: var(--on-accent);
-  padding: 1rem;
-}
-@media (max-width: 700px) {
-  .copy {
-    align-items: start;
-    flex-direction: column;
-    gap: 1rem;
-    padding-top: 2.5rem;
-  }
-  .frame video {
-    aspect-ratio: 4/3;
-  }
+  position:absolute;
+  inset:auto 1rem 3rem;
+  background:var(--ink);
+  color:var(--on-accent);
+  padding:1rem;
 }
