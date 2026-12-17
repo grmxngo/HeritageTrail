@@ -117,7 +117,10 @@ jobs:
           cd delivery
           docker image save heritagetrail-demo-api:local heritagetrail-demo-web:local | gzip -1 > images.tar.gz
           sha256sum images.tar.gz compose.yaml README.md docker/storage/* > SHA256SUMS
+          gzip -t images.tar.gz
+          sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: HeritageTrail-linux-amd64-${{ github.sha }}
           path: delivery/

@@ -10,7 +10,7 @@ cd HeritageTrail
 docker compose up -d --build --wait
 ```
 
-Nếu dùng gói từ GitHub Actions, giải nén, chạy `docker load -i images.tar.gz` rồi `docker compose up -d --no-build --wait` trong thư mục gói.
+Mỗi lần kiểm tra trên GitHub Actions đều dựng và xác minh gói Docker. Để lưu gói trong 3 ngày, chọn **Actions → Review → Run workflow** khi tài khoản còn dung lượng. Sau khi giải nén, chạy `docker load -i images.tar.gz` rồi `docker compose up -d --no-build --wait` trong thư mục gói.
 
 | Nơi mở | Cách dùng |
 |---|---|
