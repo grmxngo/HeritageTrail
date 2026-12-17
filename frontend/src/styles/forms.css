@@ -76,3 +76,15 @@ textarea[aria-invalid="true"]:focus-visible {
   border-radius: var(--radius-sm);
   font-size: var(--fs-small);
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  .field-control, .chip, input[type=search] {
+    transition:border-color .16s,box-shadow .16s,background-color .16s,color .16s;
+  }
+  :is(.form-notice,.form-error,.form-error-summary,.field-error):not(:empty),
+  details[open] > :not(summary) {animation:disclose .22s var(--ease-out)}
+}
+@keyframes disclose {
+  from {opacity:.4;transform:translateY(-4px)}
+  to {opacity:1;transform:none}
+}

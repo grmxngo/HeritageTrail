@@ -3,8 +3,8 @@
 // filtered list can be bookmarked and shared.
 
 import styles from './page.module.css';
-import { fetchSites, fetchCategories } from '@/lib/api';
-import SiteCard from '@/features/sites/components/SiteCard';
+import { fetchSites, fetchCategories, mediaThumb } from '@/lib/api';
+import { coverImage } from '@/features/sites/lib/cover-image';
 import PageHeader from '@/components/ui/PageHeader';
 import Link from 'next/link';
 import { siteSearchUrl } from '@/features/sites/lib/site-search';
@@ -41,12 +41,12 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
   const active = sp.category;
   const filters = { query: cleanQuery || undefined, category: active, associated: associatedOnly ? 'true' : undefined, page };
   const lede = associatedOnly
-    ? `${total} historical and cultural location${total === 1 ? '' : 's'} associated with the organisation.`
-    : `${total} site${total === 1 ? '' : 's'} — search by name or filter by category.`;
+    ? `${total} location${total === 1 ? '' : 's'} associated with the organisation.`
+    : `${total} site${total === 1 ? '' : 's'}`;
 
   return (
     <div>
-      <PageHeader eyebrow="Explore · Worldwide" title="Heritage Sites" lede={lede} />
+      <PageHeader title="Heritage Sites" lede={lede} />
 
       <form method="GET" className={styles.searchForm} role="search">
         <input
@@ -54,7 +54,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
           name="q"
           defaultValue={cleanQuery}
           maxLength={FIELD_LIMITS.sites.q}
-          placeholder="Search by name or country…"
+          placeholder="Name or country"
           aria-label="Search heritage sites"
           className={styles.searchInput}
         />
@@ -88,12 +88,25 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
       </nav>
 
       {items.length === 0 ? (
-        <p className="lede">We couldn't find any sites matching your search. Try a different name or country.</p>
+        <p className="lede">No sites match these filters. <a href="/sites">Clear search and filters</a></p>
       ) : (
         <section aria-labelledby="sites-results-heading">
           <h2 id="sites-results-heading" className="sr-only">Matching heritage sites</h2>
-          <div className="cards">
-            {items.map(site => <SiteCard key={site.id} site={site} />)}
+          <div className={styles.directory}>
+            {items.map(site => {
+              const image = coverImage(site);
+              return (
+                <a key={site.id} href={'/sites/' + site.slug} className={`site-card ${styles.row}`}>
+                  {image ? <img src={mediaThumb(image)} loading="lazy" alt="" /> : <span className={styles.missing}>No photograph</span>}
+                  <div>
+                    <span className="eyebrow">{site.category}{site.isAssociated ? ' · Associated' : ''}</span>
+                    <h3>{site.name}</h3>
+                    <span>{site.location}</span>
+                  </div>
+                  <span className={styles.arrow} aria-hidden="true">↗</span>
+                </a>
+              );
+            })}
           </div>
         </section>
       )}

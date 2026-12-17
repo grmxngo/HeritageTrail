@@ -21,7 +21,7 @@
   top: 50%;
   translate: -50% -50%;
   color: var(--accent);
-  transition: opacity 350ms var(--ease-in);
+  transition: opacity 240ms var(--ease-in);
 }
 .opening .mark {
   opacity: 0;
@@ -37,10 +37,10 @@
   font-family: var(--font-display);
   font-size: var(--fs-h3);
   color: var(--ink);
-  animation: line-in 400ms 1000ms var(--ease-out) both;
+  animation: line-in 260ms 560ms var(--ease-out) both;
 }
 .opening .line {
-  animation: line-out 300ms var(--ease-in) both;
+  animation: line-out 220ms var(--ease-in) both;
 }
 
 /* A visible way out for people who do not want to wait. */

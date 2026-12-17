@@ -2,14 +2,23 @@
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, .4fr);
+  grid-template-columns: minmax(0, 1fr) minmax(19rem, .46fr);
+  align-items: start;
   gap: var(--space-xl);
   margin-top: var(--space-lg);
 }
+.layout > aside {grid-area:1 / 2}
+.layout > article {grid-area:1 / 1}
+.layout > article p {max-width:65ch}
+.layout > aside li:first-child {font-weight:600}
 @media (max-width: 900px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
   }
+  .layout > aside, .layout > article {grid-area:auto}
+  .layout > aside {padding:var(--space-md)}
+  .layout > aside li {padding-block:.45rem}
 }
 
 /* Programme poster, wide crop. */
@@ -37,4 +46,10 @@
 
 .asideTitle {
   font-size: var(--fs-h3);
+}
+
+.siteLink {overflow:hidden}
+@media (prefers-reduced-motion:no-preference) {
+  .siteLink img {transition:transform .45s var(--ease-out);transform-origin:bottom}
+  .siteLink:is(:hover,:focus-visible) img {transform:scale(1.04)}
 }

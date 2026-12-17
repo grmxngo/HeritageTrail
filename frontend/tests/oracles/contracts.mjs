@@ -15,6 +15,12 @@ export async function jsonGet(url) {
   return response.json();
 }
 
+// Catch the exact public text written by the integration test. IDs in URLs and
+// media names, and ordinary editorial words such as "fixture", are legitimate.
+export function isStackFixture(text) {
+  return /^(?:Updated by the organisation )?[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(text?.trim());
+}
+
 export async function contentContract(api) {
   const [sitePage, eventPage, gallery, about] = await Promise.all(['sites?pageSize=100', 'events?all=true', 'gallery', 'about'].map(p => jsonGet(`${api}/api/v1/${p}`)));
   const sites = sitePage.items, events = eventPage.items;
@@ -29,6 +35,13 @@ export async function contentContract(api) {
     for (const field of ['name', 'location', 'historicalBackground', 'architectureSignificance', 'culturalBackground', 'images']) {
       if (!detail[field]?.length) issues.push({ resource: item.slug, field, reason: 'Required heritage content missing' });
     }
+  }
+  for (const page of about) {
+    const detail = await jsonGet(`${api}/api/v1/about/${page.slug}`);
+    if (isStackFixture(detail.content)) issues.push({ resource: page.slug, reason: 'Test content in About' });
+  }
+  for (const photo of gallery) {
+    if (isStackFixture(photo.caption)) issues.push({ resource: photo.id, reason: 'Test caption in Gallery' });
   }
   for (const g of gallery.filter(g => g.refId)) {
     const target = (g.refType === 'event' ? events : sites).find(x => x.id === g.refId);

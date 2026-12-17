@@ -1,7 +1,7 @@
 'use client';
 // Registration: /register. "USER: Registering their account (need to enter few personal and professional data)".
 // Client component because it holds the form state and sends the request from the browser.
-import styles from './RegistrationPanel.module.css';
+import styles from './AuthPanel.module.css';
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -19,7 +19,7 @@ import { FIELD_LIMITS } from '@/lib/field-limits';
 
 type RegisterField = 'name' | 'email' | 'password' | 'occupation';
 
-export default function RegistrationPanel() {
+export default function RegistrationPanel({ destination }: { destination: string }) {
   const router = useRouter();
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<RegisterField>>({});
@@ -67,7 +67,7 @@ export default function RegistrationPanel() {
         address: String(data.get('address') || '').trim() || undefined,
         organization: String(data.get('organization') || '').trim() || undefined,
       });
-      router.push('/account');
+      router.push(destination);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create the account.');
@@ -77,11 +77,10 @@ export default function RegistrationPanel() {
 
   return (
     <div className={styles.panel}>
-      <p className="eyebrow">Members</p>
       <h1 className={styles.title}>Register</h1>
-      <p className={`lede ${styles.intro}`}>
-        Create an account to register interest in programmes, raise queries and invite friends by mail.
-      </p>
+      {destination !== '/account' && (
+        <p className={styles.intro}>Continue to {destination.startsWith('/events/') ? 'the programme' : 'the site'} after registration.</p>
+      )}
 
       <form onSubmit={onSubmit} noValidate className={styles.form}>
         {error ? <p role="alert" className="form-error">{error}</p> : null}
@@ -162,15 +161,15 @@ export default function RegistrationPanel() {
           <summary>Additional details (optional)</summary>
           <div className={styles.optionalFields}>
             <div>
-              <label htmlFor="phone" className="field-label">Phone (optional)</label>
+              <label htmlFor="phone" className="field-label">Phone</label>
               <input id="phone" name="phone" autoComplete="tel" maxLength={FIELD_LIMITS.register.phone} className="field-control" />
             </div>
             <div>
-              <label htmlFor="address" className="field-label">Address (optional)</label>
+              <label htmlFor="address" className="field-label">Address</label>
               <input id="address" name="address" autoComplete="street-address" maxLength={FIELD_LIMITS.register.address} className="field-control" />
             </div>
             <div>
-              <label htmlFor="organization" className="field-label">Organisation (optional)</label>
+              <label htmlFor="organization" className="field-label">Organisation</label>
               <input id="organization" name="organization" autoComplete="organization" maxLength={FIELD_LIMITS.register.organization} className="field-control" />
             </div>
           </div>
@@ -181,7 +180,7 @@ export default function RegistrationPanel() {
         </button>
       </form>
 
-      <p className={styles.loginLink}>Already a member? <Link href="/login">Log in</Link></p>
+      <p className={styles.alternate}>Already a member? <Link href={destination === '/account' ? '/login' : '/login?next=' + encodeURIComponent(destination)}>Log in</Link></p>
     </div>
   );
 }

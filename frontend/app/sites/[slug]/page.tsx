@@ -1,3 +1,4 @@
+import RelatedPhotographs from '@/features/gallery/components/RelatedPhotographs';
 // Site detail page (/sites/{slug}). Server-rendered dynamically so admin updates appear immediately.
 import styles from './page.module.css';
 import type { Metadata } from 'next';
@@ -156,7 +157,6 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
       {/* Chapter 1 — Historical background, with the quotation beside it. */}
       <section id="history" className={styles.chapter} aria-labelledby="history-title">
         <div className={styles.chapterTitle}>
-          <p className="eyebrow">The place in time</p>
           <h2 id="history-title">History</h2>
           {site.quote && (
             <blockquote className={styles.quote}>
@@ -174,7 +174,7 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
       {/* Chapter 2 — Architecture and significance, beside a detail photograph. */}
       <section id="architecture" className={styles.architecture} aria-labelledby="architecture-title">
         {architecture && (
-          <figure className={styles.detailPhoto}>
+          <figure className={styles.detailPhoto} data-reveal>
             <Image
               src={media(architecture)}
               alt={`Architectural detail of ${site.name} in ${site.location}`}
@@ -185,7 +185,6 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
           </figure>
         )}
         <div className={styles.prose}>
-          <p className="eyebrow">Look closer</p>
           <h2 id="architecture-title">Architecture &amp; significance</h2>
           <ReadingText text={site.architectureSignificance} label="Read about the architecture" />
         </div>
@@ -195,8 +194,7 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
       {site.culturalBackground && (
         <section id="culture" className={styles.chapter} aria-labelledby="culture-title">
           <div className={styles.chapterTitle}>
-            <p className="eyebrow">Still lived</p>
-            <h2 id="culture-title">A living culture.</h2>
+            <h2 id="culture-title">Culture</h2>
           </div>
           <div className={styles.prose}>
             <ReadingText text={site.culturalBackground} label="Read about the cultural background" />
@@ -233,12 +231,11 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
       {site.timeline.length > 0 && (
         <section id="timeline" className={styles.chapter} aria-labelledby="timeline-title">
           <div className={styles.chapterTitle}>
-            <p className="eyebrow">Through the centuries</p>
-            <h2 id="timeline-title">A living history.</h2>
+            <h2 id="timeline-title">Timeline</h2>
           </div>
           <ol className={styles.timeline}>
             {site.timeline.map((point) => (
-              <li key={point.year + point.text} data-timeline-item>
+              <li key={point.year + point.text}>
                 <span>{point.year}</span>
                 <p>{point.text}</p>
               </li>
@@ -291,7 +288,6 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
       <section id="visit" className={styles.visit} aria-labelledby="visit-title">
         <div className={styles.chapter}>
           <div className={styles.chapterTitle}>
-            <p className="eyebrow">Find your way</p>
             <h2 id="visit-title">{site.location}</h2>
             {site.lat != null && site.lon != null && (
               <a className="btn" href={locationMapUrl(site.lat, site.lon)}>View on map</a>
@@ -318,12 +314,13 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
       {/* "USER: can send mail to invite other friends to explore the heritage site." */}
       <section id="share" className={styles.chapter} aria-labelledby="share-title">
         <div className={styles.chapterTitle}>
-          <h2 id="share-title">Bring someone into the story.</h2>
+          <h2 id="share-title">Invite a friend.</h2>
           <p>Send this place to a friend.</p>
         </div>
         <InviteForm slug={site.slug} siteName={site.name} />
       </section>
 
+      <RelatedPhotographs kind="site" id={site.id} />
       {/* More places of the same kind. */}
       {related.length > 0 && (
         <section className={styles.related} aria-labelledby="related-title">
