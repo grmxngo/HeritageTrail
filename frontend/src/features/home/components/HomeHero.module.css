@@ -1,48 +1,109 @@
-.hero {
-  display: grid;
-  grid-template-columns: 1fr 1.12fr;
+.hero { margin-inline: calc(-1 * var(--gutter)); }
+.hero > h1 { margin: var(--space-xl) var(--gutter); }
+.feature { margin: 0; --duration: 6s; }
+.image {
+  position: relative;
+  height: clamp(19rem, 60svh, 56vw);
+  background: var(--surface);
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+.camera, .frame, .frame picture, .frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.frame img { object-fit: cover; object-position: 54% 36%; }
+.frame picture {clip-path:inset(0 100% 0 0)}
+.frame picture[aria-hidden=false] {z-index:1;clip-path:inset(0)}
+.rotation {
+  position:absolute;
+  z-index:2;
+  bottom:1.25rem;
+  right:var(--gutter);
+  display:grid;
+  place-items:center;
+  width:46px;
+  height:46px;
+  color:white;
+  background:rgb(16 31 24 / 75%);
+  border:1px solid rgb(255 255 255 / 70%);
+  border-radius:50%;
+}
+.rotation:hover {background:var(--ink)}
+.rotation {touch-action:manipulation}
+.rotation:focus-visible {outline:3px solid white;box-shadow:0 0 0 6px var(--ink)}
+.caption {
+  position: relative;
+  background: var(--bg);
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: clamp(2rem, 5vw, 6rem);
-  padding-block: clamp(2rem, 4vw, 4.5rem);
+  justify-content: space-between;
+  gap: 1rem;
+  margin-inline: var(--gutter);
+  padding-block: clamp(1rem, 2vw, 2rem);
+  border-bottom: 1px solid var(--border);
 }
-.content { padding-block: 1rem; }
-.hero:not(:has(.feature)) { grid-template-columns: 1fr; }
-.content > p:first-child { margin-bottom: 2rem; }
-.content h1 {
-  font-size: clamp(3.5rem, 6.8vw, 7.8rem);
-  line-height: .98;
-  letter-spacing: -.045em;
-  margin-bottom: 1.75rem;
+.caption p { margin: 0 0 .45rem; font-size: var(--fs-small); color: var(--ink-muted); }
+.caption h1 { font-size: clamp(2.1rem, 3.7vw, 4.25rem); margin: 0; line-height: 1; }
+.caption a { text-decoration: none; }
+.caption a span {
+  display: inline-block;
+  font: 400 .62em var(--font-body);
+  color: var(--accent-alt);
+  vertical-align: .12em;
 }
-.content h1 em { color: var(--accent-alt); font-weight: 400; }
-.introduction { max-width: 34ch; color: var(--ink-muted); }
-.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 1.5rem; margin-top: 2rem; }
-.actions a { min-height: 48px; display: inline-flex; align-items: center; }
-.note { font-family: var(--font-display); font-style: italic; font-size: 1.125rem; margin: 3rem 0 0; color: var(--ink-muted); }
-.feature { min-width: 0; margin: 0; }
-.image { display: block; position: relative; aspect-ratio: 1.06; overflow: hidden; background: var(--surface); }
-.image picture, .image img { width: 100%; height: 100%; display: block; }
-.image img { object-fit: cover; object-position: 62% 50%; transition: transform 900ms var(--ease-out); }
-.image:hover img, .image:focus-visible img { transform: scale(1.025); }
-.feature figcaption { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; padding-top: 1rem; font-size: .875rem; color: var(--ink-muted); }
-.feature figcaption > span:first-child { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem 1rem; }
-.feature figcaption a { font-family: var(--font-display); font-size: 1.75rem; color: var(--ink); text-decoration: none; }
-.feature figcaption a:hover { text-decoration: underline; }
-.label { font-size: .875rem; }
-@media (max-width: 1050px) and (min-width: 701px) {
-  .content h1 { font-size: clamp(3rem, 6.6vw, 4.5rem); }
-  .image { aspect-ratio: 4/5; }
-  .note { margin-top: 1.5rem; }
+.choices { display: flex; gap: .6rem; position: relative; max-width: 100%; }
+.choices button {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: var(--surface);
+  width: clamp(2.8rem, 6.2vw, 6.2rem);
+  height: clamp(2.8rem, 4.3vw, 4.2rem);
+  opacity: .6;
 }
+.choices button[aria-pressed=true], .choices button:hover { opacity: 1; }
+.choices img { width: 100%; height: 100%; object-fit: cover; }
+.choices button[aria-pressed=true]::after, .timer {
+  content:'';
+  position:absolute;
+  inset:auto 0 -.4rem;
+  height:3px;
+  background:var(--accent-alt);
+}
+.choices button[aria-pressed=true]::after {opacity:.25}
+.timer {transform-origin:left}
 @media (max-width: 700px) {
-  .hero { grid-template-columns: 1fr; gap: 2rem; padding-block: 2rem; }
-  .content { padding: 0; }
-  .content > p:first-child { margin-bottom: 1.25rem; }
-  .content h1 { font-size: clamp(3rem, 12.8vw, 5rem); margin-bottom: 1.25rem; }
-  .introduction { max-width: 36ch; }
-  .actions { margin-top: 1.25rem; }
-  .note { display: none; }
-  .image { aspect-ratio: 5/4; }
-  .image img { object-position: center 45%; }
+  .image { height: clamp(18rem, 55svh, 130vw); }
+  .frame picture img { object-position: 57% center; }
+  .caption { gap: .75rem; }
+  .choices {gap:.35rem}
 }
-@media (prefers-reduced-motion: reduce) { .image img { transition: none; } }
+@media (prefers-reduced-motion:no-preference) {
+  .frame picture {transition:clip-path 0s .85s}
+  .frame picture[aria-hidden=false] {
+    transition:clip-path .85s cubic-bezier(.65,0,.16,1);
+  }
+  .feature[data-automatic=true] .timer {
+    animation:progress var(--duration) linear infinite paused;
+  }
+  .frame picture[aria-hidden=false] img {
+    animation:pan var(--duration) ease-in-out infinite alternate paused;
+  }
+  .feature[data-running=true] .timer,
+  .feature[data-running=true] picture[aria-hidden=false] img {animation-play-state:running}
+  :global(.ht-intro) .feature[data-running] .timer,
+  :global(.ht-intro) .feature[data-running] picture[aria-hidden=false] img {animation-play-state:paused}
+  .caption a span {transition:transform .45s var(--ease-out)}
+  .choices button {transition:opacity .25s}
+  .caption a:is(:hover,:focus-visible) span {transform:translate(.14em,-.14em)}
+  @supports (animation-timeline:view()) {
+    .camera {animation:recede linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+  }
+}
+@keyframes progress {from {transform:scaleX(0)} to {transform:scaleX(1)}}
+@keyframes pan {from {transform:scale(1.09) translateX(-1%)} to {transform:none}}
+@keyframes recede {to {transform:translateY(8%) scale(1.16)}}

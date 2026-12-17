@@ -133,6 +133,7 @@ async function main() {
           const url = `${['admin', 'auth'].includes(r.role) ? api : web}${resolveRoute(r.route)}`;
           const destination = r.route === '/about' && sample?.aboutSlug ? '/about/' + sample.aboutSlug : undefined;
           await navigate(page, url, r.expectedStatus ?? 200, destination);
+          if (r.route === '/account') await page.locator('[name="subject"]').waitFor();
           return { status: 'PASS', evidence: { url, viewport: vp } };
         });
         if (ledger.results.get(`${id}:load`).status !== 'PASS') continue;
@@ -168,7 +169,13 @@ async function main() {
   for (const route of ['/contact', '/register', '/account']) {
     if (route === '/account' && ledger.results.get('login:member').status !== 'PASS') continue;
     const page = await contexts.get(route === '/account' ? 'member' : 'public').newPage();
-    try { await ledger.run(`form:${route}`, async () => { await navigate(page, web + route); return formParity(page, fields.filter(c => c.page === route)); }); }
+    try {
+      await ledger.run(`form:${route}`, async () => {
+        await navigate(page, web + route);
+        if (route === '/account') await page.locator('[name="subject"]').waitFor();
+        return formParity(page, fields.filter(c => c.page === route));
+      });
+    }
     finally { await page.close(); }
   }
   await ledger.run('performance', () => performanceSamples(browser, web + '/', config.performance));

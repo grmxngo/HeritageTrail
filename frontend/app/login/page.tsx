@@ -1,5 +1,10 @@
 import LoginPanel from '@/features/auth/components/LoginPanel';
+import { safeReturnPath } from '@/features/auth/lib/auth-return';
 
-export default function LoginPage() {
-  return <LoginPanel />;
+export default async function Page({ searchParams }: {
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
+  const { next } = await searchParams;
+  const destination = safeReturnPath(typeof next === 'string' ? next : null);
+  return <LoginPanel destination={destination} />;
 }

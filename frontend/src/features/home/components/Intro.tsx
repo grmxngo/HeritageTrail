@@ -129,7 +129,7 @@ export default function Intro() {
         { clipPath: clipAround(viewport, small) },
         { clipPath: clipAround(viewport, large) },
       ],
-      { duration: 900, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' },
+      { duration: 600, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' },
     );
     motion.current = animation;
     animation.onfinish = finish;

@@ -9,6 +9,7 @@ export const metadata = { title: 'Page not found' };
 export default function NotFound() {
   return (
     <section className={styles.emptyState} aria-labelledby="not-found-title">
+      <span className={styles.contours} aria-hidden="true" />
       <MotionMark variant="static" className={styles.mark} />
       <p className="eyebrow">404 · Page not found</p>
       <h1 id="not-found-title" className={styles.title}>Page not found.</h1>

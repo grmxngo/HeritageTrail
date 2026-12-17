@@ -15,7 +15,7 @@ export default async function GalleryPage() {
   const items = await fetchGallery();
   return (
     <div>
-      <PageHeader eyebrow="Gallery" title="Heritage in photographs" lede="Open a photograph to see the details." />
+      <PageHeader title="Gallery" />
       {items.length
         ? <GalleryCollection items={items} />
         : <p className="empty-state">Photographs will appear here when added by our team.</p>}

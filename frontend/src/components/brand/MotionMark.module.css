@@ -1,15 +1,4 @@
-/* MotionMark animation timeline (1700ms total draw sequence).
-   All elements use animation-fill-mode: both, so each one holds its "from" state (invisible) until its delay
-   has passed and keeps its "to" state afterwards.
-
-     0     120        820       1180     1420      1700 ms
-     |-----|----------|---------|--------|---------|
-           trail ────────┐                 │
-                 pillars ────┐  feet ──┐   │     ← the drawn strokes fade out, the real mark fades in
-                      arch ────┐      │   │
-                             sun ──┘    ┘
-*/
-
+/* The sun finishes at 920ms, then the canonical mark takes over for 180ms. */
 .root {
   display: inline-block;
   color: var(--accent);
@@ -25,14 +14,14 @@
 /* The real mark is invisible while the strokes are being drawn. */
 .draw .mark {
   opacity: 0;
-  animation: mark-arrive 280ms var(--ease) both;
-  animation-delay: 1420ms;
+  animation: mark-arrive 180ms var(--ease) both;
+  animation-delay: 920ms;
 }
 
 /* Once the story is told the strokes hand over to the mark. */
 .draw .strokes {
-  animation: strokes-leave 280ms var(--ease-in) both;
-  animation-delay: 1420ms;
+  animation: strokes-leave 180ms var(--ease-in) both;
+  animation-delay: 920ms;
 }
 
 /* 1. The trail: a line that draws itself along its length (dash offset 1 → 0 on a unit-length path).
@@ -41,8 +30,8 @@
 .draw .trail {
   stroke-dasharray: 1 3;
   stroke-dashoffset: 1;
-  animation: draw-line 700ms var(--ease-out) both;
-  animation-delay: 120ms;
+  animation: draw-line 460ms var(--ease-out) both;
+  animation-delay: 75ms;
 }
 
 /* 2a. The pillars grow from their base. */
@@ -51,23 +40,23 @@
   transform-origin: 50% 100%;
   /* A pillar of zero height would still paint a short dash; it stays invisible until the first frame of its rise. */
   transform: scaleY(0);
-  animation: pillar-rise 380ms var(--ease-out) both;
-  animation-delay: 600ms;
+  animation: pillar-rise 250ms var(--ease-out) both;
+  animation-delay: 390ms;
 }
 
 /* 2b. The small feet at the bottom of the pillars appear once the pillars stand. */
 .draw .foot {
   opacity: 0;
   animation: fade-in var(--motion-base) var(--ease-out) both;
-  animation-delay: 900ms;
+  animation-delay: 580ms;
 }
 
 /* 2c. The arch is drawn from the left pillar over to the right one. */
 .draw .arch {
   stroke-dasharray: 1 3;
   stroke-dashoffset: 1;
-  animation: draw-line 360ms var(--ease-out) both;
-  animation-delay: 820ms;
+  animation: draw-line 235ms var(--ease-out) both;
+  animation-delay: 530ms;
 }
 
 /* 3. The sun rises into the arch: it comes up 6 units while it grows and fades in. */
@@ -76,8 +65,8 @@
   transform-origin: 50% 100%;
   opacity: 0;
   transform: translateY(6px) scale(0.6);
-  animation: sun-rise 300ms var(--ease-out) both;
-  animation-delay: 1120ms;
+  animation: sun-rise 195ms var(--ease-out) both;
+  animation-delay: 725ms;
 }
 
 @keyframes draw-line {

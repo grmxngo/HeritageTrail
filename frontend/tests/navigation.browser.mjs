@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { keyboard, layout, navigate, revealContent } from './oracles/browser.mjs';
 import invariants from './oracles/invariants.json' with { type: 'json' };
@@ -33,12 +34,16 @@ test('Machu Picchu cover loads and decodes at desktop width', async () => {
 for (const method of ['mouse', 'touch', 'keyboard']) {
   test(`filtered results → Machu Picchu → Back by ${method}, 20 fresh sessions`, async () => {
     for (let round = 0; round < 20; round++) {
+      // Each round loads several listings and a profile through the same web server.
+      // Space out fresh sessions so this navigation test does not become a load test.
+      const started = performance.now();
       const page = await browser.newPage(method === 'touch'
         ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }
         : { viewport: { width: 1366, height: 768 } });
       try {
         page.setDefaultTimeout(5200);
-        await page.goto(origin + '/sites', documentReady);
+        const response = await page.goto(origin + '/sites', documentReady);
+        assert.equal(response?.status(), 200, 'Sites response in round ' + (round + 1));
         const search = page.getByRole('searchbox');
         await search.fill('Machu');
         await search.press('Enter');
@@ -63,6 +68,8 @@ for (const method of ['mouse', 'touch', 'keyboard']) {
       } finally {
         await page.close();
       }
+      const remaining = 2000 - (performance.now() - started);
+      if (remaining > 0) await delay(remaining);
     }
   });
 }
@@ -144,4 +151,227 @@ test('Contact keeps a visible focus indicator on invalid fields and in forced co
       return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2;
     }));
   } finally { await page.close(); }
+});
+
+test('Alhambra changes view by touch and keyboard and the programme time matches the calendar', async t => {
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 360, height: 800 }, reducedMotion: 'reduce' });
+  t.after(() => page.close());
+  await navigate(page, origin + '/');
+  const hero = page.locator('section[aria-labelledby="home-title"]');
+  await hero.getByRole('button', { name: 'The setting' }).tap();
+  await hero.getByText('Alhambra · Sabika hill').waitFor();
+  assert.match(await hero.getByRole('img').getAttribute('src'), /img0/);
+  await hero.getByRole('button', { name: 'The stone' }).press('Enter');
+  await hero.getByText('Columns, carved surfaces and light').waitFor();
+  assert.match(await hero.getByRole('img').getAttribute('src'), /alhambra-arches/);
+  assert.equal(await hero.locator('time, a[href^="/events"]').count(), 0);
+  const next = page.locator('#programmes a:has(time)').first();
+  const href = await next.getAttribute('href');
+  const start = await next.locator('time').getAttribute('datetime');
+  const time = (await next.locator('time').innerText()).match(/\d{2}:\d{2}/)[0];
+  await navigate(page, origin + '/events');
+  const row = page.locator('main a[href="' + href + '"]');
+  assert.equal(await row.locator('time').getAttribute('datetime'), start);
+  assert.ok((await row.innerText()).includes(time));
+  await row.click();
+  await page.waitForURL(origin + href);
+  await page.locator('aside li').filter({ hasText: time }).first().waitFor();
+});
+
+test('a programme closes for interest while the visitor stays on its page', async t => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await navigate(page, origin + '/events');
+  const next = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Upcoming' }) }).locator('a:has(time)').first();
+  const start = Date.parse(await next.locator('time').getAttribute('datetime'));
+  const path = await next.getAttribute('href');
+  await page.clock.install({ time: new Date(start - 60000) });
+  await navigate(page, origin + path);
+  const button = page.getByRole('button', { name: 'Register interest' });
+  await button.waitFor();
+  await page.clock.fastForward(60001);
+  await button.waitFor({ state: 'detached' });
+});
+
+for (const kind of ['site', 'event']) {
+  test('Gallery → ' + kind + ' → same photo and keyboard focus', async t => {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    page.setDefaultTimeout(9000);
+    t.after(() => page.close());
+    await navigate(page, origin + '/gallery');
+    await page.locator('main a[href="/gallery?kind=' + kind + '"]').click();
+    await page.waitForURL(origin + '/gallery?kind=' + kind);
+    await page.locator('main a[aria-current="true"][href="/gallery?kind=' + kind + '"]').waitFor();
+    const triggers = page.getByRole('button', { name: 'Enlarge photograph' });
+    const target = await triggers.nth(1).getAttribute('id');
+    const url = origin + '/gallery?kind=' + kind + '&photo=' + target.slice(6);
+    await triggers.first().press('Enter');
+    const viewer = page.getByRole('dialog');
+    await viewer.waitFor();
+    await page.keyboard.press('ArrowRight');
+    await page.waitForURL(url);
+    const link = viewer.getByRole('link');
+    const href = await link.getAttribute('href');
+    assert.ok(href.startsWith('/' + kind + 's/'));
+    await link.click();
+    await page.waitForURL(origin + href);
+    const back = page.locator('main a[href="' + new URL(url).pathname + new URL(url).search + '"]');
+    await back.waitFor();
+    await page.goBack();
+    await page.waitForURL(url);
+    await viewer.waitFor();
+    await page.keyboard.press('Escape');
+    await viewer.waitFor({ state: 'detached' });
+    assert.equal(await page.evaluate(() => document.activeElement.id), target);
+    assert.equal(page.url(), origin + '/gallery?kind=' + kind);
+    await page.goto(origin + href);
+    await back.click();
+    await page.waitForURL(url);
+    await viewer.waitFor();
+  });
+}
+
+test('Explore lists each place once and keeps associated places in their own chapter', async t => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  const response = await page.request.get(origin + '/backend/api/v1/sites?pageSize=100');
+  assert.ok(response.ok());
+  const { items, total } = await response.json();
+  assert.equal(items.length, total);
+  await navigate(page, origin + '/explore');
+  const places = await page.locator('main section a:has(small)').evaluateAll(links =>
+    links.map(link => ({ path: link.pathname, associated: !!link.closest('#associated') })));
+  const byPath = (a, b) => a.path.localeCompare(b.path);
+  assert.deepEqual(places.sort(byPath), items.map(site => ({
+    path: '/sites/' + site.slug, associated: site.isAssociated,
+  })).sort(byPath));
+  await navigate(page, origin + '/sites?q=not-a-site-12562');
+  await page.getByRole('link', { name: 'Clear search and filters' }).click();
+  await page.waitForURL(origin + '/sites');
+  await page.locator('.site-card').first().waitFor();
+});
+
+test('text at 200% keeps the header, menu and footer usable across breakpoints', async t => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  t.after(() => page.close());
+  await navigate(page, origin + '/');
+  await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+  for (const width of [1440, 768, 360]) {
+    await page.setViewportSize({ width, height: 960 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    const toggle = page.locator('button[aria-controls="primary-navigation"]');
+    await toggle.click();
+    await page.locator('#primary-navigation a').first().waitFor();
+    assert.equal(await page.locator('#primary-navigation').evaluate(el => el.scrollWidth - el.clientWidth), 0);
+    await page.keyboard.press('Escape');
+    await page.locator('#primary-navigation').waitFor({ state: 'hidden' });
+  }
+});
+
+test('swiping photographs respects direction, vertical scrolling and reduced motion', async t => {
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  t.after(() => page.close());
+  async function swipe(image, dx, dy = 0) {
+    await image.evaluate((node, delta) => {
+      const point = (x, y) => new Touch({ identifier: 1, target: node, clientX: x, clientY: y });
+      node.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [point(180, 190)] }));
+      node.dispatchEvent(new TouchEvent('touchend', {
+        bubbles: true, changedTouches: [point(180 + delta.dx, 190 + delta.dy)],
+      }));
+    }, { dx, dy });
+  }
+  await navigate(page, origin + '/');
+  const hero = page.locator('section[aria-labelledby="home-title"]');
+  const image = hero.getByRole('img');
+  const setting = hero.getByRole('button', { name: 'The setting' });
+  await swipe(image, 60, 150);
+  assert.equal(await setting.getAttribute('aria-pressed'), 'false');
+  await hero.locator('picture').first().evaluate(node => {
+    node.addEventListener('transitionrun', event => {
+      if (event.propertyName === 'clip-path') node.dataset.wipeStarted = 'yes';
+    });
+  });
+  await swipe(image, 120);
+  await hero.locator('button[aria-label="The setting"][aria-pressed=true]').waitFor();
+  await hero.locator('picture[data-wipe-started=yes]').waitFor({ state: 'attached' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await swipe(image, -120);
+  await hero.locator('button[aria-label="The stone"][aria-pressed=true]').waitFor();
+  assert.equal(await hero.evaluate(node => node.getAnimations({ subtree: true }).length), 0);
+  await navigate(page, origin + '/gallery');
+  await page.getByRole('button', { name: 'Enlarge photograph' }).first().tap();
+  const viewer = page.getByRole('dialog');
+  await viewer.waitFor();
+  const first = page.url();
+  await swipe(viewer.getByRole('img'), -120);
+  await page.waitForURL(url => url.href !== first);
+  await swipe(viewer.getByRole('img'), 120);
+  await page.waitForURL(first);
+  await viewer.getByRole('button', { name: 'Close' }).tap();
+  await viewer.waitFor({ state: 'detached' });
+});
+
+test('the hero advances on its own, yields to the visitor and never changes the destination', async t => {
+  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  t.after(() => page.close());
+  await navigate(page, origin + '/');
+  const hero = page.locator('section[aria-labelledby="home-title"]');
+  const first = await hero.getByRole('img').getAttribute('alt');
+  const title = hero.getByRole('link');
+  const destination = await title.getAttribute('href');
+  await hero.locator('figure[data-running=true]').waitFor({ timeout: 10000 });
+  await page.waitForFunction(alt => document.querySelector('picture[aria-hidden=false] img')?.alt !== alt,
+    first, { timeout: 9500 });
+  assert.equal(await title.getAttribute('href'), destination);
+  await title.hover();
+  await hero.locator('figure[data-running=false]').waitFor();
+  await page.mouse.move(0, 0);
+  await hero.locator('figure[data-running=true]').waitFor();
+  await hero.getByRole('button', { name: 'Pause slideshow' }).click();
+  await hero.getByRole('button', { name: 'Start slideshow' }).waitFor();
+  await page.mouse.move(0, 0);
+  await hero.locator('figure[data-running=false]').waitFor();
+  await hero.getByRole('button', { name: 'Start slideshow' }).click();
+  await hero.locator('figure[data-running=true]').waitFor();
+  await page.keyboard.press('Tab');
+  await hero.locator('figure[data-automatic=false]').waitFor();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await hero.locator('button[aria-label$="slideshow"]').waitFor({ state: 'detached' });
+});
+
+test('home search opens a result directly, and clearing restores the selected photographs', async t => {
+  const page = await browser.newPage({ viewport: { width: 360, height: 800 }, reducedMotion: 'reduce' });
+  t.after(() => page.close());
+  await navigate(page, origin + '/');
+  const section = page.locator('#discover');
+  const field = section.getByRole('searchbox');
+  const count = await section.getByRole('link').count();
+  await field.fill('zz-no-match');
+  await section.getByText(/No matching sites/).waitFor();
+  await field.press('Escape');
+  assert.equal(await section.getByRole('link').count(), count);
+  await field.fill('Machu');
+  await section.getByRole('link', { name: /Machu Picchu/ }).click();
+  await page.waitForURL(origin + '/sites/machu-picchu');
+});
+
+test('the fountain plays silently only in view and respects pause and reduced motion', async t => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  t.after(() => page.close());
+  await navigate(page, origin + '/');
+  const video = page.locator('#heritage-in-motion video');
+  assert.equal(await video.evaluate(v => v.paused), true);
+  await video.evaluate(v => v.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForFunction(() => !document.querySelector('video').paused, null, { timeout: 6000 });
+  assert.equal(await video.evaluate(v => v.muted && v.controls), true);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForFunction(() => document.querySelector('video').paused);
+  await video.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  assert.equal(await video.evaluate(v => v.paused), true);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await navigate(page, origin + '/');
+  await video.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  assert.equal(await video.evaluate(v => v.paused && v.controls), true);
 });

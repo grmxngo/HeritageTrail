@@ -7,6 +7,10 @@ export async function navigate(page, url, expectedStatus = 200, destination = ne
   const response = await page.goto(url, { waitUntil: 'load', timeout: 30000 });
   if (!response || response.status() !== expectedStatus) throw new AuditFailure(`Expected HTTP ${expectedStatus}, received ${response?.status()} at ${url}`);
   if (new URL(page.url()).pathname !== destination) throw new AuditFailure(`Unexpected redirect: ${url} -> ${page.url()}`);
+  // Wait for client navigation to be interactive before clicking links or injecting axe.
+  if (await page.locator('main#main-content .route-content').count()) {
+    await page.locator('.route-content[data-ready="true"]').waitFor({ state: 'attached', timeout: 10000 });
+  }
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => !document.documentElement.classList.contains('ht-intro'), null, { timeout: 10000 });
   await page.locator('h1').first().waitFor({ state: 'visible', timeout: 10000 });
@@ -22,7 +26,14 @@ export async function revealContent(page) {
     await Promise.all([...document.images].filter(i => i.complete).map(i => i.decode().catch(() => {})));
     scrollTo({ top: 0, behavior: 'instant' });
   });
-  await page.waitForTimeout(350);
+  // IntersectionObserver may schedule staggered reveals after the final scroll.
+  // Measure the finished text, without disabling motion or waiting on scroll timelines.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  await page.waitForFunction(() => !document.getAnimations().some(animation =>
+    animation.timeline === document.timeline &&
+    Number.isFinite(animation.effect?.getComputedTiming().endTime) &&
+    (animation.pending || animation.playState === 'running')
+  ), null, { timeout: 10000 });
 }
 
 export async function accessibility(page, cfg = { tags: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }) {
@@ -95,6 +106,16 @@ export async function visualLanguage(page, cfg) {
         }
       }
     }
+    // A fresh installation has no queries and therefore no status pills.
+    // Check the actual empty state instead of seeding a member's conversation.
+    const empty = [...document.querySelectorAll('main .empty')].filter(el => el.getClientRects().length);
+    matches['main .empty'] = empty.length;
+    for (const el of empty) {
+      const css = getComputedStyle(el);
+      if (!el.textContent.trim() || Math.min(parseFloat(css.paddingTop), parseFloat(css.paddingBottom)) < parseFloat(css.fontSize)) {
+        issues.push({ selector: 'main .empty', rule: 'empty-state-text-and-spacing' });
+      }
+    }
     return { status: Object.values(matches).every(n => n === 0) ? 'SKIP' : issues.length ? 'FAIL' : 'PASS',
       evidence: { issues, matches, reason: 'Selectors with zero matches are not tested instances; fonts verified separately using rendered platform fonts' } };
   }, cfg);
@@ -106,7 +127,16 @@ export async function renderedFonts(page, cfg) {
     await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
     const { root } = await cdp.send('DOM.getDocument');
     const result = [], issues = [];
-    for (const [selector, expected] of [['h1', cfg.headingFontFamily], ['main p, main td:not(.thumb-cell), main label, body p', cfg.bodyFontFamily]]) {
+    // The editorial lead and wordmark intentionally use the display face. On
+    // photo or schedule pages the first paragraph may be the footer wordmark.
+    const samples = [
+      ['h1', cfg.headingFontFamily],
+      ['main p:not(.lead-line, .card-title), main td:not(.thumb-cell), main label, main .chip, body p:not(.lead-line, .wordmark, .card-title)', cfg.bodyFontFamily],
+    ];
+    for (const display of ['.lead-line', '.site-foot .wordmark']) {
+      if (await page.locator(display).count()) samples.push([display, cfg.headingFontFamily]);
+    }
+    for (const [selector, expected] of samples) {
       const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector });
       if (!nodeId) { issues.push({ selector, reason: 'No text sample found' }); continue; }
       const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });

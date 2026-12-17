@@ -225,7 +225,13 @@ select.input-validation-error {
     vertical-align: middle;
 }
 
-.table tbody tr:hover { background: var(--surface); }
+.table tbody tr:is(:hover, :focus-within) { background: var(--surface); }
+.table tbody tr:focus-within { box-shadow: inset 3px 0 var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+    .table tbody tr { transition: background-color var(--motion-fast) var(--ease); }
+    .field-error:not(:empty), [role="alert"], [role="status"] { animation: feedback .18s ease-out; }
+}
+@keyframes feedback { from { opacity: .5; } to { opacity: 1; } }
 
 /* The last column holds the row's links and delete form; they never wrap. */
 .table .actions { white-space: nowrap; }

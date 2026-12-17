@@ -24,17 +24,21 @@ export default function Nav({ signedIn }: { signedIn: boolean }) {
 
   useEffect(() => {
     if (!open) return;
-    const desktop = matchMedia('(min-width: 961px)');
-    if (desktop.matches) return close();
+    const button = toggle.current;
+    if (!button || !button.getClientRects().length) return close();
+    // The drawer breakpoint also responds to the visitor's text size.
+    const observer = new ResizeObserver(() => {
+      if (!button.getClientRects().length) close();
+    });
+    observer.observe(button);
     links.current?.querySelector('a')?.focus({ preventScroll: true });
     const dismiss = (event: PointerEvent) => {
       if (event.target instanceof Node && !links.current?.contains(event.target) &&
           !toggle.current?.contains(event.target)) close();
     };
-    desktop.addEventListener('change', close);
     document.addEventListener('pointerdown', dismiss);
     return () => {
-      desktop.removeEventListener('change', close);
+      observer.disconnect();
       document.removeEventListener('pointerdown', dismiss);
     };
   }, [open]);

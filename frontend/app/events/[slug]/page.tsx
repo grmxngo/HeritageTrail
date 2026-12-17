@@ -1,3 +1,4 @@
+import RelatedPhotographs from '@/features/gallery/components/RelatedPhotographs';
 // Programme detail page: /events/{slug}. Shows what the programme is, its itinerary step by step, the site it
 // takes place at, the facts a visitor needs (start, end, venue, guide), and the button to register interest.
 import styles from './page.module.css';
@@ -106,22 +107,34 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
       <p className="eyebrow">{programmeLabel(programme.type)}</p>
       <h1>{programme.title}</h1>
 
-      {programme.posterUrl && (
-        <figure className={styles.poster}>
-          <Image
-            src={media(programme.posterUrl)}
-            alt={programme.title}
-            width={1680}
-            height={720}
-            sizes="(max-width: 900px) 100vw, 80vw"
-            unoptimized={/^https?:/.test(programme.posterUrl)}
-          />
-        </figure>
-      )}
-
       <div className={styles.layout}>
+        <aside>
+          <h2 className={styles.asideTitle}>Time and venue</h2>
+          <ul>
+            <li>Starts: <time dateTime={programme.startDate}>{starts}</time></li>
+            <li>Ends: <time dateTime={programme.endDate}>{ends}</time></li>
+            <li>Local time · {clock.zone.replaceAll('_', ' ')} ({clock.offset})</li>
+            <li>Venue: {programme.venue}</li>
+            {programme.guideName && <li>Guide: {programme.guideName}</li>}
+          </ul>
+          {/* "USER: can send the interest to take part in the upcoming programmes." */}
+          <InterestButton slug={programme.slug} startDate={programme.startDate} />
+        </aside>
         <article>
-          <h2>About this programme</h2>
+          {programme.posterUrl && (
+            <figure className={styles.poster}>
+              <Image
+                src={media(programme.posterUrl)}
+                alt={programme.title}
+                width={1680}
+                height={720}
+                sizes="(max-width: 900px) 100vw, 60vw"
+                unoptimized={/^https?:/.test(programme.posterUrl)}
+              />
+            </figure>
+          )}
+
+          <h2 className="sr-only">About this programme</h2>
           <p>{programme.description}</p>
 
           {/* The itinerary as a numbered list: one step per line in the admin console. */}
@@ -155,22 +168,8 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
             </>
           )}
         </article>
-
-        <aside>
-          <h2 className={styles.asideTitle}>What to know</h2>
-          <ul>
-            <li>Starts: {starts}</li>
-            <li>Ends: {ends}</li>
-            <li>Clock: local time at the venue ({clock.zone}, {clock.offset})</li>
-            <li>Venue: {programme.venue}</li>
-            {site && <li>Site: {site.name}</li>}
-            {programme.guideName && <li>Guide: {programme.guideName}</li>}
-            {site && site.facts.slice(0, 2).map((fact: string, at: number) => <li key={`fact-${at}`}>{fact}</li>)}
-          </ul>
-          {/* "USER: can send the interest to take part in the upcoming programmes." */}
-          <InterestButton slug={programme.slug} startDate={programme.startDate} />
-        </aside>
       </div>
+      <RelatedPhotographs kind="event" id={programme.id} />
     </div>
   );
 }
