@@ -371,9 +371,14 @@ test('home search opens a result directly, and clearing restores the selected ph
   await section.getByText(/No matching sites/).waitFor();
   await field.press('Escape');
   assert.equal(await section.getByRole('link').count(), count);
-  await field.fill('Machu');
-  await section.getByRole('link', { name: /Machu Picchu/ }).click();
-  await page.waitForURL(origin + '/sites/machu-picchu');
+  // Click as soon as the suggestion appears, including on a warm return.
+  for (let visit = 0; visit < 3; visit++) {
+    if (visit) await navigate(page, origin + '/');
+    await field.fill('Machu');
+    await section.getByRole('link', { name: /Machu Picchu/ }).click();
+    await page.waitForURL(origin + '/sites/machu-picchu', documentReady);
+    await page.getByRole('heading', { name: 'Machu Picchu', level: 1, exact: true }).waitFor();
+  }
 });
 
 test('the fountain plays silently only in view and respects pause and reduced motion', async t => {
