@@ -10,58 +10,62 @@ import PlaybackToggle from './PlaybackToggle';
 import { usePlayback } from './usePlayback';
 import styles from './HomeHero.module.css';
 
-function slideProps(path: string, alt: string) {
+function slideProps(path: string, alt: string, priority = false) {
   const source = path === art.hero.source
     ? { src: art.hero.desktop, unoptimized: true }
     : imageProps(path);
-  return getImageProps({ ...source, alt, fill: true, sizes: coverSizes, loading: 'eager', decoding: 'async' }).props;
+  return getImageProps({ ...source, alt, fill: true, sizes: coverSizes, loading: priority ? 'eager' : 'lazy', decoding: 'async' }).props;
 }
 
 export default function PlaceStudy({ site, featured }: { site: Site; featured: boolean }) {
-  const [index, setIndex] = useState(() => Math.max(0, art.views.findIndex(item => item.image === art.hero.source)));
-  const [loaded, setLoaded] = useState(false);
+  const [requested, setRequested] = useState([art.hero.source]);
+  const [visible, setVisible] = useState('');
   const [missing, setMissing] = useState<string[]>([]);
   const frame = useRef<HTMLDivElement>(null);
   const { allowed, automatic, running: visiblePlayback, paused, setPaused, hover, hoverEvents } = usePlayback(frame);
   const slides = featured ? art.views.filter(item =>
     site.images.includes(item.image) && !missing.includes(item.image)) : [];
   const controls = slides.length > 1;
-  const active = controls ? index % slides.length : 0;
+  const target = slides.find(item => item.image === requested.at(-1)) ?? slides[0];
+  const active = Math.max(0, slides.findIndex(item => item.image === (visible || art.hero.source)));
   const playing = controls && automatic;
-  const running = controls && visiblePlayback && loaded;
+  const running = controls && visiblePlayback && visible === target?.image;
 
-  // Let the browser schedule decoding. Cached images may already be ready at hydration.
+  // Hidden slides share the same viewport. Mount their sources only on demand,
+  // and leave the previous picture visible until its replacement has loaded.
   useEffect(() => {
-    const images = Array.from(frame.current?.querySelectorAll<HTMLImageElement>('picture img') ?? []);
-    function checkSlides() {
-      if (!images.every(img => img.complete)) return;
-      const failed = images.filter(img => !img.naturalWidth).map(img => img.dataset.photo!);
-      if (failed.length) {
-        setMissing(failed);
-        setIndex(0);
-      }
-      setLoaded(true);
+    const image = frame.current?.querySelector<HTMLImageElement>('picture[data-requested=true] img');
+    const path = target?.image;
+    if (!image || !path) return;
+    const loaded = () => setVisible(path);
+    const failed = () => setMissing(paths => [...paths, path]);
+    if (image.complete) {
+      if (image.naturalWidth) loaded();
+      else failed();
+      return;
     }
-    images.forEach(img => {
-      img.addEventListener('load', checkSlides);
-      img.addEventListener('error', checkSlides);
-    });
-    checkSlides();
-    return () => images.forEach(img => {
-      img.removeEventListener('load', checkSlides);
-      img.removeEventListener('error', checkSlides);
-    });
-  }, []);
+    image.addEventListener('load', loaded);
+    image.addEventListener('error', failed);
+    return () => {
+      image.removeEventListener('load', loaded);
+      image.removeEventListener('error', failed);
+    };
+  }, [target?.image]);
 
+  const next = controls ? slides[(active + 1) % slides.length].image : undefined;
   useEffect(() => {
-    if (!running) return;
-    const timer = window.setTimeout(() => setIndex((active + 1) % slides.length), 6000);
+    if (!running || !next) return;
+    const timer = window.setTimeout(() => request(next), 6000);
     return () => window.clearTimeout(timer);
-  }, [active, running, slides.length]);
+  }, [next, running]);
 
-  function choose(next: number) {
+  function request(path: string) {
+    setRequested(paths => [...paths.filter(item => item !== path), path]);
+  }
+
+  function choose(index: number) {
     if (!hover) setPaused(true);
-    setIndex(next);
+    request(slides[index].image);
   }
   const swipe = useHorizontalSwipe(direction => choose((active + direction + slides.length) % slides.length));
 
@@ -74,12 +78,14 @@ export default function PlaceStudy({ site, featured }: { site: Site; featured: b
           {controls ? slides.map((item, i) => {
             const arches = item.image === art.hero.source;
             return (
-              <picture key={item.image} aria-hidden={i !== active}>
+              <picture key={item.image} aria-hidden={i !== active} data-requested={item === target}>
                 {arches && <source media="(max-width: 700px)" srcSet={art.hero.mobile} />}
-                <img {...slideProps(item.image, arches ? art.hero.alt : item.caption)} data-photo={item.image} fetchPriority={i === active ? 'high' : 'low'} />
+                {(item === target || requested.includes(item.image)) &&
+                  <img {...slideProps(item.image, arches ? art.hero.alt : item.caption, arches)}
+                    fetchPriority={arches ? 'high' : 'auto'} />}
               </picture>
             );
-          }) : <img {...slideProps(site.images.find(src => !missing.includes(src)) || site.images[0], site.name)}
+          }) : <img {...slideProps(site.images.find(src => !missing.includes(src)) || site.images[0], site.name, true)}
             fetchPriority="high" />}
         </div>
       </div>

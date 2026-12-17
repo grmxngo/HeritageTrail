@@ -364,6 +364,32 @@ test('changing gallery photographs never adds a horizontal scrollbar', async t =
   }
 });
 
+test('home defers hidden slides and distant chapters until needed', async t => {
+  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  t.after(() => page.close());
+  page.setDefaultTimeout(9000);
+  const photos = [];
+  page.on('request', req => {
+    if (req.resourceType() === 'image') photos.push(decodeURIComponent(req.url()));
+  });
+  await navigate(page, origin + '/');
+  const hero = page.locator('section[aria-labelledby="home-title"]');
+  await hero.locator('figure').hover();
+  await hero.locator('picture img').first().evaluate(img => img.decode());
+  assert.equal(await hero.locator('picture img').count(), 1);
+  assert.ok(!photos.some(url => url.includes('/images/sites/alhambra/') || url.includes('/images/sites/colosseum/')));
+  await hero.getByRole('button', { name: 'The setting' }).click();
+  await hero.locator('button[aria-label="The setting"][aria-pressed=true]').waitFor();
+  assert.equal(await hero.locator('picture img').count(), 2);
+  const captions = page.locator('#discover h3');
+  for (const caption of await captions.all()) {
+    await caption.evaluate(el => el.scrollIntoView({ block: 'center' }));
+    const image = caption.locator('..').locator('xpath=preceding-sibling::a[1]//img');
+    await image.evaluate(img => img.decode());
+  }
+  assert.equal(await page.locator('#discover img').count(), await captions.count());
+});
+
 test('the hero advances on its own, yields to the visitor and never changes the destination', async t => {
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   t.after(() => page.close());

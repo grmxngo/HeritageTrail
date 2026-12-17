@@ -1,7 +1,7 @@
-import { Fragment, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import HomeSites from './HomeSites';
+import HomeSites, { FeaturedPlace } from './HomeSites';
 import { fetchAllSites, fetchEvents } from '@/lib/api';
 import { imageProps } from '@/lib/media';
 import JsonLd from '@/components/seo/JsonLd';
@@ -69,19 +69,13 @@ export default async function Home() {
             const feature = art.places.find(place => place.slug === site.slug);
             const image = feature && site.images.includes(feature.image) ? feature.image : coverImage(site);
             if (!image) return null;
-            const href = '/sites/' + site.slug;
-            const chapter = { '--chapter': '--place-' + i } as CSSProperties;
             return (
-              <Fragment key={site.id}>
-                <a href={href} className={styles.placeImage} style={chapter} aria-hidden="true" tabIndex={-1}>
-                  <Image {...imageProps(image)} alt="" fill sizes="(max-width: 800px) 92vw, 51vw" />
-                </a>
-                <Link href={href} className={styles.placeCaption} style={chapter} prefetch={false}>
-                  <span className="eyebrow">{site.category} · {site.location}</span>
-                  <h3>{site.name} <span aria-hidden="true">↗</span></h3>
-                  {feature && <p>{feature.line}</p>}
-                </Link>
-              </Fragment>
+              <FeaturedPlace key={site.id} index={i} href={'/sites/' + site.slug}
+                photo={<Image {...imageProps(image)} alt="" fill sizes="(max-width: 800px) 92vw, 51vw" />}>
+                <span className="eyebrow">{site.category} · {site.location}</span>
+                <h3>{site.name} <span aria-hidden="true">↗</span></h3>
+                {feature && <p>{feature.line}</p>}
+              </FeaturedPlace>
             );
           })}
         </div>
