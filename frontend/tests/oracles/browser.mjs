@@ -7,12 +7,7 @@ export async function navigate(page, url, expectedStatus = 200, destination = ne
   const response = await page.goto(url, { waitUntil: 'load', timeout: 30000 });
   if (!response || response.status() !== expectedStatus) throw new AuditFailure(`Expected HTTP ${expectedStatus}, received ${response?.status()} at ${url}`);
   if (new URL(page.url()).pathname !== destination) throw new AuditFailure(`Unexpected redirect: ${url} -> ${page.url()}`);
-  // Wait for client navigation to be interactive before clicking links or injecting axe.
-  if (await page.locator('main#main-content .route-content').count()) {
-    await page.locator('.route-content[data-ready="true"]').waitFor({ state: 'attached', timeout: 10000 });
-  }
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForFunction(() => !document.documentElement.classList.contains('ht-intro'), null, { timeout: 10000 });
   await page.locator('h1').first().waitFor({ state: 'visible', timeout: 10000 });
 }
 

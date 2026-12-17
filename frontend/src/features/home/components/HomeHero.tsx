@@ -10,7 +10,7 @@ export default function HomeHero({ site }: { site?: Site }) {
       {site?.images.length ? (
         <PlaceStudy key={site.slug} site={site} featured={!!featured} />
       ) : (
-        <h1 id="home-title"><a href="/sites">Heritage Sites →</a></h1>
+        <h1 id="home-title"><a href="/sites">Explore heritage sites →</a></h1>
       )}
     </section>
   );

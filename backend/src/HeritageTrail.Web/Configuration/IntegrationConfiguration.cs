@@ -44,7 +44,9 @@ public static class IntegrationConfiguration
             Provider = Value("HT_S3_PROVIDER", defaults.Provider).ToLowerInvariant(),
             Endpoint = Value("HT_S3_ENDPOINT", defaults.Endpoint),
             AccessKey = Value("HT_S3_KEY", defaults.AccessKey),
-            SecretKey = Value("HT_S3_SECRET", defaults.SecretKey),
+            SecretKey = values["HT_S3_SECRET_FILE"] is { Length: > 0 } path
+                ? File.ReadAllText(path).TrimEnd('\r', '\n')
+                : Value("HT_S3_SECRET", defaults.SecretKey),
             Bucket = Value("HT_S3_BUCKET", defaults.Bucket),
             PublicBase = Value("HT_S3_PUBLIC", defaults.PublicBase).TrimEnd('/')
         };

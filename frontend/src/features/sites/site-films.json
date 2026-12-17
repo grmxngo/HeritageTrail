@@ -1,22 +1,42 @@
 {
   "/videos/explainers/angkor-wat.webm": {
-    "summary": "Angkor Wat · Latin narration with English subtitles",
-    "track": {
-      "kind": "subtitles",
-      "src": "/assets/captions/angkor-wat.en.vtt",
-      "srcLang": "en",
-      "label": "English",
-      "default": true
-    }
+    "title": "The temple, the city and its reservoirs",
+    "author": "JimKillock",
+    "source": "https://commons.wikimedia.org/wiki/File:Angkor_Wat.webm",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "edition": "Latin narration · English subtitles",
+    "track": "/assets/captions/angkor-wat.en.vtt",
+    "kind": "subtitles"
+  },
+  "/videos/explainers/colosseum.webm": {
+    "title": "From the seating tiers to the passages below the arena",
+    "author": "Bodhisattwa",
+    "source": "https://commons.wikimedia.org/wiki/File:Inside_Colosseum.webm",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "edition": "Excerpt · 11 s",
+    "track": "/assets/captions/colosseum.vtt",
+    "kind": "captions"
+  },
+  "/videos/explainers/machu-picchu.webm": {
+    "title": "How the terraces follow the ridge",
+    "author": "Subhashish Panigrahi",
+    "source": "https://commons.wikimedia.org/wiki/File:Machu_Picchu_Timelapse%E2%80%94Cloudy_Morning_01.webm",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "edition": "Silent time-lapse · 5 s",
+    "track": "/assets/captions/machu-picchu.vtt",
+    "kind": "captions"
   },
   "/videos/explainers/stonehenge.webm": {
-    "summary": "Site footage",
-    "track": {
-      "kind": "captions",
-      "src": "/assets/captions/stonehenge.vtt",
-      "srcLang": "en",
-      "label": "English captions",
-      "default": false
-    }
+    "title": "The stone circle inside the earthwork",
+    "author": "Benjamin Kenobi / Chris Ridley",
+    "source": "https://commons.wikimedia.org/wiki/File:Stonehenge_at_Sunrise_-_by_Drone..webm",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "edition": "Silent excerpt · 15 s",
+    "track": "/assets/captions/stonehenge.vtt",
+    "kind": "captions"
   }
 }

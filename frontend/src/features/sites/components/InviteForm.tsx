@@ -59,7 +59,7 @@ export default function InviteForm({ slug, siteName }: { slug: string; siteName:
   return (
     <form onSubmit={onSubmit} noValidate className={styles.form}>
       <div className={styles.emailField}>
-        <label htmlFor="invite-email" className="field-label">Invite a friend by email</label>
+        <label htmlFor="invite-email" className="field-label">Friend’s email</label>
         <input
           id="invite-email"
           name="email"

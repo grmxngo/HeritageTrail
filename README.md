@@ -1,5 +1,11 @@
 # HeritageTrail
 
+HeritageTrail giúp người đọc tìm hiểu lịch sử, kiến trúc và văn hóa của 32 di sản, xem các chương trình của tổ chức và đăng ký quan tâm. Bản demo có 128 ảnh trong hồ sơ di sản, 49 mục thư viện và 4 đoạn phim. Thư viện có dùng lại ảnh từ các hồ sơ.
+
+- Mở [nguồn ảnh và giấy phép](http://127.0.0.1:3200/credits) khi demo đang chạy. [Danh mục tài nguyên](shared/media-credits.csv) ghi nguồn, giấy phép và mã kiểm tra từng tệp.
+- Dữ liệu khởi tạo trong [Content/Seed](backend/src/HeritageTrail.Web/Content/Seed) chỉ được nạp khi database còn trống. Bản đang sử dụng giữ các chỉnh sửa của quản trị viên.
+- Website và tài khoản mẫu dùng cho môi trường cục bộ. Khi triển khai công khai cần cấu hình riêng tên miền, HTTPS, tài khoản quản trị và dịch vụ lưu trữ.
+
 ## Chạy demo trên máy mới
 
 Mở Docker Desktop ở chế độ Linux containers. Cần Git, Docker Compose hỗ trợ `env_file.required` và kết nối Internet cho lần tải đầu. Chạy trong terminal.
@@ -21,7 +27,7 @@ Mỗi lần kiểm tra trên GitHub Actions đều dựng và xác minh gói Doc
 
 Demo chỉ dành cho máy cá nhân. Các cổng 3200, 5382, 27218, 8225, 1225, 9200 và 9201 cần còn trống. Nếu bản cũ đang chạy, dừng đúng dự án đó trước. Luôn dùng địa chỉ 127.0.0.1 cho web và Admin.
 
-Compose dùng dự án `heritagetrail-demo`. Lần đầu, kho ảnh tự tạo khóa riêng trong volume `storage-key`. Máy mới không cần tạo tệp cấu hình. Nếu nâng cấp từ bản đã có `.env.demo`, giữ tệp này tại gốc repo để nhập khóa cũ khi volume khóa còn trống. Giữ bản sao khóa ở nơi riêng tư. Ảnh mẫu đi kèm ứng dụng. Ảnh Admin tải lên nằm trong RustFS, còn MongoDB lưu đường dẫn. Sao lưu dữ liệu, kho ảnh và khóa cùng thời điểm.
+Compose dùng dự án `heritagetrail-demo`. Lần đầu, kho ảnh tự tạo khóa riêng trong volume `storage-key`. Máy mới không cần tạo tệp cấu hình. Không đưa `.env.demo` hay khóa cục bộ lên Git. Giữ bản sao khóa ở nơi riêng tư. Ảnh mẫu đi kèm ứng dụng. Ảnh Admin tải lên nằm trong RustFS, còn MongoDB lưu đường dẫn. Sao lưu dữ liệu, kho ảnh và khóa cùng thời điểm.
 
 Dùng `docker compose ps` để xem trạng thái, `docker compose stop` để dừng và chạy lại lệnh mở ở trên để cập nhật. Nếu bị gián đoạn khi khởi tạo, khắc phục nguyên nhân rồi chạy lại. Lần chạy sau giữ nội dung đã sửa. Không xóa volume để cập nhật ứng dụng.
 

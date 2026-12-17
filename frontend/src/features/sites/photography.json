@@ -1,10 +1,7 @@
 {
   "covers": {
+    "forbidden-city": "/images/sites/forbidden-city/img4.jpg",
     "petra": "/images/sites/petra/img2.jpg",
     "topkapi-palace": "/images/sites/topkapi-palace/img3.jpg"
-  },
-  "architecture": {
-    "topkapi-palace": "/images/sites/topkapi-palace/img2.jpg",
-    "sigiriya": "/images/sites/sigiriya/img2.jpg"
   }
 }

@@ -15,16 +15,16 @@ export default function Footer({ signedIn }: { signedIn: boolean }) {
           </p>
         </div>
         <div>
-          <p className="foot-head">Explore</p>
+          <p className="foot-head">Discover</p>
           <Link href="/sites">Heritage Sites</Link>
           <Link href="/explore">Explore</Link>
           <Link href="/events">Events</Link>
           <Link href="/gallery">Gallery</Link>
+          <Link href="/credits" prefetch={false}>Sources &amp; credits</Link>
         </div>
         <div>
           <p className="foot-head">Organisation</p>
           <Link href="/about">About us</Link>
-          <Link href="/about/achievements">Our achievements</Link>
           <Link href="/contact">Contact us</Link>
         </div>
         <div>

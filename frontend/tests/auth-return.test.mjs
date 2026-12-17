@@ -12,7 +12,7 @@ test('sign-in returns to the heritage site or programme that required membership
 });
 
 test('return paths cannot redirect to another origin or privileged routes', () => {
-  for (const value of [null, '', '//example.com', '/\\example.com', 'https://example.com', '/admin', '/sites/%2f%2fexample.com', '/sites/../admin', '/account?next=https://example.com']) {
+  for (const value of [undefined, null, ['/sites/petra'], '', '//example.com', '/\\example.com', 'https://example.com', '/admin', '/sites/%2f%2fexample.com', '/sites/../admin', '/account?next=https://example.com']) {
     assert.equal(safeReturnPath(value), '/account', String(value));
   }
 });

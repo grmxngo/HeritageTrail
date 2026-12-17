@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useHorizontalSwipe } from '@/components/ui/useHorizontalSwipe';
 import { useEffect, useRef, useState } from 'react';
 import type { GalleryItem } from '@/lib/api/contracts';
-import { media, mediaThumb } from '@/lib/api';
+import { media, mediaThumb } from '@/lib/media';
 import styles from './GalleryCollection.module.css';
 
 export default function GalleryCollection({ items }: { items: GalleryItem[] }) {
@@ -21,7 +21,22 @@ export default function GalleryCollection({ items }: { items: GalleryItem[] }) {
   const swipe = useHorizontalSwipe(step);
 
   useEffect(() => {
-    if (selected && !dialog.current?.open) dialog.current?.showModal();
+    const viewer = dialog.current;
+    if (!selected || !viewer || viewer.open) return;
+    viewer.showModal();
+
+    // Only measure at open. A deep link has no visible thumbnail to expand from.
+    if (!viewer.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const from = document.getElementById('photo-' + selected.id)?.getBoundingClientRect();
+    if (!from || from.bottom < 0 || from.top > innerHeight) return;
+    const to = viewer.getBoundingClientRect();
+    const x = from.left + from.width / 2 - to.left - to.width / 2;
+    const y = from.top + from.height / 2 - to.top - to.height / 2;
+    const scale = Math.min(from.width / to.width, from.height / to.height, .9);
+    viewer.animate([
+      { transform: `translate(${x}px, ${y}px) scale(${scale})`, opacity: .55 },
+      { transform: 'none', opacity: 1 },
+    ], { duration: 420, easing: getComputedStyle(viewer).getPropertyValue('--ease-out').trim() });
   }, [selected]);
 
   // Replace the current entry so Back from a source restores the photograph
@@ -57,11 +72,11 @@ export default function GalleryCollection({ items }: { items: GalleryItem[] }) {
 
   return (
     <>
-      <nav className={styles.filters} aria-label="Filter photographs">
+      <nav className="filter-row" aria-label="Filter photographs">
         <a className="chip" onClick={filter} href="/gallery" aria-current={!['site', 'event'].includes(kind || '') ? 'true' : undefined}>All photographs</a>
         <a className="chip" onClick={filter} href="/gallery?kind=site" aria-current={kind === 'site' ? 'true' : undefined}>Heritage sites</a>
         <a className="chip" onClick={filter} href="/gallery?kind=event" aria-current={kind === 'event' ? 'true' : undefined}>Programmes</a>
-        <span aria-live="polite">{photos.length} of {items.length}</span>
+        <span aria-live="polite">{photos.length !== items.length && `${photos.length} of ${items.length}`}</span>
       </nav>
       {!photos.length && <p>No photographs in this selection. <a href="/gallery">Show all photographs</a></p>}
       <div className={styles.grid}>
@@ -120,7 +135,11 @@ export default function GalleryCollection({ items }: { items: GalleryItem[] }) {
             </div>
             {/* A new element per photograph, so the previous one is never shown while the next one loads.
                 It exists only while the viewer is open: the full photograph is not downloaded before that. */}
-            <img key={selected.id} data-direction={direction} {...swipe} src={media(selected.imageUrl)} alt={selected.caption} />
+            <div className={styles.picture} key={selected.id} data-direction={direction} {...swipe}>
+              <img src={mediaThumb(selected.imageUrl)} alt="" />
+              <img src={media(selected.imageUrl)} alt={selected.caption} decoding="async"
+                onLoad={event => { event.currentTarget.dataset.ready = 'true'; }} />
+            </div>
             <div className={styles.caption} aria-live="polite">
               <div>
                 <p>{selected.caption}</p>

@@ -23,14 +23,42 @@
       "caption": "The Alhambra in evening light against the mountains"
     }
   ],
-  "film": {
-    "source": "/videos/field/alhambra-fountain.mp4",
-    "poster": "/videos/field/alhambra-fountain-poster.jpg"
-  },
   "places": [
-    { "slug": "angkor-wat", "image": "/images/sites/angkor-wat/img0.jpg" },
-    { "slug": "petra", "image": "/images/sites/petra/img2.jpg" },
-    { "slug": "machu-picchu", "image": "/images/sites/machu-picchu/img0.jpg" },
-    { "slug": "colosseum", "image": "/images/sites/colosseum/img0.jpg" }
+    {
+      "slug": "angkor-wat",
+      "image": "/images/sites/angkor-wat/img0.jpg",
+      "line": "Beyond the moat, three galleries climb towards the central tower."
+    },
+    {
+      "slug": "petra",
+      "image": "/images/sites/petra/img2.jpg",
+      "line": "At the end of the Siq, the Treasury’s columns emerge from a single sandstone cliff."
+    },
+    {
+      "slug": "machu-picchu",
+      "image": "/images/sites/machu-picchu/img0.jpg",
+      "line": "On the ridge, Inca builders fitted granite blocks together without mortar."
+    },
+    {
+      "slug": "colosseum",
+      "image": "/images/sites/colosseum/img0.jpg",
+      "line": "Iron clamps once joined the travertine blocks. The holes they left still mark the arches."
+    }
+  ],
+  "collection": [
+    "hue-imperial-city",
+    "abu-simbel",
+    "mont-saint-michel",
+    "himeji-castle",
+    "teotihuacan",
+    "palace-of-versailles",
+    "bagan",
+    "tower-of-london",
+    "amber-fort",
+    "schonbrunn-palace",
+    "hagia-sophia",
+    "itsukushima-shrine",
+    "british-museum",
+    "red-fort"
   ]
 }

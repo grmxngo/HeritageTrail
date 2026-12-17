@@ -6,26 +6,16 @@ import styles from './AuthPanel.module.css';
 import { useState } from 'react';
 import Link from 'next/link';
 import { registerUser } from '@/lib/api';
-import {
-  firstErrorKey,
-  validateEmail,
-  validateFields,
-  validatePassword,
-  validateRequired,
-  type FieldErrors,
-} from '@/lib/validation';
+import { validateEmail, validatePassword, validateRequired } from '@/lib/validation';
+import { useFormValidation } from '@/components/ui/useFormValidation';
 import { FIELD_LIMITS } from '@/lib/field-limits';
 
 type RegisterField = 'name' | 'email' | 'password' | 'occupation';
 
 export default function RegistrationPanel({ destination }: { destination: string }) {
   const [error, setError] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors<RegisterField>>({});
+  const { fieldErrors, clearField, validate } = useFormValidation<RegisterField>();
   const [busy, setBusy] = useState(false);
-
-  function clearField(field: RegisterField) {
-    if (fieldErrors[field]) setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
-  }
 
   // Sends the form to the API; a successful registration is already signed in and goes to the account page.
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -37,21 +27,16 @@ export default function RegistrationPanel({ destination }: { destination: string
     const password = String(data.get('password') || '');
 
     const occupation = String(data.get('occupation') || '').trim();
-    const nextErrors = validateFields<RegisterField>({
+    if (!validate(form, {
       name: () => validateRequired(name, 'Name'),
       email: () => validateEmail(email),
       password: () => validatePassword(password, 8),
       occupation: () => validateRequired(occupation, 'Occupation'),
-    });
-    const first = firstErrorKey(nextErrors);
-    if (first) {
-      setFieldErrors(nextErrors);
+    })) {
       setError('Please check the highlighted fields below.');
-      form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
     }
 
-    setFieldErrors({});
     setBusy(true);
     setError('');
     try {

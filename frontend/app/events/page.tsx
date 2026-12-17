@@ -1,10 +1,6 @@
-// Programmes & events page: /events. Upcoming programmes first, then the ones already conducted — the brief asks
-// the site to "flash the details of all the activities or the events which are going to happen or conducted".
-// A filter narrows the list to one of the four programme kinds (?type=walk, cultural, exhibition, awareness).
-
 import styles from './page.module.css';
-import { fetchAllSites, fetchEvents, mediaThumb } from '@/lib/api';
-import type { EventItem } from '@/lib/api/contracts';
+import { fetchAllSites, fetchEvents } from '@/lib/api';
+import { mediaThumb } from '@/lib/media';
 import PageHeader from '@/components/ui/PageHeader';
 import Link from 'next/link';
 import {
@@ -13,7 +9,7 @@ import {
   isProgrammeType,
 } from '@/features/events/lib/programme-types';
 import { eventClock } from '@/features/events/lib/event-time';
-import { eventStatus } from '@/features/events/lib/event-status';
+import { groupProgrammes } from '@/features/events/lib/event-status';
 
 export const metadata = {
   title: 'Events',
@@ -34,25 +30,12 @@ export default async function EventsPage({
     fetchEvents(true, type),
     fetchAllSites(),
   ]);
-  const now = Date.now();
-  const byStart = (a: EventItem, b: EventItem) =>
-    Date.parse(a.startDate) - Date.parse(b.startDate);
-  // "Now" is read once so both lists are split at the same instant.
-  const upcoming = items
-    .filter((e) => eventStatus(e, now) === 'upcoming')
-    .sort(byStart);
-  // Conducted programmes, the most recent first.
-  const past = items
-    .filter((e) => eventStatus(e, now) === 'past')
-    .sort(byStart)
-    .reverse();
-
-  const ongoing = items.filter(e => eventStatus(e, now) === 'ongoing').sort(byStart);
+  const { ongoing, upcoming, past } = groupProgrammes(items);
 
   return (
     <div>
-      <PageHeader title="Programmes & events" />
-      <nav aria-label="Filter by programme type" className={styles.filters}>
+      <PageHeader title="Events" />
+      <nav aria-label="Filter by programme type" className="filter-row">
         <Link
           href="/events"
           className="chip"
@@ -72,14 +55,14 @@ export default async function EventsPage({
         ))}
       </nav>
 
+      {!items.length && <p>No events in this selection.</p>}
       {[
         { title: 'Happening now', programmes: ongoing },
         { title: 'Upcoming', programmes: upcoming },
         { title: 'Past events', programmes: past },
-      ].map(({ title, programmes }) => (programmes.length || programmes === upcoming) ? (
+      ].map(({ title, programmes }) => programmes.length ? (
         <section className={styles.schedule} key={title}>
           <h2>{title} <small className={styles.note}>Local time</small></h2>
-          {!programmes.length && <p>No upcoming dates in this selection.</p>}
           {programmes.map(event => {
             const clock = eventClock(event.startDate, event.timeZone);
             const image = event.posterUrl || sites.items.find(site => site.id === event.siteId)?.images[0];
@@ -96,7 +79,7 @@ export default async function EventsPage({
                 {clock.weekday} · {clock.time}
                 <small>{clock.zone.replaceAll('_', ' ')} ({clock.offset})</small>
               </div>
-              {image && <img alt="" src={mediaThumb(image)} loading="lazy" />}
+              {image && <img alt="" src={mediaThumb(image)} loading="lazy" decoding="async" />}
             </a>;
           })}
         </section>

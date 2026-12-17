@@ -1,0 +1,27 @@
+/* Photograph set for the page (wide crop). */
+.hero {
+  margin-block: var(--space-md);
+}
+
+.hero img {
+  width: 100%;
+  display: block;
+  aspect-ratio: 21 / 9;
+  max-height: 38svh;
+  object-fit: cover;
+}
+
+/* One of the brand's own drawings, framed by two hairlines. */
+.illustration {
+  margin-block: var(--space-md);
+  background: var(--bg);
+  border-block: 1px solid var(--border);
+}
+
+.illustration img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 38svh;
+  object-fit: contain;
+}

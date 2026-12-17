@@ -1,4 +1,4 @@
-// Animated portal brand mark: draw (intro/404), loop (loading), or static.
+// Animated portal brand mark: draw (home), loop (loading), or static.
 // Every element matches the exact 64x64 coordinates of shared/brand/identity/mark.svg, using an SVG mask
 // to reveal the tapered perspective trail so both "draw" and "loop" share 100% geometric identity with #mark.
 'use client';
@@ -10,12 +10,9 @@ type Variant = 'draw' | 'loop' | 'static';
 export default function MotionMark({
   variant = 'draw',
   className = '',
-  onDone,
 }: {
   variant?: Variant;
   className?: string;
-  /** Called once when the "draw" variant has finished (not for the other variants). */
-  onDone?: () => void;
 }) {
   const rawId = useId();
   const maskId = `ht-trail-mask-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
@@ -24,9 +21,7 @@ export default function MotionMark({
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) setAnimate(false);
-
-    if (reduce && variant === 'draw') onDone?.();
-  }, [variant, onDone]);
+  }, []);
 
   if (!animate) {
     return (
@@ -80,7 +75,7 @@ export default function MotionMark({
         </g>
 
         {/* 4. The canonical sprite mark, cross-faded seamlessly at the end of the "draw" variant. */}
-        {variant === 'draw' && <use onAnimationEnd={onDone} className={styles.mark} href="/brand/generated/sprite.svg#mark" />}
+        {variant === 'draw' && <use className={styles.mark} href="/brand/generated/sprite.svg#mark" />}
       </svg>
     </span>
   );

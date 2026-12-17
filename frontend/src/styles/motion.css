@@ -1,0 +1,31 @@
+/* Keep reading and controls available even before an image enters the viewport. */
+@keyframes arrive {
+  from { opacity: .8; transform: translateY(.75rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chip {
+    transition: background-color .18s, color .18s, border-color .18s;
+  }
+  .editorial-entry { animation: arrive .45s var(--ease-out); }
+
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 65%) {
+    .chapter-entry {
+      animation: arrive linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+  }
+}
+
+/* Headline and attribution settle in reading order. No layout properties change. */
+@media (prefers-reduced-motion: no-preference) {
+  .cover-type > * { animation: unfold .8s var(--ease-out) backwards; }
+  .cover-type > :nth-child(2) { animation-delay: .085s; }
+  .cover-type > :nth-child(3) { animation-delay: .17s; }
+}
+@keyframes unfold {
+  from { opacity: .25; transform: translateY(1.4rem); }
+  to { opacity: 1; transform: none; }
+}

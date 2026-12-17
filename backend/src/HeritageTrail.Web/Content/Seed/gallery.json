@@ -1,0 +1,394 @@
+[
+  {
+    "RefSlug": "angkor-wat",
+    "Photo": {
+      "Caption": "Temple grounds at Angkor Wat, Cambodia",
+      "ImageUrl": "/images/sites/angkor-wat/img3.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "petra",
+    "Photo": {
+      "Caption": "Camels below the rock-cut tombs of Petra, Jordan",
+      "ImageUrl": "/images/sites/petra/img3.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "machu-picchu",
+    "Photo": {
+      "Caption": "A stone path above Machu Picchu, Peru",
+      "ImageUrl": "/images/sites/machu-picchu/img3.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "taj-mahal",
+    "Photo": {
+      "Caption": "The sandstone courtyard at the Taj Mahal, India",
+      "ImageUrl": "/images/sites/taj-mahal/img1.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "great-wall",
+    "Photo": {
+      "Caption": "Mountain ridges beyond the Great Wall, China",
+      "ImageUrl": "/images/sites/great-wall/img1.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "colosseum",
+    "Photo": {
+      "Caption": "The outer arches of the Colosseum, Rome",
+      "ImageUrl": "/images/sites/colosseum/img3.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "chichen-itza",
+    "Photo": {
+      "Caption": "Visitors among the ruins at Chichen Itza, Mexico",
+      "ImageUrl": "/images/sites/chichen-itza/img3.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "kinkaku-ji",
+    "Photo": {
+      "Caption": "The Golden Pavilion reflected in the pond at Kinkaku-ji, Kyoto",
+      "ImageUrl": "/images/sites/kinkaku-ji/img1.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "borobudur",
+    "Photo": {
+      "Caption": "Stupas against the mountains at Borobudur, Indonesia",
+      "ImageUrl": "/images/sites/borobudur/img1.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "alhambra",
+    "Photo": {
+      "Caption": "The Alhambra above Granada, Spain",
+      "ImageUrl": "/images/sites/alhambra/img1.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "rapa-nui",
+    "Photo": {
+      "Caption": "Moai on a hillside at Rapa Nui, Chile",
+      "ImageUrl": "/images/sites/rapa-nui/img1.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "sigiriya",
+    "Photo": {
+      "Caption": "The gardens seen from Lion Rock, Sigiriya",
+      "ImageUrl": "/images/sites/sigiriya/img2.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "borobudur-sunrise-walk",
+    "Photo": {
+      "Caption": "Morning light on the stupas at Borobudur",
+      "ImageUrl": "/images/events/borobudur-sunrise-walk.jpg",
+      "RefType": "event"
+    }
+  },
+  {
+    "RefSlug": "borobudur-sunrise-walk",
+    "Photo": {
+      "Caption": "Diamond-shaped openings in the stupas at Borobudur",
+      "ImageUrl": "/images/sites/borobudur/img3.jpg",
+      "RefType": "event"
+    }
+  },
+  {
+    "RefSlug": "alhambra-night-tour",
+    "Photo": {
+      "Caption": "The Alhambra illuminated at night",
+      "ImageUrl": "/images/events/alhambra-night-tour.jpg",
+      "RefType": "event"
+    }
+  },
+  {
+    "RefSlug": "alhambra-night-tour",
+    "Photo": {
+      "Caption": "Carved arches in the Nasrid palaces",
+      "ImageUrl": "/images/sites/alhambra/img3.jpg",
+      "RefType": "event"
+    }
+  },
+  {
+    "RefSlug": "ming-wall-walk",
+    "Photo": {
+      "Caption": "The Great Wall at Mutianyu in autumn",
+      "ImageUrl": "/images/events/ming-wall-walk.jpg",
+      "RefType": "event"
+    }
+  },
+  {
+    "RefSlug": "ming-wall-walk",
+    "Photo": {
+      "Caption": "A watchtower on the wooded ridge at Mutianyu",
+      "ImageUrl": "/images/sites/great-wall/img3.jpg",
+      "RefType": "event"
+    }
+  },
+  {
+    "RefSlug": "hue-imperial-city",
+    "Photo": {
+      "Caption": "The furnished interior of Diên Thọ Palace",
+      "ImageUrl": "/images/sites/hue-imperial-city/img3.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "hue-imperial-city",
+    "Photo": {
+      "Caption": "The decorated Hiển Nhơn Gate above the moat",
+      "ImageUrl": "/images/sites/hue-imperial-city/img2.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "himeji-castle",
+    "Photo": {
+      "Caption": "A view of Himeji through the trees",
+      "ImageUrl": "/images/sites/himeji-castle/img3.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "himeji-castle",
+    "Photo": {
+      "Caption": "Layered gables above the stone base of the keep",
+      "ImageUrl": "/images/sites/himeji-castle/img2.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "itsukushima-shrine",
+    "Photo": {
+      "Caption": "Boats decorated for the Kangen-sai ritual",
+      "ImageUrl": "/images/sites/itsukushima-shrine/img3.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "itsukushima-shrine",
+    "Photo": {
+      "Caption": "Vermilion framing beneath the sweeping shrine roof",
+      "ImageUrl": "/images/sites/itsukushima-shrine/img2.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "bagan",
+    "Photo": {
+      "Caption": "Gold bands on the Shwezigon stupa",
+      "ImageUrl": "/images/sites/bagan/img3.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "bagan",
+    "Photo": {
+      "Caption": "The gilded dome above Dhammayazika’s brickwork",
+      "ImageUrl": "/images/sites/bagan/img2.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "red-fort",
+    "Photo": {
+      "Caption": "Shops below the vaulted roof of Chhatta Chowk",
+      "ImageUrl": "/images/sites/red-fort/img3.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "red-fort",
+    "Photo": {
+      "Caption": "Marble arches of the private audience hall",
+      "ImageUrl": "/images/sites/red-fort/img2.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "amber-fort",
+    "Photo": {
+      "Caption": "Mirror mosaics on the ceiling of the Sheesh Mahal",
+      "ImageUrl": "/images/sites/amber-fort/img3.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "amber-fort",
+    "Photo": {
+      "Caption": "Painted arches and screened upper windows of Ganesh Pol",
+      "ImageUrl": "/images/sites/amber-fort/img2.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "palace-of-versailles",
+    "Photo": {
+      "Caption": "The curved balconies of the Royal Opera",
+      "ImageUrl": "/images/sites/palace-of-versailles/img3.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "palace-of-versailles",
+    "Photo": {
+      "Caption": "The vaulted ceiling and upper colonnade of the Royal Chapel",
+      "ImageUrl": "/images/sites/palace-of-versailles/img2.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "mont-saint-michel",
+    "Photo": {
+      "Caption": "The stone buildings of the mount seen from its approach",
+      "ImageUrl": "/images/sites/mont-saint-michel/img3.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "mont-saint-michel",
+    "Photo": {
+      "Caption": "Paired ranks of columns in the abbey cloister",
+      "ImageUrl": "/images/sites/mont-saint-michel/img2.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "hagia-sophia",
+    "Photo": {
+      "Caption": "A monumental calligraphic roundel inside Hagia Sophia",
+      "ImageUrl": "/images/sites/hagia-sophia/img3.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "hagia-sophia",
+    "Photo": {
+      "Caption": "Windows around the foot of the central dome",
+      "ImageUrl": "/images/sites/hagia-sophia/img2.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "tower-of-london",
+    "Photo": {
+      "Caption": "Timber-framed houses around Tower Green",
+      "ImageUrl": "/images/sites/tower-of-london/img3.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "tower-of-london",
+    "Photo": {
+      "Caption": "The arcade of St John’s Chapel",
+      "ImageUrl": "/images/sites/tower-of-london/img2.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "teotihuacan",
+    "Photo": {
+      "Caption": "Reproduction of a painted mural from Teotihuacan",
+      "ImageUrl": "/images/sites/teotihuacan/img3.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "teotihuacan",
+    "Photo": {
+      "Caption": "Reconstruction of the Temple of the Feathered Serpent façade",
+      "ImageUrl": "/images/sites/teotihuacan/img2.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "abu-simbel",
+    "Photo": {
+      "Caption": "The standing figures of Ramesses and Nefertari on the Small Temple",
+      "ImageUrl": "/images/sites/abu-simbel/img3.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "abu-simbel",
+    "Photo": {
+      "Caption": "Fallen pieces of a colossus at the Great Temple",
+      "ImageUrl": "/images/sites/abu-simbel/img2.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "british-museum",
+    "Photo": {
+      "Caption": "The Duveen Gallery in the 1980s",
+      "ImageUrl": "/images/sites/british-museum/img3.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "british-museum",
+    "Photo": {
+      "Caption": "The Reading Room beneath the lattice roof of the Great Court",
+      "ImageUrl": "/images/sites/british-museum/img2.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "schonbrunn-palace",
+    "Photo": {
+      "Caption": "The deliberately broken arches of the Roman Ruin",
+      "ImageUrl": "/images/sites/schonbrunn-palace/img3.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "schonbrunn-palace",
+    "Photo": {
+      "Caption": "The Neptune Fountain below the Gloriette",
+      "ImageUrl": "/images/sites/schonbrunn-palace/img2.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "topkapi-palace",
+    "Photo": {
+      "Caption": "An Ottoman axe blade with an ornamental medallion",
+      "ImageUrl": "/images/sites/topkapi-palace/img1.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "angkor-wat",
+    "Photo": {
+      "Caption": "The towers of Angkor Wat reflected between the palms",
+      "ImageUrl": "/images/sites/angkor-wat/img1.jpg",
+      "RefType": "site"
+    }
+  },
+  {
+    "RefSlug": "forbidden-city",
+    "Photo": {
+      "Caption": "The Forbidden City from Coal Hill at dusk",
+      "ImageUrl": "/images/sites/forbidden-city/img2.jpg",
+      "RefType": "site"
+    }
+  }
+]

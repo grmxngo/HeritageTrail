@@ -1,0 +1,53 @@
+{
+  "Categories": [
+    "Temples",
+    "Monuments",
+    "Forts",
+    "Palaces",
+    "Museums"
+  ],
+  "AboutPages": [
+    {
+      "Content": "We organise walks, talks and exhibitions with the people who manage each site. Local guides lead visitors through places such as the galleries of Angkor Wat and the underground passages of the Colosseum.",
+      "HeroImage": "/images/about/what-we-do.jpg",
+      "Slug": "what-we-do",
+      "Title": "What we do"
+    },
+    {
+      "Content": "We help visitors understand what survives at a site and what it means to the people who live there. Our guides distinguish evidence from local legends so readers can explore both.",
+      "HeroImage": "/images/about/mission.jpg",
+      "Slug": "mission",
+      "Title": "Our mission"
+    },
+    {
+      "Content": "Six guides lead our programmes. Sophal works at Angkor, Nawaf in Petra, Rosa at Machu Picchu, Kenji in Kyoto, Elif at Ephesus and Topkapı, and Diego in Yucatán.\n\nOur researchers, Amara and Tom, check dates, measurements and historical accounts before publication.",
+      "HeroImage": "/images/about/team.jpg",
+      "Slug": "team",
+      "Title": "Our team"
+    },
+    {
+      "Content": "Since 2019, we’ve organised 64 walks, 12 exhibitions and 9 talks with site partners.\n\nWe started with seven walks at three sites. Our first exhibition opened in 2023 at the Acropolis Museum, where visitors could compare casts with surviving sections of the Parthenon frieze. In 2025, our guides led 21 walks.",
+      "HeroImage": "/images/about/achievements.jpg",
+      "Slug": "achievements",
+      "Title": "Our achievements"
+    },
+    {
+      "Content": "Member contributions fund guides and research. Site partners arrange access, visiting times and conservation clearance.\n\nAdmission fees go to the site. HeritageTrail takes no commission on tickets or travel. Members’ registrations of interest help us decide which programmes to repeat.",
+      "HeroImage": "/images/about/supporters.jpg",
+      "Slug": "supporters",
+      "Title": "Our supporters"
+    },
+    {
+      "Content": "HeritageTrail began in 2019 with twelve visitors and one guide at Angkor Wat at dawn.\n\nAt the end of the walk, a visitor asked why the temple faces west. That question became the subject of our first talk.",
+      "HeroImage": "/images/about/read-about-us.jpg",
+      "Slug": "read-about-us",
+      "Title": "Read About us"
+    }
+  ],
+  "Contact": {
+    "Address": "HeritageTrail, 12 Heritage Lane, London",
+    "Email": "hello@heritagetrail.org",
+    "Note": "Office hours: Mon–Fri 09:00–17:00.",
+    "Phone": "+44 20 7946 0018"
+  }
+}

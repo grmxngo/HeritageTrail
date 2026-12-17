@@ -46,7 +46,7 @@ public sealed class HeritageSite
     /// <summary>Short facts listed on the site page ("What to know").</summary>
     public List<string> Facts { get; set; } = new();
 
-    /// <summary>Optional short film about the site ("/videos/petra.webm").</summary>
+    /// <summary>Optional film about the site.</summary>
     public string? Video { get; set; }
 
     /// <summary>Optional illustrated explainer film ("/videos/explainers/angkor-wat.webm").</summary>

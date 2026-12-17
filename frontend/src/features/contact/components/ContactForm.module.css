@@ -7,3 +7,7 @@
 .submit {
   justify-self: start;
 }
+@media (max-height: 680px) {
+  .form { gap: .6rem; }
+  .form textarea { height: 6rem; }
+}

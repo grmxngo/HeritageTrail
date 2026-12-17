@@ -1,11 +1,18 @@
 /* Programme detail: the article on the left, the facts and the interest button in a narrow column on the right. */
 
+.programme { padding-top: var(--page-top); }
+.programme > p { margin-bottom: .45rem; }
+.programme > h1 { text-wrap: balance; }
+.layout > aside { padding: clamp(1rem, 2vw, 1.75rem); }
+.layout > aside ul { margin-block: .5rem 1rem; }
+.layout > aside li { padding-block: .55rem; line-height: 1.45; }
+
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(19rem, .46fr);
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, .53fr);
   align-items: start;
-  gap: var(--space-xl);
-  margin-top: var(--space-lg);
+  gap: clamp(1.5rem, 3vw, 3.5rem);
+  margin-top: var(--space-md);
 }
 .layout > aside {grid-area:1 / 2}
 .layout > article {grid-area:1 / 1}
@@ -32,24 +39,31 @@
   object-fit: cover;
 }
 
-/* The site link: a small photograph above the site's name. */
-.siteLink {
-  display: inline-block;
-  margin-bottom: var(--space-sm);
-}
-.siteLink img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-}
+.asideTitle { margin-bottom: 0; font-size: var(--fs-h3); }
 
-.asideTitle {
-  font-size: var(--fs-h3);
+.itinerary {
+  position: relative;
+  max-width: 65ch;
+  padding-inline-start: 2.6rem;
+  margin-bottom: var(--space-lg);
+  border-inline-start: 2px solid var(--border);
 }
+.itinerary li { padding: .6rem 0 .6rem .5rem; }
+.itinerary li::marker { color: var(--accent-alt); font-weight: 600; }
 
-.siteLink {overflow:hidden}
-@media (prefers-reduced-motion:no-preference) {
-  .siteLink img {transition:transform .45s var(--ease-out);transform-origin:bottom}
-  .siteLink:is(:hover,:focus-visible) img {transform:scale(1.04)}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry 0% cover 60%) {
+    .itinerary::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 -2px;
+      width: 2px;
+      background: var(--accent-alt);
+      transform-origin: top;
+      animation: trace linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 60%;
+    }
+  }
 }
+@keyframes trace { from { transform: scaleY(0); } to { transform: scaleY(1); } }

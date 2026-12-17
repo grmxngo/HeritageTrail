@@ -38,7 +38,9 @@ const config = {
   output: 'standalone',
   poweredByHeader: false,
   images: {
-    formats: ['image/avif', 'image/webp'],
+    // Intermediate sizes keep laptop covers and narrow columns close to their rendered width.
+    deviceSizes: [480, 640, 750, 828, 960, 1080, 1200, 1440, 1600, 1920, 2560],
+    formats: ['image/webp'],
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];

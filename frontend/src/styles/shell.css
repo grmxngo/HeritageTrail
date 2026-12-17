@@ -2,36 +2,13 @@
 .site-head {
   position: sticky;
   top: 0;
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--bg);
 }
-.head-in { min-height: 88px; padding-block: var(--space-sm); flex-wrap: nowrap; }
+.head-in { min-height: 76px; padding-block: var(--space-sm); flex-wrap: nowrap; }
 .wordmark { font-size: var(--fs-h3); gap: var(--space-sm); letter-spacing: -.045em; }
 .wordmark svg { flex-shrink: 0; }
 
-/* Subtle 2px reading-progress hairline along the bottom edge of the sticky header. */
-.scroll-progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--accent-alt);
-  transform-origin: 0 50%;
-  transform: scaleX(var(--scroll-progress, 0));
-  pointer-events: none;
-}
-@supports (animation-timeline: scroll()) {
-  .scroll-progress {
-    animation: scroll-progress-grow linear both;
-    animation-timeline: scroll(root);
-  }
-}
-@keyframes scroll-progress-grow {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
+.wordmark .home-mark { width: 48px; height: 48px; flex-shrink: 0; }
 
 /* Menu entries: a comfortable touch target, a rule that is transparent until hovered, a soft colour change. */
 .nav { width: auto; gap: var(--space-md); font-size: var(--fs-small); }
@@ -51,8 +28,6 @@
 .site-foot { border-radius: 0; padding-top: var(--space-2xl); }
 .foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md); }
 .foot-base a { color: inherit; }
-
-.route-content > section { margin-bottom: var(--space-2xl); }
 
 /* Buttons lift slightly on hover */
 .btn { transition: transform var(--motion-base) var(--ease), filter var(--motion-base) var(--ease); }
@@ -78,7 +53,7 @@
   .nav { gap: var(--space-sm); }
 }
 @container (max-width: 60rem) {
-  .head-in { flex-wrap: wrap; min-height: 80px; gap: 0 var(--space-sm); }
+  .head-in { flex-wrap: wrap; min-height: 70px; gap: 0 var(--space-sm); }
   .wordmark { flex: 1; }
   .nav-actions { order: 2; margin-left: auto; }
   .nav-toggle { display: inline-flex !important; min-height: 44px; padding: var(--space-xs) var(--space-sm); }
@@ -90,9 +65,9 @@
   .nav .nav-register { justify-content: center; }
 }
 @container (max-width: 40rem) {
-  .head-in { min-height: 76px; }
+  .head-in { min-height: 64px; padding-block: .45rem; }
   .wordmark { font-size: 1.4rem; }
-  .wordmark svg { width: 28px; height: 36px; }
+  .wordmark svg, .wordmark .home-mark { width: 28px; height: 36px; }
   .nav-actions > a { display: none; }
   .nav-open .nav-mobile-only { display: flex; }
   .nav-open { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -101,12 +76,10 @@
   .site-head .wordmark { font-size: 1.2rem; gap: var(--space-xs); }
   .nav-toggle { gap: var(--space-2xs); padding-inline: var(--space-xs); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .scroll-progress { display: none; }
-}
 
-.nav a:not(.btn) {position:relative}
-.nav a:not(.btn)::after {
+
+.nav a:not(.nav-register) {position:relative}
+.nav a:not(.nav-register)::after {
   content:"";
   position:absolute;
   inset:auto 0 -2px;
@@ -115,7 +88,7 @@
   transform:scaleX(0);
   transform-origin:left;
 }
-.nav a:not(.btn):is(:hover,:focus-visible,[aria-current=page])::after {transform:scaleX(1)}
+.nav a:not(.nav-register):is(:hover,:focus-visible,[aria-current=page])::after {transform:scaleX(1)}
 .site-foot a:not(.wordmark):is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:.25em}
 @media (prefers-reduced-motion:no-preference) {
   .nav a::after {transition:transform .3s var(--ease-out)}
@@ -125,4 +98,8 @@
 @keyframes open-menu {
   from {clip-path:inset(0 0 75% 0);opacity:.5}
   to {clip-path:inset(0);opacity:1}
+}
+@media (max-height: 480px) {
+  .site-head { position: relative; }
+  .head-in { padding-block: .4rem; min-height: 60px; }
 }

@@ -1,8 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
-import { fetchAllSites, fetchCategories, media, mediaThumb } from '@/lib/api';
-import { coverImage } from '@/features/sites/lib/cover-image';
+import { fetchAllSites, fetchCategories } from '@/lib/api';
+import { imageProps } from '@/lib/media';
+import { artDirection } from '@/features/sites/lib/direction';
 import styles from './page.module.css';
 
 export const metadata = {
@@ -12,54 +13,45 @@ export const metadata = {
 };
 export const dynamic = 'force-dynamic';
 
-const questions: Record<string, string> = {
-  Forts: 'How did the landscape shape the walls?',
-  Palaces: 'Where does a courtyard turn into a room?',
-  Temples: 'How does an entrance frame a sacred place?',
-  Monuments: 'Whose memory does the stone carry?',
-  Museums: 'What can a building tell us about its collection?',
-};
-
 export default async function ExplorePage() {
   const [{ items }, categories] = await Promise.all([fetchAllSites(), fetchCategories()]);
   // A location associated with the organisation appears once, in its own chapter.
   const chapters = categories.map(category => ({
     title: category.name, id: 'kind-' + category.id,
     sites: items.filter(site => !site.isAssociated && site.category === category.name),
-    href: '/sites?category=' + encodeURIComponent(category.name),
   })).filter(chapter => chapter.sites.length);
   const associated = items.filter(site => site.isAssociated);
   if (associated.length) chapters.push({
-    title: 'Other heritage locations', id: 'associated', sites: associated, href: '/sites?associated=true',
+    title: 'Other heritage locations', id: 'associated', sites: associated,
   });
 
   return <div>
     <PageHeader title="Explore" />
-    {chapters.length ? <nav className={styles.index} aria-label="Chapters">
-      {chapters.map((c, i) => <a href={'#' + c.id} key={c.id}><small>{String(i + 1).padStart(2, '0')}</small> {c.title}</a>)}
-    </nav> : <p>New chapters will appear as places are added.</p>}
-    {chapters.map(({ title, id, sites, href }, i) => {
+    {!chapters.length && <p>No sites available.</p>}
+    {chapters.map(({ title, id, sites }, i) => {
       const lead = sites.find(site => site.images.length) || sites[0];
-      const cover = coverImage(lead);
+      const { cover, rest, captions } = artDirection(lead);
+      // The second supporting photograph illustrates the architecture chapter.
+      const photo = captions.has(rest[1]) ? rest[1] : rest.find(src => captions.has(src)) || cover;
+      const detail = photo && captions.get(photo);
       return <section key={id} id={id} className={styles.chapter} aria-labelledby={id + '-title'}>
-        {cover && <Link href={'/sites/' + lead.slug} className={styles.photo}>
-          <Image data-reveal src={media(cover)} alt={lead.name} fill
-            sizes="(max-width: 800px) 100vw, 50vw" priority={i === 0}
-            unoptimized={/^https?:/.test(cover)} />
-        </Link>}
+        {photo && <figure className={`${styles.photo} ${i ? 'chapter-entry' : 'editorial-entry'}`}>
+          <Link href={'/sites/' + lead.slug} tabIndex={-1} aria-hidden="true">
+            <Image {...imageProps(photo)} alt="" fill
+              sizes="(max-width: 800px) 100vw, 50vw" priority={i === 0} />
+          </Link>
+          <figcaption>{lead.name}{detail && <span> · {detail}</span>}</figcaption>
+        </figure>}
         <div className={styles.copy}>
-          <p className="eyebrow">{title}</p>
-          <h2 id={id + '-title'}>{questions[title] || (id === 'associated' ? 'Where else does the trail lead?' : title)}</h2>
+          <h2 id={id + '-title'}>{title}</h2>
           <div className={styles.places}>
-            {[lead, ...sites.filter(site => site.id !== lead.id)].map(site => {
-              const img = coverImage(site);
-              return <Link key={site.id} href={'/sites/' + site.slug}>
-                {img && <img src={mediaThumb(img)} alt="" loading="lazy" />}
-                <span>{site.name}<small>{site.isAssociated && site.category + ' · '}{site.location}</small></span><span aria-hidden="true">↗</span>
-              </Link>;
-            })}
+            {[lead, ...sites.filter(site => site.id !== lead.id)].map(site => (
+              <Link key={site.id} href={'/sites/' + site.slug}>
+                <span>{site.name}<small>{site.isAssociated && site.category + ' · '}{site.location}</small></span>
+                <span aria-hidden="true">↗</span>
+              </Link>
+            ))}
           </div>
-          <Link href={href} className="text-link">Browse {id === 'associated' ? 'associated locations' : title.toLowerCase()} →</Link>
         </div>
       </section>;
     })}

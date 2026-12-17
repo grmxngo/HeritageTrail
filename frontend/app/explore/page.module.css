@@ -1,37 +1,29 @@
-.index {display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--space-lg);border-top:1px solid var(--ink);padding-block:.45rem}
-.index a {display:flex;align-items:center;gap:.5rem;min-height:44px;text-decoration:none}
-.index small {color:var(--accent-alt)}
-.index a:is(:hover,:focus-visible) {text-decoration:underline}
-.chapter {display:grid;grid-template-columns:1.15fr 1fr;align-items:start;gap:clamp(2rem,6vw,6rem);border-top:1px solid var(--border);padding-block:var(--space-xl);scroll-margin-top:100px}
-.photo {position:relative;display:block;overflow:hidden;height:clamp(350px,58vh,700px)}
+.chapter {display:grid;grid-template-columns:1.15fr 1fr;align-items:start;gap:clamp(2rem,6vw,6rem);border-top:1px solid var(--border);padding-block:clamp(1.25rem,4svh,3.5rem);scroll-margin-top:100px}
+.photo {margin:0;min-width:0}
+.photo figcaption {padding-top:.65rem;font-size:var(--fs-small);line-height:1.5}
+.photo figcaption span {color:var(--ink-muted)}
+.photo a {position:relative;display:block;overflow:hidden;height:clamp(260px,47svh,700px)}
 .photo img {display:block;object-fit:cover}
 .chapter:nth-of-type(even) .photo {order:1}
 .chapter:not(:has(.photo)) {grid-template-columns:1fr}
 .copy {position:relative;background:var(--bg);min-width:0;overflow-wrap:anywhere}
-.copy h2 {font-size:clamp(2rem,3.3vw,3.5rem);line-height:1.04;margin:.4em 0}
+.copy h2 {font-size:clamp(2rem,3.3vw,3.5rem);line-height:1.04;margin:0 0 .4em}
 .places {margin-bottom:var(--space-md)}
 .places a {display:flex;align-items:center;gap:.85rem;padding:.7rem 0;border-bottom:1px solid var(--border);text-decoration:none;font:1.35rem var(--font-display)}
 .places a:is(:hover,:focus-visible) {color:var(--accent-alt)}
 .places span:last-child {margin-left:auto}
-.places img {width:64px;height:50px;object-fit:cover}
 .places small {display:block;font:var(--fs-small) var(--font-body);color:var(--ink-muted);margin-top:.25rem}
 @media(max-width:800px){
  .chapter {grid-template-columns:1fr;gap:1rem}
- .photo {height:auto;aspect-ratio:1.55}
+ .photo a {width:100%;height:auto;aspect-ratio:1.65;max-height:34svh}
  .chapter:nth-of-type(even) .photo {order:0}
- .index {gap:0 1rem}
 }
+div > section.chapter {margin-bottom:0}
 .chapter:target {border-color:var(--accent-alt)}
 @media (prefers-reduced-motion:no-preference) {
   .places span:last-child {transition:transform .28s var(--ease-out)}
   .places a:is(:hover,:focus-visible) span:last-child {transform:translate(3px,-3px)}
-  .photo img {transition:scale .65s var(--ease-out)}
-  .photo:is(:hover,:focus-visible) img {scale:1.04}
-  @supports (animation-timeline:view()) {
-    .photo img {animation:pan linear both;animation-timeline:view()}
-  }
 }
-@keyframes pan {
-  from {transform:scale(1.12) translateY(-5%)}
-  to {transform:scale(1.12) translateY(5%)}
+@media (min-width: 801px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .chapter .photo {position:sticky;top:6rem}
 }

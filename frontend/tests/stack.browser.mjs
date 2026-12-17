@@ -22,7 +22,7 @@ test('fresh Compose stack connects members, admins, Mailpit and S3', async t => 
   const recipient = 'friend-' + id + '@example.test';
   const details = await contentContract(api);
   assert.equal(details.status, 'PASS', JSON.stringify(details.evidence.issues));
-  assert.equal(details.evidence.counts.sites, 18);
+  assert.equal(details.evidence.counts.sites, 32);
   assert.equal(details.evidence.counts.about, 6);
 
   const programme = '/events/sunrise-walk-machu-picchu';

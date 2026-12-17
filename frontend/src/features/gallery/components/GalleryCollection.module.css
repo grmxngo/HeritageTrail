@@ -1,17 +1,15 @@
-.filters {
-  display:flex;align-items:center;gap:var(--space-xs);flex-wrap:wrap;
-}
-.filters span {margin-left:auto;font-size:var(--fs-small)}
 .grid {
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:var(--space-lg) var(--space-md);
-  margin-block:var(--space-lg);
+  margin-block:var(--space-md);
 }
-.item {margin:0;overflow-wrap:anywhere}
+.item { margin: 0; overflow-wrap: anywhere; }
+.imageButton:focus-visible { outline-offset: -3px; }
 /* The preview itself is the button that opens the viewer. */
 .imageButton {
   position: relative;
+  contain: paint;
   display: block;
   width: 100%;
   padding: 0;
@@ -86,34 +84,28 @@
   border: 1px solid var(--on-dark-border);
   background: var(--ink);
   color: var(--on-accent);
-  opacity: 0;
-  transform: scale(0.98);
-  transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-slow) var(--ease-out),
-    overlay var(--motion-base) allow-discrete, display var(--motion-base) allow-discrete;
-}
-.dialog[open] {
-  opacity: 1;
-  transform: scale(1);
-}
-@starting-style {
-  .dialog[open] {
-    opacity: 0;
-    transform: scale(0.98);
-  }
 }
 .dialog::backdrop {
   background: var(--modal-backdrop);
-  backdrop-filter: blur(8px);
 }
 .viewer {
   padding: var(--space-md);
 }
-.viewer > img {
+.picture {
+  position: relative;
   height: min(60svh, 65vw);
   touch-action: pan-y pinch-zoom;
+}
+.picture img {
+  position: absolute;
+  inset: 0;
   width: 100%;
+  height: 100%;
   object-fit: contain;
 }
+.picture img:last-child { opacity: 0; transition: opacity .2s; }
+.picture img[data-ready=true] { opacity: 1; }
+.picture:has([data-ready=true]) img:first-child { visibility: hidden; transition: visibility 0s .2s; }
 .toolbar,
 .caption {
   display: flex;
@@ -155,19 +147,13 @@
     flex-direction: column;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .dialog {
-    transition: none;
-    transform: none;
-  }
-}
 
 @media (hover:none) {
   .enlarge {opacity:1;transform:none}
 }
 @media (prefers-reduced-motion:no-preference) {
-  .viewer > img[data-direction="1"] {--from:3%;animation:change .32s var(--ease-out)}
-  .viewer > img[data-direction="-1"] {--from:-3%;animation:change .32s var(--ease-out)}
+  .picture[data-direction="1"] {--from:3%;animation:change .32s var(--ease-out)}
+  .picture[data-direction="-1"] {--from:-3%;animation:change .32s var(--ease-out)}
   .dialog button {transition:background-color .18s}
 }
 @keyframes change {

@@ -1,5 +1,5 @@
 /* Contact Us: the form on the left, the office details in a surface panel on the right. */
-.layout { display: grid; grid-template-columns: 1.2fr .8fr; gap: var(--space-xl); margin-top: var(--space-lg); }
+.layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(1.5rem, 4vw, 4rem); margin-top: var(--space-md); }
 .details { align-self: start; background: var(--surface); border-radius: var(--radius-md); padding: var(--space-lg); }
 .address { font-family: var(--font-body); font-size: var(--fs-small); color: var(--ink-muted); line-height: 2; overflow-wrap: anywhere; }
 .email { margin-top: var(--space-md); font-size: var(--fs-small); }

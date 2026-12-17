@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { media } from '@/lib/api';
+import { imageProps } from '@/lib/media';
 import type { EventItem, Site } from '@/lib/api';
 import { eventClock } from '../lib/event-time';
 import { programmeLabel } from '../lib/programme-types';
@@ -30,14 +30,13 @@ export default function ProgrammeCards({
             href={'/events/' + event.slug}
             className={styles.card}
           >
-            <div className={styles.image} data-reveal>
+            <div className={styles.image}>
               {image && (
                 <Image
-                  src={media(image)}
+                  {...imageProps(image)}
                   alt={event.posterUrl ? event.title : site?.name || ''}
                   fill
                   sizes="(max-width: 700px) 100vw, 33vw"
-                  unoptimized={/^https?:/.test(image)}
                 />
               )}
               <span className={styles.date}>

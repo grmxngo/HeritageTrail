@@ -1,5 +1,10 @@
 name: heritagetrail-demo
 
+# Public addresses must agree at build time, in server rendering and in API links.
+x-public-urls: &public-urls
+  HT_PUBLIC_URL: http://127.0.0.1:3200
+  HT_S3_PUBLIC: http://127.0.0.1:9200/heritagetrail
+
 services:
   mongo:
     image: mongo:8.0
@@ -41,7 +46,7 @@ services:
       RUSTFS_ADDRESS: 0.0.0.0:9000
       RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
       RUSTFS_CONSOLE_ENABLE: "true"
-      RUSTFS_ACCESS_KEY: heritagetrail-demo
+      RUSTFS_ACCESS_KEY: &storage-user heritagetrail-demo
       RUSTFS_CONSOLE_CORS_ALLOWED_ORIGINS: http://127.0.0.1:9201
     security_opt:
       - no-new-privileges:true
@@ -63,7 +68,7 @@ services:
   storage-init:
     image: amazon/aws-cli:2.43.2
     environment:
-      AWS_ACCESS_KEY_ID: heritagetrail-demo
+      AWS_ACCESS_KEY_ID: *storage-user
       AWS_DEFAULT_REGION: us-east-1
       AWS_EC2_METADATA_DISABLED: "true"
     entrypoint: ["/bin/sh", "/init/init-storage.sh"]
@@ -76,17 +81,11 @@ services:
 
   api:
     image: ${COMPOSE_PROJECT_NAME}-api:local
-    entrypoint:
-      - /bin/sh
-      - -ec
-      - |
-        HT_S3_SECRET=$$(cat /run/storage/secret)
-        export HT_S3_SECRET
-        exec dotnet HeritageTrail.Web.dll
     build:
       context: .
       dockerfile: docker/Dockerfile.api
     environment:
+      <<: *public-urls
       ASPNETCORE_ENVIRONMENT: Production
       HT_MONGO_URI: mongodb://mongo:27017
       HT_DB_NAME: heritagetrail_semester
@@ -95,7 +94,6 @@ services:
       HT_ADMIN_EMAIL: ${HT_ADMIN_EMAIL:-}
       HT_ADMIN_PASSWORD: ${HT_ADMIN_PASSWORD:-}
       HT_DATA_ROOT: /data
-      HT_PUBLIC_URL: http://127.0.0.1:3200
       HT_UPLOADS: /data/uploads
       HT_MAIL: /data/mail
       HT_SMTP_HOST: mailpit
@@ -104,9 +102,9 @@ services:
       HT_SMTP_FROM: HeritageTrail <noreply@heritagetrail.local>
       HT_S3_PROVIDER: s3
       HT_S3_ENDPOINT: http://storage:9000
-      HT_S3_KEY: heritagetrail-demo
+      HT_S3_KEY: *storage-user
+      HT_S3_SECRET_FILE: /run/storage/secret
       HT_S3_BUCKET: heritagetrail
-      HT_S3_PUBLIC: http://127.0.0.1:9200/heritagetrail
     volumes:
       - uploads:/data/uploads
       - mail:/data/mail
@@ -114,12 +112,6 @@ services:
       - storage-key:/run/storage:ro
     ports:
       - "127.0.0.1:5382:8080"
-    healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/healthz"]
-      interval: 10s
-      timeout: 3s
-      start_period: 20s
-      retries: 10
     depends_on:
       mongo:
         condition: service_healthy
@@ -133,21 +125,12 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile.web
-      args:
-        HT_S3_PUBLIC: http://127.0.0.1:9200/heritagetrail
-        HT_PUBLIC_URL: http://127.0.0.1:3200
+      args: *public-urls
     environment:
+      <<: *public-urls
       HT_API_ORIGIN: http://api:8080
-      HT_PUBLIC_URL: http://127.0.0.1:3200
-      HT_S3_PUBLIC: http://127.0.0.1:9200/heritagetrail
     ports:
       - "127.0.0.1:3200:3000"
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
-      interval: 10s
-      timeout: 3s
-      start_period: 15s
-      retries: 10
     depends_on:
       api:
         condition: service_healthy

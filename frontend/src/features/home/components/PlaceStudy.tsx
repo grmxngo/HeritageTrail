@@ -2,10 +2,19 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useHorizontalSwipe } from '@/components/ui/useHorizontalSwipe';
-import { media, mediaThumb, type Site } from '@/lib/api';
+import { type Site } from '@/lib/api';
+import { getImageProps } from 'next/image';
+import { imageProps, mediaThumb } from '@/lib/media';
 import art from '../home-art.json';
 import { usePlayback } from './usePlayback';
 import styles from './HomeHero.module.css';
+
+function slideProps(path: string, alt: string) {
+  const source = path === art.hero.source
+    ? { src: art.hero.desktop, unoptimized: true }
+    : imageProps(path);
+  return getImageProps({ ...source, alt, fill: true, sizes: '100vw', loading: 'eager', decoding: 'async' }).props;
+}
 
 export default function PlaceStudy({ site, featured }: { site: Site; featured: boolean }) {
   const [index, setIndex] = useState(1);
@@ -22,28 +31,27 @@ export default function PlaceStudy({ site, featured }: { site: Site; featured: b
   const playing = controls && allowed && !paused;
   const running = playing && inView && !hover && loaded;
 
-  // A cached photo can settle before hydration. Skip failed photos and
-  // never start a transition onto an empty frame.
+  // Let the browser schedule decoding. Cached images may already be ready at hydration.
   useEffect(() => {
     const images = Array.from(frame.current?.querySelectorAll<HTMLImageElement>('picture img') ?? []);
-    if (!images.length) return;
-    let cancelled = false;
-    Promise.all(images.map(async img => {
-      try {
-        await img.decode();
-      } catch {
-        if (!img.naturalWidth) return img.dataset.photo;
-      }
-    })).then(results => {
-      if (cancelled) return;
-      const errors = results.filter((src): src is string => !!src);
-      if (errors.length) {
-        setMissing(errors);
+    function checkSlides() {
+      if (!images.every(img => img.complete)) return;
+      const failed = images.filter(img => !img.naturalWidth).map(img => img.dataset.photo!);
+      if (failed.length) {
+        setMissing(failed);
         setIndex(0);
       }
       setLoaded(true);
+    }
+    images.forEach(img => {
+      img.addEventListener('load', checkSlides);
+      img.addEventListener('error', checkSlides);
     });
-    return () => { cancelled = true; };
+    checkSlides();
+    return () => images.forEach(img => {
+      img.removeEventListener('load', checkSlides);
+      img.removeEventListener('error', checkSlides);
+    });
   }, []);
 
   function choose(next: number) {
@@ -54,47 +62,43 @@ export default function PlaceStudy({ site, featured }: { site: Site; featured: b
 
   return (
     <figure className={styles.feature} aria-label={controls ? "Architectural views" : undefined} data-running={running} data-automatic={playing}
-      onPointerEnter={event => { if (event.pointerType === 'mouse') setHover(true); }}
-      onPointerLeave={() => setHover(false)}
       onFocus={event => { if (event.target.matches(':focus-visible')) setPaused(true); }}>
       <div className={styles.image} ref={frame} {...(controls ? swipe : {})}>
-        <div className={styles.camera}>
-          <div className={styles.frame}>
-            {controls ? slides.map((item, i) => {
-              const arches = item.image === art.hero.source;
-              return (
-                <picture key={item.image} aria-hidden={i !== active}>
-                  {arches && <source media="(max-width: 700px)" srcSet={art.hero.mobile} />}
-                  <img data-photo={item.image} src={arches ? art.hero.desktop : media(item.image)}
-                    alt={arches ? art.hero.alt : item.caption} fetchPriority={arches ? 'high' : 'low'} />
-                </picture>
-              );
-            }) : <img src={media(site.images.find(src => !missing.includes(src)) || site.images[0])}
-              alt={site.name} fetchPriority="high" />}
-          </div>
+        <div className={styles.frame}>
+          {controls ? slides.map((item, i) => {
+            const arches = item.image === art.hero.source;
+            return (
+              <picture key={item.image} aria-hidden={i !== active}>
+                {arches && <source media="(max-width: 700px)" srcSet={art.hero.mobile} />}
+                <img {...slideProps(item.image, arches ? art.hero.alt : item.caption)} data-photo={item.image} fetchPriority={i === active ? 'high' : 'low'} />
+              </picture>
+            );
+          }) : <img {...slideProps(site.images.find(src => !missing.includes(src)) || site.images[0], site.name)}
+            fetchPriority="high" />}
         </div>
-        {controls && allowed && (
-          <button type="button" className={styles.rotation}
+      </div>
+      <figcaption className={styles.caption}>
+        <div className={`${styles.title} cover-type`}>
+          <h1 id="home-title">Explore heritage sites</h1>
+          <p>Discover their history and architecture. <a href="/events">Join our walks, talks and exhibitions.</a></p>
+          <a className={styles.credit} href={'/sites/' + site.slug}>
+            {site.name} · {site.location} <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        {controls && <div className={styles.choices} role="group" aria-label="Choose an architectural view"
+          onPointerEnter={event => { if (event.pointerType === 'mouse') setHover(true); }}
+          onPointerLeave={() => setHover(false)}>
+          {allowed && <button type="button" className={styles.rotation}
             aria-label={paused ? 'Start slideshow' : 'Pause slideshow'}
             onClick={() => { setPaused(!paused); setHover(false); }}>
             <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
               <path d={paused ? 'M7 4v16l13-8z' : 'M6 4h4v16H6zm8 0h4v16h-4z'} />
             </svg>
-          </button>
-        )}
-      </div>
-      <figcaption className={styles.caption}>
-        <div>
-          <p>{site.location}</p>
-          <h1 id="home-title">
-            <a href={'/sites/' + site.slug}>{site.name} <span aria-hidden="true">↗</span></a>
-          </h1>
-        </div>
-        {controls && <div className={styles.choices} role="group" aria-label="Choose an architectural view">
+          </button>}
           {slides.map((item, i) => (
             <button type="button" key={item.image} aria-label={item.label} title={item.label}
-              aria-pressed={active === i} onClick={() => choose(i)}>
-              <img src={mediaThumb(item.image)} alt="" />
+              className={styles.thumb} aria-pressed={active === i} onClick={() => choose(i)}>
+              <img src={mediaThumb(item.image)} alt="" decoding="async" />
               {active === i && <span aria-hidden="true" className={styles.timer}
                 onAnimationIteration={() => { if (running) setIndex((active + 1) % slides.length); }} />}
             </button>

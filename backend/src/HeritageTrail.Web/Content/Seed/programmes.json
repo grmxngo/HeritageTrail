@@ -1,0 +1,235 @@
+[
+  {
+    "SiteSlug": "angkor-wat",
+    "DayOffset": 7,
+    "Start": "07:00:00",
+    "End": "09:00:00",
+    "Programme": {
+      "Description": "Look for Suryavarman II’s battles and the carved apsaras in the outer gallery. Bring water and cover your shoulders in this active place of worship.",
+      "GuideName": "Sophal",
+      "Itinerary": [
+        "06:45 — Meet Sophal at the west causeway; torches off as the sky lightens behind the towers.",
+        "07:15 — Start at the south end of the outer gallery and read the Churning of the Sea of Milk panel by panel.",
+        "08:00 — Move through the second gallery and the thousand Buddhas as the light turns gold.",
+        "08:45 — Coffee and questions on the causeway steps; wrap by 09:00."
+      ],
+      "PosterUrl": "/images/events/temple-walk-angkor.jpg",
+      "Slug": "temple-walk-angkor",
+      "TimeZone": "Asia/Phnom_Penh",
+      "Title": "Temple Walk — Angkor",
+      "Type": "walk",
+      "Venue": "Angkor Wat west causeway"
+    }
+  },
+  {
+    "SiteSlug": "petra",
+    "DayOffset": 11,
+    "Start": "20:30:00",
+    "End": "22:00:00",
+    "Programme": {
+      "Description": "Some 1,500 lamps light the Treasury for an evening of music and caravan stories. Wear closed shoes for the uneven 1.2 km walk through the Siq.",
+      "GuideName": "Nawaf",
+      "Itinerary": [
+        "20:15 — Collect a candle at the visitor centre and enter the Siq as the day gates close.",
+        "20:50 — Emerge at the Treasury: the facade by lamplight, then sit for the Bdoul rababa set.",
+        "21:20 — Nawaf tells the story of the incense caravans on the colonnaded street.",
+        "21:45 — Walk back under the stars as the candles are doused behind the group; out by 22:00."
+      ],
+      "PosterUrl": "/images/events/petra-by-night.jpg",
+      "Slug": "petra-by-night",
+      "TimeZone": "Asia/Amman",
+      "Title": "Petra by Night",
+      "Type": "cultural",
+      "Venue": "The Siq, Petra"
+    }
+  },
+  {
+    "SiteSlug": "machu-picchu",
+    "DayOffset": 15,
+    "Start": "05:30:00",
+    "End": "08:30:00",
+    "Programme": {
+      "Description": "Arrange a timed ticket for Circuit 2 in advance. Wear layers for the change from the cold bus queue before dawn to the exposed terraces.",
+      "GuideName": "Rosa",
+      "Itinerary": [
+        "05:30 — Join the first bus queue at Aguas Calientes and ride up the switchbacks in the dark",
+        "06:10 — Take your place at the watch post above the Guardhouse as the sun clears the ridge",
+        "07:00 — Walk Circuit 2 with Rosa: the Temple of the Sun, the Intihuatana, the sacred rock",
+        "08:00 — How the terraces work — drains, soil layers, earthquake resistance — before the crowds crest at 08:30"
+      ],
+      "PosterUrl": "/images/events/sunrise-walk-machu-picchu.jpg",
+      "Slug": "sunrise-walk-machu-picchu",
+      "TimeZone": "America/Lima",
+      "Title": "Sunrise Walk — Machu Picchu",
+      "Type": "walk",
+      "Venue": "Machu Picchu entrance"
+    }
+  },
+  {
+    "SiteSlug": "taj-mahal",
+    "DayOffset": 21,
+    "Start": "15:00:00",
+    "End": "16:00:00",
+    "Programme": {
+      "Description": "Agra artisans demonstrate how to set carnelian, jade and lapis into marble using the technique seen at the Taj Mahal. Garden admission covers the talk.",
+      "Itinerary": [
+        "15:00 — Watch an Agra inlay artisan cut and fit a pietra dura panel, tool by tool.",
+        "15:15 — The architects' board: who designed what in the 1632–1653 build, as the documents record it.",
+        "15:35 — Charbagh geometry: read the four-part garden as a measured diagram, axes on paper.",
+        "15:50 — Open questions with the researchers; bring your own."
+      ],
+      "PosterUrl": "/images/events/mughal-marble-talk.jpg",
+      "Slug": "mughal-marble-talk",
+      "TimeZone": "Asia/Kolkata",
+      "Title": "Mughal Marble Talk",
+      "Type": "awareness",
+      "Venue": "Agra heritage centre"
+    }
+  },
+  {
+    "SiteSlug": "colosseum",
+    "DayOffset": 9,
+    "Start": "19:30:00",
+    "End": "21:00:00",
+    "Programme": {
+      "Description": "See how Roman stage crews moved people and animals from underground chambers to the arena. Wear flat shoes for the travertine steps.",
+      "Itinerary": [
+        "19:30 — Enter by the south entrance once the daytime visitors have cleared.",
+        "19:50 — Descend into the hypogeum by lamplight: lifts, traps and the backstage of the shows.",
+        "20:30 — Walk the seating map — senators, citizens, foreigners and the poor — who sat where, and why.",
+        "20:50 — Stand on the arena floor line at the 1749 consecration cross; out by 21:00."
+      ],
+      "PosterUrl": "/images/events/colosseum-night-walk.jpg",
+      "Slug": "colosseum-night-walk",
+      "TimeZone": "Europe/Rome",
+      "Title": "Colosseum Night Walk",
+      "Type": "cultural",
+      "Venue": "Colosseum south entrance"
+    }
+  },
+  {
+    "SiteSlug": "stonehenge",
+    "DayOffset": 18,
+    "Start": "05:00:00",
+    "End": "07:00:00",
+    "Programme": {
+      "Description": "Compare the stones still in their original positions with those re-erected during the twentieth century. Bring warm layers and a hot drink for the early start.",
+      "Itinerary": [
+        "04:15 — Meet at the visitor centre for the shuttle, or walk the 2 km out to the bank.",
+        "04:50 — Take your place on the roped circuit as the sun clears the heel stone.",
+        "05:40 — Walk the circuit with the guide: the 20th-century restorations and what is original where.",
+        "06:15 — Breakfast debrief on the Cursus and the barrows; done by 07:00."
+      ],
+      "PosterUrl": "/images/events/stonehenge-solstice-watch.jpg",
+      "Slug": "stonehenge-solstice-watch",
+      "TimeZone": "Europe/London",
+      "Title": "Stonehenge Solstice Watch",
+      "Type": "cultural",
+      "Venue": "Stonehenge visitor centre"
+    }
+  },
+  {
+    "SiteSlug": "giza",
+    "DayOffset": 24,
+    "Start": "06:30:00",
+    "End": "09:00:00",
+    "Programme": {
+      "Description": "The route follows the plateau above ground. Entry to Khufu’s chamber requires a separate ticket. Bring water and a hat for the exposed paths.",
+      "Itinerary": [
+        "06:30 — Enter at the plateau gate at opening; see the Great Pyramid from the north-west corner in low light.",
+        "07:15 — Walk Khafre's causeway down to the Sphinx view terrace at the first angle of light.",
+        "08:00 — Stop at the solar-boat pit found sealed in 1954 and see what it held.",
+        "08:30 — End at the workers' town and cemetery: bakeries, barracks, and the crews' own tombs."
+      ],
+      "PosterUrl": "/images/events/giza-plateau-walk.jpg",
+      "Slug": "giza-plateau-walk",
+      "TimeZone": "Africa/Cairo",
+      "Title": "Giza Plateau Walk",
+      "Type": "walk",
+      "Venue": "Giza plateau gate"
+    }
+  },
+  {
+    "SiteSlug": "great-wall",
+    "DayOffset": -20,
+    "Start": "08:00:00",
+    "End": "11:00:00",
+    "Programme": {
+      "Description": "The route between watchtowers 14 and 23 includes steep steps in both directions. Meet at the shuttle gate with water and shoes with good grip.",
+      "Itinerary": [
+        "08:00 — Take the shuttle up from the Mutianyu gate and start at watchtower 14.",
+        "08:45 — Climb the knife-edge stretch between towers 19 and 20, pausing for the ridge views.",
+        "09:45 — Brick-casing and beacon mechanics explained on tower 21 — how an alarm crossed the frontier.",
+        "10:30 — Toboggan down (or cable car) and tea at the wall-foot farmstay; back by 11:00."
+      ],
+      "PosterUrl": "/images/events/ming-wall-walk.jpg",
+      "Slug": "ming-wall-walk",
+      "TimeZone": "Asia/Shanghai",
+      "Title": "Ming Wall Walk",
+      "Type": "walk",
+      "Venue": "Mutianyu, Great Wall"
+    }
+  },
+  {
+    "SiteSlug": "alhambra",
+    "DayOffset": -14,
+    "Start": "21:00:00",
+    "End": "22:30:00",
+    "Programme": {
+      "Description": "Watch the light shift across carved plaster in the Nasrid palaces. The route excludes the Generalife gardens. Wear flat shoes for the cobbles.",
+      "Itinerary": [
+        "21:00 — Enter by the Justice Gate after dusk and climb the Sabika hill by lamplight.",
+        "21:20 — Comares Palace: the Hall of the Ambassadors, its cedar ceiling picked out by lamp.",
+        "22:00 — The Court of the Lions: the fountain still and lit, its twelve marble lions named.",
+        "22:20 — End in the Partal gardens at Irving's window — the room where the Tales were written."
+      ],
+      "PosterUrl": "/images/events/alhambra-night-tour.jpg",
+      "Slug": "alhambra-night-tour",
+      "TimeZone": "Europe/Madrid",
+      "Title": "Alhambra Night Tour",
+      "Type": "cultural",
+      "Venue": "Alhambra, Granada"
+    }
+  },
+  {
+    "SiteSlug": "borobudur",
+    "DayOffset": -30,
+    "Start": "05:00:00",
+    "End": "07:00:00",
+    "Programme": {
+      "Description": "Follow the story carved into the galleries as you descend towards the hidden base of the temple. A sarong is provided at the gate.",
+      "Itinerary": [
+        "04:30 — Collect your sarong and torch at the Manohara gate and walk up in the dark",
+        "05:15 — Watch sunrise from the top terrace over the Merapi cone and the mist fields below",
+        "05:50 — Circumambulate clockwise, reading the relief galleries as one narrative on the way down",
+        "06:40 — See the Karmawibhangga reliefs on the hidden foot — the carved base kept from view; back at the gate by 07:00"
+      ],
+      "PosterUrl": "/images/events/borobudur-sunrise-walk.jpg",
+      "Slug": "borobudur-sunrise-walk",
+      "TimeZone": "Asia/Jakarta",
+      "Title": "Borobudur Sunrise Walk",
+      "Type": "walk",
+      "Venue": "Borobudur temple"
+    }
+  },
+  {
+    "SiteSlug": "acropolis-museum",
+    "DayOffset": 13,
+    "Start": "10:00:00",
+    "End": "16:00:00",
+    "Programme": {
+      "Description": "Compare the surviving Parthenon marbles with casts of sections held in London. You can drop in during opening hours with a museum ticket.",
+      "Itinerary": [
+        "10:00 — Doors open: the casts in the gallery, lit by the glass walls as the temple's own stones were.",
+        "11:00 — Guided viewing: the west frieze and the horsemen, read panel by panel.",
+        "14:00 — Researcher's talk: how a cast is made, and why the gaps are left empty.",
+        "15:00 — Open viewing; questions answered in the gallery until 16:00."
+      ],
+      "Slug": "parthenon-casts-exhibition",
+      "TimeZone": "Europe/Athens",
+      "Title": "Parthenon Casts — Exhibition",
+      "Type": "exhibition",
+      "Venue": "Acropolis Museum, Parthenon Gallery"
+    }
+  }
+]

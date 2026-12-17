@@ -1,8 +1,7 @@
 /* Reset and page */
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
-html:has(:focus-visible) { scroll-behavior: auto; }
+:focus-visible { scroll-margin-top: 5.5rem; }
 
 body {
   margin: 0;
@@ -68,7 +67,11 @@ p { max-width: 70ch; } /* lines never grow longer than a comfortable read */
   margin-inline: auto;
 }
 .reading { width: min(var(--reading-width), 100%); margin-inline: auto; }
-.container { min-height: 60vh; overflow-wrap: anywhere; }
+.container {
+  --page-top: clamp(1.25rem, 4svh, 3rem);
+  min-height: 60svh;
+  overflow-wrap: anywhere;
+}
 .btn, .chip { max-width: 100%; overflow-wrap: anywhere; }
 
 /* Chapters of a page are separated by the largest space. */
@@ -196,7 +199,18 @@ p { max-width: 70ch; } /* lines never grow longer than a comfortable read */
 /* States */
 .empty-state, .error-state { padding-block: var(--space-xl); color: var(--ink-muted); }
 
-/* Filter chips */
+/* Directory, events and gallery share one filter row. */
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+}
+.filter-row > span { margin-left: auto; font-size: var(--fs-small); }
+@media (max-width: 640px) {
+  .filter-row { gap: .35rem; }
+}
 .chip {
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
@@ -248,19 +262,6 @@ th, td { text-align: left; border-bottom: 1px solid var(--border); padding: var(
 .chip, .card-category { display: inline-flex; align-items: center; gap: .45rem; }
 .card-category .icon { width: 18px; height: 18px; }
 
-/* Home intro and the hero entrance (see features/home/components/Intro.tsx) */
-/* On the first visit of a session a script in the root layout adds the class "ht-intro" to <html> before the
-   first paint. Until the Intro component takes over (class "ht-intro-stage"), a plain cover hides the page. */
-.ht-intro body { overflow: hidden; }
-.ht-intro body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-overlay);
-  background: var(--bg);
-}
-.ht-intro-stage body::before { display: none; }
-
 /* Narrow screens */
 @media (max-width: 640px) {
   .section-head { align-items: start; flex-wrap: wrap; }
@@ -268,6 +269,5 @@ th, td { text-align: left; border-bottom: 1px solid var(--border); padding: var(
 
 /* Reduced motion: everything appears in its final state, nothing moves */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

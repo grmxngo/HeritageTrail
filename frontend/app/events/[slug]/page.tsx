@@ -6,7 +6,8 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import type { EventItem, Site } from '@/lib/api/contracts';
 import { ApiError } from '@/lib/api/http';
-import { fetchAllSites, media } from '@/lib/api';
+import { fetchAllSites } from '@/lib/api';
+import { imageProps, media } from '@/lib/media';
 import { getCachedEvent } from '@/lib/api/server-cache';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -59,12 +60,14 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
 
   // 2. Times are printed in the clock of the venue, whatever the visitor's own zone is.
   const starts = eventDateTime(programme.startDate, programme.timeZone);
-  const ends = eventDateTime(programme.endDate, programme.timeZone);
+  const end = eventClock(programme.endDate, programme.timeZone);
   const clock = eventClock(programme.startDate, programme.timeZone);
+  const ends = clock.day === end.day && clock.month === end.month && clock.year === end.year
+    ? end.time : eventDateTime(programme.endDate, programme.timeZone);
   const eventUrl = `${PUBLIC_SITE_URL}/events/${programme.slug}`;
 
   return (
-    <div className="reading">
+    <div className={`reading ${styles.programme}`}>
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -96,14 +99,6 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
         }}
       />
 
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <ol>
-          <li><Link href="/">Home</Link></li>
-          <li><Link href="/events">Events</Link></li>
-          <li aria-current="page">{programme.title}</li>
-        </ol>
-      </nav>
-
       <p className="eyebrow">{programmeLabel(programme.type)}</p>
       <h1>{programme.title}</h1>
 
@@ -111,10 +106,10 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
         <aside>
           <h2 className={styles.asideTitle}>Time and venue</h2>
           <ul>
-            <li>Starts: <time dateTime={programme.startDate}>{starts}</time></li>
-            <li>Ends: <time dateTime={programme.endDate}>{ends}</time></li>
+            <li><time dateTime={programme.startDate}>{starts}</time> – <time dateTime={programme.endDate}>{ends}</time></li>
             <li>Local time · {clock.zone.replaceAll('_', ' ')} ({clock.offset})</li>
-            <li>Venue: {programme.venue}</li>
+            {programme.venue !== site?.name && <li>{programme.venue}</li>}
+            {site && <li><Link href={'/sites/' + site.slug}>{site.name}</Link> · {site.location}</li>}
             {programme.guideName && <li>Guide: {programme.guideName}</li>}
           </ul>
           {/* "USER: can send the interest to take part in the upcoming programmes." */}
@@ -122,14 +117,14 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
         </aside>
         <article>
           {programme.posterUrl && (
-            <figure className={styles.poster}>
+            <figure className={`${styles.poster} chapter-entry`}>
               <Image
-                src={media(programme.posterUrl)}
+                {...imageProps(programme.posterUrl)}
                 alt={programme.title}
+                priority
                 width={1680}
                 height={720}
                 sizes="(max-width: 900px) 100vw, 60vw"
-                unoptimized={/^https?:/.test(programme.posterUrl)}
               />
             </figure>
           )}
@@ -141,35 +136,15 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
           {programme.itinerary.length > 0 && (
             <>
               <h2>The itinerary</h2>
-              <ol>
+              <ol className={styles.itinerary}>
                 {programme.itinerary.map((step: string, at: number) => <li key={at}>{step}</li>)}
               </ol>
             </>
           )}
 
-          {/* The place the programme starts from, linking to its site page. */}
-          {site && (
-            <>
-              <h2>The site</h2>
-              <Link href={`/sites/${site.slug}`} className={styles.siteLink}>
-                {site.images[0] && (
-                  <Image
-                    src={media(site.images[0])}
-                    alt=""
-                    width={640}
-                    height={360}
-                    sizes="(max-width: 900px) 100vw, 40vw"
-                    unoptimized={/^https?:/.test(site.images[0])}
-                  />
-                )}
-                <strong>{site.name}</strong>
-              </Link>
-              <p>{site.location}</p>
-            </>
-          )}
+          <RelatedPhotographs kind="event" id={programme.id} />
         </article>
       </div>
-      <RelatedPhotographs kind="event" id={programme.id} />
     </div>
   );
 }

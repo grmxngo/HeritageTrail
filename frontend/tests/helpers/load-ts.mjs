@@ -29,7 +29,7 @@ function inlineContracts(source) {
         readFileSync(resolve(frontendDir, 'src/lib/domain-contracts.ts'), 'utf8'),
       );
       const cleaned = domainSource.replace(/export\s+const\s+/g, 'const ');
-      return `const {${bindings}} = (() => {\n${cleaned}\nreturn { AUTH_COOKIE_NAME, USER_ROLES, QUERY_STATUSES, MAIL_DELIVERY, MEDIA_PREFIXES, PROGRAMME_TYPE_DEFS };\n})();`;
+      return `const {${bindings}} = (() => {\n${cleaned}\nreturn {${bindings}};\n})();`;
     },
   );
 

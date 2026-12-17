@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Icon from '@/components/brand/Icon';
-import { mediaThumb } from '@/lib/api';
+import { mediaThumb } from '@/lib/media';
 import { FIELD_LIMITS } from '@/lib/field-limits';
 import { siteSearchUrl } from '@/features/sites/lib/site-search';
 import styles from './page.module.css';
@@ -20,7 +20,7 @@ export default function HomeSites({ sites, children }: { sites: Suggestion[]; ch
   return (
     <section id="discover" className={styles.discover} aria-labelledby="discover-title">
       <div className={styles.heading}>
-        <h2 id="discover-title">Heritage sites</h2>
+        <h2 id="discover-title">{query ? 'Search results' : 'Featured places'}</h2>
         <form action="/sites" method="GET" role="search" className={styles.search}>
           <label className="sr-only" htmlFor="home-search">Search heritage sites</label>
           <input id="home-search" type="search" name="q" maxLength={FIELD_LIMITS.sites.q}

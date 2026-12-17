@@ -10,12 +10,8 @@ import { isUnauthorized } from '@/lib/api/http';
 import { eventDate } from '@/features/events/lib/event-time';
 import { MAIL_DELIVERY } from '@/lib/domain-contracts';
 import type { AccountData } from '@/lib/api';
-import {
-  firstErrorKey,
-  validateFields,
-  validateRequired,
-  type FieldErrors,
-} from '@/lib/validation';
+import { validateRequired } from '@/lib/validation';
+import { useFormValidation } from '@/components/ui/useFormValidation';
 import { FIELD_LIMITS } from '@/lib/field-limits';
 
 // Reads "12 Nov 2026" from an ISO date.
@@ -29,13 +25,9 @@ export default function AccountDashboard() {
   const [name, setName] = useState('');
   const [data, setData] = useState<AccountData | null>(null);
   const [error, setError] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors<QueryField>>({});
+  const { fieldErrors, clearField, validate } = useFormValidation<QueryField>();
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
-
-  function clearField(field: QueryField) {
-    if (fieldErrors[field]) setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
-  }
 
   // Loads the member's profile and account data in parallel to avoid a sequential waterfall.
   const load = useCallback(async () => {
@@ -68,19 +60,14 @@ export default function AccountDashboard() {
     const subject = String(fields.get('subject') || '');
     const message = String(fields.get('message') || '');
 
-    const nextErrors = validateFields<QueryField>({
+    if (!validate(form, {
       subject: () => validateRequired(subject, 'Subject'),
       message: () => validateRequired(message, 'Message'),
-    });
-    const first = firstErrorKey(nextErrors);
-    if (first) {
-      setFieldErrors(nextErrors);
+    })) {
       setError('Please check the highlighted fields.');
-      form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
     }
 
-    setFieldErrors({});
     setBusy(true);
     setError('');
     setNotice('');

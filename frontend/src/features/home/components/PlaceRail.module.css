@@ -1,0 +1,47 @@
+.rail { padding-top: clamp(2rem, 5svh, 4rem); }
+.heading, .controls { display: flex; align-items: center; gap: .5rem; }
+.heading { justify-content: space-between; margin-bottom: 1.2rem; min-height: 44px; }
+.heading h2 { font-size: clamp(2rem, 3.1vw, 3.2rem); line-height: 1.04; margin: 0; }
+.controls button {
+  display: grid;
+  place-items: center;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 1.25rem;
+  transition: background-color var(--motion-base), color var(--motion-base);
+}
+.controls button:is(:hover,:focus-visible) { background: var(--ink); color: var(--bg); }
+.track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 2 * var(--space-md)) / 3);
+  gap: var(--space-md);
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  padding-block: 4px .7rem;
+}
+.card { scroll-snap-align: start; text-decoration: none; }
+.card:focus-visible { outline-offset: -3px; }
+.card div { overflow: hidden; background: var(--surface); }
+.card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.card h3 { font-size: clamp(1.65rem, 2.3vw, 2.75rem); margin: 0; }
+.card p { margin: .85rem 0 .35rem; font-size: var(--fs-small); color: var(--ink-muted); }
+.card span { font: .55em var(--font-body); color: var(--accent-alt); vertical-align: .3em; }
+@media (max-width: 1000px) { .track { grid-auto-columns: calc((100% - var(--space-md)) / 2); } }
+@media (max-width: 650px) {
+  .track { grid-auto-columns: 81%; }
+  .heading h2 { font-size: clamp(1.4rem, 5.8vw, 2rem); }
+  .controls { gap: .2rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .track { scroll-behavior: smooth; }
+  .card img { transition: transform .7s var(--ease-out); }
+  .card:is(:hover,:focus-visible) img { transform: scale(1.045); }
+}

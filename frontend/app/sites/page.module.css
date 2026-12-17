@@ -4,26 +4,20 @@
   flex-wrap: wrap;
   gap: var(--space-2xs);
   align-items: center;
-  margin: var(--space-md) 0 var(--space-lg);
+  margin-block: var(--space-md);
 }
 
 .searchInput {
-  flex: 1 1 240px;
+  flex: 1 1 8rem;
+  min-width: 0;
   padding: var(--input-padding);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: var(--fs-small);
+  font-size: 1rem;
 }
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-  margin-bottom: var(--space-md);
-}
 
 .directory {border-top:1px solid var(--ink)}
 .directory .row {
@@ -43,10 +37,8 @@
   .row img {aspect-ratio:1}
 }
 @media(max-width:550px){
-  .row .arrow{display:none}.directory .row{grid-template-columns:29% minmax(0,1fr);font-size:var(--fs-small)}
-  .row h3{font-size:1.55rem}.searchInput{min-width:0;flex-basis:10rem}
-}
-@media (prefers-reduced-motion: no-preference) {
-  .row img {transition:clip-path .4s var(--ease-out);clip-path:inset(0 6% 0 0)}
-  .row:is(:hover,:focus-visible) img {clip-path:inset(0)}
+  .row .arrow{display:none}
+  .searchForm button {padding-inline:1rem}
+  .directory .row{grid-template-columns:29% minmax(0,1fr);font-size:var(--fs-small)}
+  .row h3{font-size:1.55rem}
 }

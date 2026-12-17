@@ -17,5 +17,5 @@ RUN mkdir -p /data/uploads /data/mail /data/keys /data/logs \
 USER app
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
-HEALTHCHECK --interval=10s --timeout=3s --start-period=30s --retries=5 CMD curl --fail --silent http://127.0.0.1:8080/healthz || exit 1
+HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=10 CMD curl --fail --silent http://127.0.0.1:8080/healthz || exit 1
 ENTRYPOINT ["dotnet", "HeritageTrail.Web.dll"]

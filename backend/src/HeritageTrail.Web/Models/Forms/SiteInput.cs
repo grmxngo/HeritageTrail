@@ -64,7 +64,7 @@ public sealed class SiteInput
     [Display(Name = "Facts")]
     public string? FactsText { get; set; }
 
-    /// <summary>Optional film about the site, such as "/videos/petra.webm".</summary>
+    /// <summary>Optional film about the site.</summary>
     [Display(Name = "Film")]
     public string? Video { get; set; }
 

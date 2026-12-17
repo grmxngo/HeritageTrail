@@ -2,6 +2,7 @@
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export type FieldChecks<K extends string> = Record<K, () => string | undefined>;
 export type FieldErrors<K extends string = string> = Partial<Record<K, string>>;
 
 /** Checks that a required text field contains non-whitespace characters. */
@@ -26,7 +27,7 @@ export function validatePassword(value: string, minLength = 8): string | undefin
 
 /** Runs a map of field validators and returns only the fields with error messages. */
 export function validateFields<K extends string>(
-  checks: Record<K, () => string | undefined>,
+  checks: FieldChecks<K>,
 ): FieldErrors<K> {
   const errors: FieldErrors<K> = {};
   for (const key of Object.keys(checks) as K[]) {

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import Icon from '@/components/brand/Icon';
+import MotionMark from '@/components/brand/MotionMark';
 import BrandMark from '@/components/brand/BrandMark';
 
 const menus = [
@@ -64,7 +65,7 @@ export default function Nav({ signedIn }: { signedIn: boolean }) {
     >
       <div className="head-in">
         <Link href="/" className="wordmark" aria-label="HeritageTrail home" onClick={close}>
-          <BrandMark /> HeritageTrail
+          {pathname === '/' ? <MotionMark className="home-mark" /> : <BrandMark />} HeritageTrail
         </Link>
 
         <nav ref={links} id="primary-navigation" className={open ? 'nav nav-open' : 'nav'} aria-label="Main navigation">
@@ -110,7 +111,6 @@ export default function Nav({ signedIn }: { signedIn: boolean }) {
           </button>
         </div>
       </div>
-      <div className="scroll-progress" aria-hidden="true" />
     </header>
   );
 }

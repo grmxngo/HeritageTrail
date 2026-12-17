@@ -59,7 +59,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
             });
             await Start();
             var photos = await db.Gallery.Find(_ => true).ToListAsync();
-            Assert.Equal(18, photos.Count);
+            Assert.Equal(49, photos.Count);
             Assert.Contains(photos, p => p.Id == first.Id);
             var sites = await db.Sites.Find(_ => true).ToListAsync();
             var events = await db.Events.Find(_ => true).ToListAsync();

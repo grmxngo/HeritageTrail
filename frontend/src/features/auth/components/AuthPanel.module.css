@@ -1,8 +1,14 @@
-.panel {max-width:30rem;margin:clamp(2rem,5vw,5rem) auto}
-.title {font:400 clamp(2.2rem,4.2vw,3.5rem)/1.1 var(--font-display);margin:0 0 var(--space-md)}
-.intro { margin-top: var(--space-xs); margin-bottom: var(--space-lg); color: var(--ink-muted); }
-.form { display: grid; gap: var(--space-md); }
+.panel {max-width:30rem;margin:var(--page-top) auto}
+.title {margin:0 0 var(--space-md)}
+.intro { margin-top: var(--space-xs); margin-bottom: var(--space-md); color: var(--ink-muted); }
+.form { display: grid; gap: clamp(.65rem, 1.6svh, 1rem); }
 .optional { border-top: 1px solid var(--border); padding-top: var(--space-sm); }
 .optional summary { cursor: pointer; min-height: 44px; font-size: var(--fs-small); color: var(--ink-muted); padding-block: var(--space-xs); }
 .optionalFields { display: grid; gap: var(--space-md); margin-top: var(--space-md); }
 .alternate { margin-top: var(--space-lg); font-size: var(--fs-small); color: var(--ink-muted); }
+@media (max-height: 680px) {
+  .panel { margin-block: 1rem; }
+  .form { gap: .5rem; }
+  .optional { padding-top: .25rem; }
+  .title { margin-bottom: .65rem; }
+}

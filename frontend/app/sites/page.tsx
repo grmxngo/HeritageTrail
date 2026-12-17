@@ -3,7 +3,8 @@
 // filtered list can be bookmarked and shared.
 
 import styles from './page.module.css';
-import { fetchSites, fetchCategories, mediaThumb } from '@/lib/api';
+import { fetchSites, fetchCategories } from '@/lib/api';
+import { mediaThumb } from '@/lib/media';
 import { coverImage } from '@/features/sites/lib/cover-image';
 import PageHeader from '@/components/ui/PageHeader';
 import Link from 'next/link';
@@ -66,7 +67,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
         <p className="lede" role="status">Showing matches for the first {FIELD_LIMITS.sites.q} characters.</p>
       ) : null}
 
-      <nav aria-label="Filter by category" className={styles.filters}>
+      <nav aria-label="Filter by category" className="filter-row">
         <Link href={siteSearchUrl({ query: cleanQuery || undefined })} className="chip" aria-current={!active && !associatedOnly ? 'true' : undefined}>All</Link>
         {categories.map(c => (
           <Link
@@ -97,7 +98,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
               const image = coverImage(site);
               return (
                 <a key={site.id} href={'/sites/' + site.slug} className={`site-card ${styles.row}`}>
-                  {image ? <img src={mediaThumb(image)} loading="lazy" alt="" /> : <span className={styles.missing}>No photograph</span>}
+                  {image ? <img src={mediaThumb(image)} loading="lazy" decoding="async" alt="" /> : <span className={styles.missing}>No photograph</span>}
                   <div>
                     <span className="eyebrow">{site.category}{site.isAssociated ? ' · Associated' : ''}</span>
                     <h3>{site.name}</h3>

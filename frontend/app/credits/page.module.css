@@ -1,0 +1,11 @@
+.group {
+  margin-top: var(--space-lg);
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-md);
+  scroll-margin-top: 6rem;
+  overflow-wrap: anywhere;
+}
+.group h2 { margin-bottom: .2em; }
+.group h2 a { text-decoration: none; }
+.group li { padding-block: .35rem; }
+.group a:hover { color: var(--accent-alt); }

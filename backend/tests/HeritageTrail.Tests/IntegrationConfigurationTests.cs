@@ -53,6 +53,25 @@ public sealed class IntegrationConfigurationTests
         Bucket = "images", PublicBase = "http://127.0.0.1:9000/images/"
     };
 
+    [Fact]
+    public void Storage_reads_the_mounted_key_without_changing_direct_configuration()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, "mounted-test-value\r\n");
+            var mounted = IntegrationConfiguration.Storage(
+                Values(("HT_S3_SECRET_FILE", path), ("HT_S3_SECRET", "local-test-value")), S3);
+            Assert.Equal("mounted-test-value", mounted.SecretKey);
+            var direct = IntegrationConfiguration.Storage(Values(("HT_S3_SECRET", "local-test-value")), S3);
+            Assert.Equal("local-test-value", direct.SecretKey);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     [Theory]
     [InlineData("http://storage:9000", "storage:9000", false)]
     [InlineData("https://s3.example.test", "s3.example.test", true)]

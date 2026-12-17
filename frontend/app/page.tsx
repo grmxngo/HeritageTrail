@@ -1,24 +1,23 @@
+import { Fragment, type CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import HomeSites from './HomeSites';
-import { fetchAllSites, fetchEvents, media } from '@/lib/api';
-import { getCachedAboutPages } from '@/lib/api/server-cache';
+import { fetchAllSites, fetchEvents } from '@/lib/api';
+import { imageProps } from '@/lib/media';
 import JsonLd from '@/components/seo/JsonLd';
 import { PUBLIC_SITE_URL } from '@/lib/seo';
 import HomeHero from '@/features/home/components/HomeHero';
-import HeritageFilm from '@/features/home/components/HeritageFilm';
-import Intro from '@/features/home/components/Intro';
+import PlaceRail from '@/features/home/components/PlaceRail';
 import ProgrammeCards from '@/features/events/components/ProgrammeCards';
-import { eventDate } from '@/features/events/lib/event-time';
-import { eventStatus } from '@/features/events/lib/event-status';
+import { groupProgrammes } from '@/features/events/lib/event-status';
 import styles from './page.module.css';
 import art from '@/features/home/home-art.json';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [sitesRes, eventsRes, aboutPages] = await Promise.all([
-    fetchAllSites(), fetchEvents(true), getCachedAboutPages(),
+  const [sitesRes, eventsRes] = await Promise.all([
+    fetchAllSites(), fetchEvents(true),
   ]);
   const featured = sitesRes.items.find(site => site.slug === art.siteSlug && site.images.length > 0);
   const selected = art.places.flatMap(({ slug }) => sitesRes.items.filter(site => site.slug === slug && site.images.length));
@@ -26,13 +25,16 @@ export default async function Home() {
   const lead = featured || selected[0] || photographed[0];
   const places = [...selected, ...photographed.filter(site => !selected.includes(site))]
     .filter(site => site.id !== lead?.id).slice(0, 4);
-  const now = Date.now();
-  // An event remains current until it ends; an ongoing programme is not an archive item.
-  const current = eventsRes.items.filter(event => eventStatus(event, now) !== 'past')
-    .sort((a, b) => Date.parse(a.startDate) - Date.parse(b.startDate)).slice(0, 3);
-  const past = eventsRes.items.filter(event => eventStatus(event, now) === 'past')
-    .sort((a, b) => Date.parse(b.endDate) - Date.parse(a.endDate)).slice(0, 2);
-  const organisation = aboutPages.find(page => page.slug === 'what-we-do');
+  const collection = art.collection.flatMap(slug => {
+    const site = photographed.find(item => item.slug === slug);
+    if (!site || site === lead || places.includes(site)) return [];
+    return [{ slug, name: site.name, location: site.location, image: site.images[0] }];
+  });
+  const programmes = groupProgrammes(eventsRes.items);
+  // Reserve room for both the next visit and a record of our latest activity.
+  const current = [...programmes.ongoing.slice(0, 1), ...programmes.upcoming, ...programmes.ongoing.slice(1)]
+    .slice(0, programmes.past.length ? 2 : 3);
+  const highlights = [...current, ...programmes.past.slice(0, 3 - current.length)];
 
   return (
     <div className={styles.home}>
@@ -59,64 +61,42 @@ export default async function Home() {
           ],
         }}
       />
-      <Intro />
       <HomeHero site={lead} />
       <HomeSites sites={sitesRes.items.map(({ slug, name, location, images }) => ({
         slug, name, location, image: images[0],
       }))}>
-        <div className={styles.places}>
-          {places.map(site => {
-            const selectedImage = art.places.find(place => place.slug === site.slug)?.image;
-            // A curated crop is used only while the photo remains in the site's published collection.
-            const image = selectedImage && site.images.includes(selectedImage) ? selectedImage : site.images[0];
+        <div className={styles.places} data-sequence={places.length > 1} style={{ '--count': places.length } as CSSProperties}>
+          {places.map((site, i) => {
+            const feature = art.places.find(place => place.slug === site.slug);
+            const image = feature && site.images.includes(feature.image) ? feature.image : site.images[0];
+            const href = '/sites/' + site.slug;
+            const chapter = { '--chapter': '--place-' + i } as CSSProperties;
             return (
-              <Link key={site.id} href={'/sites/' + site.slug} className={styles.place}>
-                <div className={styles.placeImage} data-reveal>
-                  <Image src={media(image)} alt="" fill sizes="(max-width: 700px) 100vw, 45vw" unoptimized={/^https?:/.test(image)} />
-                </div>
-                <div className={styles.placeCaption}>
-                  <span>{site.category}</span><h3>{site.name}</h3><span>{site.location}</span>
-                </div>
-              </Link>
+              <Fragment key={site.id}>
+                <a href={href} className={styles.placeImage} style={chapter} aria-hidden="true" tabIndex={-1}>
+                  <Image {...imageProps(image)} alt="" fill sizes="(max-width: 800px) 92vw, 51vw" />
+                </a>
+                <Link href={href} className={styles.placeCaption} style={chapter} prefetch={false}>
+                  <span className="eyebrow">{site.category} · {site.location}</span>
+                  <h3>{site.name} <span aria-hidden="true">↗</span></h3>
+                  {feature && <p>{feature.line}</p>}
+                </Link>
+              </Fragment>
             );
           })}
         </div>
       </HomeSites>
 
-      <section id="programmes" className={styles.programmes} aria-labelledby="events-heading">
-        <div className={styles.heading}>
-          <h2 id="events-heading">Programmes</h2>
-          <Link className="text-link" href="/events">All programmes</Link>
-        </div>
-
-        {current.length ? <ProgrammeCards events={current} sites={sitesRes.items} /> : <p>New programmes will be announced here.</p>}
-        <div className={styles.archive}>
-          <h3>Past programmes</h3>
-          {past.length ? past.map(event => (
-            <Link key={event.id} href={'/events/' + event.slug}>
-              <span>{event.title}</span><time dateTime={event.startDate}>{eventDate(event.startDate, event.timeZone)}</time>
-            </Link>
-          )) : <p>Completed programmes will appear here.</p>}
-        </div>
-      </section>
-
-      {featured?.images.includes(art.hero.source) && <HeritageFilm />}
-
-      <section className={styles.organisation} aria-labelledby="mission-heading">
-        {organisation?.heroImage && (
-          <div className={styles.organisationImage} data-reveal>
-            <Image src={media(organisation.heroImage)} alt="Visitors exploring a heritage site during a HeritageTrail programme" fill sizes="(max-width: 700px) 100vw, 45vw" unoptimized={/^https?:/.test(organisation.heroImage)} />
+      {highlights.length > 0 && (
+        <section id="programmes" className={styles.programmes} aria-labelledby="events-heading">
+          <div className={`${styles.heading} chapter-entry`}>
+            <h2 id="events-heading">Our programmes</h2>
+            <Link className="text-link" href="/events">All programmes</Link>
           </div>
-        )}
-        <div className={styles.organisationCopy}>
-          <h2 id="mission-heading">About HeritageTrail</h2>
-          <p>Heritage walks, cultural activities and exhibitions offer ways to learn about these places together.</p>
-          <div className={styles.organisationLinks}>
-            <Link className="btn" href="/about/what-we-do">Our work</Link>
-            <Link className="text-link" href="/contact">Get in touch</Link>
-          </div>
-        </div>
-      </section>
+          <ProgrammeCards events={highlights} sites={sitesRes.items} />
+        </section>
+      )}
+      {collection.length > 0 && <PlaceRail places={collection} />}
     </div>
   );
 }

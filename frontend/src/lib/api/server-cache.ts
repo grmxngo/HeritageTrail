@@ -2,7 +2,6 @@
 import { cache } from 'react';
 import {
   fetchAboutPages,
-  fetchCategories,
   fetchContactInfo,
   fetchEvent,
   fetchSite,
@@ -11,5 +10,4 @@ import {
 export const getCachedSite = cache((slug: string) => fetchSite(slug));
 export const getCachedEvent = cache((slug: string) => fetchEvent(slug));
 export const getCachedAboutPages = cache(() => fetchAboutPages());
-export const getCachedCategories = cache(() => fetchCategories());
 export const getCachedContactInfo = cache(() => fetchContactInfo());

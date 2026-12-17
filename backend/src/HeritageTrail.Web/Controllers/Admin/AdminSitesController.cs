@@ -164,7 +164,7 @@ public sealed class AdminSitesController : AdminControllerBase
             if (!string.IsNullOrWhiteSpace(value) && !InputRules.IsSafeMediaUrl(value))
             {
                 await CleanupSavedAsync();
-                ModelState.AddModelError(field, $"Enter a valid {label} address (for example /videos/petra.webm).");
+                ModelState.AddModelError(field, $"Enter a valid {label} address.");
                 return await SiteFormAsync(input, images);
             }
         }

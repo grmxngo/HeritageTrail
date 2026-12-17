@@ -1,9 +1,6 @@
 /* Header: sizes and the highlighted menu entry */
 .nav { font-weight: 500; }
 
-/* The open entry carries a rule in the accent colour. */
-.nav a[aria-current=page] { border-bottom: 2px solid var(--accent); }
-
 .nav .nav-register {
   background: var(--accent);
   color: var(--on-accent);
@@ -72,21 +69,26 @@
 .card-title { display: flex; justify-content: space-between; gap: var(--space-xs); margin-bottom: var(--space-sm); }
 
 /* Filter chips: the active one (and the hovered one) is ink with limestone text */
-.chip { padding: var(--space-xs) var(--space-md); background: transparent; }
+.chip { min-height: 44px; padding: var(--space-xs) var(--space-md); background: transparent; }
 .chip:hover, .chip[aria-current=true] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 
-/* Page header: a rule under the heading, the heading in the display size */
+/* Public page header */
 .page-header {
   display: flex;
   flex-wrap: wrap;
   gap: .6rem 1.5rem;
   align-items: baseline;
   justify-content: space-between;
-  padding-top: clamp(1.75rem, 4vw, 3.5rem);
+  padding-top: var(--page-top);
   margin-bottom: var(--space-md);
 }
-.page-header h1 { font-size: clamp(2.2rem, 4.2vw, 4rem); margin: 0; }
+.page-header h1 { margin: 0; }
 .page-header .lede { margin: 0; font-size: var(--fs-small); }
+
+@media (max-width: 640px) {
+  .page-header { gap: .45rem 1rem; }
+  .chip { padding: .4rem .75rem; }
+}
 
 /* Forms and side columns */
 input, textarea, select { background: var(--surface-raised); }

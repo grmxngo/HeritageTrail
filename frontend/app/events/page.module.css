@@ -1,10 +1,3 @@
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2xs);
-  margin-bottom: var(--space-md);
-}
-
 .note {font:var(--fs-small) var(--font-body);color:var(--ink-muted);letter-spacing:normal}
 .schedule {margin-block:var(--space-lg)}
 .schedule h2 {display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem;justify-content:space-between;font-size:var(--fs-h3);border-bottom:1px solid var(--ink);padding-bottom:.4em;margin:0}

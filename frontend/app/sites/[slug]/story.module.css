@@ -1,0 +1,235 @@
+.story {
+  --edge: clamp(1.35rem, 5vw, 7rem);
+  --ivory: #fffaf0;
+  background: var(--paper);
+  color: var(--tone);
+}
+.story :is(p,h1,h2) { margin: 0; }
+.story :focus-visible { outline-color: currentColor; }
+.story img { object-fit: cover; }
+.story :is(section, [id]) { scroll-margin-top: 1rem; }
+.cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2vw;
+  align-items: end;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 89svh;
+  padding: max(8rem, 16svh) var(--edge) clamp(2rem, 5svh, 5rem);
+  background: var(--tone);
+  color: var(--ivory);
+  --size: min(13vw, 24svh);
+}
+.cover[data-size="medium"] { --size: min(9.4vw, 21svh); }
+.cover[data-size="small"] { --size: min(7.2vw, 16svh); }
+.landscape, .landscape::after, .cover::before {
+  position: absolute;
+  inset: 0;
+}
+.landscape { overflow: hidden; z-index: -2; }
+.landscape img { object-position: var(--focus); }
+.landscape::after {
+  content: '';
+  background: linear-gradient(0deg, #130e0ae0, #18100c60 35%, transparent 63%),
+              linear-gradient(34deg, #130e0aad, transparent 51%);
+}
+.cover::before {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(#101510d9, #10151099 4.8rem, transparent 12rem);
+}
+.title { overflow-wrap: anywhere; }
+.label {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-transform: uppercase;
+  max-width: none;
+  letter-spacing: .19em;
+  font-size: clamp(.69rem, .87vw, .9rem);
+  font-weight: 650;
+}
+.label::before { content: ''; width: 3rem; border-top: 1px solid; flex-shrink: 0; }
+.title h1 {
+  margin: .2em 0 0 -.035em;
+  font-size: var(--size);
+  line-height: .96;
+  letter-spacing: -.042em;
+  font-weight: 350;
+  text-wrap: balance;
+}
+.seal {
+  width: clamp(5rem, 10vw, 11rem);
+  color: #fff0c9;
+  transform: rotate(10deg);
+}
+
+.walk, .culture {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(3rem, 7vw, 8rem);
+  padding: clamp(2rem, 6svh, 5rem) var(--edge);
+}
+.photo, .plate {
+  position: relative;
+  min-height: clamp(20rem, 50svh, 36rem);
+  overflow: hidden;
+  background: #0001;
+  contain: paint;
+}
+.copy { align-self: center; max-width: 49ch; padding-block: clamp(1rem, 3svh, 2rem); }
+.copy h2 {
+  font-size: clamp(2.5rem, min(5.2vw, 9svh), 6.5rem);
+  font-weight: 350;
+  line-height: 1;
+  margin-block: .38em .3em;
+  text-wrap: balance;
+}
+.copy > p:not(.label), .copy details p { line-height: 1.75; text-wrap: pretty; }
+.copy details { border-top: 1px solid color-mix(in srgb,currentColor 30%,transparent); margin-top: 1.25rem; }
+.copy summary { font-size: .94rem; font-weight: 600; }
+.copy details p { padding-bottom: 1rem; }
+.walk[data-paired="false"] .photo { grid-row: span 2; }
+.story[data-site="alhambra"] .photo:nth-child(3) img { object-position: 35% center; }
+.story[data-site="british-museum"] .photo:first-child img,
+.story[data-site="schonbrunn-palace"] .photo:first-child img,
+.story[data-site="kinkaku-ji"] .photo:first-child img,
+.story[data-site="hagia-sophia"] .plate img { object-fit: contain; background: var(--tone); }
+.story[data-site="hagia-sophia"] .plate { background: transparent; }
+.story[data-site="bagan"] .plate img { object-position: 50% 10%; }
+.story[data-site="himeji-castle"] .photo:nth-child(3) img { object-position: 70% center; }
+.story[data-site="red-fort"] .plate img { object-position: 50% 55%; }
+.story[data-site="abu-simbel"] .photo:first-child img { object-position: 50% 40%; }
+.story[data-site="topkapi-palace"] .plate img { object-fit: contain; background: #0e0d13; }
+.film { margin: var(--space-md) 0 0; }
+.film video, .preview { display: block; width: 100%; aspect-ratio: 16/9; background: var(--tone); }
+.preview { position: relative; overflow: hidden; }
+.preview img { width: 100%; height: 100%; }
+.preview svg {
+  box-sizing: content-box;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  padding: .85rem;
+  border-radius: 50%;
+  color: var(--ivory);
+  background: var(--tone);
+  border: 1px solid;
+  transition: transform var(--motion-slow) var(--ease-out);
+}
+.preview:is(:hover,:focus-visible) svg { transform: scale(1.08); }
+.film figcaption { padding-top: var(--space-xs); font-size: var(--fs-small); font-weight: 600; }
+.film a { white-space: nowrap; }
+.film small { display: block; margin-top: .25rem; font-size: var(--fs-micro); font-weight: 400; }
+@media (min-width: 801px) {
+  .walk .copy:has(.film) { padding-block: 1.25rem; }
+  .copy:has(.film) h2 { font-size: clamp(2.65rem, min(4vw, 7svh), 5rem); margin-block: .4em .25em; }
+  .copy:has(.film) details { margin-top: .8rem; }
+  .copy:has(.film) summary { padding-block: .65rem; }
+  .film { max-width: clamp(21rem, 53svh, 36rem); }
+}
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li { padding-bottom: .8rem; }
+.timeline strong { margin-right: .5rem; }
+.story .storyNote { margin-top: 1.25rem; }
+.quote { margin: 1.5rem 0 0; }
+.quote p { font: italic 350 1.65rem/1.2 var(--font-display); }
+.quote cite { display: block; margin-top: .65rem; font-size: .875rem; }
+.culture { background: var(--tone); color: var(--paper); }
+.culture .copy { margin-inline: auto; }
+.culture .copy:only-child { grid-column: 1 / -1; max-width: 65ch; }
+.plate:only-child { grid-column: 1 / -1; }
+
+@keyframes crossfade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .seal { animation: imprint .85s var(--ease-out) .12s backwards; }
+  .seal > circle, .seal > path {
+    stroke-dasharray: 1;
+    animation: draw 1.05s var(--ease-out) .18s backwards;
+  }
+  .seal > path { animation-delay: .4s; }
+}
+@keyframes imprint {
+  from { opacity: 0; transform: rotate(-12deg) scale(1.18); }
+  to { opacity: 1; transform: rotate(10deg); }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Without scroll timelines the photographs stay beside their chapters. */
+@media (min-width: 801px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  @supports (timeline-scope: --second) and (animation-timeline: view()) and (animation-range: entry 25% entry 78%) {
+    .walk[data-paired="true"] { timeline-scope: --second; row-gap: 0; }
+    .walk[data-paired="true"] .copy {
+      grid-column: 2;
+      min-height: 67svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .walk[data-paired="true"] .copy:last-child { view-timeline-name: --second; }
+    .walk[data-paired="true"] .photo {
+      grid-area: 1 / 1 / 3 / 2;
+      position: sticky;
+      top: 16.5svh;
+      align-self: start;
+      height: 67svh;
+    }
+    .walk[data-paired="true"] .photo:nth-child(3) {
+      animation: crossfade linear both;
+      animation-timeline: --second;
+      animation-range: cover 22% cover 38%;
+    }
+  }
+}
+@media (max-width: 800px) {
+  .landscape img { object-position: var(--mobile); }
+  .cover { grid-template-columns: minmax(0,1fr); --size: min(17vw, 18svh); }
+  .cover[data-size="medium"] { --size: min(13vw, 15svh); }
+  .cover[data-size="small"] { --size: min(10.5vw, 12svh); }
+  .cover { min-height: 86svh; }
+  .seal { position: absolute; right: var(--edge); top: 6rem; width: min(18vw, 6rem); }
+  .walk, .culture { display: flex; flex-direction: column; gap: 0; }
+  .photo, .plate { min-height: 0; width: 100%; aspect-ratio: 5/4; }
+  .copy { align-self: stretch; max-width: none; padding: 1.6rem 0 2rem; }
+  .walk, .culture { padding-block: 1.5rem; }
+  .walk .copy:last-child { padding-bottom: 0; }
+  .culture .copy { padding-top: 0; }
+  .copy h2 { font-size: clamp(2.4rem, 11vw, 4rem); }
+  .plate { margin-bottom: 0; }
+}
+@media (max-height: 480px) {
+  .cover { padding-block: 5.5rem 1rem; }
+  .seal { display: none; }
+}
+
+/* A short line leads into each chapter. Animate only the small line and the
+   incoming photo, leaving the reading column and the scroll position alone. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry 0% cover 35%) {
+    .copy .label::before {
+      transform-origin: left;
+      animation: rule linear both;
+      animation-timeline: view();
+      animation-range: cover 3% cover 32%;
+    }
+    .plate img {
+      animation: focus linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    @media (max-width: 800px) {
+      .photo img {
+        animation: focus linear backwards;
+        animation-timeline: view();
+        animation-range: entry 0% entry 90%;
+      }
+    }
+  }
+}
+@keyframes rule { from { transform: scaleX(.1); } to { transform: none; } }
+@keyframes focus { from { transform: scale(1.055); opacity: .86; } to { transform: none; opacity: 1; } }

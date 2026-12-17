@@ -1,5 +1,5 @@
 .home > section { margin-bottom: 0; }
-.discover, .programmes { padding-block: clamp(2rem, 3.5vw, 4rem); scroll-margin-top: 6.5rem; }
+.discover, .programmes { padding-block: clamp(1.6rem, 4.5svh, 4rem); scroll-margin-top: 6.5rem; }
 .heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; margin-bottom: 1.7rem; }
 .heading h2 { font-size: clamp(2rem, 3.1vw, 3.2rem); line-height: 1.04; margin: 0; }
 .heading > a { flex-shrink: 0; padding-block: .75rem; }
@@ -7,38 +7,88 @@
 .search input { flex: 1; min-width: 0; border: 0; padding-inline: 0; background: transparent; }
 .search input:focus-visible { box-shadow: 0 2px 0 0 var(--accent); }
 .search button { flex-shrink: 0; width: 48px; border: 0; background: transparent; color: var(--ink); }
-.places { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2.5rem 3rem; margin-bottom: 2rem; }
-.place { min-width: 0; text-decoration: none; }
-.place:nth-child(even) { padding-top: 2.5rem; }
-.placeImage { position: relative; aspect-ratio: 3/2; overflow: hidden; background: var(--surface); }
-.placeImage img { object-fit: cover; transition: transform 850ms var(--ease-out); }
-.place:hover img, .place:focus-visible img { transform: scale(1.035); }
-.placeCaption { padding-top: 1rem; }
-.placeCaption h3 { font-size: clamp(1.8rem, 2.8vw, 2.75rem); margin: .25rem 0; }
-.placeCaption span { font-size: .875rem; color: var(--ink-muted); }
+.places {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: var(--space-lg) 6vw;
+  margin-bottom: var(--space-lg);
+}
+.placeImage {
+  display: block;
+  position: relative;
+  background: var(--surface);
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  width: 100%;
+}
+.placeImage img { object-fit: cover; }
+.placeCaption {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: var(--space-lg);
+  text-decoration: none;
+  grid-column: 2;
+  border-top: 1px solid var(--border);
+}
+.placeCaption h3 {
+  font-size: clamp(2.25rem, 4.6vw, 5.5rem);
+  font-weight: 350;
+  margin: .35em 0 .2em;
+}
+.placeCaption h3 span {
+  display: inline-block;
+  color: var(--accent-alt);
+  font: .45em var(--font-body);
+  vertical-align: .35em;
+  transition: transform var(--motion-base) var(--ease-out);
+}
+.placeCaption:is(:hover,:focus-visible) h3 span { transform: translate(.12em, -.12em); }
+.placeCaption p { max-width: 36ch; margin: 0; color: var(--ink-muted); }
+.placeCaption > span { color: var(--accent-alt); font-size: .75rem; }
+
+/* The following place takes over the photograph as its text reaches the middle. */
+@media (min-width: 801px) and (min-height: 580px) and (prefers-reduced-motion: no-preference) {
+  @supports (timeline-scope: --place-1) and (animation-range: entry 30% entry 90%) and (animation-timeline: view()) {
+    .places[data-sequence="true"] {
+      grid-template-rows: repeat(var(--count), auto);
+      timeline-scope: --place-1, --place-2, --place-3;
+      row-gap: 0;
+    }
+    .places[data-sequence="true"] .placeCaption {
+      min-height: 48svh;
+      view-timeline-name: var(--chapter);
+    }
+    .places[data-sequence="true"] .placeImage {
+      grid-area: 1 / 1 / -1 / 2;
+      position: sticky;
+      top: max(6rem, 17svh);
+      height: 70svh;
+      align-self: start;
+    }
+    .places[data-sequence="true"] .placeImage:not(:first-child) {
+      animation: changePlace linear both;
+      animation-timeline: var(--chapter);
+      animation-range: cover 21% cover 39%;
+    }
+  }
+}
+@keyframes changePlace {
+  from { opacity: 0; pointer-events: none; }
+  to { opacity: 1; pointer-events: auto; }
+}
+@media (max-width: 800px) {
+  .places { display: block; }
+  .placeCaption { padding-block: 1.25rem 2rem; border: none; }
+  .placeCaption:last-child { padding-bottom: 0; }
+  .placeCaption h3 { font-size: clamp(2.35rem, 8vw, 3.5rem); }
+}
 .programmes { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); background: var(--surface); }
-.archive { display: grid; grid-template-columns: .75fr 1fr 1fr; gap: 2rem; padding-top: 2rem; margin-top: 2.5rem; border-top: 1px solid var(--border); }
-.archive h3 { font-size: 1.75rem; margin: 0; }
-.archive a { display: flex; flex-direction: column; gap: .5rem; text-decoration: none; }
-.archive a:hover > span { text-decoration: underline; }
-.archive time { font-size: .875rem; color: var(--ink-muted); }
-.organisation { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(2rem, 5vw, 6rem); padding-block: clamp(3rem, 6vw, 6rem); }
-.organisationImage { position: relative; aspect-ratio: 5/4; background: var(--surface); overflow: hidden; }
-.organisationImage img { object-fit: cover; }
-.organisationCopy h2 { font-size: clamp(2rem, 3.1vw, 3.2rem); line-height: 1.08; }
-.organisationCopy > p:not(:first-child) { max-width: 42ch; color: var(--ink-muted); margin-block: 1.5rem; }
-.organisationLinks { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; }
-.organisationLinks a { min-height: 44px; display: inline-flex; align-items: center; }
-@media (max-width: 700px) {
+@media (max-width: 700px) and (min-height: 480px), (max-width: 549px) {
   .heading { align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.4rem; }
   .heading h2 { font-size: 2.1rem; }
-  .places, .organisation { grid-template-columns: 1fr; gap: 2rem; }
-  .place:nth-child(even) { padding-top: 0; }
   .search { flex: auto; width: 100%; }
-  .archive { grid-template-columns: 1fr; gap: 1.25rem; }
-  .archive a + a { border-top: 1px solid var(--border); padding-top: 1.25rem; }
 }
-@media (prefers-reduced-motion: reduce) { .placeImage img { transition: none; } }
 
 .matches {margin-bottom:1rem}
 .matches a {
@@ -54,3 +104,11 @@
 .matches small {display:block;margin-top:.2rem;color:var(--ink-muted);font:var(--fs-small) var(--font-body)}
 .matches a span:last-child {margin-left:auto;color:var(--accent-alt)}
 .matches a:is(:hover,:focus-visible) {background:var(--surface)}
+@media (min-width: 550px) and (max-height: 479px) {
+  .heading h2 { font-size: 1.7rem; }
+  .search { flex-basis: 48%; }
+}
+@media (max-height: 650px) {
+  .discover { padding-top: 1rem; }
+  .heading { gap: .65rem; }
+}

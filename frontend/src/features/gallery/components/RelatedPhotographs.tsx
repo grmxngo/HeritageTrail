@@ -8,11 +8,10 @@ export default async function RelatedPhotographs({ kind, id }: { kind: 'event' |
 
   return (
     <section aria-label="Related photographs">
-      <h2>From the gallery</h2>
       {related.map(photo => (
         <p key={photo.id}>
           <a className="text-link" href={'/gallery?kind=' + kind + '&photo=' + encodeURIComponent(photo.id)}>
-            {photo.caption} →
+            {related.length === 1 ? 'View in gallery' : photo.caption} →
           </a>
         </p>
       ))}

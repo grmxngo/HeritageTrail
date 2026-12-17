@@ -1,4 +1,4 @@
-// A long text that opens gently: the first sentence is shown, the rest folds away behind a "Read more" line.
+// A long text that opens gently: an opening passage is shown, the rest folds away behind a "Read more" line.
 // Short texts are shown whole. Keeps pages calm while keeping every word reachable.
 
 export default function ReadingText({
@@ -8,8 +8,8 @@ export default function ReadingText({
   text: string;
   label: string;
 }) {
-  // Where the first sentence ends (a full stop followed by a space); -1 when there is only one sentence.
-  const boundary = text.indexOf('. ');
+  // Keep enough context when the opening sentence is short.
+  const boundary = text.indexOf('. ', 110);
   if (boundary < 0 || text.length < 420) return <p>{text}</p>;
   return (
     <>
