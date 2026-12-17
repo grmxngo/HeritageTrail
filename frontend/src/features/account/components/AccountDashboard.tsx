@@ -54,8 +54,7 @@ export default function AccountDashboard() {
   async function onSignOut() {
     try {
       await logoutUser();
-      router.push('/');
-      router.refresh();
+      window.location.replace('/');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not log out. Please retry.');
     }

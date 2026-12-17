@@ -6,7 +6,6 @@ import styles from './AuthPanel.module.css';
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { loginUser } from '@/lib/api';
 import {
   firstErrorKey,
@@ -20,7 +19,6 @@ import { FIELD_LIMITS } from '@/lib/field-limits';
 type LoginField = 'email' | 'password';
 
 export default function LoginPanel({ destination }: { destination: string }) {
-  const router = useRouter();
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<LoginField>>({});
   const [busy, setBusy] = useState(false);
@@ -54,8 +52,8 @@ export default function LoginPanel({ destination }: { destination: string }) {
     try {
       await loginUser(email.trim(), password);
       // safeReturnPath turns an unknown or foreign address into /account.
-      router.push(destination);
-      router.refresh();
+      // Fetch the destination and navigation together with the new session cookie.
+      window.location.replace(destination);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not log in.');
       setBusy(false);
