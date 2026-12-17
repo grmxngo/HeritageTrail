@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
 import { fetchAllSites, fetchCategories, media, mediaThumb } from '@/lib/api';
@@ -42,7 +43,9 @@ export default async function ExplorePage() {
       const cover = coverImage(lead);
       return <section key={id} id={id} className={styles.chapter} aria-labelledby={id + '-title'}>
         {cover && <Link href={'/sites/' + lead.slug} className={styles.photo}>
-          <img data-reveal src={media(cover)} alt={lead.name} loading={i ? 'lazy' : 'eager'} />
+          <Image data-reveal src={media(cover)} alt={lead.name} fill
+            sizes="(max-width: 800px) 100vw, 50vw" priority={i === 0}
+            unoptimized={/^https?:/.test(cover)} />
         </Link>}
         <div className={styles.copy}>
           <p className="eyebrow">{title}</p>
