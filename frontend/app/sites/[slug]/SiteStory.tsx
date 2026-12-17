@@ -1,7 +1,7 @@
 import { Fragment, type CSSProperties } from 'react';
 import Image from 'next/image';
 import type { Site } from '@/lib/api/contracts';
-import { imageProps } from '@/lib/media';
+import { coverSizes, imageProps } from '@/lib/media';
 import type { artDirection } from '@/features/sites/lib/direction';
 import ReadingText from '@/features/sites/components/ReadingText';
 import SiteFilm from './SiteFilm';
@@ -15,13 +15,13 @@ function Seal({ mark, category, alhambra }: { mark?: string; category: string; a
         <path id="seal-top" d="M-55 0a55 55 0 0 1 110 0" />
         <path id="seal-bottom" d="M-64 0a64 64 0 0 0 128 0" />
       </defs>
-      <circle r="74" pathLength="1" /><circle r="47" pathLength="1" />
+      <circle r="74" /><circle r="47" />
       <g fill="currentColor" stroke="none" fontSize="11" letterSpacing="3" fontWeight="600" textAnchor="middle">
         <text><textPath href="#seal-top" startOffset="50%">{alhambra ? 'WORLD HERITAGE' : 'HERITAGE TRAIL'}</textPath></text>
         <text><textPath href="#seal-bottom" startOffset="50%">{alhambra ? 'SINCE 1984' : category.toUpperCase()}</textPath></text>
         <path d="M-60 2l3 5-3 5-3-5zM60 2l3 5-3 5-3-5z" />
       </g>
-      {mark ? <path pathLength="1" d={mark} strokeWidth="1.45" strokeLinejoin="round" /> : Array.from({ length: 8 }, (_, i) => (
+      {mark ? <path d={mark} strokeWidth="1.45" strokeLinejoin="round" /> : Array.from({ length: 8 }, (_, i) => (
         <path key={i} transform={`rotate(${i * 45})`} d="M0-40 11-26 8-18 0-10-8-18-11-26ZM0-40V-21L-8-18M0-21L8-18 22-22 18-8" />
       ))}
     </svg>
@@ -41,7 +41,7 @@ function Cover({ site, direction }: { site: Site; direction: Direction }) {
   return (
     <header className={styles.cover} data-size={scale}>
       {cover && <div className={styles.landscape}>
-        <Image {...imageProps(cover)} fill priority sizes="(max-width: 700px) and (max-resolution: 1.5dppx) 960px, 100vw" alt={direction.captions.get(cover) ?? `${site.name}, ${site.location}`}
+        <Image {...imageProps(cover)} fill priority sizes={coverSizes} alt={direction.captions.get(cover) ?? `${site.name}, ${site.location}`}
           style={{ '--focus': original ? art.focus : 'center', '--mobile': original ? art.mobile ?? art.focus : 'center' } as CSSProperties} />
       </div>}
       <div className={`${styles.title} cover-type`}>

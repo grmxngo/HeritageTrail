@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useHorizontalSwipe } from '@/components/ui/useHorizontalSwipe';
 import { type Site } from '@/lib/api';
 import { getImageProps } from 'next/image';
-import { imageProps, mediaThumb } from '@/lib/media';
+import { coverSizes, imageProps, mediaThumb } from '@/lib/media';
 import art from '../home-art.json';
 import PlaybackToggle from './PlaybackToggle';
 import { usePlayback } from './usePlayback';
@@ -14,7 +14,7 @@ function slideProps(path: string, alt: string) {
   const source = path === art.hero.source
     ? { src: art.hero.desktop, unoptimized: true }
     : imageProps(path);
-  return getImageProps({ ...source, alt, fill: true, sizes: '(min-width: 1280px) and (min-resolution: 1.5dppx) 70vw, 100vw', loading: 'eager', decoding: 'async' }).props;
+  return getImageProps({ ...source, alt, fill: true, sizes: coverSizes, loading: 'eager', decoding: 'async' }).props;
 }
 
 export default function PlaceStudy({ site, featured }: { site: Site; featured: boolean }) {

@@ -21,7 +21,7 @@ export default async function About() {
       {chapters.map((page, index) => (
         <section className={styles.chapter} key={page.slug}>
           <div>
-            <h2><Link href={'/about/' + page.slug}>{page.title}</Link></h2>
+            <h2><Link prefetch={false} href={'/about/' + page.slug}>{page.title}</Link></h2>
             {page.content.split('\n').map(line => line.trim()).filter(Boolean).map((line, i) =>
               <p key={i}>{line}</p>)}
           </div>

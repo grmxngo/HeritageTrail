@@ -8,6 +8,13 @@ export function media(path: string) {
   return MEDIA_BASE + (path.startsWith('/') ? path : '/' + path);
 }
 
+// A portrait crop needs more source pixels. Avoid decoding a 2560px cover on high-DPI laptops.
+export const coverSizes = [
+  '(max-width: 700px) and (max-resolution: 1.5dppx) 960px',
+  '(min-width: 1280px) and (min-resolution: 1.5dppx) 70vw',
+  '100vw',
+].join(', ');
+
 // Local photographs use Next's responsive image sizes. Uploaded images already have a public URL.
 export function imageProps(path: string) {
   return { src: media(path), unoptimized: isRemote(path) };
