@@ -5,7 +5,6 @@ import styles from './AuthPanel.module.css';
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { registerUser } from '@/lib/api';
 import {
   firstErrorKey,
@@ -20,7 +19,6 @@ import { FIELD_LIMITS } from '@/lib/field-limits';
 type RegisterField = 'name' | 'email' | 'password' | 'occupation';
 
 export default function RegistrationPanel({ destination }: { destination: string }) {
-  const router = useRouter();
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<RegisterField>>({});
   const [busy, setBusy] = useState(false);
@@ -67,8 +65,8 @@ export default function RegistrationPanel({ destination }: { destination: string
         address: String(data.get('address') || '').trim() || undefined,
         organization: String(data.get('organization') || '').trim() || undefined,
       });
-      router.push(destination);
-      router.refresh();
+      // Fetch the destination and navigation together with the new session cookie.
+      window.location.replace(destination);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create the account.');
       setBusy(false);

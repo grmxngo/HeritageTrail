@@ -29,7 +29,9 @@ export default async function PublicShell({ children }: { children: React.ReactN
   return <>
     <a className="skip-link" href="#main-content">Skip to content</a>
     <Nav signedIn={signedIn} />
-    <main id="main-content" className="container"><RouteMotion>{children}</RouteMotion></main>
+    <main id="main-content" className="container">
+      <RouteMotion>{children}</RouteMotion>
+    </main>
     <Footer signedIn={signedIn} />
   </>;
 }

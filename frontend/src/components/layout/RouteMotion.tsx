@@ -1,12 +1,23 @@
 'use client';
 
 // Reveal photographs once. Keep text, focus outlines and controls in place.
-import { useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import RouteLoading from './RouteLoading';
 
 export default function RouteMotion({ children }: { children: React.ReactNode }) {
-  const root = useRef<HTMLDivElement>(null);
+  // A new path needs its own fallback so a pending page can replace the previous one.
+  // Mount the image observers only once the destination has rendered.
   const pathname = usePathname();
+  return (
+    <Suspense key={pathname} fallback={<RouteLoading />}>
+      <RouteContent>{children}</RouteContent>
+    </Suspense>
+  );
+}
+
+function RouteContent({ children }: { children: React.ReactNode }) {
+  const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!root.current) return;
@@ -40,7 +51,7 @@ export default function RouteMotion({ children }: { children: React.ReactNode })
       stop();
       preference.removeEventListener('change', stop);
     };
-  }, [pathname, children]);
+  }, [children]);
 
   // Fallback for browsers where CSS `animation-timeline: scroll()` is unsupported.
   useEffect(() => {
@@ -70,7 +81,7 @@ export default function RouteMotion({ children }: { children: React.ReactNode })
       window.removeEventListener('resize', onScroll);
       preference.removeEventListener('change', update);
     };
-  }, [pathname]);
+  }, []);
 
   return <div ref={root} className="route-content">{children}</div>;
 }

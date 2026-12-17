@@ -17,6 +17,27 @@ after(async () => browser?.close());
 // A slow image can delay window.load after the route is usable. Check media separately.
 const documentReady = { waitUntil: 'domcontentloaded' };
 
+test('concurrent first visits hydrate Contact and Explore without replacing the page', async () => {
+  const context = await browser.newContext();
+  const errors = [];
+  try {
+    await Promise.all([768, 1024, 1440].map(async width => {
+      for (const path of ['/contact', '/explore', '/contact', '/contact']) {
+        const page = await context.newPage();
+        try {
+          page.on('pageerror', error => errors.push(`${path} at ${width}px: ${error.message}`));
+          await page.setViewportSize({ width, height: 900 });
+          const response = await page.goto(origin + path, documentReady);
+          assert.equal(response?.status(), 200);
+          await page.locator('main .route-content[data-ready] h1').first().waitFor({ state: 'visible' });
+          await page.waitForLoadState('load');
+        } finally { await page.close(); }
+      }
+    }));
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
 test('Machu Picchu cover loads and decodes at desktop width', async () => {
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   try {
@@ -232,13 +253,21 @@ for (const kind of ['site', 'event']) {
 }
 
 test('Explore lists each place once and keeps associated places in their own chapter', async t => {
-  const page = await browser.newPage();
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   t.after(() => page.close());
   const response = await page.request.get(origin + '/backend/api/v1/sites?pageSize=100');
   assert.ok(response.ok());
   const { items, total } = await response.json();
   assert.equal(items.length, total);
   await navigate(page, origin + '/explore');
+  const width = await page.locator('main section img[data-reveal]').first().evaluate(async image => {
+    await image.decode();
+    const bitmap = await createImageBitmap(image);
+    const pixels = bitmap.width;
+    bitmap.close();
+    return pixels;
+  });
+  assert.ok(width > 0 && width <= 800, `Mobile cover decoded at ${width}px`);
   const places = await page.locator('main section a:has(small)').evaluateAll(links =>
     links.map(link => ({ path: link.pathname, associated: !!link.closest('#associated') })));
   const byPath = (a, b) => a.path.localeCompare(b.path);
@@ -350,9 +379,14 @@ test('home search opens a result directly, and clearing restores the selected ph
   await section.getByText(/No matching sites/).waitFor();
   await field.press('Escape');
   assert.equal(await section.getByRole('link').count(), count);
-  await field.fill('Machu');
-  await section.getByRole('link', { name: /Machu Picchu/ }).click();
-  await page.waitForURL(origin + '/sites/machu-picchu');
+  // Click as soon as the suggestion appears, including on a warm return.
+  for (let visit = 0; visit < 3; visit++) {
+    if (visit) await navigate(page, origin + '/');
+    await field.fill('Machu');
+    await section.getByRole('link', { name: /Machu Picchu/ }).click();
+    await page.waitForURL(origin + '/sites/machu-picchu', documentReady);
+    await page.getByRole('heading', { name: 'Machu Picchu', level: 1, exact: true }).waitFor();
+  }
 });
 
 test('the fountain plays silently only in view and respects pause and reduced motion', async t => {
