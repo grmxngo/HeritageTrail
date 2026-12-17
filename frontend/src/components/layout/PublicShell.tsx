@@ -1,6 +1,8 @@
 // The frame of every public page: a skip link for keyboard users, the header (Nav), the page content wrapped in
 // RouteMotion (reveal on scroll), and the footer.
 
+import { Suspense } from 'react';
+import RouteLoading from './RouteLoading';
 import { cookies } from 'next/headers';
 import { API_BASE } from '@/lib/config';
 import { AUTH_COOKIE_NAME } from '@/lib/domain-contracts';
@@ -29,7 +31,11 @@ export default async function PublicShell({ children }: { children: React.ReactN
   return <>
     <a className="skip-link" href="#main-content">Skip to content</a>
     <Nav signedIn={signedIn} />
-    <main id="main-content" className="container"><RouteMotion>{children}</RouteMotion></main>
+    <main id="main-content" className="container">
+      <Suspense fallback={<RouteLoading />}>
+        <RouteMotion>{children}</RouteMotion>
+      </Suspense>
+    </main>
     <Footer signedIn={signedIn} />
   </>;
 }

@@ -17,6 +17,27 @@ after(async () => browser?.close());
 // A slow image can delay window.load after the route is usable. Check media separately.
 const documentReady = { waitUntil: 'domcontentloaded' };
 
+test('concurrent first visits hydrate Contact and Explore without replacing the page', async () => {
+  const context = await browser.newContext();
+  const errors = [];
+  try {
+    await Promise.all([768, 1024, 1440].map(async width => {
+      for (const path of ['/contact', '/explore', '/contact', '/contact']) {
+        const page = await context.newPage();
+        try {
+          page.on('pageerror', error => errors.push(`${path} at ${width}px: ${error.message}`));
+          await page.setViewportSize({ width, height: 900 });
+          const response = await page.goto(origin + path, documentReady);
+          assert.equal(response?.status(), 200);
+          await page.locator('main .route-content[data-ready] h1').first().waitFor({ state: 'visible' });
+          await page.waitForLoadState('load');
+        } finally { await page.close(); }
+      }
+    }));
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
 test('Machu Picchu cover loads and decodes at desktop width', async () => {
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   try {
