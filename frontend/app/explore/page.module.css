@@ -3,8 +3,8 @@
 .index small {color:var(--accent-alt)}
 .index a:is(:hover,:focus-visible) {text-decoration:underline}
 .chapter {display:grid;grid-template-columns:1.15fr 1fr;align-items:start;gap:clamp(2rem,6vw,6rem);border-top:1px solid var(--border);padding-block:var(--space-xl);scroll-margin-top:100px}
-.photo {position:relative;display:block;overflow:hidden}
-.photo img {display:block;object-fit:cover;width:100%;height:clamp(350px,58vh,700px)}
+.photo {position:relative;display:block;overflow:hidden;height:clamp(350px,58vh,700px)}
+.photo img {display:block;object-fit:cover}
 .chapter:nth-of-type(even) .photo {order:1}
 .chapter:not(:has(.photo)) {grid-template-columns:1fr}
 .copy {position:relative;background:var(--bg);min-width:0;overflow-wrap:anywhere}
@@ -17,7 +17,7 @@
 .places small {display:block;font:var(--fs-small) var(--font-body);color:var(--ink-muted);margin-top:.25rem}
 @media(max-width:800px){
  .chapter {grid-template-columns:1fr;gap:1rem}
- .photo img {height:auto;aspect-ratio:1.55}
+ .photo {height:auto;aspect-ratio:1.55}
  .chapter:nth-of-type(even) .photo {order:0}
  .index {gap:0 1rem}
 }

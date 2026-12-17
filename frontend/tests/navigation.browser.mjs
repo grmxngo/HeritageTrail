@@ -253,13 +253,21 @@ for (const kind of ['site', 'event']) {
 }
 
 test('Explore lists each place once and keeps associated places in their own chapter', async t => {
-  const page = await browser.newPage();
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   t.after(() => page.close());
   const response = await page.request.get(origin + '/backend/api/v1/sites?pageSize=100');
   assert.ok(response.ok());
   const { items, total } = await response.json();
   assert.equal(items.length, total);
   await navigate(page, origin + '/explore');
+  const width = await page.locator('main section img[data-reveal]').first().evaluate(async image => {
+    await image.decode();
+    const bitmap = await createImageBitmap(image);
+    const pixels = bitmap.width;
+    bitmap.close();
+    return pixels;
+  });
+  assert.ok(width > 0 && width <= 800, `Mobile cover decoded at ${width}px`);
   const places = await page.locator('main section a:has(small)').evaluateAll(links =>
     links.map(link => ({ path: link.pathname, associated: !!link.closest('#associated') })));
   const byPath = (a, b) => a.path.localeCompare(b.path);
