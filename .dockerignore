@@ -14,6 +14,7 @@ frontend/tests
 **/.env
 **/.env.*
 !**/.env.example
+**/resend.env
 *.zip
 
 frontend/public/brand/

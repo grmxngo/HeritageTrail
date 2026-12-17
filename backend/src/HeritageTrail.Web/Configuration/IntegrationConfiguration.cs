@@ -1,38 +1,22 @@
-using MailKit.Security;
-using MimeKit;
+using System.Net.Mail;
 
 namespace HeritageTrail.Web.Configuration;
 
 /// <summary>Resolves and validates infrastructure settings once, before serving requests.</summary>
 public static class IntegrationConfiguration
 {
-    /// <summary>Reads and validates HT_SMTP_* environment overrides, returning disabled settings when no host is set.</summary>
     public static EmailSettings Email(IConfiguration values)
     {
-        var host = values["HT_SMTP_HOST"]?.Trim() ?? "";
-        if (host.Length == 0) return new();
-        var portText = values["HT_SMTP_PORT"];
-        var port = string.IsNullOrWhiteSpace(portText) ? 587 :
-            int.TryParse(portText, out var parsed) && parsed is > 0 and <= 65535 ? parsed :
-            throw new InvalidOperationException("HT_SMTP_PORT must be between 1 and 65535.");
-        var security = values["HT_SMTP_SECURITY"]?.ToLowerInvariant() switch
-        {
-            null or "" => port == 465 ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls,
-            "starttls" => SecureSocketOptions.StartTls,
-            "tls" => SecureSocketOptions.SslOnConnect,
-            "none" => SecureSocketOptions.None,
-            _ => throw new InvalidOperationException("HT_SMTP_SECURITY must be starttls, tls or none.")
-        };
-        var from = values["HT_SMTP_FROM"] ?? "";
-        if (!MailboxAddress.TryParse(from, out _))
-            throw new InvalidOperationException("HT_SMTP_FROM must be a valid sender address.");
-        var user = values["HT_SMTP_USER"] ?? "";
-        var password = values["HT_SMTP_PASSWORD"] ?? "";
-        if ((user.Length > 0) != (password.Length > 0))
-            throw new InvalidOperationException("Set HT_SMTP_USER and HT_SMTP_PASSWORD together.");
-        if (user.Length > 0 && security == SecureSocketOptions.None)
-            throw new InvalidOperationException("SMTP credentials require TLS.");
-        return new() { Host = host, Port = port, From = from, User = user, Password = password, Security = security };
+        var key = values["RESEND_API_KEY"]?.Trim() ?? "";
+        var from = values["RESEND_FROM"]?.Trim() ?? "";
+        if (key.Length == 0 && from.Length == 0) return new();
+        if (!key.StartsWith("re_", StringComparison.Ordinal) || key.Length <= 3 ||
+            key.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not ('_' or '-')))
+            throw new InvalidOperationException("Set a valid RESEND_API_KEY for the API.");
+        if (from.Any(char.IsControl) || from.Contains(',') || from.Contains(';') ||
+            !MailAddress.TryCreate(from, out var sender) || !sender.Host.Contains('.'))
+            throw new InvalidOperationException("Set RESEND_FROM to a single sender address.");
+        return new() { ApiKey = key, From = from };
     }
 
     /// <summary>Applies HT_S3_* overrides onto the environment storage defaults and validates S3 endpoints.</summary>

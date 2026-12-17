@@ -54,7 +54,8 @@ public sealed class TestAppFactory : WebApplicationFactory<Program>, IAsyncLifet
         SetEnvironment("HT_MONGO_URI", $"mongodb://127.0.0.1:{MongoPort}");
         SetEnvironment("HT_DB_NAME", _database);
         SetEnvironment("HT_S3_PROVIDER", "local");
-        SetEnvironment("HT_SMTP_HOST", null);
+        SetEnvironment("RESEND_API_KEY", null);
+        SetEnvironment("RESEND_FROM", null);
         SetEnvironment("HT_ADMIN_EMAIL", null);
         SetEnvironment("HT_ADMIN_PASSWORD", null);
         SetEnvironment("HT_SEED", "Reset");

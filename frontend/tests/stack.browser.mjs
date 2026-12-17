@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
@@ -10,9 +11,11 @@ const local = port => 'http://127.0.0.1:' + (port + offset);
 const web = local(3200);
 const api = local(5382);
 
-test('fresh Compose stack connects members, admins, Mailpit and S3', async t => {
+test('fresh Compose stack connects members, admins, the offline outbox and S3', async t => {
   // This test writes fixtures. Run only against a disposable Compose project.
   assert.equal(process.env.HT_DISPOSABLE_STACK, '1', 'An isolated test stack is required');
+  const inApi = (...args) => execFileSync('docker', ['compose', 'exec', '-T', 'api', ...args], { encoding: 'utf8' });
+  inApi('sh', '-c', 'test -z "$RESEND_API_KEY" && test -z "$RESEND_FROM"');
   const browser = await chromium.launch({ channel: 'chrome' });
   t.after(() => browser.close());
   const visitor = await browser.newPage();
@@ -51,11 +54,10 @@ test('fresh Compose stack connects members, admins, Mailpit and S3', async t => 
   await visitor.locator('#invite-email').fill(recipient);
   await visitor.getByRole('button', { name: 'Send invitation' }).click();
   await visitor.getByRole('status').filter({ hasText: recipient }).waitFor();
-  const mail = await visitor.request.get(local(8225) + '/api/v1/messages');
-  const message = (await mail.json()).messages.find(m => m.To.some(to => to.Address === recipient));
-  assert.ok(message, 'Mailpit received the invitation');
-  const delivered = await visitor.request.get(local(8225) + '/api/v1/message/' + message.ID);
-  assert.match(await delivered.text(), /sites\/machu-picchu/);
+  const invitation = inApi('grep', '-rhF', 'To: ' + recipient, '/data/mail');
+  assert.equal(invitation.trim(), 'To: ' + recipient);
+  const file = inApi('grep', '-rlF', 'To: ' + recipient, '/data/mail').trim();
+  assert.match(inApi('cat', file), /sites\/machu-picchu/);
 
   await visitor.locator('main a[href="' + programme + '"]').first().click();
   await visitor.getByRole('button', { name: 'Register interest' }).click();
@@ -83,6 +85,8 @@ test('fresh Compose stack connects members, admins, Mailpit and S3', async t => 
   await admin.getByText('At the visitor centre.', { exact: false }).first().waitFor();
   await visitor.reload();
   await visitor.getByText('Reply: At the visitor centre.').waitFor();
+  const reply = inApi('grep', '-rlF', 'To: ' + id + '@example.test', '/data/mail').trim();
+  assert.match(inApi('cat', reply), /Our reply:\s+At the visitor centre\./);
 
   const other = await browser.newPage();
   await other.goto(web + '/contact');

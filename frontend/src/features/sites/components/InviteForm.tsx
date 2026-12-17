@@ -41,8 +41,8 @@ export default function InviteForm({ slug, siteName }: { slug: string; siteName:
       const result = await inviteToSite(slug, cleanEmail);
       form.reset();
       setNotice(result.delivery === MAIL_DELIVERY.accepted
-        ? `Invitation to explore ${siteName} sent to ${cleanEmail}.`
-        : `Invitation to explore ${siteName} prepared for ${cleanEmail}.`);
+        ? `Invitation to explore ${siteName} accepted for sending to ${cleanEmail}.`
+        : `Invitation to explore ${siteName} saved locally for ${cleanEmail}. No email was sent.`);
     } catch (err) {
       const message = err instanceof Error ? err.message : '';
       // Not signed in: go to the login page and come back to this site afterwards.

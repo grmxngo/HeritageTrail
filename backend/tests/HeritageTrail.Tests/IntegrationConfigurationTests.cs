@@ -1,7 +1,6 @@
 using HeritageTrail.Web.Configuration;
 using HeritageTrail.Web.Hosting;
 using HeritageTrail.Web.Infrastructure.Storage;
-using MailKit.Security;
 using Microsoft.Extensions.Configuration;
 using Xunit;
 
@@ -15,37 +14,27 @@ public sealed class IntegrationConfigurationTests
     [Fact]
     public void Unconfigured_email_uses_outbox() => Assert.False(IntegrationConfiguration.Email(Values()).Enabled);
 
-    [Theory]
-    [InlineData("587", null, SecureSocketOptions.StartTls)]
-    [InlineData("465", null, SecureSocketOptions.SslOnConnect)]
-    [InlineData("1025", "none", SecureSocketOptions.None)]
-    public void Smtp_encryption_is_explicit(string port, string? security, SecureSocketOptions expected)
-    {
-        var settings = IntegrationConfiguration.Email(Values(("HT_SMTP_HOST", "mailpit"),
-            ("HT_SMTP_FROM", "noreply@example.test"), ("HT_SMTP_PORT", port), ("HT_SMTP_SECURITY", security)));
-        Assert.Equal(expected, settings.Security);
-        Assert.Equal(int.Parse(port), settings.Port);
-    }
-
-    [Theory]
-    [InlineData("HT_SMTP_PORT", "invalid")]
-    [InlineData("HT_SMTP_PORT", "65536")]
-    [InlineData("HT_SMTP_FROM", "not-an-address<")]
-    [InlineData("HT_SMTP_SECURITY", "automatic")]
-    [InlineData("HT_SMTP_USER", "user-without-password")]
-    public void Invalid_smtp_settings_fail_before_serving_requests(string key, string value)
-    {
-        var values = new Dictionary<string, string?> { ["HT_SMTP_HOST"] = "mailpit", ["HT_SMTP_FROM"] = "noreply@example.test" };
-        values[key] = value;
-        Assert.Throws<InvalidOperationException>(() => IntegrationConfiguration.Email(
-            new ConfigurationBuilder().AddInMemoryCollection(values).Build()));
-    }
-
     [Fact]
-    public void Smtp_credentials_cannot_be_sent_without_encryption() =>
+    public void Resend_accepts_a_single_named_sender()
+    {
+        var settings = IntegrationConfiguration.Email(Values(
+            ("RESEND_API_KEY", "re_test-only"), ("RESEND_FROM", "HeritageTrail <sender@example.test>")));
+        Assert.True(settings.Enabled);
+        Assert.Equal("HeritageTrail <sender@example.test>", settings.From);
+        Assert.DoesNotContain(settings.ApiKey, settings.ToString());
+    }
+
+    [Theory]
+    [InlineData("re_test", null)]
+    [InlineData(null, "sender@example.test")]
+    [InlineData("re_test", "not-an-address")]
+    [InlineData("invalid", "sender@example.test")]
+    [InlineData("re_test", "sender@example.test\r\nBcc: other@example.test")]
+    [InlineData("re_test", "sender@example.test, other@example.test")]
+    [InlineData("re_test\nkey", "sender@example.test")]
+    public void Invalid_resend_settings_fail_at_startup(string? key, string? sender) =>
         Assert.Throws<InvalidOperationException>(() => IntegrationConfiguration.Email(Values(
-            ("HT_SMTP_HOST", "mailpit"), ("HT_SMTP_FROM", "noreply@example.test"),
-            ("HT_SMTP_SECURITY", "none"), ("HT_SMTP_USER", "user"), ("HT_SMTP_PASSWORD", "secret"))));
+            ("RESEND_API_KEY", key), ("RESEND_FROM", sender))));
 
     private static StorageConfig S3 => new()
     {

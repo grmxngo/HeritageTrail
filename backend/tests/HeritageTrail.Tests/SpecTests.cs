@@ -1047,7 +1047,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     private sealed class FailingEmailSender : IEmailSender
     {
         public Task<string> SendAsync(string to, string subject, string body) =>
-            throw new IOException("Simulated SMTP outage");
+            throw new IOException("Simulated email provider outage");
     }
 
     [Fact]

@@ -57,7 +57,7 @@
     {
       "id": "deployment",
       "criteria": [
-        "SMTP delivered to chosen environment and errors reported accurately",
+        "Resend acceptance, offline outbox and delivery errors reported accurately",
         "S3 upload/delete permissions and image normalization",
         "Database, objects and mail survive container recreation",
         "Restore drill from backup; secrets and environment boundaries verified"

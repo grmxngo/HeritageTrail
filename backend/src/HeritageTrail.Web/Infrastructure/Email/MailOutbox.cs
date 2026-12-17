@@ -6,7 +6,7 @@ using HeritageTrail.Web.Configuration;
 namespace HeritageTrail.Web.Infrastructure.Email;
 
 /// <summary>
-/// Mail sender used when no SMTP server is configured: every mail becomes a standard .eml file in a local outbox.
+/// Mail sender used when Resend is not configured: every mail becomes a standard .eml file in a local outbox.
 /// </summary>
 /// <remarks>
 /// An .eml file is the format mail programs exchange, so the outbox can be checked by opening a file in any

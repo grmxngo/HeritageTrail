@@ -17,7 +17,7 @@ jobs:
           persist-credentials: false
       - name: Reject private files and local build output
         run: |
-          if git ls-files | grep -Ei '(^|/)(node_modules|bin|obj|\.next|TestResults)/|^frontend/public/brand/|^frontend/src/styles/tokens\.generated\.css$|(^|/)\.env($|\.)|\.(pem|pfx|dump|bak|zip|trx)$' | grep -vE '(^|/)\.env\.example$'; then
+          if git ls-files | grep -Ei '(^|/)(node_modules|bin|obj|\.next|TestResults)/|^frontend/public/brand/|^frontend/src/styles/tokens\.generated\.css$|(^|/)\.env($|\.)|(^|/)resend\.env$|\.(pem|pfx|dump|bak|zip|trx)$' | grep -vE '(^|/)\.env\.example$'; then
             echo "::error::Review the listed files before merging."
             exit 1
           fi
@@ -105,7 +105,7 @@ jobs:
         working-directory: frontend
       - name: Start the demo from a clean checkout
         run: docker compose up -d --build --wait --wait-timeout 180
-      - name: Verify navigation, member and admin actions, SMTP and object storage
+      - name: Verify navigation, member and admin actions, offline mail and object storage
         working-directory: frontend
         run: node --test --test-concurrency=1 tests/navigation.browser.mjs tests/stack.browser.mjs
       - name: Package the two tested images and runtime configuration

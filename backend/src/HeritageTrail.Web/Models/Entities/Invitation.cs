@@ -29,7 +29,7 @@ public sealed class Invitation
 
     /// <summary>
     /// Result reported by the mail sender: "saved-to-outbox" when mail is only written to the local outbox,
-    /// "accepted-by-mail-server" when an SMTP server took the message.
+    /// "accepted-by-mail-server" when the provider accepted the message.
     /// </summary>
     public string Status { get; set; } = DomainContracts.MailOutbox;
 }

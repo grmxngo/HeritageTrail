@@ -22,14 +22,39 @@ Mỗi lần kiểm tra trên GitHub Actions đều dựng và xác minh gói Doc
 |---|---|
 | [Website](http://127.0.0.1:3200) | Thành viên mẫu dùng `demo@heritagetrail.local` và `Demo123!`. |
 | [Admin](http://127.0.0.1:5382/auth/login) | Mở cửa sổ riêng tư, dùng `admin@heritagetrail.local` và `Admin123!`. |
-| [Hộp thư thử](http://127.0.0.1:8225) | Xem thư mời và phản hồi trong Mailpit. |
 | [Kiểm tra API](http://127.0.0.1:5382/healthz) | Kiểm tra kết nối MongoDB. |
 
-Demo chỉ dành cho máy cá nhân. Các cổng 3200, 5382, 27218, 8225, 1225, 9200 và 9201 cần còn trống. Nếu bản cũ đang chạy, dừng đúng dự án đó trước. Luôn dùng địa chỉ 127.0.0.1 cho web và Admin.
+Demo chỉ dành cho máy cá nhân. Các cổng 3200, 5382, 27218, 9200 và 9201 cần còn trống. Nếu bản cũ đang chạy, dừng đúng dự án đó trước. Luôn dùng địa chỉ 127.0.0.1 cho web và Admin.
 
 Compose dùng dự án `heritagetrail-demo`. Lần đầu, kho ảnh tự tạo khóa riêng trong volume `storage-key`. Máy mới không cần tạo tệp cấu hình. Không đưa `.env.demo` hay khóa cục bộ lên Git. Giữ bản sao khóa ở nơi riêng tư. Ảnh mẫu đi kèm ứng dụng. Ảnh Admin tải lên nằm trong RustFS, còn MongoDB lưu đường dẫn. Sao lưu dữ liệu, kho ảnh và khóa cùng thời điểm.
 
 Dùng `docker compose ps` để xem trạng thái, `docker compose stop` để dừng và chạy lại lệnh mở ở trên để cập nhật. Nếu bị gián đoạn khi khởi tạo, khắc phục nguyên nhân rồi chạy lại. Lần chạy sau giữ nội dung đã sửa. Không xóa volume để cập nhật ứng dụng.
+
+## Gửi thư bằng Resend
+
+Thư mời bạn bè và thông báo trả lời của quản trị viên dùng chung Resend. Chỉ API đọc khóa. Khi chưa cấu hình, bản demo lưu bản sao dạng .eml trong volume mail tại /data/mail và không gửi ra ngoài. Có thể xem tên tệp bằng lệnh sau.
+
+~~~sh
+docker compose exec api ls /data/mail
+~~~
+
+Trên Windows, tạo tệp %LOCALAPPDATA%\HeritageTrail\resend.env. Trên hệ điều hành khác, đặt biến HT_RESEND_FILE trỏ đến một tệp riêng bên ngoài kho mã nguồn. Tệp có hai dòng như sau, thay giá trị mẫu bằng khóa có quyền gửi của bạn.
+
+~~~dotenv
+RESEND_API_KEY=YOUR_SENDING_KEY
+RESEND_FROM=onboarding@resend.dev
+~~~
+
+Chạy lại lệnh dưới đây khi đổi cấu hình. Khi chạy API trực tiếp bằng .NET, đặt hai biến trong môi trường của tiến trình API.
+
+~~~sh
+docker compose up -d --force-recreate api
+~~~
+
+- [Địa chỉ thử của Resend](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain) chỉ dùng để thử với tài khoản của bạn. Muốn gửi cho người khác, xác minh tên miền rồi đổi RESEND_FROM sang địa chỉ thuộc tên miền đó.
+- Đặt HT_PUBLIC_URL thành URL website công khai trước khi dựng web và API để người nhận mở được liên kết trong thư mời. Giá trị mặc định 127.0.0.1 chỉ dùng trên máy demo.
+- [API Resend](https://resend.com/docs/api-reference/emails/send-email) trả về mã thư khi chấp nhận yêu cầu. Kiểm tra trạng thái phát thư trong Resend. Nếu nhà cung cấp từ chối, ứng dụng báo lỗi. Không tự chuyển thư lỗi sang chế độ ngoại tuyến.
+- Không đưa tệp khóa vào Git, ảnh chụp hay nhật ký. Tránh in toàn bộ cấu hình Docker khi đã nạp khóa. Với môi trường thử riêng, đặt HT_RESEND_FILE trỏ tới tệp rỗng trước khi khởi tạo.
 
 ## Phát triển trên Windows
 

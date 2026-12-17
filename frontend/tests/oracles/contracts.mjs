@@ -62,7 +62,7 @@ export function backendEvidence(file, cfg, root) {
   const failed = tests.filter(t => t.outcome !== 'Passed');
   return { status: !tests.length || missing.length ? 'SKIP' : failed.length ? 'FAIL' : 'PASS',
     evidence: { file: path.resolve(file), sha256: digest(text), tests: tests.length, missing, failed,
-      scope: 'Isolated backend HTTP/data tests; SMTP/S3 deployment is a separate evidence gate' } };
+      scope: 'Isolated backend HTTP/data tests; Resend/S3 deployment is a separate evidence gate' } };
 }
 
 export function frontendEvidence(file, root) {

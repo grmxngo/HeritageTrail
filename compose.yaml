@@ -2,7 +2,7 @@ name: heritagetrail-demo
 
 # Public addresses must agree at build time, in server rendering and in API links.
 x-public-urls: &public-urls
-  HT_PUBLIC_URL: http://127.0.0.1:3200
+  HT_PUBLIC_URL: ${HT_PUBLIC_URL:-http://127.0.0.1:3200}
   HT_S3_PUBLIC: http://127.0.0.1:9200/heritagetrail
 
 services:
@@ -17,22 +17,6 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
-
-  mailpit:
-    image: axllent/mailpit:v1.34.1
-    environment:
-      MP_DATABASE: /data/mailpit.db
-      MP_DISABLE_VERSION_CHECK: "true"
-    ports:
-      - "127.0.0.1:8225:8025"
-      - "127.0.0.1:1225:1025"
-    volumes:
-      - mailpit:/data
-    healthcheck:
-      test: ["CMD", "/mailpit", "readyz"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
 
   storage:
     image: rustfs/rustfs:1.0.7
@@ -84,6 +68,10 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile.api
+    # Private, API-only settings. Fresh checkouts without a key use the file outbox.
+    env_file:
+      - path: ${HT_RESEND_FILE:-${LOCALAPPDATA:-.}/HeritageTrail/resend.env}
+        required: false
     environment:
       <<: *public-urls
       ASPNETCORE_ENVIRONMENT: Production
@@ -96,10 +84,6 @@ services:
       HT_DATA_ROOT: /data
       HT_UPLOADS: /data/uploads
       HT_MAIL: /data/mail
-      HT_SMTP_HOST: mailpit
-      HT_SMTP_PORT: "1025"
-      HT_SMTP_SECURITY: none
-      HT_SMTP_FROM: HeritageTrail <noreply@heritagetrail.local>
       HT_S3_PROVIDER: s3
       HT_S3_ENDPOINT: http://storage:9000
       HT_S3_KEY: *storage-user
@@ -114,8 +98,6 @@ services:
       - "127.0.0.1:5382:8080"
     depends_on:
       mongo:
-        condition: service_healthy
-      mailpit:
         condition: service_healthy
       storage-init:
         condition: service_completed_successfully
@@ -140,7 +122,6 @@ volumes:
   uploads:
   mail:
   keys:
-  mailpit:
   objects:
   storage-logs:
   storage-key:
