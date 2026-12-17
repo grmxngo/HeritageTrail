@@ -35,8 +35,8 @@ export default async function ExplorePage() {
       const photo = captions.has(rest[1]) ? rest[1] : rest.find(src => captions.has(src)) || cover;
       const detail = photo && captions.get(photo);
       return <section key={id} id={id} className={styles.chapter} aria-labelledby={id + '-title'}>
-        {photo && <figure className={`${styles.photo} ${i ? 'chapter-entry' : 'editorial-entry'}`}>
-          <Link href={'/sites/' + lead.slug} tabIndex={-1} aria-hidden="true">
+        {photo && <figure className={styles.photo}>
+          <Link prefetch={false} href={'/sites/' + lead.slug} tabIndex={-1} aria-hidden="true">
             <Image {...imageProps(photo)} alt="" fill
               sizes="(max-width: 800px) 100vw, 50vw" priority={i === 0} />
           </Link>
@@ -46,7 +46,7 @@ export default async function ExplorePage() {
           <h2 id={id + '-title'}>{title}</h2>
           <div className={styles.places}>
             {[lead, ...sites.filter(site => site.id !== lead.id)].map(site => (
-              <Link key={site.id} href={'/sites/' + site.slug}>
+              <Link prefetch={false} key={site.id} href={'/sites/' + site.slug}>
                 <span>{site.name}<small>{site.isAssociated && site.category + ' · '}{site.location}</small></span>
                 <span aria-hidden="true">↗</span>
               </Link>

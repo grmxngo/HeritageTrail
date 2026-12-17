@@ -90,8 +90,8 @@ export default async function Home() {
       {highlights.length > 0 && (
         <section id="programmes" className={styles.programmes} aria-labelledby="events-heading">
           <div className={`${styles.heading} chapter-entry`}>
-            <h2 id="events-heading">Our programmes</h2>
-            <Link className="text-link" href="/events">All programmes</Link>
+            <h2 id="events-heading">Our <em>programmes</em></h2>
+            <Link className="text-link" prefetch={false} href="/events">All programmes <span aria-hidden="true">↗</span></Link>
           </div>
           <ProgrammeCards events={highlights} sites={sitesRes.items} />
         </section>

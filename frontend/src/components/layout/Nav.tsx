@@ -64,13 +64,13 @@ export default function Nav({ signedIn }: { signedIn: boolean }) {
       }}
     >
       <div className="head-in">
-        <Link href="/" className="wordmark" aria-label="HeritageTrail home" onClick={close}>
+        <Link prefetch={false} href="/" className="wordmark" aria-label="HeritageTrail home" onClick={close}>
           {pathname === '/' ? <MotionMark className="home-mark" /> : <BrandMark />} HeritageTrail
         </Link>
 
         <nav ref={links} id="primary-navigation" className={open ? 'nav nav-open' : 'nav'} aria-label="Main navigation">
           {menus.map(([href, label]) => (
-            <Link
+            <Link prefetch={false}
               key={href}
               href={href}
               onClick={close}
@@ -79,7 +79,7 @@ export default function Nav({ signedIn }: { signedIn: boolean }) {
               {label}
             </Link>
           ))}
-          <Link
+          <Link prefetch={false}
             href={signedIn ? '/account' : '/register'}
             className="nav-register"
             onClick={close}
@@ -88,14 +88,14 @@ export default function Nav({ signedIn }: { signedIn: boolean }) {
             {signedIn ? 'Account' : 'REGISTER'}
           </Link>
           {!signedIn && (
-            <Link href="/login" className="nav-mobile-only" onClick={close}
+            <Link prefetch={false} href="/login" className="nav-mobile-only" onClick={close}
               aria-current={pathname === '/login' ? 'page' : undefined}>Log in</Link>
           )}
         </nav>
 
         <div className="nav-actions">
           {!signedIn && (
-            <Link href="/login" aria-current={pathname === '/login' ? 'page' : undefined} onClick={close}>Log in</Link>
+            <Link prefetch={false} href="/login" aria-current={pathname === '/login' ? 'page' : undefined} onClick={close}>Log in</Link>
           )}
           <button
             className="nav-toggle btn btn-ghost"

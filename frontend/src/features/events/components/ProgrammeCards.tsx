@@ -18,7 +18,7 @@ export default function ProgrammeCards({
 }) {
   return (
     <div className={styles.grid}>
-      {events.map((event) => {
+      {events.map((event, index) => {
         const site = sites.find((item) => item.id === event.siteId);
         // The programme's own poster, or the photograph of its site when it has none.
         const image = event.posterUrl || site?.images[0];
@@ -28,33 +28,31 @@ export default function ProgrammeCards({
           <Link
             key={event.id}
             href={'/events/' + event.slug}
-            className={styles.card}
+            prefetch={false}
+            className={index === 0 ? `${styles.card} ${styles.lead}` : styles.card}
           >
             <div className={styles.image}>
               {image && (
                 <Image
                   {...imageProps(image)}
-                  alt={event.posterUrl ? event.title : site?.name || ''}
+                  alt=""
                   fill
-                  sizes="(max-width: 700px) 100vw, 33vw"
+                  sizes={index === 0 ? '(max-width: 1000px) 94vw, 50vw' : '(max-width: 550px) 50vw, (max-width: 1000px) 280px, 22vw'}
                 />
               )}
-              <span className={styles.date}>
-                <strong>{clock.day}</strong>
-                <span>
-                  {clock.month} {clock.year}
-                </span>
-              </span>
             </div>
-            <div className={styles.meta}>
-              <time dateTime={event.startDate}>{clock.time} · {clock.offset}</time>
-              <span>{programmeLabel(event.type)}</span>
+            <div className={styles.info}>
+              <div className={styles.kind}>
+                {programmeLabel(event.type)} · {{ upcoming: 'Upcoming', ongoing: 'Happening now', past: 'Past' }[eventStatus(event)]}
+                <span aria-hidden="true">↗</span>
+              </div>
+              <time dateTime={event.startDate}>
+                <strong>{clock.day} {clock.month} {clock.year}</strong>
+                <span>{clock.time} · {clock.offset}</span>
+              </time>
+              <h3>{event.title}</h3>
+              <p>{event.venue}</p>
             </div>
-            <h3>{event.title}</h3>
-            <p>{event.venue}</p>
-            <span className={styles.action}>
-              {{ upcoming: 'Upcoming', ongoing: 'Happening now', past: 'Past programme' }[eventStatus(event)]} ↗
-            </span>
           </Link>
         );
       })}

@@ -21,10 +21,10 @@
   width: 100%;
   height: auto;
   aspect-ratio:4/3;object-fit:cover;display:block;
-  transition: transform var(--motion-slower) var(--ease-out);
+  transition: transform .4s var(--ease-out);
 }
-.imageButton:hover img {
-  transform: scale(1.035);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .imageButton:hover img { transform: scale(1.025); transition-delay: .12s; }
 }
 
 /* The button keeps its accessible name when only the expand mark is visible. */
@@ -73,27 +73,37 @@
   display: inline-block;
   margin-top: var(--space-2xs);
   font-size: var(--fs-small);
-  color: var(--link-on-dark);
+  color: #f3d39e;
+  text-decoration: none;
 }
 
-/* The viewer. */
+/* Reserve the gutter when the grid stops scrolling behind the viewer. */
+html:has(.dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .dialog {
-  width: min(1200px, 95vw);
+  width: min(1480px, 96vw);
+  max-width: 100%;
   max-height: 95svh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0;
-  border: 1px solid var(--on-dark-border);
-  background: var(--ink);
+  border: 0;
+  background: transparent;
   color: var(--on-accent);
 }
 .dialog::backdrop {
-  background: var(--modal-backdrop);
+  background: #101c18;
 }
 .viewer {
-  padding: var(--space-md);
+  position: relative;
+  padding-inline: clamp(.5rem, 2vw, 2rem);
+  overflow: clip;
 }
 .picture {
   position: relative;
-  height: min(60svh, 65vw);
+  height: clamp(120px, 95svh - 11.5rem, 76svh);
+  margin-inline: 4.5rem;
+  overflow: clip;
   touch-action: pan-y pinch-zoom;
 }
 .picture img {
@@ -106,28 +116,43 @@
 .picture img:last-child { opacity: 0; transition: opacity .2s; }
 .picture img[data-ready=true] { opacity: 1; }
 .picture:has([data-ready=true]) img:first-child { visibility: hidden; transition: visibility 0s .2s; }
-.toolbar,
-.caption {
+.toolbar, .controls {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-md);
-  padding-block: var(--space-sm);
+  gap: .5rem;
 }
-.caption p {
-  margin: 0;
-}
-.controls {
-  display: flex;
-  gap: var(--space-sm);
+.toolbar {
+  padding-bottom: .65rem;
+  color: #f3d39e;
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .1em;
 }
 .dialog button {
+  display: grid;
+  place-items: center;
   border: 1px solid var(--on-dark-border);
-  padding: var(--space-xs) var(--space-sm);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
   background: transparent;
-  color: var(--on-accent);
-  border-radius: var(--radius-pill);
-  min-height: 44px;
+  color: inherit;
+  font-size: 1.45rem;
+  line-height: 1;
+}
+.dialog :focus-visible { outline-color: #f3d39e; }
+.caption { min-height: 6.25rem; text-align: center; padding-top: 1rem; overflow-wrap: anywhere; }
+.caption p { margin: auto; font: clamp(1.25rem, 1.85vw, 1.8rem)/1.2 var(--font-display); }
+.viewerLink:hover { text-decoration: underline; }
+@media (min-width: 761px) {
+  .controls button { position: absolute; top: calc(50% - 2.75rem); }
+  .controls button:first-child { left: 2vw; }
+  .controls button:last-child { right: 2vw; }
+}
+@media (max-width: 760px) {
+  .picture { margin-inline: 0; height: clamp(130px, min(86vw, 65svh), 95svh - 12rem); }
+  .caption { min-height: 7rem; }
 }
 .dialog button:hover {
   background: var(--on-dark-border);
@@ -142,21 +167,17 @@
   .grid {
     grid-template-columns:minmax(0,1fr);
   }
-  .caption {
-    align-items: start;
-    flex-direction: column;
-  }
 }
 
 @media (hover:none) {
   .enlarge {opacity:1;transform:none}
 }
 @media (prefers-reduced-motion:no-preference) {
-  .picture[data-direction="1"] {--from:3%;animation:change .32s var(--ease-out)}
-  .picture[data-direction="-1"] {--from:-3%;animation:change .32s var(--ease-out)}
+  .picture[data-direction="1"] {--from:14px;animation:change .22s var(--ease-out)}
+  .picture[data-direction="-1"] {--from:-14px;animation:change .22s var(--ease-out)}
   .dialog button {transition:background-color .18s}
 }
 @keyframes change {
-  from {opacity:.25;transform:translateX(var(--from))}
+  from {opacity:.7;transform:translateX(var(--from))}
   to {opacity:1;transform:none}
 }

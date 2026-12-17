@@ -80,19 +80,10 @@
   width: clamp(3.35rem, 5.5vw, 6.5rem);
   height: clamp(2.8rem, 3.8vw, 4.5rem);
   border: 1px solid #fff8;
-  opacity: .68;
+  opacity: .77;
 }
-.thumb[aria-pressed=true], .thumb:hover { opacity: 1; border-color: currentColor; }
+.thumb[aria-pressed=true]:not(:focus-visible), .thumb:hover { opacity: 1; border-color: currentColor; outline: 1px solid currentColor; outline-offset: 2px; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; }
-.thumb[aria-pressed=true]::after, .timer {
-  content: '';
-  position: absolute;
-  inset: auto -1px -.45rem;
-  height: 2px;
-  background: currentColor;
-}
-.thumb[aria-pressed=true]::after { opacity: .35; }
-.timer { transform-origin: left; }
 @media (max-width: 800px) {
   .feature { min-height: min(64svh, 135vw); }
   .caption { flex-direction: column; align-items: flex-start; gap: 1.4rem; }
@@ -113,21 +104,10 @@
   .thumb { width: 44px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* Only the active photograph moves. Pausing the slideshow also freezes the crop. */
-  .frame picture { transition: opacity .8s ease; }
-  .feature .frame picture[aria-hidden=false] img {
-    animation: settle 4.8s cubic-bezier(.18,.6,.28,1) backwards paused;
-  }
-  .feature[data-running=true] .frame picture[aria-hidden=false] img { animation-play-state: running; }
+  .frame picture { transition: opacity .65s ease; }
   .credit::before { transform-origin: left; animation: progress .7s var(--ease-out) .3s backwards; }
-  .feature[data-automatic=true] .timer { animation: progress 6s linear infinite paused; }
-  .feature[data-running=true] .timer { animation-play-state: running; }
   .caption a span { transition: transform .45s var(--ease-out); }
   .thumb { transition: opacity .25s; }
   .caption a:is(:hover,:focus-visible) span { transform: translate(.14em,-.14em); }
 }
 @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes settle {
-  from { transform: scale(1.045); }
-  to { transform: none; }
-}

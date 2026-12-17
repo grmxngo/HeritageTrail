@@ -337,6 +337,33 @@ test('swiping photographs respects direction, vertical scrolling and reduced mot
   await viewer.waitFor({ state: 'detached' });
 });
 
+test('changing gallery photographs never adds a horizontal scrollbar', async t => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  t.after(() => page.close());
+  await navigate(page, origin + '/gallery');
+  await page.getByRole('button', { name: 'Enlarge photograph' }).first().click();
+  const viewer = page.getByRole('dialog');
+  await viewer.waitFor();
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const key of ['ArrowRight', 'ArrowLeft']) {
+      const previous = page.url();
+      await page.keyboard.press(key);
+      await page.waitForURL(url => url.href !== previous);
+      const overflow = await viewer.evaluate(async el => {
+        let max = 0;
+        const until = performance.now() + 350;
+        do {
+          await new Promise(requestAnimationFrame);
+          max = Math.max(max, el.scrollWidth - el.clientWidth, document.documentElement.scrollWidth - innerWidth);
+        } while (performance.now() < until);
+        return max;
+      });
+      assert.equal(overflow, 0);
+    }
+  }
+});
+
 test('the hero advances on its own, yields to the visitor and never changes the destination', async t => {
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   t.after(() => page.close());
@@ -349,15 +376,17 @@ test('the hero advances on its own, yields to the visitor and never changes the 
   await page.waitForFunction(alt => document.querySelector('picture[aria-hidden=false] img')?.alt !== alt,
     first, { timeout: 9500 });
   assert.equal(await title.getAttribute('href'), destination);
-  await hero.getByRole('button', { name: 'The setting' }).hover();
+  const toggle = hero.locator('.playback-toggle');
+  assert.equal(await toggle.evaluate(el => getComputedStyle(el).pointerEvents), 'none');
+  await hero.locator('figure').hover();
   await hero.locator('figure[data-running=false]').waitFor();
   await page.mouse.move(0, 0);
   await hero.locator('figure[data-running=true]').waitFor();
-  await hero.getByRole('button', { name: 'Pause slideshow' }).click();
-  await hero.getByRole('button', { name: 'Start slideshow' }).waitFor();
-  await page.mouse.move(0, 0);
+  await hero.getByRole('button', { name: 'The setting' }).focus();
+  await page.keyboard.press('Shift+Tab');
   await hero.locator('figure[data-running=false]').waitFor();
-  await hero.getByRole('button', { name: 'Start slideshow' }).click();
+  assert.ok(await toggle.evaluate(el => el.matches(':focus-visible') && getComputedStyle(el).clipPath === 'none'));
+  await hero.getByRole('button', { name: 'Start slideshow' }).press('Enter');
   await hero.locator('figure[data-running=true]').waitFor();
   await page.keyboard.press('Tab');
   await hero.locator('figure[data-automatic=false]').waitFor();

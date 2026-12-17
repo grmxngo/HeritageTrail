@@ -35,7 +35,7 @@ export default function HomeSites({ sites, children }: { sites: Suggestion[]; ch
       {!query ? children : (
         <div className={styles.matches}>
           {matches.slice(0, 4).map(site => (
-            <Link href={'/sites/' + site.slug} key={site.slug}>
+            <Link prefetch={false} href={'/sites/' + site.slug} key={site.slug}>
               {site.image && <img src={mediaThumb(site.image)} alt="" width={86} height={64} />}
               <span>{site.name}<small>{site.location}</small></span>
               <span aria-hidden="true">↗</span>
@@ -44,8 +44,8 @@ export default function HomeSites({ sites, children }: { sites: Suggestion[]; ch
         </div>
       )}
       {matches.length > 4
-        ? <Link href={siteSearchUrl({ query: value.trim() })} className="text-link">All results →</Link>
-        : <Link href="/sites" className="text-link">All {sites.length} sites →</Link>}
+        ? <Link prefetch={false} href={siteSearchUrl({ query: value.trim() })} className="text-link">All results →</Link>
+        : <Link prefetch={false} href="/sites" className="text-link">All {sites.length} sites →</Link>}
     </section>
   );
 }

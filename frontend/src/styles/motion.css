@@ -29,3 +29,13 @@
   from { opacity: .25; transform: translateY(1.4rem); }
   to { opacity: 1; transform: none; }
 }
+
+
+/* Hover pauses the carousel. Retain a persistent stop for touch and keyboard users. */
+@media (hover: hover) and (pointer: fine) {
+  button.playback-toggle:not(:focus-visible) {
+    position: absolute;
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+}

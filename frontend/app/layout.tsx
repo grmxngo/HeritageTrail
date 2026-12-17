@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     'Explore the history, architecture and culture of heritage sites. Find guided walks, talks and exhibitions organised by HeritageTrail.',
   metadataBase: new URL(process.env.HT_PUBLIC_URL || 'http://127.0.0.1:3200'),
   alternates: { canonical: '/' },
-  icons: { icon: '/brand/identity/favicon.svg' },
+  icons: { icon: { url: '/brand/identity/favicon.svg?v=2', type: 'image/svg+xml' } },
   openGraph: {
     title: 'HeritageTrail',
     description: 'Explore heritage sites and discover our guided walks, talks and exhibitions.',

@@ -10,9 +10,7 @@ type Place = { slug: string; name: string; location: string; image: string };
 // Native horizontal scrolling keeps touch, keyboard focus and vertical wheel input independent.
 export default function PlaceRail({ places }: { places: Place[] }) {
   const track = useRef<HTMLDivElement>(null);
-  const { allowed, inView } = usePlayback(track);
-  const [paused, setPaused] = useState(false);
-  const [hover, setHover] = useState(false);
+  const { allowed, inView, paused, setPaused, hover, hoverEvents } = usePlayback(track);
   const [overflow, setOverflow] = useState(places.length > 3);
 
   useEffect(() => {
@@ -30,8 +28,8 @@ export default function PlaceRail({ places }: { places: Place[] }) {
     const step = (row.children[1] as HTMLElement).offsetLeft - (row.children[0] as HTMLElement).offsetLeft;
     const last = direction > 0 && row.scrollLeft >= end - 1;
     const first = direction < 0 && row.scrollLeft <= 1;
-    if (!automatic || last) setPaused(true);
-    if (automatic && last) return;
+    if (!automatic && !hover) setPaused(true);
+    if (automatic && last) { setPaused(true); return; }
     // A manual wrap jumps directly, avoiding a fast sweep across the entire collection.
     row.scrollTo({ left: last ? 0 : first ? end : row.scrollLeft + direction * step,
       behavior: first || last ? 'instant' : 'auto' });
@@ -45,11 +43,11 @@ export default function PlaceRail({ places }: { places: Place[] }) {
   }, [running]);
 
   return (
-    <section className={styles.rail} aria-labelledby="collection-heading">
+    <section {...hoverEvents} className={styles.rail} aria-labelledby="collection-heading">
       <div className={styles.heading}>
         <h2 id="collection-heading">More to explore</h2>
         {overflow && <div className={styles.controls}>
-          {allowed && <button type="button" aria-label={paused ? 'Play collection' : 'Pause collection'}
+          {allowed && <button className="playback-toggle" type="button" aria-label={paused ? 'Play collection' : 'Pause collection'}
             onClick={() => {
               const row = track.current!;
               if (paused && row.scrollLeft >= row.scrollWidth - row.clientWidth - 1)
@@ -65,10 +63,8 @@ export default function PlaceRail({ places }: { places: Place[] }) {
         </div>}
       </div>
       <div className={styles.track} ref={track}
-        onPointerEnter={e => { if (e.pointerType === 'mouse') setHover(true); }}
-        onPointerLeave={() => setHover(false)}
         onPointerDown={event => { if (event.pointerType !== 'mouse') setPaused(true); }}
-        onFocus={() => setPaused(true)}
+        onFocus={e => { if (e.target.matches(':focus-visible')) setPaused(true); }}
         onWheel={e => { if (e.deltaX || e.shiftKey) setPaused(true); }}>
         {places.map(place => (
           <a className={styles.card} key={place.slug} href={'/sites/' + place.slug}>

@@ -91,7 +91,7 @@
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
-    scrollbar-width: thin;
+    scrollbar-width: none;
     padding-block: .4rem 1rem;
   }
   .related :global(.site-card) { flex: 0 0 82%; scroll-snap-align: start; }

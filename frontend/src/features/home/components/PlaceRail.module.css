@@ -23,14 +23,14 @@
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
   overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
+  scrollbar-width: none;
   padding-block: 4px .7rem;
 }
+.track::-webkit-scrollbar { display: none; }
 .card { scroll-snap-align: start; text-decoration: none; }
 .card:focus-visible { outline-offset: -3px; }
 .card div { overflow: hidden; background: var(--surface); }
-.card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.card img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
 .card h3 { font-size: clamp(1.65rem, 2.3vw, 2.75rem); margin: 0; }
 .card p { margin: .85rem 0 .35rem; font-size: var(--fs-small); color: var(--ink-muted); }
 .card span { font: .55em var(--font-body); color: var(--accent-alt); vertical-align: .3em; }
@@ -43,5 +43,5 @@
 @media (prefers-reduced-motion: no-preference) {
   .track { scroll-behavior: smooth; }
   .card img { transition: transform .7s var(--ease-out); }
-  .card:is(:hover,:focus-visible) img { transform: scale(1.045); }
+  .card:is(:hover,:focus-visible) img { transform: scale(1.03); transition-delay: .12s; }
 }

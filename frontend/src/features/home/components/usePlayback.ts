@@ -1,8 +1,10 @@
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect, useState, type PointerEvent, type RefObject } from 'react';
 
 // Automatic media only runs while it can be seen. Manual controls remain
 // available when the browser asks us to save data or reduce movement.
 export function usePlayback(ref: RefObject<Element | null>) {
+  const [hover, setHover] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [inView, setInView] = useState(false);
   const [allowed, setAllowed] = useState(false);
 
@@ -33,5 +35,10 @@ export function usePlayback(ref: RefObject<Element | null>) {
     };
   }, [ref]);
 
-  return { inView, allowed };
+  // Hover is temporary. Touch and keyboard interactions can stop playback indefinitely.
+  const hoverEvents = {
+    onPointerEnter(event: PointerEvent) { if (event.pointerType === 'mouse') setHover(true); },
+    onPointerLeave() { setHover(false); },
+  };
+  return { inView, allowed, paused, setPaused, hover, hoverEvents };
 }

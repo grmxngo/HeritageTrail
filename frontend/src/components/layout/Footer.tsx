@@ -16,27 +16,27 @@ export default function Footer({ signedIn }: { signedIn: boolean }) {
         </div>
         <div>
           <p className="foot-head">Discover</p>
-          <Link href="/sites">Heritage Sites</Link>
-          <Link href="/explore">Explore</Link>
-          <Link href="/events">Events</Link>
-          <Link href="/gallery">Gallery</Link>
+          <Link prefetch={false} href="/sites">Heritage Sites</Link>
+          <Link prefetch={false} href="/explore">Explore</Link>
+          <Link prefetch={false} href="/events">Events</Link>
+          <Link prefetch={false} href="/gallery">Gallery</Link>
           <Link href="/credits" prefetch={false}>Sources &amp; credits</Link>
         </div>
         <div>
           <p className="foot-head">Organisation</p>
-          <Link href="/about">About us</Link>
-          <Link href="/contact">Contact us</Link>
+          <Link prefetch={false} href="/about">About us</Link>
+          <Link prefetch={false} href="/contact">Contact us</Link>
         </div>
         <div>
           <p className="foot-head">Members</p>
-          {signedIn ? <Link href="/account">Account</Link> : (
+          {signedIn ? <Link prefetch={false} href="/account">Account</Link> : (
             <>
-              <Link href="/register">Register</Link>
-              <Link href="/login">Log in</Link>
+              <Link prefetch={false} href="/register">Register</Link>
+              <Link prefetch={false} href="/login">Log in</Link>
             </>
           )}
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/terms">Terms</Link>
+          <Link prefetch={false} href="/privacy">Privacy</Link>
+          <Link prefetch={false} href="/terms">Terms</Link>
         </div>
       </div>
       <div className="foot-base">

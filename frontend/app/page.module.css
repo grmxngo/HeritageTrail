@@ -83,10 +83,35 @@
   .placeCaption:last-child { padding-bottom: 0; }
   .placeCaption h3 { font-size: clamp(2.35rem, 8vw, 3.5rem); }
 }
-.programmes { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); background: var(--surface); }
+.programmes {
+  position: relative;
+  isolation: isolate;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: clamp(2.25rem, 5vw, 5rem) var(--gutter);
+  background: #233a32;
+  color: #fff9ed;
+}
+.programmes::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: min(65vw, 62rem);
+  height: min(36%, 13rem);
+  z-index: -1;
+  background: #f3d39e;
+  mask: url('/brand/backgrounds/contours.svg') right center / cover no-repeat;
+  opacity: .33;
+}
+.programmes .heading { align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
+.programmes h2 { font-size: clamp(2.35rem, 4.3vw, 5rem); font-weight: 350; }
+.programmes em { color: #f3d39e; }
+.programmes .heading a { color: inherit; }
+.programmes .heading a span { margin-left: .45rem; color: #f3d39e; }
 @media (max-width: 700px) and (min-height: 480px), (max-width: 549px) {
   .heading { align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.4rem; }
   .heading h2 { font-size: 2.1rem; }
+  .programmes h2 { font-size: clamp(1.8rem, 8.25vw, 2.35rem); }
+  .programmes .heading a { font-size: .8rem; }
   .search { flex: auto; width: 100%; }
 }
 

@@ -13,17 +13,15 @@ function slideProps(path: string, alt: string) {
   const source = path === art.hero.source
     ? { src: art.hero.desktop, unoptimized: true }
     : imageProps(path);
-  return getImageProps({ ...source, alt, fill: true, sizes: '100vw', loading: 'eager', decoding: 'async' }).props;
+  return getImageProps({ ...source, alt, fill: true, sizes: '(min-width: 1280px) and (min-resolution: 1.5dppx) 70vw, 100vw', loading: 'eager', decoding: 'async' }).props;
 }
 
 export default function PlaceStudy({ site, featured }: { site: Site; featured: boolean }) {
   const [index, setIndex] = useState(1);
-  const [paused, setPaused] = useState(false);
-  const [hover, setHover] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [missing, setMissing] = useState<string[]>([]);
   const frame = useRef<HTMLDivElement>(null);
-  const { inView, allowed } = usePlayback(frame);
+  const { inView, allowed, paused, setPaused, hover, hoverEvents } = usePlayback(frame);
   const slides = featured ? art.views.filter(item =>
     site.images.includes(item.image) && !missing.includes(item.image)) : [];
   const controls = slides.length > 1;
@@ -54,14 +52,21 @@ export default function PlaceStudy({ site, featured }: { site: Site; featured: b
     });
   }, []);
 
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setTimeout(() => setIndex((active + 1) % slides.length), 6000);
+    return () => window.clearTimeout(timer);
+  }, [active, running, slides.length]);
+
   function choose(next: number) {
-    setPaused(true);
+    if (!hover) setPaused(true);
     setIndex(next);
   }
   const swipe = useHorizontalSwipe(direction => choose((active + direction + slides.length) % slides.length));
 
   return (
     <figure className={styles.feature} aria-label={controls ? "Architectural views" : undefined} data-running={running} data-automatic={playing}
+      {...hoverEvents}
       onFocus={event => { if (event.target.matches(':focus-visible')) setPaused(true); }}>
       <div className={styles.image} ref={frame} {...(controls ? swipe : {})}>
         <div className={styles.frame}>
@@ -85,12 +90,10 @@ export default function PlaceStudy({ site, featured }: { site: Site; featured: b
             {site.name} · {site.location} <span aria-hidden="true">↗</span>
           </a>
         </div>
-        {controls && <div className={styles.choices} role="group" aria-label="Choose an architectural view"
-          onPointerEnter={event => { if (event.pointerType === 'mouse') setHover(true); }}
-          onPointerLeave={() => setHover(false)}>
-          {allowed && <button type="button" className={styles.rotation}
+        {controls && <div className={styles.choices} role="group" aria-label="Choose an architectural view">
+          {allowed && <button type="button" className={`${styles.rotation} playback-toggle`}
             aria-label={paused ? 'Start slideshow' : 'Pause slideshow'}
-            onClick={() => { setPaused(!paused); setHover(false); }}>
+            onClick={() => setPaused(!paused)}>
             <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
               <path d={paused ? 'M7 4v16l13-8z' : 'M6 4h4v16H6zm8 0h4v16h-4z'} />
             </svg>
@@ -99,8 +102,6 @@ export default function PlaceStudy({ site, featured }: { site: Site; featured: b
             <button type="button" key={item.image} aria-label={item.label} title={item.label}
               className={styles.thumb} aria-pressed={active === i} onClick={() => choose(i)}>
               <img src={mediaThumb(item.image)} alt="" decoding="async" />
-              {active === i && <span aria-hidden="true" className={styles.timer}
-                onAnimationIteration={() => { if (running) setIndex((active + 1) % slides.length); }} />}
             </button>
           ))}
         </div>}
