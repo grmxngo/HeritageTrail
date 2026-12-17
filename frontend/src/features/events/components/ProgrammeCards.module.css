@@ -12,10 +12,10 @@
   color: inherit;
   text-decoration: none;
   padding-block: clamp(1.2rem, 3vh, 2rem);
-  border-top: 1px solid #f1dfbb55;
+  border-top: 1px solid var(--on-dark-border);
 }
-.card:last-child { border-bottom: 1px solid #f1dfbb55; }
-.card:focus-visible { outline-color: #f6dbac; }
+.card:last-child { border-bottom: 1px solid var(--on-dark-border); }
+.card:focus-visible { outline-color: var(--gold); }
 .image {
   position: relative;
   aspect-ratio: 1;
@@ -28,7 +28,7 @@
   display: block;
   font-size: var(--fs-small);
   line-height: 1.5;
-  color: #e1e3d9;
+  color: var(--on-dark-high);
 }
 .info h3 {
   margin: .38em 0 .24em;
@@ -46,10 +46,10 @@
   font-weight: 650;
   letter-spacing: .1em;
   text-transform: uppercase;
-  color: #f3d39e;
+  color: var(--gold);
 }
 .kind span { margin-left: auto; font: 1.2rem/1 var(--font-body); }
-.info time strong { font-weight: 600; color: #fff9ed; }
+.info time strong { font-weight: 600; color: var(--parchment); }
 .info time span { display: inline-block; }
 .info time span::before { content: '·'; margin-inline: .5em; }
 .lead {
@@ -74,7 +74,7 @@
 .lead h3 { font-size: clamp(2.4rem, 3.65vw, 4.5rem); margin: .26em 0 .14em; }
 .lead .kind { margin-bottom: .75rem; }
 .lead .kind span { font-size: 1.5rem; }
-.lead time, .lead p { color: #fff9ed; }
+.lead time, .lead p { color: var(--parchment); }
 @media (max-width: 1000px) {
   .grid { grid-template-columns: 1fr; }
   .lead { min-height: clamp(20rem, 58vw, 26rem); margin-bottom: 1.5rem; }

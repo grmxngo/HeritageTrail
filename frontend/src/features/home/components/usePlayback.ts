@@ -40,5 +40,7 @@ export function usePlayback(ref: RefObject<Element | null>) {
     onPointerEnter(event: PointerEvent) { if (event.pointerType === 'mouse') setHover(true); },
     onPointerLeave() { setHover(false); },
   };
-  return { inView, allowed, paused, setPaused, hover, hoverEvents };
+  const automatic = allowed && !paused;
+  const running = automatic && inView && !hover;
+  return { allowed, automatic, running, paused, setPaused, hover, hoverEvents };
 }

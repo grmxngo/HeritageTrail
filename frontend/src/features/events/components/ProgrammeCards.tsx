@@ -6,23 +6,21 @@ import { imageProps } from '@/lib/media';
 import type { EventItem, Site } from '@/lib/api';
 import { eventClock } from '../lib/event-time';
 import { programmeLabel } from '../lib/programme-types';
-import { eventStatus } from '../lib/event-status';
+import { type ProgrammeHighlight, statusLabels } from '../lib/event-status';
+import { programmeImage } from '../lib/programme-image';
 import styles from './ProgrammeCards.module.css';
 
 export default function ProgrammeCards({
   events,
   sites,
 }: {
-  events: EventItem[];
+  events: ProgrammeHighlight<EventItem>[];
   sites: Site[];
 }) {
   return (
     <div className={styles.grid}>
-      {events.map((event, index) => {
-        const site = sites.find((item) => item.id === event.siteId);
-        // The programme's own poster, or the photograph of its site when it has none.
-        const image = event.posterUrl || site?.images[0];
-        // Day, month, year and time in the clock of the venue.
+      {events.map(({ event, status }, index) => {
+        const image = programmeImage(event, sites);
         const clock = eventClock(event.startDate, event.timeZone);
         return (
           <Link
@@ -43,7 +41,7 @@ export default function ProgrammeCards({
             </div>
             <div className={styles.info}>
               <div className={styles.kind}>
-                {programmeLabel(event.type)} · {{ upcoming: 'Upcoming', ongoing: 'Happening now', past: 'Past' }[eventStatus(event)]}
+                {programmeLabel(event.type)} · {statusLabels[status]}
                 <span aria-hidden="true">↗</span>
               </div>
               <time dateTime={event.startDate}>

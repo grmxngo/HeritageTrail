@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { fetchInterest, toggleInterest } from '@/lib/api';
 import { isUnauthorized } from '@/lib/api/http';
+import { untilStart } from '../lib/event-status';
 import { signInUrl } from '@/features/auth/lib/auth-return';
 
 export default function InterestButton({ slug, startDate }: { slug: string; startDate: string }) {
@@ -22,7 +23,7 @@ export default function InterestButton({ slug, startDate }: { slug: string; star
     let timer: ReturnType<typeof setTimeout>;
     function checkStart() {
       clearTimeout(timer);
-      const remaining = Date.parse(startDate) - Date.now();
+      const remaining = untilStart(startDate);
       setStarted(remaining <= 0);
       if (remaining > 0) timer = setTimeout(checkStart, Math.min(remaining, 2_147_483_647));
     }
@@ -55,7 +56,7 @@ export default function InterestButton({ slug, startDate }: { slug: string; star
 
   // The first click registers interest; the next one withdraws it (the API is a toggle).
   async function onToggle() {
-    if (Date.parse(startDate) <= Date.now()) {
+    if (untilStart(startDate) <= 0) {
       setStarted(true);
       return;
     }

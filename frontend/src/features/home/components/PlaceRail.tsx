@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { mediaThumb } from '@/lib/media';
+import PlaybackToggle from './PlaybackToggle';
 import { usePlayback } from './usePlayback';
 import styles from './PlaceRail.module.css';
 
@@ -10,7 +11,7 @@ type Place = { slug: string; name: string; location: string; image: string };
 // Native horizontal scrolling keeps touch, keyboard focus and vertical wheel input independent.
 export default function PlaceRail({ places }: { places: Place[] }) {
   const track = useRef<HTMLDivElement>(null);
-  const { allowed, inView, paused, setPaused, hover, hoverEvents } = usePlayback(track);
+  const { allowed, running: visiblePlayback, paused, setPaused, hover, hoverEvents } = usePlayback(track);
   const [overflow, setOverflow] = useState(places.length > 3);
 
   useEffect(() => {
@@ -35,7 +36,7 @@ export default function PlaceRail({ places }: { places: Place[] }) {
       behavior: first || last ? 'instant' : 'auto' });
   }
 
-  const running = overflow && allowed && inView && !paused && !hover;
+  const running = overflow && visiblePlayback;
   useEffect(() => {
     if (!running) return;
     const timer = window.setInterval(() => advance(1, true), 4800);
@@ -47,17 +48,13 @@ export default function PlaceRail({ places }: { places: Place[] }) {
       <div className={styles.heading}>
         <h2 id="collection-heading">More to explore</h2>
         {overflow && <div className={styles.controls}>
-          {allowed && <button className="playback-toggle" type="button" aria-label={paused ? 'Play collection' : 'Pause collection'}
-            onClick={() => {
+          {allowed && <PlaybackToggle paused={paused} label={paused ? 'Play collection' : 'Pause collection'}
+            onToggle={() => {
               const row = track.current!;
               if (paused && row.scrollLeft >= row.scrollWidth - row.clientWidth - 1)
                 row.scrollTo({ left: 0, behavior: 'instant' });
               setPaused(!paused);
-            }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d={paused ? 'M7 4v16l13-8z' : 'M6 4h4v16H6zm8 0h4v16h-4z'} />
-            </svg>
-          </button>}
+            }} />}
           <button type="button" aria-label="Previous place" onClick={() => advance(-1)}>←</button>
           <button type="button" aria-label="Next place" onClick={() => advance(1)}>→</button>
         </div>}

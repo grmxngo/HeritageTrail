@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadTsModule } from './helpers/load-ts.mjs';
 
-const { eventStatus, groupProgrammes } = await loadTsModule('../src/features/events/lib/event-status.ts');
+const { eventStatus, groupProgrammes, programmeHighlights, untilStart } = await loadTsModule('../src/features/events/lib/event-status.ts');
 const event = { startDate: '2026-12-03T09:00:00Z', endDate: '2026-12-03T11:00:00Z' };
 
 test('the programme is upcoming before its start', () => {
@@ -34,4 +34,27 @@ test('groups each programme once and leaves the source list in its original orde
   const groups = groupProgrammes(input, Date.parse(event.startDate));
   assert.deepEqual(groups, { ongoing: [event], upcoming: [next, later], past: [recent, older] });
   assert.deepEqual(input, [later, older, event, next, recent]);
+});
+
+
+test('interest and home highlights agree at the start and end boundaries', () => {
+  const start = Date.parse(event.startDate);
+  assert.equal(untilStart(event.startDate, start), 0);
+  assert.equal(programmeHighlights([event], start - 1)[0].status, 'upcoming');
+  assert.equal(programmeHighlights([event], start)[0].status, 'ongoing');
+  assert.equal(programmeHighlights([event], Date.parse(event.endDate))[0].status, 'past');
+});
+
+test('home reserves space for the latest past visit and fills empty slots without repeats', () => {
+  const now = Date.parse(event.startDate);
+  const at = hours => ({
+    startDate: new Date(now + hours * 3600000).toISOString(),
+    endDate: new Date(now + (hours + 1) * 3600000).toISOString(),
+  });
+  const [old, recent, next, later] = [-3, -1, 1, 3].map(at);
+  const pick = items => programmeHighlights(items, now).map(entry => entry.event);
+  assert.deepEqual(pick([later, next, old, recent, event]), [event, next, recent]);
+  assert.deepEqual(pick([next, old, recent]), [next, recent, old]);
+  assert.deepEqual(pick([later, next, event]), [event, next, later]);
+  assert.deepEqual(pick([]), []);
 });

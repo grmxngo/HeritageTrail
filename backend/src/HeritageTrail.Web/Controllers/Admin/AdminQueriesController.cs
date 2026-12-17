@@ -54,9 +54,9 @@ public sealed class AdminQueriesController : AdminControllerBase
             TempData["Error"] = "Write a reply before saving.";
             return RedirectToAction(nameof(Queries));
         }
-        if (answer.Length > 5000)
+        if (answer.Length > InputRules.MaxReplyLength)
         {
-            TempData["Error"] = "Reply must be 5000 characters or fewer.";
+            TempData["Error"] = $"Reply must be {InputRules.MaxReplyLength} characters or fewer.";
             return RedirectToAction(nameof(Queries));
         }
 

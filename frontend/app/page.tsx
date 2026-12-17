@@ -9,7 +9,8 @@ import { PUBLIC_SITE_URL } from '@/lib/seo';
 import HomeHero from '@/features/home/components/HomeHero';
 import PlaceRail from '@/features/home/components/PlaceRail';
 import ProgrammeCards from '@/features/events/components/ProgrammeCards';
-import { groupProgrammes } from '@/features/events/lib/event-status';
+import { coverImage } from '@/features/sites/lib/cover-image';
+import { programmeHighlights } from '@/features/events/lib/event-status';
 import styles from './page.module.css';
 import art from '@/features/home/home-art.json';
 
@@ -24,17 +25,15 @@ export default async function Home() {
   const photographed = sitesRes.items.filter(site => site.images.length);
   const lead = featured || selected[0] || photographed[0];
   const places = [...selected, ...photographed.filter(site => !selected.includes(site))]
-    .filter(site => site.id !== lead?.id).slice(0, 4);
+    .filter(site => site.id !== lead?.id).slice(0, art.places.length);
   const collection = art.collection.flatMap(slug => {
     const site = photographed.find(item => item.slug === slug);
     if (!site || site === lead || places.includes(site)) return [];
-    return [{ slug, name: site.name, location: site.location, image: site.images[0] }];
+    const image = coverImage(site);
+    if (!image) return [];
+    return [{ slug, name: site.name, location: site.location, image }];
   });
-  const programmes = groupProgrammes(eventsRes.items);
-  // Reserve room for both the next visit and a record of our latest activity.
-  const current = [...programmes.ongoing.slice(0, 1), ...programmes.upcoming, ...programmes.ongoing.slice(1)]
-    .slice(0, programmes.past.length ? 2 : 3);
-  const highlights = [...current, ...programmes.past.slice(0, 3 - current.length)];
+  const highlights = programmeHighlights(eventsRes.items);
 
   return (
     <div className={styles.home}>
@@ -62,13 +61,14 @@ export default async function Home() {
         }}
       />
       <HomeHero site={lead} />
-      <HomeSites sites={sitesRes.items.map(({ slug, name, location, images }) => ({
-        slug, name, location, image: images[0],
+      <HomeSites sites={sitesRes.items.map(site => ({
+        slug: site.slug, name: site.name, location: site.location, image: coverImage(site),
       }))}>
         <div className={styles.places} data-sequence={places.length > 1} style={{ '--count': places.length } as CSSProperties}>
           {places.map((site, i) => {
             const feature = art.places.find(place => place.slug === site.slug);
-            const image = feature && site.images.includes(feature.image) ? feature.image : site.images[0];
+            const image = feature && site.images.includes(feature.image) ? feature.image : coverImage(site);
+            if (!image) return null;
             const href = '/sites/' + site.slug;
             const chapter = { '--chapter': '--place-' + i } as CSSProperties;
             return (

@@ -8,6 +8,9 @@ namespace HeritageTrail.Web.Application.Common;
 /// </summary>
 public static class InputRules
 {
+    // The admin reply is validated by both the Razor form and its controller.
+    public const int MaxReplyLength = 5000;
+
     public static string? CleanOptional(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 

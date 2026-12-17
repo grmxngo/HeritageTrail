@@ -9,7 +9,8 @@ import {
   isProgrammeType,
 } from '@/features/events/lib/programme-types';
 import { eventClock } from '@/features/events/lib/event-time';
-import { groupProgrammes } from '@/features/events/lib/event-status';
+import { programmeImage } from '@/features/events/lib/programme-image';
+import { groupProgrammes, statusLabels } from '@/features/events/lib/event-status';
 
 export const metadata = {
   title: 'Events',
@@ -57,15 +58,15 @@ export default async function EventsPage({
 
       {!items.length && <p>No events in this selection.</p>}
       {[
-        { title: 'Happening now', programmes: ongoing },
-        { title: 'Upcoming', programmes: upcoming },
-        { title: 'Past events', programmes: past },
+        { title: statusLabels.ongoing, programmes: ongoing },
+        { title: statusLabels.upcoming, programmes: upcoming },
+        { title: `${statusLabels.past} events`, programmes: past },
       ].map(({ title, programmes }) => programmes.length ? (
         <section className={styles.schedule} key={title}>
           <h2>{title} <small className={styles.note}>Local time</small></h2>
           {programmes.map(event => {
             const clock = eventClock(event.startDate, event.timeZone);
-            const image = event.posterUrl || sites.items.find(site => site.id === event.siteId)?.images[0];
+            const image = programmeImage(event, sites.items);
             return <a key={event.id} className={styles.row} href={'/events/' + event.slug}>
               <time dateTime={event.startDate}>
                 <strong>{clock.day}</strong> {clock.month} {clock.year}

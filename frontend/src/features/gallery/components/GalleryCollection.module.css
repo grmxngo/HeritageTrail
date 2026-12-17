@@ -73,7 +73,7 @@
   display: inline-block;
   margin-top: var(--space-2xs);
   font-size: var(--fs-small);
-  color: #f3d39e;
+  color: var(--gold);
   text-decoration: none;
 }
 
@@ -124,7 +124,7 @@ html:has(.dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 }
 .toolbar {
   padding-bottom: .65rem;
-  color: #f3d39e;
+  color: var(--gold);
   font-size: var(--fs-small);
   font-variant-numeric: tabular-nums;
   letter-spacing: .1em;
@@ -141,7 +141,7 @@ html:has(.dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   font-size: 1.45rem;
   line-height: 1;
 }
-.dialog :focus-visible { outline-color: #f3d39e; }
+.dialog :focus-visible { outline-color: var(--gold); }
 .caption { min-height: 6.25rem; text-align: center; padding-top: 1rem; overflow-wrap: anywhere; }
 .caption p { margin: auto; font: clamp(1.25rem, 1.85vw, 1.8rem)/1.2 var(--font-display); }
 .viewerLink:hover { text-decoration: underline; }

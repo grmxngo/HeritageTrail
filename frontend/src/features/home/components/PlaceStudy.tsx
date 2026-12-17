@@ -6,6 +6,7 @@ import { type Site } from '@/lib/api';
 import { getImageProps } from 'next/image';
 import { imageProps, mediaThumb } from '@/lib/media';
 import art from '../home-art.json';
+import PlaybackToggle from './PlaybackToggle';
 import { usePlayback } from './usePlayback';
 import styles from './HomeHero.module.css';
 
@@ -17,17 +18,17 @@ function slideProps(path: string, alt: string) {
 }
 
 export default function PlaceStudy({ site, featured }: { site: Site; featured: boolean }) {
-  const [index, setIndex] = useState(1);
+  const [index, setIndex] = useState(() => Math.max(0, art.views.findIndex(item => item.image === art.hero.source)));
   const [loaded, setLoaded] = useState(false);
   const [missing, setMissing] = useState<string[]>([]);
   const frame = useRef<HTMLDivElement>(null);
-  const { inView, allowed, paused, setPaused, hover, hoverEvents } = usePlayback(frame);
+  const { allowed, automatic, running: visiblePlayback, paused, setPaused, hover, hoverEvents } = usePlayback(frame);
   const slides = featured ? art.views.filter(item =>
     site.images.includes(item.image) && !missing.includes(item.image)) : [];
   const controls = slides.length > 1;
   const active = controls ? index % slides.length : 0;
-  const playing = controls && allowed && !paused;
-  const running = playing && inView && !hover && loaded;
+  const playing = controls && automatic;
+  const running = controls && visiblePlayback && loaded;
 
   // Let the browser schedule decoding. Cached images may already be ready at hydration.
   useEffect(() => {
@@ -91,13 +92,8 @@ export default function PlaceStudy({ site, featured }: { site: Site; featured: b
           </a>
         </div>
         {controls && <div className={styles.choices} role="group" aria-label="Choose an architectural view">
-          {allowed && <button type="button" className={`${styles.rotation} playback-toggle`}
-            aria-label={paused ? 'Start slideshow' : 'Pause slideshow'}
-            onClick={() => setPaused(!paused)}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-              <path d={paused ? 'M7 4v16l13-8z' : 'M6 4h4v16H6zm8 0h4v16h-4z'} />
-            </svg>
-          </button>}
+          {allowed && <PlaybackToggle className={styles.rotation} paused={paused}
+            label={paused ? 'Start slideshow' : 'Pause slideshow'} onToggle={() => setPaused(!paused)} />}
           {slides.map((item, i) => (
             <button type="button" key={item.image} aria-label={item.label} title={item.label}
               className={styles.thumb} aria-pressed={active === i} onClick={() => choose(i)}>

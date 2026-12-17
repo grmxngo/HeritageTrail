@@ -39,7 +39,7 @@
         <form method="post" action="/admin/queries/@q.Id/reply" class="inline-form reply-form">
             @Html.AntiForgeryToken()
             <label class="sr-only" for="reply-@q.Id">Reply to @member?.Name</label>
-            <input type="text" id="reply-@q.Id" name="reply" value="@q.Reply" placeholder="Write the reply" maxlength="5000" />
+            <input type="text" id="reply-@q.Id" name="reply" value="@q.Reply" placeholder="Write the reply" maxlength="@InputRules.MaxReplyLength" />
             <button class="btn btn-primary" type="submit">@(answered ? "Update reply" : "Send reply")</button>
         </form>
     </article>

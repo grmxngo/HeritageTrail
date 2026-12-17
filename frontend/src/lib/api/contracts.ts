@@ -18,7 +18,7 @@ export interface Site {
   architectureSignificance: string;
   culturalBackground?: string;
   story?: string;
-  /** Media-library paths in display order; the first one is the cover. */
+  /** Media-library paths in display order. The first image is the default cover. */
   images: string[];
   facts: string[];
   video?: string;

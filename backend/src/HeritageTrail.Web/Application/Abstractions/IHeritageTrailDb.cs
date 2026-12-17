@@ -1,4 +1,3 @@
-using HeritageTrail.Web.Infrastructure.Persistence;
 using HeritageTrail.Web.Models;
 using MongoDB.Driver;
 
@@ -7,11 +6,7 @@ namespace HeritageTrail.Web.Application.Abstractions;
 /// <summary>
 /// The one door through which the application reaches MongoDB.
 /// </summary>
-/// <remarks>
-/// Services and controllers depend on this interface, never on <see cref="MongoContext"/> itself, so the
-/// same code runs against the real database and against the test host. Each property is a typed collection;
-/// the queries themselves are written with the MongoDB driver's fluent filter builders where they are used.
-/// </remarks>
+/// <remarks>The host supplies the database. Queries use the MongoDB driver on typed collections.</remarks>
 public interface IHeritageTrailDb
 {
     /// <summary>Name of the database in use, for example "heritagetrail_prod".</summary>
