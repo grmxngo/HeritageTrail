@@ -5,18 +5,17 @@ namespace HeritageTrail.Web.Configuration;
 /// <summary>Resolves and validates infrastructure settings once, before serving requests.</summary>
 public static class IntegrationConfiguration
 {
-    public static EmailSettings Email(IConfiguration values)
+    public static EmailSettings? Email(IConfiguration values)
     {
-        var key = values["RESEND_API_KEY"]?.Trim() ?? "";
-        var from = values["RESEND_FROM"]?.Trim() ?? "";
-        if (key.Length == 0 && from.Length == 0) return new();
-        if (!key.StartsWith("re_", StringComparison.Ordinal) || key.Length <= 3 ||
-            key.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not ('_' or '-')))
-            throw new InvalidOperationException("Set a valid RESEND_API_KEY for the API.");
-        if (from.Any(char.IsControl) || from.Contains(',') || from.Contains(';') ||
-            !MailAddress.TryCreate(from, out var sender) || !sender.Host.Contains('.'))
-            throw new InvalidOperationException("Set RESEND_FROM to a single sender address.");
-        return new() { ApiKey = key, From = from };
+        var gmail = values["GMAIL_ADDRESS"]?.Trim() ?? "";
+        var password = values["GMAIL_APP_PASSWORD"]?.Replace(" ", "") ?? "";
+        if (gmail.Length == 0 && password.Length == 0) return null;
+        if (!MailAddress.TryCreate(gmail, out var account) || account.Address != gmail ||
+            !account.Host.Equals("gmail.com", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("GMAIL_ADDRESS must be a single Gmail address.");
+        if (password.Length != 16 || !password.All(char.IsAsciiLetterOrDigit))
+            throw new InvalidOperationException("Set GMAIL_APP_PASSWORD to the 16-character Google app password.");
+        return new() { From = gmail, GmailAppPassword = password };
     }
 
     /// <summary>Applies HT_S3_* overrides onto the environment storage defaults and validates S3 endpoints.</summary>

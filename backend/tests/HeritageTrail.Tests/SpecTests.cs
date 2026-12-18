@@ -8,7 +8,6 @@ using HeritageTrail.Web.Configuration;
 using HeritageTrail.Web.Controllers.Api;
 using HeritageTrail.Web.Infrastructure.Persistence;
 using HeritageTrail.Web.Models;
-using HeritageTrail.Web.Presentation.Branding;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -92,7 +91,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [InlineData("/admin/contact")]
     public async Task Admin_sections_resolve_their_views(string path)
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var response = await _client.GetAsync(path);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("text/html", response.Content.Headers.ContentType?.ToString());
@@ -111,7 +110,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [InlineData("/admin/contact")]
     public async Task Every_admin_section_rejects_members(string path)
     {
-        await Http.LoginAsync(_client, "demo@heritagetrail.local", "Demo123!");
+        await Http.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         var response = await _client.GetAsync(path);
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.StartsWith("http://localhost/auth/login", response.Headers.Location?.ToString());
@@ -124,7 +123,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     public async Task Admin_AboutEdit_SavesTheRenderedFormAndUpdatesPublicContent()
     {
         const string path = "/admin/about/what-we-do";
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var form = await _client.GetStringAsync(path);
         Assert.Contains("name=\"Page.Title\"", form);
         Assert.Contains("name=\"Page.Content\"", form);
@@ -167,7 +166,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Invitation_records_actual_outbox_delivery_status()
     {
-        await HttpApi.LoginAsync(_client, "demo@heritagetrail.local", "Demo123!");
+        await HttpApi.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         var email = UniqueEmail("friend");
         var response = await _client.PostAsync("/api/v1/sites/angkor-wat/invite",
             new StringContent($"{{\"email\":\"{email}\"}}", Encoding.UTF8, "application/json"));
@@ -230,7 +229,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task NonAdminUser_AdminPage_IsDenied()
     {
-        await Http.LoginAsync(_client, "demo@heritagetrail.local", "Demo123!");
+        await Http.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         var resp = await _client.GetAsync("/admin");
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Contains("/auth/login", resp.Headers.Location?.ToString());
@@ -316,7 +315,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Admin_AddsSite_AppearsOnPublicList()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var token = await Http.TokenAsync(_client, "/admin/sites/new");
         var resp = await _client.PostAsync("/admin/sites", new FormUrlEncodedContent(new Dictionary<string, string>
         {
@@ -341,7 +340,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Admin_DeletesCategoryInUse_IsBlocked()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var categories = await _db.Categories.Find(c => c.Name == "Temples").FirstOrDefaultAsync();
         Assert.NotNull(categories);
 
@@ -360,7 +359,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Interest_Toggle_NeverDuplicates()
     {
-        await HttpApi.LoginAsync(_client, "demo@heritagetrail.local", "Demo123!");
+        await HttpApi.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         var ev = await _db.Events.Find(e => e.Slug == "temple-walk-angkor").FirstOrDefaultAsync();
         Assert.NotNull(ev);
 
@@ -384,7 +383,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Interest_PastEvent_IsRejected()
     {
-        await HttpApi.LoginAsync(_client, "demo@heritagetrail.local", "Demo123!");
+        await HttpApi.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         var ev = await _db.Events.Find(e => e.Slug == "ming-wall-walk").FirstOrDefaultAsync();
         Assert.NotNull(ev);
 
@@ -399,7 +398,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Invite_InvalidEmail_IsNotRecorded()
     {
-        await HttpApi.LoginAsync(_client, "demo@heritagetrail.local", "Demo123!");
+        await HttpApi.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         var before = await _db.Invitations.CountDocumentsAsync(FilterDefinition<Invitation>.Empty);
 
         var resp = await _client.PostAsync("/api/v1/sites/angkor-wat/invite",
@@ -413,7 +412,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Query_AdminReply_IsVisibleToUser()
     {
-        await HttpApi.LoginAsync(_client, "demo@heritagetrail.local", "Demo123!");
+        await HttpApi.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         await _client.PostAsync("/api/v1/account/queries", new StringContent(
             "{\"subject\":\"Opening hours\",\"message\":\"When does Angkor open on Mondays?\"}",
             Encoding.UTF8, "application/json"));
@@ -421,7 +420,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
         var query = await _db.Queries.Find(q => q.Subject == "Opening hours").FirstOrDefaultAsync();
         Assert.NotNull(query);
 
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var adminToken = await Http.TokenAsync(_client, "/admin/queries");
         await _client.PostAsync($"/admin/queries/{query.Id}/reply", new FormUrlEncodedContent(new Dictionary<string, string>
         {
@@ -433,7 +432,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
         Assert.Equal("Answered", updated?.Status);
         Assert.Contains("Angkor opens daily", updated?.Reply);
 
-        await HttpApi.LoginAsync(_client, "demo@heritagetrail.local", "Demo123!");
+        await HttpApi.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         var account = await _client.GetStringAsync("/api/v1/account");
         Assert.Contains("Angkor opens daily", account);
     }
@@ -443,7 +442,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Event_EndBeforeStart_IsRejected()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var before = await _db.Events.CountDocumentsAsync(FilterDefinition<Event>.Empty);
         var token = await Http.TokenAsync(_client, "/admin/events/new");
 
@@ -474,7 +473,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Admin_SaveProgramme_WithUnreadableDate_IsRejected()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var before = await _db.Events.CountDocumentsAsync(FilterDefinition<Event>.Empty);
         var token = await Http.TokenAsync(_client, "/admin/events/new");
 
@@ -506,7 +505,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
         await File.WriteAllBytesAsync(path, "existing image"u8.ToArray());
         try
         {
-            await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+            await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
             var token = await Http.TokenAsync(_client, "/admin/gallery");
             var before = await _db.Gallery.CountDocumentsAsync(FilterDefinition<GalleryItem>.Empty);
             var response = await _client.PostAsync("/admin/gallery", new FormUrlEncodedContent(new Dictionary<string, string>
@@ -529,7 +528,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Upload_Exe_IsRejected()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var before = await _db.Gallery.CountDocumentsAsync(FilterDefinition<GalleryItem>.Empty);
         var token = await Http.TokenAsync(_client, "/admin/gallery");
 
@@ -551,7 +550,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Upload_Png_IsAcceptedAndServed()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var token = await Http.TokenAsync(_client, "/admin/gallery");
 
         // 1x1 transparent PNG
@@ -600,7 +599,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Admin_SiteWithTakenAddress_IsRefusedWithAMessage()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var before = await _db.Sites.CountDocumentsAsync(FilterDefinition<HeritageSite>.Empty);
         var token = await Http.TokenAsync(_client, "/admin/sites/new");
 
@@ -619,7 +618,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Admin_SiteWithoutLocation_ShowsTheFormAgainWithTheTypedName()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var before = await _db.Sites.CountDocumentsAsync(FilterDefinition<HeritageSite>.Empty);
         var token = await Http.TokenAsync(_client, "/admin/sites/new");
 
@@ -637,7 +636,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Admin_UploadsSitePhotograph_ItIsAttachedToTheSite()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var token = await Http.TokenAsync(_client, "/admin/sites/new");
 
         using var content = new MultipartFormDataContent();
@@ -659,7 +658,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Admin_DuplicateCategory_IsRefused()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var token = await Http.TokenAsync(_client, "/admin/categories");
 
         var resp = await _client.PostAsync("/admin/categories", new FormUrlEncodedContent(new Dictionary<string, string>
@@ -677,11 +676,11 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Admin_ReplyWithoutText_KeepsTheQueryOpen()
     {
-        await HttpApi.LoginAsync(_client, "demo@heritagetrail.local", "Demo123!");
+        await HttpApi.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         await _client.PostAsync("/api/v1/account/queries", new StringContent(
             "{\"subject\":\"Silent reply\",\"message\":\"Will this stay open?\"}", Encoding.UTF8, "application/json"));
 
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var query = await _db.Queries.Find(q => q.Subject == "Silent reply").FirstOrDefaultAsync();
         Assert.NotNull(query);
         var token = await Http.TokenAsync(_client, "/admin/queries");
@@ -703,7 +702,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task FlashMessage_TravelsInACookie_AndOrdinaryPagesSetNone()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var token = await Http.TokenAsync(_client, "/admin/categories");
 
         // The refused request hands its message to the next page.
@@ -732,7 +731,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task MembersPage_DoesNotExposePasswordHashes()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var html = await _client.GetStringAsync("/admin/members");
         Assert.DoesNotContain("PasswordHash", html);
         Assert.DoesNotContain("AQAAAA", html);
@@ -750,7 +749,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Admin_AddsAssociatedLocation_AndPublicApiListsItSeparately()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
 
         // The form for a new location opens with the associated flag already switched on.
         var form = await _client.GetStringAsync("/admin/locations/new");
@@ -813,7 +812,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Admin_SaveProgramme_WithUnknownKind_IsRejected()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var before = await _db.Events.CountDocumentsAsync(FilterDefinition<Event>.Empty);
 
         var token = await Http.TokenAsync(_client, "/admin/events/new");
@@ -838,7 +837,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Admin_ProgrammeTimes_AreStoredAsUtcWithTheVenueZone()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var token = await Http.TokenAsync(_client, "/admin/events/new");
 
         var resp = await _client.PostAsync("/admin/events", new FormUrlEncodedContent(new Dictionary<string, string>
@@ -872,7 +871,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Admin_SaveProgramme_WithUnknownTimeZone_IsRejected()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var before = await _db.Events.CountDocumentsAsync(FilterDefinition<Event>.Empty);
 
         var token = await Http.TokenAsync(_client, "/admin/events/new");
@@ -976,7 +975,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Admin_SiteWithUnsafeImageUrl_IsRejected()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var token = await Http.TokenAsync(_client, "/admin/sites/new");
         var slug = $"unsafe-img-{Guid.NewGuid():N}";
         var resp = await _client.PostAsync("/admin/sites", new FormUrlEncodedContent(new Dictionary<string, string>
@@ -997,7 +996,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Admin_InvalidObjectId_Returns404InsteadOf500()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         foreach (var path in new[]
         {
             "/admin/sites/not-a-id/edit",
@@ -1019,7 +1018,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
             Encoding.UTF8, "application/json"));
         Assert.Equal(HttpStatusCode.OK, reg.StatusCode);
 
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var html = await _client.GetStringAsync("/admin/members");
         Assert.Contains("42 Museum Row, Oxford", html);
     }
@@ -1027,7 +1026,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Admin_DeletesSiteInUse_IsBlocked()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var site = await _db.Sites.Find(s => s.Slug == "angkor-wat").FirstOrDefaultAsync();
         Assert.NotNull(site);
 
@@ -1053,8 +1052,8 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     [Fact]
     public async Task Invite_WhenMailSenderFails_Returns503AndRecordsFailedStatus()
     {
-        var member = await _db.Users.Find(u => u.Email == "demo@heritagetrail.local").SingleAsync();
-        var env = _factory.Services.GetRequiredService<EnvironmentInfo>();
+        var member = await _db.Users.Find(u => u.Email == TestAppFactory.MemberEmail).SingleAsync();
+        var env = _factory.Services.GetRequiredService<EnvironmentConfig>();
         var service = new SitesService(_db, new FailingEmailSender(), env, NullLogger<SitesService>.Instance);
         var controller = new SitesApiController(service)
         {
@@ -1102,7 +1101,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
         await _db.ContactMessages.InsertOneAsync(message);
         try
         {
-            await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+            await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
             var token = await Http.TokenAsync(_client, "/admin/contact");
             var response = await _client.PostAsync($"/admin/contact/messages/{message.Id}/delete",
                 new FormUrlEncodedContent(new Dictionary<string, string>
@@ -1124,17 +1123,18 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
         var location = await _db.Sites.Find(s => s.IsAssociated).FirstOrDefaultAsync();
         Assert.NotNull(location);
 
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var html = await _client.GetStringAsync($"/admin/sites/{location.Id}/edit");
         Assert.Contains("<title>Edit location", html);
         Assert.Matches("<a class=\"on\" href=\"/admin/locations\"", html);
     }
 
     [Fact]
-    public void TokenProvider_EmitsSameVariableNamesAsDesignTokensContract()
+    public async Task SignIn_loads_the_shared_design_tokens()
     {
-        var tokens = _factory.Services.GetRequiredService<TokenProvider>();
-        var css = tokens.ToCss();
+        var page = await _client.GetStringAsync("/auth/login");
+        Assert.Contains("href=\"/brand/tokens.css\"", page);
+        var css = await _client.GetStringAsync("/brand/tokens.css");
         Assert.Contains("--bg:", css);
         Assert.Contains("--ink-muted:", css);
         Assert.Contains("--topbar-padding:", css);
@@ -1143,6 +1143,5 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
         Assert.Contains("--motion-loading:", css);
         Assert.DoesNotContain("--color-", css);
         Assert.DoesNotContain("--ui-", css);
-        Assert.Equal(DomainContracts.AdminRoleConst, DomainContracts.AdminRole);
     }
 }

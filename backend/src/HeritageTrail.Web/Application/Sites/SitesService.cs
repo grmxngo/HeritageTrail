@@ -15,10 +15,10 @@ public sealed class SitesService : ApplicationService
 {
     private readonly IHeritageTrailDb _db;
     private readonly IEmailSender _mail;
-    private readonly EnvironmentInfo _env;
+    private readonly EnvironmentConfig _env;
     private readonly ILogger<SitesService> _logger;
 
-    public SitesService(IHeritageTrailDb db, IEmailSender mail, EnvironmentInfo env, ILogger<SitesService> logger)
+    public SitesService(IHeritageTrailDb db, IEmailSender mail, EnvironmentConfig env, ILogger<SitesService> logger)
     {
         _db = db;
         _mail = mail;
@@ -50,7 +50,7 @@ public sealed class SitesService : ApplicationService
 
         // 3. Send the mail first and keep the result the sender reports ("saved-to-outbox" or
         //    "accepted-by-mail-server"), so the member's account page can say what really happened to it.
-        var link = $"{_env.Config.PublicSiteUrl}/sites/{site.Slug}";
+        var link = $"{_env.PublicSiteUrl}/sites/{site.Slug}";
         string delivery;
         try
         {

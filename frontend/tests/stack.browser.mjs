@@ -15,7 +15,7 @@ test('fresh Compose stack connects members, admins, the offline outbox and S3', 
   // This test writes fixtures. Run only against a disposable Compose project.
   assert.equal(process.env.HT_DISPOSABLE_STACK, '1', 'An isolated test stack is required');
   const inApi = (...args) => execFileSync('docker', ['compose', 'exec', '-T', 'api', ...args], { encoding: 'utf8' });
-  inApi('sh', '-c', 'test -z "$RESEND_API_KEY" && test -z "$RESEND_FROM"');
+  inApi('sh', '-c', 'test -z "$GMAIL_ADDRESS" && test -z "$GMAIL_APP_PASSWORD"');
   const browser = await chromium.launch({ channel: 'chrome' });
   t.after(() => browser.close());
   const visitor = await browser.newPage();
@@ -75,7 +75,8 @@ test('fresh Compose stack connects members, admins, the offline outbox and S3', 
 
   await admin.goto(api + '/auth/login');
   await admin.locator('[name=email]').fill('admin@heritagetrail.local');
-  await admin.locator('[name=password]').fill('Admin123!');
+  const password = inApi('cat', '/data/keys/initial-admin-password').trim();
+  await admin.locator('[name=password]').fill(password);
   await admin.locator('button[type=submit]').click();
   await admin.waitForURL(api + '/admin');
   await admin.goto(api + '/admin/queries');
@@ -99,12 +100,17 @@ test('fresh Compose stack connects members, admins, the offline outbox and S3', 
   await other.goto(web + '/register?next=' + encodeURIComponent(site));
   await other.locator('main a[href^="/login"]').click();
   await other.waitForURL(web + '/login?next=' + encodeURIComponent(site));
-  await other.locator('#email').fill('demo@heritagetrail.local');
-  await other.locator('#password').fill('Demo123!');
+  const second = { name: 'Another member', email: randomUUID() + '@example.test',
+    password: 'Member-' + id, occupation: 'Student' };
+  const registered = await other.request.post(api + '/api/v1/auth/register', { data: second });
+  assert.equal(registered.status(), 200);
+  await other.context().clearCookies();
+  await other.locator('#email').fill(second.email);
+  await other.locator('#password').fill(second.password);
   await other.locator('main button[type=submit]').click();
   await other.waitForURL(web + site);
   await other.goto(web + '/account');
-  await other.getByRole('heading', { name: 'Demo Visitor' }).waitFor();
+  await other.getByRole('heading', { name: second.name }).waitFor();
   assert.equal(await other.getByText(id, { exact: false }).count(), 0);
   await other.close();
 

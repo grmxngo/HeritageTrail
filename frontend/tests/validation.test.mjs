@@ -31,7 +31,7 @@ test('validateEmail catches missing and malformed addresses and trims valid ones
 test('validatePassword enforces presence and minimum length', () => {
   assert.equal(validatePassword(''), 'Password is required.');
   assert.equal(validatePassword('short', 8), 'Password must be at least 8 characters.');
-  assert.equal(validatePassword('Demo123!', 8), undefined);
+  assert.equal(validatePassword('Test123!', 8), undefined);
   assert.equal(validatePassword('x', 1), undefined);
 });
 

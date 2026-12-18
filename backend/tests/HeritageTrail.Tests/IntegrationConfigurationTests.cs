@@ -1,5 +1,8 @@
 using HeritageTrail.Web.Configuration;
 using HeritageTrail.Web.Hosting;
+using HeritageTrail.Web.Application.Abstractions;
+using HeritageTrail.Web.Infrastructure.Email;
+using Microsoft.Extensions.DependencyInjection;
 using HeritageTrail.Web.Infrastructure.Storage;
 using Microsoft.Extensions.Configuration;
 using Xunit;
@@ -12,29 +15,37 @@ public sealed class IntegrationConfigurationTests
         new ConfigurationBuilder().AddInMemoryCollection(values.ToDictionary(x => x.Key, x => x.Value)).Build();
 
     [Fact]
-    public void Unconfigured_email_uses_outbox() => Assert.False(IntegrationConfiguration.Email(Values()).Enabled);
+    public void Unconfigured_email_uses_outbox()
+    {
+        var services = new ServiceCollection();
+        services.AddIntegrations(Values(), new EnvironmentConfig());
+        Assert.Equal(typeof(MailOutbox), Assert.Single(services, item => item.ServiceType == typeof(IEmailSender)).ImplementationType);
+        Assert.DoesNotContain(services, item => item.ServiceType == typeof(EmailSettings));
+    }
 
     [Fact]
-    public void Resend_accepts_a_single_named_sender()
+    public void Gmail_uses_the_authenticated_sender_and_accepts_grouped_app_passwords()
     {
-        var settings = IntegrationConfiguration.Email(Values(
-            ("RESEND_API_KEY", "re_test-only"), ("RESEND_FROM", "HeritageTrail <sender@example.test>")));
-        Assert.True(settings.Enabled);
-        Assert.Equal("HeritageTrail <sender@example.test>", settings.From);
-        Assert.DoesNotContain(settings.ApiKey, settings.ToString());
+        var config = Values(("GMAIL_ADDRESS", "sender@gmail.com"), ("GMAIL_APP_PASSWORD", "abcd efgh ijkl mnop"));
+        var services = new ServiceCollection();
+        services.AddIntegrations(config, new EnvironmentConfig());
+        using var provider = services.BuildServiceProvider();
+        var settings = provider.GetRequiredService<EmailSettings>();
+        Assert.Equal("sender@gmail.com", settings.From);
+        Assert.Equal("abcdefghijklmnop", settings.GmailAppPassword);
+        Assert.DoesNotContain(settings.GmailAppPassword, settings.ToString());
+        Assert.IsType<GmailEmailSender>(provider.GetRequiredService<IEmailSender>());
     }
 
     [Theory]
-    [InlineData("re_test", null)]
-    [InlineData(null, "sender@example.test")]
-    [InlineData("re_test", "not-an-address")]
-    [InlineData("invalid", "sender@example.test")]
-    [InlineData("re_test", "sender@example.test\r\nBcc: other@example.test")]
-    [InlineData("re_test", "sender@example.test, other@example.test")]
-    [InlineData("re_test\nkey", "sender@example.test")]
-    public void Invalid_resend_settings_fail_at_startup(string? key, string? sender) =>
+    [InlineData("sender@gmail.com", null)]
+    [InlineData(null, "abcdefghijklmnop")]
+    [InlineData("sender@gmail.com", "too short")]
+    [InlineData("sender@example.test", "abcdefghijklmnop")]
+    [InlineData("sender@gmail.com\nBcc: user@gmail.com", "abcdefghijklmnop")]
+    public void Gmail_rejects_incomplete_or_invalid_settings(string? address, string? password) =>
         Assert.Throws<InvalidOperationException>(() => IntegrationConfiguration.Email(Values(
-            ("RESEND_API_KEY", key), ("RESEND_FROM", sender))));
+            ("GMAIL_ADDRESS", address), ("GMAIL_APP_PASSWORD", password))));
 
     private static StorageConfig S3 => new()
     {

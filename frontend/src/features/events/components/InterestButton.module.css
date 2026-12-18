@@ -6,7 +6,7 @@
 }
 
 .status {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--fs-micro);
   letter-spacing: .08em;
   text-transform: uppercase;

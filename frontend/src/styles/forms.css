@@ -14,7 +14,7 @@
   background: var(--surface-raised);
   width: 100%;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   color: var(--ink);
   font-size: 1rem;
 }
@@ -63,7 +63,7 @@ textarea[aria-invalid="true"]:focus-visible {
   background: color-mix(in srgb, var(--danger) 8%, transparent);
   color: var(--danger);
   padding: 0.6rem 0.8rem;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   font-size: var(--fs-small);
 }
 
@@ -73,7 +73,7 @@ textarea[aria-invalid="true"]:focus-visible {
   background: color-mix(in srgb, var(--success) 8%, transparent);
   color: var(--success);
   padding: 0.6rem 0.8rem;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   font-size: var(--fs-small);
 }
 

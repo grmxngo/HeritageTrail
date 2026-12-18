@@ -11,7 +11,7 @@ namespace HeritageTrail.Web.Hosting.Authentication;
 /// <remarks>
 /// ASP.NET Core cookie authentication encrypts everything that goes into the cookie, so the browser only ever
 /// holds an unreadable blob. On each request the middleware decrypts it and fills <c>User</c> with the claims
-/// below, which is how [Authorize] and User.FindFirstValue(...) work. The cookie itself (name "ht.semester.auth", HttpOnly,
+/// below, which is how [Authorize] and User.FindFirstValue(...) work. The cookie itself (name "heritagetrail.auth", HttpOnly,
 /// SameSite=Lax) is configured once in ServiceRegistration.
 /// </remarks>
 public static class MemberSession

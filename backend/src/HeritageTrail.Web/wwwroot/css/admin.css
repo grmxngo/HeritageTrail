@@ -32,7 +32,7 @@
 
 /* The small "admin" word after the brand name. */
 .admin-brand span {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--fs-micro);
     letter-spacing: .12em;
     text-transform: uppercase;
@@ -96,7 +96,7 @@
     padding: var(--space-sm);
     color: var(--ink-muted);
     text-decoration: none;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius);
     font-size: var(--fs-small);
     transition: background-color var(--motion-fast) var(--ease),
                 color var(--motion-fast) var(--ease);
@@ -173,7 +173,7 @@
 .stat-card {
     background: var(--surface-raised);
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius);
     padding: var(--space-lg);
     text-decoration: none;
     color: var(--ink);
@@ -214,7 +214,7 @@
     max-width: 46rem;
     padding: var(--space-lg);
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius);
     background: var(--surface-raised);
 }
 
@@ -279,7 +279,7 @@
 .gallery-item {
     background: var(--surface-raised);
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius);
     overflow: hidden;
     display: grid;
     align-content: start;
@@ -303,7 +303,7 @@
 
 /* A small label such as "Site" or "Programme". */
 .badge {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--fs-micro);
     letter-spacing: .08em;
     text-transform: uppercase;
@@ -323,7 +323,7 @@
 /* ---- Queries ---------------------------------------------------------------------------------------- */
 .query-card {
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius);
     background: var(--surface-raised);
     padding: var(--space-md);
     margin-bottom: var(--space-md);

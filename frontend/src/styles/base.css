@@ -42,7 +42,7 @@ h3 { font-size: var(--fs-h3); }
 p { max-width: 70ch; } /* lines never grow longer than a comfortable read */
 
 .foot-head {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--fs-micro);
   letter-spacing: .12em;
   text-transform: uppercase;

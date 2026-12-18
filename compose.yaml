@@ -1,4 +1,4 @@
-name: heritagetrail-demo
+name: heritagetrail
 
 # Public addresses must agree at build time, in server rendering and in API links.
 x-public-urls: &public-urls
@@ -8,29 +8,23 @@ x-public-urls: &public-urls
 services:
   mongo:
     image: mongo:8.0
-    ports:
-      - "127.0.0.1:27218:27017"
     volumes:
       - database:/data/db
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 5s
-      timeout: 3s
+      timeout: 20s
       retries: 20
 
   storage:
     image: rustfs/rustfs:1.0.7
-    # Older local installations already have a private storage key.
-    env_file:
-      - path: .env.demo
-        required: false
     entrypoint: ["/bin/sh", "/init/start-storage.sh"]
     environment:
       RUSTFS_VOLUMES: /data
       RUSTFS_ADDRESS: 0.0.0.0:9000
       RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
       RUSTFS_CONSOLE_ENABLE: "true"
-      RUSTFS_ACCESS_KEY: &storage-user heritagetrail-demo
+      RUSTFS_ACCESS_KEY: &storage-user heritagetrail
       RUSTFS_CONSOLE_CORS_ALLOWED_ORIGINS: http://127.0.0.1:9201
     security_opt:
       - no-new-privileges:true
@@ -68,21 +62,17 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile.api
-    # Private, API-only settings. Fresh checkouts without a key use the file outbox.
+    # Private, API-only settings. Fresh checkouts without Gmail credentials use the file outbox.
     env_file:
-      - path: ${HT_RESEND_FILE:-${LOCALAPPDATA:-.}/HeritageTrail/resend.env}
+      - path: ${HT_MAIL_FILE:-${USERPROFILE:-.}/Desktop/HeritageTrail-Secrets/.env.mail}
         required: false
     environment:
       <<: *public-urls
       ASPNETCORE_ENVIRONMENT: Production
       HT_MONGO_URI: mongodb://mongo:27017
-      HT_DB_NAME: heritagetrail_semester
-      HT_SEED: Once
-      HT_DEMO_SEED: ${HT_DEMO_SEED:-true}
       HT_ADMIN_EMAIL: ${HT_ADMIN_EMAIL:-}
       HT_ADMIN_PASSWORD: ${HT_ADMIN_PASSWORD:-}
       HT_DATA_ROOT: /data
-      HT_UPLOADS: /data/uploads
       HT_MAIL: /data/mail
       HT_S3_PROVIDER: s3
       HT_S3_ENDPOINT: http://storage:9000
@@ -90,7 +80,6 @@ services:
       HT_S3_SECRET_FILE: /run/storage/secret
       HT_S3_BUCKET: heritagetrail
     volumes:
-      - uploads:/data/uploads
       - mail:/data/mail
       - keys:/data/keys
       - storage-key:/run/storage:ro
@@ -119,7 +108,6 @@ services:
 
 volumes:
   database:
-  uploads:
   mail:
   keys:
   objects:

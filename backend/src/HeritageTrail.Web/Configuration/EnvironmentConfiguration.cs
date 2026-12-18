@@ -1,5 +1,3 @@
-using HeritageTrail.Web.Infrastructure.Email;
-
 namespace HeritageTrail.Web.Configuration;
 
 /// <summary>
@@ -20,7 +18,7 @@ public static class EnvironmentConfiguration
     public static EnvironmentConfig Load(WebApplicationBuilder builder)
     {
         // Layer 1: the JSON file. It is required; a missing file is a deployment mistake and must stop the start.
-        builder.Configuration.AddJsonFile("Content/config/environments.json", optional: false, reloadOnChange: true);
+        builder.Configuration.AddJsonFile("Content/config/environments.json", optional: false, reloadOnChange: false);
 
         // Pick the section for the current environment name; an unknown name means ASPNETCORE_ENVIRONMENT is wrong.
         var envName = builder.Environment.EnvironmentName;

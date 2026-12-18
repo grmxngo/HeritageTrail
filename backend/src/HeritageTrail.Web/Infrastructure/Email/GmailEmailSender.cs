@@ -1,0 +1,49 @@
+using HeritageTrail.Web.Application.Abstractions;
+using HeritageTrail.Web.Application.Common;
+using HeritageTrail.Web.Configuration;
+using MailKit;
+using MailKit.Net.Smtp;
+using MailKit.Security;
+using MimeKit;
+
+namespace HeritageTrail.Web.Infrastructure.Email;
+
+/// <summary>One authenticated Gmail submission per request, with mandatory STARTTLS.</summary>
+public sealed class GmailEmailSender(EmailSettings settings) : IEmailSender
+{
+    public async Task<string> SendAsync(string to, string subject, string body)
+    {
+        EmailHeaders.Validate(to, subject);
+        var message = new MimeMessage
+        {
+            Subject = subject,
+            Body = new TextPart("plain") { Text = body }
+        };
+        message.From.Add(new MailboxAddress("HeritageTrail", settings.From));
+        message.To.Add(MailboxAddress.Parse(to));
+
+        using var client = new SmtpClient();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(12));
+        try
+        {
+            await client.ConnectAsync("smtp.gmail.com", 587, SecureSocketOptions.StartTls, timeout.Token);
+            await client.AuthenticateAsync(settings.From, settings.GmailAppPassword, timeout.Token);
+            await client.SendAsync(message, timeout.Token);
+        }
+        catch (OperationCanceledException ex)
+        {
+            throw new TimeoutException("Gmail did not respond in time.", ex);
+        }
+        catch (SmtpCommandException ex)
+        {
+            // The SMTP response can contain addresses. Log only the status code.
+            throw new IOException($"Gmail rejected the message ({(int)ex.StatusCode}).");
+        }
+        catch (AuthenticationException)
+        {
+            throw new IOException("Gmail rejected the configured credentials.");
+        }
+        // Dispose closes the connection without risking a second delivery on a failed QUIT.
+        return DomainContracts.MailAccepted;
+    }
+}

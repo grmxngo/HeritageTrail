@@ -6,7 +6,7 @@ export async function motionGeometry(page, root, web, minimum, output) {
   const built = await build({ stdin: {
     contents: `import React from 'react'; import {createRoot} from 'react-dom/client';
       import MotionMark from './src/components/brand/MotionMark';
-      import './src/styles/tokens.generated.css';
+      import '../shared/brand/tokens.css';
       createRoot(document.getElementById('root')).render(<><div id="draw"><MotionMark variant="draw"/></div><div id="static"><MotionMark variant="static"/></div></>);`,
     resolveDir: path.join(root, 'frontend'), loader: 'tsx' }, bundle: true, write: false,
     outdir: 'audit-memory', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' } });

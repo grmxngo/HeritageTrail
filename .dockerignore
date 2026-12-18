@@ -1,5 +1,5 @@
 .git
-.vs
+**/.vs
 .idea
 backend/tests
 frontend/tests
@@ -11,12 +11,10 @@ frontend/tests
 **/obj
 **/logs
 **/*.tsbuildinfo
-**/.env
+**/*.env
 **/.env.*
 !**/.env.example
-**/resend.env
 *.zip
 
 frontend/public/brand/
-frontend/src/styles/tokens.generated.css
 .github/

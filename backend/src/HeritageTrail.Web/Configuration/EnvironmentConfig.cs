@@ -7,9 +7,9 @@ namespace HeritageTrail.Web.Configuration;
 public sealed record EnvironmentConfig
 {
     /// <summary>Port of MongoDB when HT_MONGO_URI is not supplied.</summary>
-    public int MongoPort { get; init; }
+    public int MongoPort { get; init; } = 27017;
 
-    /// <summary>Database name, for example "heritagetrail_semester_prod".</summary>
+    /// <summary>Database name, for example "heritagetrail".</summary>
     public string Database { get; init; } = "";
 
     /// <summary>Folder for uploaded images, relative to the data root.</summary>

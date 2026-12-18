@@ -3,16 +3,11 @@
     and a log-out button; a side navigation with one entry per section; and the main area where each admin view
     renders. admin.js adds the confirmation question to every form that deletes something.
 *@
-@using HeritageTrail.Web.Configuration
-@using HeritageTrail.Web.Presentation.Branding
-@using HeritageTrail.Web.Presentation.Media
-@inject TokenProvider Tokens
-@inject EnvironmentInfo Env
 @{
     var title = ViewData["Title"] as string ?? "Admin";
     var path = Context.Request.Path.Value ?? "/admin";
     var activePath = ViewData["AdminSection"] as string ?? path;
-    var publicSite = Env.Config.PublicSiteUrl;
+    var publicSite = SiteConfig.PublicSiteUrl;
 
     // Returns "on" for the navigation entry that matches the current address, so that entry is highlighted.
     string On(string section) => section == "/admin"
@@ -25,13 +20,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@title — HeritageTrail Admin</title>
-    <link rel="stylesheet" href="/brand/fonts/fonts.css" />
-    <link rel="icon" type="image/svg+xml" href="/brand/identity/favicon.svg?v=2" />
-    <style>@Html.Raw(Tokens.ToCss())</style>
-    <link rel="stylesheet" href="/css/base.css" />
-    <link rel="stylesheet" href="/css/shell.css" />
-    <link rel="stylesheet" href="/css/components.css" />
-    <link rel="stylesheet" href="/css/admin.css" />
+    <partial name="_Styles" />
     <script src="/js/admin.js" defer></script>
 </head>
 <body class="admin-root">

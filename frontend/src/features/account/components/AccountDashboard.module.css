@@ -41,12 +41,12 @@
   padding: var(--space-lg);
   background: var(--surface-raised);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   margin-bottom: var(--space-sm);
 }
 
 .queryStatus {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--fs-micro);
   text-transform: uppercase;
   letter-spacing: .08em;

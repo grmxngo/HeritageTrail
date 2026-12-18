@@ -1,4 +1,4 @@
-name: Review
+name: CI
 on:
   pull_request:
   push:
@@ -17,7 +17,7 @@ jobs:
           persist-credentials: false
       - name: Reject private files and local build output
         run: |
-          if git ls-files | grep -Ei '(^|/)(node_modules|bin|obj|\.next|TestResults)/|^frontend/public/brand/|^frontend/src/styles/tokens\.generated\.css$|(^|/)\.env($|\.)|(^|/)resend\.env$|\.(pem|pfx|dump|bak|zip|trx)$' | grep -vE '(^|/)\.env\.example$'; then
+          if git ls-files | grep -Ei '(^|/)(node_modules|bin|obj|\.next|TestResults)/|^frontend/public/brand/|(^|/)\.env\.|\.env$|\.(pem|pfx|dump|bak|zip|trx)$' | grep -vE '(^|/)\.env\.example$'; then
             echo "::error::Review the listed files before merging."
             exit 1
           fi
@@ -38,8 +38,8 @@ jobs:
           fields = json.loads((root / "contracts/fields.json").read_text())
           assert fields and all(f["max"] > 0 for f in fields)
           assert len({(f["page"], f["field"]) for f in fields}) == len(fields)
-          tokens = json.loads((root / "design/tokens.json").read_text())
-          assert all(tokens.get(group) for group in ("color", "fonts", "motion", "layout"))
+          domain = json.loads((root / "contracts/domain.json").read_text())
+          assert len({p["code"] for p in domain["programmeTypes"]}) == 4
           for file in (root / "brand").rglob("*.svg"):
               ET.parse(file)
           PY
@@ -103,7 +103,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
         working-directory: frontend
-      - name: Start the demo from a clean checkout
+      - name: Start HeritageTrail from a clean checkout
         run: docker compose up -d --build --wait --wait-timeout 180
       - name: Verify navigation, member and admin actions, offline mail and object storage
         working-directory: frontend
@@ -115,7 +115,7 @@ jobs:
           cp compose.yaml README.md delivery/
           cp -R docker/storage delivery/docker/
           cd delivery
-          docker image save heritagetrail-demo-api:local heritagetrail-demo-web:local | gzip -1 > images.tar.gz
+          docker image save heritagetrail-api:local heritagetrail-web:local | gzip -1 > images.tar.gz
           sha256sum images.tar.gz compose.yaml README.md docker/storage/* > SHA256SUMS
           gzip -t images.tar.gz
           sha256sum -c SHA256SUMS

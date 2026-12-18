@@ -1,13 +1,5 @@
 {
-  "authCookieName": "ht.semester.auth",
-  "roles": {
-    "admin": "admin",
-    "member": "user"
-  },
-  "queryStatuses": {
-    "open": "Open",
-    "answered": "Answered"
-  },
+  "authCookieName": "heritagetrail.auth",
   "mailDelivery": {
     "accepted": "accepted-by-mail-server",
     "outbox": "saved-to-outbox",

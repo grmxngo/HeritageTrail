@@ -59,9 +59,10 @@ public static class HttpPipeline
             });
         });
 
-        // 3a. Brand files (logo sprite, fonts, favicon) straight from the shared folder while developing.
-        var brandPath = Path.Combine(WorkspacePaths.RepositoryRoot(app.Environment), "shared", "brand");
-        if (Directory.Exists(brandPath))
+        // The project copies shared/brand to the build output for local runs and tests.
+        // A published app already serves that folder through wwwroot.
+        var brandPath = Path.Combine(AppContext.BaseDirectory, "wwwroot", "brand");
+        if (AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar) != app.Environment.ContentRootPath)
         {
             app.UseStaticFiles(new StaticFileOptions
             {
@@ -85,14 +86,15 @@ public static class HttpPipeline
             }
         });
 
-        // 3c. Uploaded images, served from the data root at /uploads (created on first use).
-        var uploadsPath = Path.Combine(WorkspacePaths.DataRoot, envConfig.Uploads);
-        Directory.CreateDirectory(uploadsPath);
-        app.UseStaticFiles(new StaticFileOptions
+        if (envConfig.Storage.Provider == "local")
         {
-            FileProvider = new PhysicalFileProvider(uploadsPath),
-            RequestPath = "/uploads"
-        });
+            var uploads = Directory.CreateDirectory(Path.Combine(WorkspacePaths.DataRoot, envConfig.Uploads));
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new PhysicalFileProvider(uploads.FullName),
+                RequestPath = "/uploads"
+            });
+        }
 
         // 4. Friendly pages for plain HTTP errors: a 404 for a page is re-executed at /error/404, where
         //    ErrorController renders the error view. Re-execution only runs the middleware that comes after this

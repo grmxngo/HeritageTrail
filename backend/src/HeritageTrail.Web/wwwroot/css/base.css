@@ -1,10 +1,4 @@
-/* ====================================================================================================
-   base.css — reset, typography and text primitives of the backend pages (admin console, sign-in, error page).
-
-   No colour, size or spacing is written as a literal here: every value is a design token from
-   shared/design/tokens.json, which TokenProvider.ToCss() turns into CSS variables in the layout. Changing a
-   token there restyles the public website and the admin console together.
-   ==================================================================================================== */
+/* Admin, sign-in and error pages use shared/brand/tokens.css. */
 
 /* ---- Reset ------------------------------------------------------------------------------------------ */
 *,
@@ -48,7 +42,7 @@ p { margin: 0 0 var(--space-md); }
 /* ---- Text primitives --------------------------------------------------------------------------------- */
 /* Small uppercase label above a heading, used to name a section ("Organisation", "Experience these places"). */
 .eyebrow {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--fs-micro);
     letter-spacing: .16em;
     text-transform: uppercase;

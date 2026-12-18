@@ -1,9 +1,8 @@
 namespace HeritageTrail.Web.Configuration;
 
-/// <summary>API-only configuration. Leave both values empty for the offline demo.</summary>
+/// <summary>Validated credentials for the Gmail sender. The offline outbox needs none.</summary>
 public sealed class EmailSettings
 {
-    public string ApiKey { get; init; } = "";
-    public string From { get; init; } = "";
-    public bool Enabled => ApiKey.Length > 0;
+    public required string From { get; init; }
+    public required string GmailAppPassword { get; init; }
 }

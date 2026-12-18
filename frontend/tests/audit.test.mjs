@@ -7,14 +7,10 @@ import { spawnSync } from 'node:child_process';
 import { Ledger, reviewEvidence } from './oracles/results.mjs';
 import { allowsAuditRequest, isStackFixture } from './oracles/contracts.mjs';
 import { brandSync, tokenParity } from './oracles/static.mjs';
-import { flattenTokens } from '../build/tokens.mjs';
 
-test('generated tokens preserve the public CSS contract and reject collisions', () => {
-  const tokens = flattenTokens({ color: { inkMuted: '#888' }, motion: { easeOut: 'linear', fast: '120ms' },
-    fluid: { space: { '2xl': '6rem' } }, layout: { maxWidth: '1920px' } });
-  assert.deepEqual(tokens, { '--ink-muted': '#888', '--ease-out': 'linear', '--motion-fast': '120ms',
-    '--space-2xl': '6rem', '--max-width': '1920px' });
-  assert.throws(() => flattenTokens({ ui: { a: 1 }, layout: { a: 2 } }), /Duplicate/);
+test('the public site loads the shared design tokens', () => {
+  const root = path.resolve(import.meta.dirname, '../..');
+  assert.equal(tokenParity(root).status, 'PASS');
 });
 
 test('sprite and favicon embed the canonical mark', () => {
@@ -71,14 +67,15 @@ test('brand mirror detects extra files as well as missing files', t => {
   assert.equal(brandSync(root).status, 'FAIL');
 });
 
-test('token comparison detects canonical value changes, not merely names', t => {
+test('token checks reject repeated variables', t => {
   const root = fixture(t);
-  fs.mkdirSync(path.join(root, 'shared/design'), { recursive: true });
-  fs.mkdirSync(path.join(root, 'frontend/src/styles'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'shared/design/tokens.json'), '{"color":{"ink":"#123456"}}');
-  fs.writeFileSync(path.join(root, 'frontend/src/styles/tokens.generated.css'), ':root{--ink:#123456}');
+  fs.mkdirSync(path.join(root, 'shared/brand'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'frontend/app'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'frontend/app/globals.css'), "@import '../../shared/brand/tokens.css';");
+  const file = path.join(root, 'shared/brand/tokens.css');
+  fs.writeFileSync(file, ':root{--ink:#123456;--font-body:sans-serif;--motion-fast:120ms;--max-width:1920px}');
   assert.equal(tokenParity(root).status, 'PASS');
-  fs.writeFileSync(path.join(root, 'frontend/src/styles/tokens.generated.css'), ':root{--ink:#654321}');
+  fs.appendFileSync(file, ':root{--ink:#654321}');
   assert.equal(tokenParity(root).status, 'FAIL');
 });
 

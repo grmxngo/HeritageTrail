@@ -3,7 +3,7 @@ namespace HeritageTrail.Web.Application.Abstractions;
 /// <summary>
 /// Submits one email and reports acceptance or local storage.
 /// </summary>
-/// <remarks>The host chooses a local outbox or Resend through configuration.</remarks>
+/// <remarks>The host chooses Gmail or a local outbox through configuration.</remarks>
 public interface IEmailSender
 {
     /// <summary>

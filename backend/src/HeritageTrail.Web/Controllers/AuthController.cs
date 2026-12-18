@@ -15,10 +15,10 @@ namespace HeritageTrail.Web.Controllers;
 public sealed class AuthController : Controller
 {
     private readonly AuthService _auth;
-    private readonly EnvironmentInfo _env;
-    private string PublicSite => _env.Config.PublicSiteUrl;
+    private readonly EnvironmentConfig _env;
+    private string PublicSite => _env.PublicSiteUrl;
 
-    public AuthController(AuthService auth, EnvironmentInfo env)
+    public AuthController(AuthService auth, EnvironmentConfig env)
     {
         _auth = auth;
         _env = env;

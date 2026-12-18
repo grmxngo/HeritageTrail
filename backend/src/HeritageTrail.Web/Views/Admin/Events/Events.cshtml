@@ -2,12 +2,7 @@
     "Our Programmes" list (GET /admin/events): every programme with its poster, kind, start time in the venue's
     zone, venue and the number of members interested.
 *@
-@using HeritageTrail.Web.Models
 @model AdminEvents
-@using HeritageTrail.Web.Configuration
-@using HeritageTrail.Web.Presentation.Branding
-@using HeritageTrail.Web.Presentation.Media
-@inject EnvironmentInfo Env
 @{
     ViewData["Title"] = "Programmes";
     var events = Model.Events;
@@ -57,7 +52,7 @@ else
                     <td><a href="/admin/events/@ev.Id/interested">@(counts.TryGetValue(ev.Id, out var c) ? c : 0)</a></td>
                     <td class="actions">
                         <a href="/admin/events/@ev.Id/edit">Edit</a>
-                        <a href="@(Env.Config.PublicSiteUrl)/events/@ev.Slug">View</a>
+                        <a href="@(SiteConfig.PublicSiteUrl)/events/@ev.Slug">View</a>
                         <form method="post" action="/admin/events/@ev.Id/delete" class="inline-form"
                               data-confirm="Delete the programme “@ev.Title”? Members' interest in it is removed too. This cannot be undone.">
                             @Html.AntiForgeryToken()

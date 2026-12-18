@@ -67,20 +67,23 @@ async function contextFor(role) {
 }
 
 async function signIn(role) {
+  const prefix = 'AUDIT_' + role.toUpperCase();
+  const email = process.env[prefix + '_EMAIL'], password = process.env[prefix + '_PASSWORD'];
+  if (!email || !password) return { status: 'SKIP', evidence: { reason: 'Missing audit credentials', role } };
   const context = await contextFor(role), page = await context.newPage();
   try {
     if (role === 'member') {
       await navigate(page, `${web}/login`);
       const response = await context.request.post(`${web}/backend/api/v1/auth/login`, { data: {
-        email: process.env.AUDIT_MEMBER_EMAIL ?? 'demo@heritagetrail.local', password: process.env.AUDIT_MEMBER_PASSWORD ?? 'Demo123!'
+        email, password
       } });
       if (!response.ok()) throw new Error(`Member login HTTP ${response.status()}`);
       await navigate(page, `${web}/account`);
       await page.locator('[name="subject"]').waitFor();
     } else {
       await navigate(page, `${api}/auth/login`);
-      await page.locator('[name="email"]').fill(process.env.AUDIT_ADMIN_EMAIL ?? 'admin@heritagetrail.local');
-      await page.locator('[name="password"]').fill(process.env.AUDIT_ADMIN_PASSWORD ?? 'Admin123!');
+      await page.locator('[name="email"]').fill(email);
+      await page.locator('[name="password"]').fill(password);
       await Promise.all([page.waitForURL(url => url.pathname === '/admin'), page.locator('button[type="submit"]').click()]);
       await page.locator('h1').waitFor();
     }

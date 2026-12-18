@@ -1,18 +1,11 @@
 @*
     Layout of the few pages that live on the backend host itself: the admin sign-in page and the error page.
-    The design tokens are compiled to CSS variables once (TokenProvider.ToCss), so the same stylesheets as the
-    admin console can be reused here.
 *@
 @using HeritageTrail.Web.Application.Common
-@using HeritageTrail.Web.Configuration
-@using HeritageTrail.Web.Presentation.Branding
-@using HeritageTrail.Web.Presentation.Media
-@inject TokenProvider Tokens
-@inject EnvironmentInfo Env
 @{
     var title = ViewData["Title"] as string ?? "HeritageTrail";
     var desc = ViewData["Description"] as string ?? "Heritage walks, talks and exhibitions at heritage sites worldwide.";
-    var publicSite = Env.Config.PublicSiteUrl;
+    var publicSite = SiteConfig.PublicSiteUrl;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -21,18 +14,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@title — HeritageTrail</title>
     <meta name="description" content="@desc" />
-    @if (Env.IsStaging)
-    {
-        @* Test installations stay out of search engines. *@
+    <environment include="Staging">
         <meta name="robots" content="noindex" />
-    }
-    <link rel="stylesheet" href="/brand/fonts/fonts.css" />
-    <link rel="icon" type="image/svg+xml" href="/brand/identity/favicon.svg?v=2" />
-    <style>@Html.Raw(Tokens.ToCss())</style>
-    <link rel="stylesheet" href="/css/base.css" />
-    <link rel="stylesheet" href="/css/shell.css" />
-    <link rel="stylesheet" href="/css/components.css" />
-    <link rel="stylesheet" href="/css/admin.css" />
+    </environment>
+    <partial name="_Styles" />
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>

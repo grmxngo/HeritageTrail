@@ -1,4 +1,4 @@
-@import '../src/styles/tokens.generated.css';
+@import '../../shared/brand/tokens.css';
 @import '../src/styles/base.css';
 @import '../src/styles/forms.css';
 @import '../src/styles/visual.css';

@@ -51,7 +51,7 @@
 .skeletonCard {
   display: block;
   background: var(--surface);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   animation: skeleton-pulse var(--motion-loading) var(--ease) infinite alternate;
 }
 

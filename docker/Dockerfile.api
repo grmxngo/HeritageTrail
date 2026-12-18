@@ -12,7 +12,7 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /publish .
-RUN mkdir -p /data/uploads /data/mail /data/keys /data/logs \
+RUN mkdir -p /data/mail /data/keys /data/logs \
     && chown -R app:app /data
 USER app
 ENV ASPNETCORE_URLS=http://+:8080

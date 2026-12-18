@@ -1,3 +1,5 @@
+using HeritageTrail.Web.Application.Authentication;
+using Microsoft.Extensions.DependencyInjection;
 using System.Diagnostics;
 using System.Net.Sockets;
 using HeritageTrail.Web.Configuration;
@@ -13,6 +15,10 @@ namespace HeritageTrail.Tests;
 /// </summary>
 public sealed class TestAppFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public const string AdminEmail = "admin@heritagetrail.local";
+    public const string MemberEmail = "member@example.test";
+    public static readonly string AdminPassword = Guid.NewGuid().ToString("N");
+    public static readonly string MemberPassword = Guid.NewGuid().ToString("N");
     public const int MongoPort = 27020;
 
     private Process? _mongo;
@@ -54,12 +60,11 @@ public sealed class TestAppFactory : WebApplicationFactory<Program>, IAsyncLifet
         SetEnvironment("HT_MONGO_URI", $"mongodb://127.0.0.1:{MongoPort}");
         SetEnvironment("HT_DB_NAME", _database);
         SetEnvironment("HT_S3_PROVIDER", "local");
-        SetEnvironment("RESEND_API_KEY", null);
-        SetEnvironment("RESEND_FROM", null);
-        SetEnvironment("HT_ADMIN_EMAIL", null);
-        SetEnvironment("HT_ADMIN_PASSWORD", null);
+        SetEnvironment("GMAIL_ADDRESS", null);
+        SetEnvironment("GMAIL_APP_PASSWORD", null);
+        SetEnvironment("HT_ADMIN_EMAIL", AdminEmail);
+        SetEnvironment("HT_ADMIN_PASSWORD", AdminPassword);
         SetEnvironment("HT_SEED", "Reset");
-        SetEnvironment("HT_DEMO_SEED", "true");
         SetEnvironment("HT_UPLOADS", Path.Combine(_tmp, "uploads"));
         SetEnvironment("HT_MAIL", Path.Combine(_tmp, "mail"));
 
@@ -68,6 +73,9 @@ public sealed class TestAppFactory : WebApplicationFactory<Program>, IAsyncLifet
             AllowAutoRedirect = false,
             HandleCookies = true
         });
+        var auth = Services.GetRequiredService<AuthService>();
+        var (_, error) = await auth.RegisterAsync("Test member", MemberEmail, MemberPassword, null, null, "Student", null);
+        if (error is not null) throw new InvalidOperationException(error);
     }
 
     private async Task StartLocalMongoAsync()

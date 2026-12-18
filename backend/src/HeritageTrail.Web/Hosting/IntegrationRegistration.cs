@@ -7,21 +7,16 @@ using Minio;
 
 namespace HeritageTrail.Web.Hosting;
 
-/// <summary>Wires external infrastructure adapters (Resend or file outbox, S3/RustFS or local uploads) into DI.</summary>
+/// <summary>Wires external infrastructure adapters (Gmail or file outbox, S3/RustFS or local uploads) into DI.</summary>
 public static class IntegrationRegistration
 {
     /// <summary>Registers email delivery and asset storage implementations matching the active environment configuration.</summary>
     public static void AddIntegrations(this IServiceCollection services, IConfiguration configuration, EnvironmentConfig environment)
     {
-        var email = IntegrationConfiguration.Email(configuration);
-        if (email.Enabled)
+        if (IntegrationConfiguration.Email(configuration) is { } gmail)
         {
-            services.AddSingleton(email);
-            services.AddHttpClient<IEmailSender, ResendEmailSender>(client =>
-            {
-                client.Timeout = TimeSpan.FromSeconds(15);
-                client.DefaultRequestHeaders.UserAgent.ParseAdd("HeritageTrail/1.0");
-            }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+            services.AddSingleton(gmail);
+            services.AddSingleton<IEmailSender, GmailEmailSender>();
         }
         else services.AddSingleton<IEmailSender, MailOutbox>();
 

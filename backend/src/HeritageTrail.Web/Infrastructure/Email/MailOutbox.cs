@@ -6,7 +6,7 @@ using HeritageTrail.Web.Configuration;
 namespace HeritageTrail.Web.Infrastructure.Email;
 
 /// <summary>
-/// Mail sender used when Resend is not configured: every mail becomes a standard .eml file in a local outbox.
+/// Mail sender used when no provider is configured: every mail becomes a standard .eml file in a local outbox.
 /// </summary>
 /// <remarks>
 /// An .eml file is the format mail programs exchange, so the outbox can be checked by opening a file in any
@@ -26,9 +26,7 @@ public sealed class MailOutbox : IEmailSender
     /// <inheritdoc />
     public async Task<string> SendAsync(string to, string subject, string body)
     {
-        // A line break in a header would let a crafted address inject extra headers (for example Bcc:), so it
-        // is refused here even though the address has already been validated.
-        if (to.Contains('\r') || to.Contains('\n')) throw new ArgumentException("Invalid recipient.", nameof(to));
+        EmailHeaders.Validate(to, subject);
 
         // Timestamp plus a random suffix keeps file names unique and sorts them in sending order.
         var stamp = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff") + "-" + Guid.NewGuid().ToString("N");

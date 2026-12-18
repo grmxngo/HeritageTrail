@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Configuration;
 using HeritageTrail.Web.Models;
@@ -37,7 +38,7 @@ public static class SeedService
         }
 
         // Resolve all files and relationships before any destructive reset.
-        var users = CreateUsers();
+        var admin = CreateAdmin();
         var content = SeedContent.Load(env);
         var batch = new BsonDocument
         {
@@ -49,7 +50,7 @@ public static class SeedService
             { "aboutPages", Rows(content.AboutPages) },
             { "contactInfos", Rows(new[] { content.Contact }) },
             // Existing installations use the presence of users to mark a completed seed.
-            { "users", Rows(users) }
+            { "users", Rows(new[] { admin }) }
         };
 
         if (reset)
@@ -71,27 +72,30 @@ public static class SeedService
     private static BsonArray Rows<T>(IEnumerable<T> items) =>
         new(items.Select(item => item.ToBsonDocument()));
 
-    private static List<User> CreateUsers()
+    private static User CreateAdmin()
     {
-        var demoSeed = Environment.GetEnvironmentVariable("HT_DEMO_SEED") == "true";
-        var adminEmail = Environment.GetEnvironmentVariable("HT_ADMIN_EMAIL");
-        if (string.IsNullOrEmpty(adminEmail)) adminEmail = demoSeed ? "admin@heritagetrail.local" : "";
-        var adminPassword = Environment.GetEnvironmentVariable("HT_ADMIN_PASSWORD");
-        if (string.IsNullOrEmpty(adminPassword)) adminPassword = demoSeed ? "Admin123!" : "";
-        if (!InputRules.IsEmail(adminEmail) || adminPassword.Length < (demoSeed ? 8 : 12))
-            throw new InvalidOperationException("First launch requires HT_ADMIN_EMAIL and HT_ADMIN_PASSWORD (at least 12 characters), or explicit HT_DEMO_SEED=true for local assessment.");
+        var email = Environment.GetEnvironmentVariable("HT_ADMIN_EMAIL")?.Trim();
+        if (string.IsNullOrEmpty(email)) email = "admin@heritagetrail.local";
+        if (!InputRules.IsEmail(email)) throw new InvalidOperationException("Invalid HT_ADMIN_EMAIL.");
 
-        var hasher = new PasswordHasher<User>();
-        var admin = new User { Name = "HeritageTrail Admin", Email = adminEmail.Trim().ToLowerInvariant(), Role = DomainContracts.AdminRole };
-        admin.PasswordHash = hasher.HashPassword(admin, adminPassword);
-        var users = new List<User> { admin };
-        if (demoSeed)
+        var password = Environment.GetEnvironmentVariable("HT_ADMIN_PASSWORD");
+        if (string.IsNullOrEmpty(password))
         {
-            var demo = new User { Name = "Demo Visitor", Email = "demo@heritagetrail.local", Role = DomainContracts.MemberRole };
-            demo.PasswordHash = hasher.HashPassword(demo, "Demo123!");
-            users.Add(demo);
+            // A fresh installation can start without a shared default password.
+            var keys = Directory.CreateDirectory(Path.Combine(WorkspacePaths.DataRoot, "keys"));
+            var file = Path.Combine(keys.FullName, "initial-admin-password");
+            password = Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
+            var options = new FileStreamOptions { Mode = FileMode.Create, Access = FileAccess.Write };
+            if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            using var writer = new StreamWriter(file, options);
+            writer.WriteLine(password);
         }
-        return users;
+        if (password.Length < 12)
+            throw new InvalidOperationException("HT_ADMIN_PASSWORD must be at least 12 characters.");
+
+        var admin = new User { Name = "HeritageTrail Admin", Email = email.ToLowerInvariant(), Role = DomainContracts.AdminRole };
+        admin.PasswordHash = new PasswordHasher<User>().HashPassword(admin, password);
+        return admin;
     }
 
     // Write users last even when resuming a batch created by an older release.

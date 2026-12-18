@@ -5,12 +5,8 @@ set -eu
 key=/home/rustfs/secret
 if [ ! -s "$key" ]; then
   umask 077
-  if [ -n "${HT_S3_SECRET:-}" ]; then
-    printf '%s' "$HT_S3_SECRET" > "$key.tmp"
-  else
-    od -An -N32 -tx1 /dev/urandom | tr -d ' \n' > "$key.tmp"
-    [ "$(wc -c < "$key.tmp")" -eq 64 ]
-  fi
+  od -An -N32 -tx1 /dev/urandom | tr -d ' \n' > "$key.tmp"
+  [ "$(wc -c < "$key.tmp")" -eq 64 ]
   chmod 444 "$key.tmp"
   mv "$key.tmp" "$key"
 fi

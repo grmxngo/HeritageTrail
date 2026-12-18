@@ -2,10 +2,6 @@
     Admin sign-in page: GET /auth/login shows the form, POST /auth/login (AuthController.Login) checks it.
     The aside is one of HeritageTrail's own line drawings from shared/brand/illustrations.
 *@
-@using HeritageTrail.Web.Configuration
-@using HeritageTrail.Web.Presentation.Branding
-@using HeritageTrail.Web.Presentation.Media
-@inject EnvironmentInfo Env
 @{
     ViewData["Title"] = "Log in";
     // The admin page the visitor was sent away from; sent back after a successful sign-in.
@@ -34,7 +30,7 @@
                     <button class="btn btn-primary" type="submit">Log in</button>
                 </div>
             </form>
-            <p class="auth-hint">Members register on the <a href="@Env.Config.PublicSiteUrl/register">public website</a>.</p>
+            <p class="auth-hint">Members register on the <a href="@SiteConfig.PublicSiteUrl/register">public website</a>.</p>
         </div>
 
         <aside class="auth-margin" aria-hidden="true">

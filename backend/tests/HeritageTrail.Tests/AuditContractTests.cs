@@ -53,7 +53,7 @@ public sealed partial class SpecTests
     [MemberData(nameof(AuditContracts), "/account")]
     public async Task Audit_Query_Length_Boundaries(string field, int max)
     {
-        await HttpApi.LoginAsync(_client, "demo@heritagetrail.local", "Demo123!");
+        await HttpApi.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         foreach (var length in new[] { max - 1, max, max + 1 })
         {
             var marker = Guid.NewGuid().ToString("N");
@@ -81,7 +81,7 @@ public sealed partial class SpecTests
             await _db.Categories.InsertOneAsync(category);
             await _db.Sites.InsertOneAsync(site);
             await _db.Events.InsertOneAsync(programme);
-            await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+            await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
             foreach (var (section, id) in new[] { ("categories", category.Id), ("sites", site.Id) })
             {
                 var token = await Http.TokenAsync(_client, "/admin/" + section);
@@ -121,7 +121,7 @@ public sealed partial class SpecTests
         {
             if (kind == "site") await _db.Sites.InsertOneAsync(site); else await _db.Events.InsertOneAsync(programme);
             await File.WriteAllTextAsync(path, slug);
-            await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+            await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
             async Task LinkPhoto()
             {
                 var csrf = await Http.TokenAsync(_client, "/admin/gallery");
@@ -162,7 +162,7 @@ public sealed partial class SpecTests
     [Fact]
     public async Task Audit_Admin_Validation_Preserves_Input()
     {
-        await Http.LoginAsync(_client, "admin@heritagetrail.local", "Admin123!");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var marker = "audit-" + Guid.NewGuid().ToString("N");
         var before = await _db.Sites.CountDocumentsAsync(FilterDefinition<HeritageSite>.Empty);
         var token = await Http.TokenAsync(_client, "/admin/sites/new");

@@ -10,7 +10,6 @@ using HeritageTrail.Web.Application.Sites;
 using HeritageTrail.Web.Configuration;
 using HeritageTrail.Web.Hosting.Mvc;
 using HeritageTrail.Web.Infrastructure.Persistence;
-using HeritageTrail.Web.Presentation.Branding;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
@@ -33,9 +32,6 @@ public static class ServiceRegistration
         builder.Services.AddDataProtection()
             .SetApplicationName("HeritageTrail")
             .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(WorkspacePaths.DataRoot, "keys", envConfig.Database)));
-
-        builder.Services.AddSingleton<EnvironmentInfo>();
-        builder.Services.AddSingleton<TokenProvider>();
 
         // ---- Database: one MongoContext for the whole application; services depend on the interface ---------------
         builder.Services.AddSingleton<MongoContext>();
@@ -106,7 +102,7 @@ public static class ServiceRegistration
         });
 
         // ---- Cookie authentication -------------------------------------------------------------------------------------
-        // The member's identity lives in an encrypted, HttpOnly cookie named "ht.semester.auth". HttpOnly means page
+        // The member's identity lives in an encrypted, HttpOnly cookie named "heritagetrail.auth". HttpOnly means page
         // scripts cannot read it; SameSite=Lax means other sites cannot send it with their forms.
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
@@ -114,7 +110,7 @@ public static class ServiceRegistration
                 options.Cookie.Name = DomainContracts.AuthCookieName;
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SameSite = SameSiteMode.Lax;
-                // "Secure" is switched on only when the public site is served over https, so local http demos still work.
+                // "Secure" is switched on only when the public site is served over https, so local HTTP requests still work.
                 options.Cookie.SecurePolicy = envConfig.PublicSiteUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
                     ? CookieSecurePolicy.Always : CookieSecurePolicy.SameAsRequest;
 

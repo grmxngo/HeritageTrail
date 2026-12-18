@@ -12,13 +12,13 @@ public static class RouteRegistration
     /// <summary>Adds health, public-site redirects and default routes.</summary>
     public static void MapHeritageTrail(this WebApplication app, EnvironmentConfig envConfig)
     {
-        app.MapGet("/healthz", (EnvironmentInfo env, MongoContext db) =>
+        app.MapGet("/healthz", (MongoContext db) =>
         {
             var healthy = db.Ping();
             return Results.Json(new
             {
                 status = healthy ? "ok" : "degraded",
-                environment = env.Name,
+                environment = app.Environment.EnvironmentName,
                 database = db.DatabaseName
             }, statusCode: healthy ? StatusCodes.Status200OK : StatusCodes.Status503ServiceUnavailable);
         });

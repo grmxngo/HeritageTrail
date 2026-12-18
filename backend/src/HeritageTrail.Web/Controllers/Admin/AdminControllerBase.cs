@@ -5,7 +5,7 @@ using MongoDB.Bson;
 
 namespace HeritageTrail.Web.Controllers.Admin;
 
-[Authorize(Roles = DomainContracts.AdminRoleConst)]
+[Authorize(Roles = DomainContracts.AdminRole)]
 public abstract class AdminControllerBase(string viewFolder) : Controller
 {
     protected static bool IsValidId(string? id) => ObjectId.TryParse(id, out _);

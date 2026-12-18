@@ -50,7 +50,7 @@
 .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); }
 .site-card { border-bottom: 1px solid var(--border); padding-bottom: var(--space-sm); }
 .site-card:not(:has(.card-media)) { border-top: 1px solid var(--border); }
-.card-media { position: relative; border-radius: var(--radius-md); aspect-ratio: 5/4; }
+.card-media { position: relative; border-radius: var(--radius); aspect-ratio: 5/4; }
 .card-media img { transition: transform var(--motion-slower) var(--ease-out); }
 .site-card:hover .card-media img { transform: scale(1.045); }
 
@@ -95,7 +95,7 @@ input, textarea, select { background: var(--surface-raised); }
 aside {
   background: var(--surface);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   align-self: start;
   padding: var(--space-lg);
 }

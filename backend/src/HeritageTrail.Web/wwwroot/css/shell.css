@@ -98,7 +98,7 @@
     margin: var(--space-md) 0;
     padding: var(--space-sm) var(--space-md);
     border: 1px solid var(--accent);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius);
     background: color-mix(in srgb, var(--accent) 10%, transparent);
     font-size: var(--fs-small);
 }
