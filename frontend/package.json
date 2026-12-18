@@ -8,7 +8,7 @@
     "pretest": "node build/shared.mjs",
     "dev": "next dev --port 3200",
     "build": "next build",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --import tsx --test tests/*.test.mjs",
     "audit": "node tests/oracles/run-audit.mjs"
   },
   "engines": {
@@ -28,6 +28,7 @@
     "playwright": "^1.65.2",
     "postcss": "8.5.34",
     "sharp": "0.35.5",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   },
   "overrides": {

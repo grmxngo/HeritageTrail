@@ -1,0 +1,87 @@
+using System.Net;
+using HeritageTrail.Web.Models;
+using MongoDB.Driver;
+using Xunit;
+
+namespace HeritageTrail.Tests;
+
+public sealed partial class SpecTests
+{
+    [Fact]
+    public async Task Public_about_pages_and_category_filters_match_the_collection()
+    {
+        using var about = Json(await _client.GetStringAsync("/api/v1/about"));
+        var pages = about.RootElement.EnumerateArray().ToArray();
+        Assert.Equal(6, pages.Length);
+        foreach (var page in pages)
+        {
+            var slug = page.GetProperty("slug").GetString();
+            using var detail = Json(await _client.GetStringAsync("/api/v1/about/" + slug));
+            Assert.Equal(page.GetRawText(), detail.RootElement.GetRawText());
+            using var image = await _client.GetAsync(page.GetProperty("heroImage").GetString());
+            Assert.Equal(HttpStatusCode.OK, image.StatusCode);
+        }
+        using var missing = await _client.GetAsync("/api/v1/about/unknown");
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+        using var categories = Json(await _client.GetStringAsync("/api/v1/categories"));
+        var names = categories.RootElement.EnumerateArray().Select(c => c.GetProperty("name").GetString());
+        Assert.Equal((await _db.Categories.Find(_ => true).ToListAsync()).Select(c => c.Name).Order(), names.Order());
+    }
+
+    [Theory]
+    [InlineData("refType=site")]
+    [InlineData("refType=event&refId=invalid")]
+    [InlineData("refType=other&refId=000000000000000000000001")]
+    public async Task Invalid_gallery_references_are_rejected(string query)
+    {
+        using var result = await _client.GetAsync("/api/v1/gallery/related?" + query);
+        Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
+    }
+
+    [Fact]
+    public async Task Gallery_resolves_both_reference_types_and_recognises_library_paths()
+    {
+        var site = await _db.Sites.Find(s => s.Slug == "petra").SingleAsync();
+        var ev = await _db.Events.Find(_ => true).FirstAsync();
+        GalleryItem[] photos =
+        [
+            new() { RefType = "site", RefId = site.Id },
+            new() { RefType = "event", RefId = ev.Id },
+            new() { RefType = "site", ImageUrl = "/images/sites/petra/img0.jpg" },
+            new() { RefType = "site", ImageUrl = "/images/sites/unknown/img0.jpg" }
+        ];
+        var ids = photos.Select(g => g.Id).ToArray();
+        try
+        {
+            await _db.Gallery.InsertManyAsync(photos);
+            using var response = Json(await _client.GetStringAsync("/api/v1/gallery"));
+            var items = response.RootElement.EnumerateArray().ToDictionary(i => i.GetProperty("id").GetString()!);
+            foreach (var id in new[] { ids[0], ids[2] })
+            {
+                Assert.Equal("/sites/petra", items[id].GetProperty("refUrl").GetString());
+                Assert.Equal(site.Name, items[id].GetProperty("refTitle").GetString());
+            }
+            Assert.Equal("/events/" + ev.Slug, items[ids[1]].GetProperty("refUrl").GetString());
+            Assert.Equal(ev.Title, items[ids[1]].GetProperty("refTitle").GetString());
+            Assert.False(items[ids[3]].TryGetProperty("refUrl", out var url) && url.GetString() != null);
+        }
+        finally { await _db.Gallery.DeleteManyAsync(g => ids.Contains(g.Id)); }
+    }
+
+    [Theory]
+    [InlineData("", "valid@example.test")]
+    [InlineData("Visitor centre", "invalid")]
+    public async Task Invalid_contact_edits_preserve_public_details(string address, string email)
+    {
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
+        var before = await _client.GetStringAsync("/api/v1/contact");
+        var token = await Http.TokenAsync(_client, "/admin/contact");
+        using var response = await _client.PostAsync("/admin/contact", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = token, ["address"] = address, ["email"] = email
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Contains("role=\"alert\"", await _client.GetStringAsync("/admin/contact"));
+        Assert.Equal(before, await _client.GetStringAsync("/api/v1/contact"));
+    }
+}

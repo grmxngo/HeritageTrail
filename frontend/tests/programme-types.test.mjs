@@ -1,9 +1,8 @@
 // Unit test — PROGRAMME_TYPES / programmeLabel / isProgrammeType: the four programme kinds of the brief.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadTsModule } from './helpers/load-ts.mjs';
 
-const { PROGRAMME_TYPES, programmeLabel, isProgrammeType } = await loadTsModule('../src/features/events/lib/programme-types.ts');
+import { PROGRAMME_TYPES, programmeLabel, isProgrammeType } from '../src/features/events/lib/programme-types.ts';
 
 test('the specification names exactly four programme kinds', () => {
   assert.deepEqual(PROGRAMME_TYPES.map(([code]) => code), ['awareness', 'cultural', 'exhibition', 'walk']);

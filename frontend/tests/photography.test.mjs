@@ -4,12 +4,13 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { loadTsModule } from './helpers/load-ts.mjs';
+import { directions } from '../src/features/sites/story-art.ts';
+import { media, mediaThumb } from '../src/lib/media.ts';
+import { filmDetails } from '../src/features/sites/films.ts';
 
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const sites = read('../../backend/src/HeritageTrail.Web/Content/Seed/sites.json');
 const images = new Map(sites.map(site => [site.Slug, site.Images]));
-const { directions } = await loadTsModule('../src/features/sites/story-art.ts');
 
 test('each curated story uses its own seal and accounts for every seed photograph', () => {
   assert.deepEqual(Object.keys(directions).sort(), [...images.keys()].sort());
@@ -37,8 +38,7 @@ test('card overrides, featured views and the collection reference existing sites
   for (const slug of slugs) assert.ok(images.has(slug), slug);
 });
 
-test('public previews follow the shared thumbnail rules', async () => {
-  const { media, mediaThumb } = await loadTsModule('../src/lib/media.ts');
+test('public previews follow the shared thumbnail rules', () => {
   for (const [path, expected] of Object.entries(read('../../shared/contracts/thumbnails.json'))) {
     assert.equal(mediaThumb(path), media(expected));
   }
@@ -62,8 +62,7 @@ test('each bundled image and film has one source and a matching checksum', () =>
   assert.deepEqual([...files], []);
 });
 
-test('film details include their credits and caption files', async () => {
-  const { filmDetails } = await loadTsModule('../src/features/sites/films.ts');
+test('film details include their credits and caption files', () => {
   const films = read('../src/features/sites/site-films.json');
   for (const path of Object.keys(films)) {
     const film = filmDetails(path);

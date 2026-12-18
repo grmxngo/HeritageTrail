@@ -1,9 +1,8 @@
 // Unit test — safeReturnPath / signInUrl: the post-login redirect only accepts known public routes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadTsModule } from './helpers/load-ts.mjs';
 
-const { safeReturnPath, signInUrl } = await loadTsModule('../src/features/auth/lib/auth-return.ts');
+import { safeReturnPath, signInUrl } from '../src/features/auth/lib/auth-return.ts';
 
 test('sign-in returns to the heritage site or programme that required membership', () => {
   assert.equal(safeReturnPath('/sites/angkor-wat'), '/sites/angkor-wat');

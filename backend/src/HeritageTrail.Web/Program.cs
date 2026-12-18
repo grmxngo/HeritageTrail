@@ -14,8 +14,8 @@ builder.Host.UseSerilog((context, config) =>
           .MinimumLevel.Information()
           .MinimumLevel.Override("Microsoft.AspNetCore", Serilog.Events.LogEventLevel.Warning));
 
-// Step 2 — Services: configuration, database, authentication, e-mail, storage, rate limiting, Swagger, MVC.
-var envConfig = EnvironmentConfiguration.Load(builder);
+// Step 2 — Services: configuration, database, authentication, e-mail, storage, rate limiting, MVC.
+var envConfig = EnvironmentConfig.Load(builder.Configuration);
 builder.AddHeritageTrail(envConfig);
 var app = builder.Build();
 

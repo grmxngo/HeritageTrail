@@ -15,12 +15,22 @@ public sealed class IntegrationConfigurationTests
         new ConfigurationBuilder().AddInMemoryCollection(values.ToDictionary(x => x.Key, x => x.Value)).Build();
 
     [Fact]
-    public void Unconfigured_email_uses_outbox()
+    public void Startup_rejects_destructive_seeding()
+    {
+        var config = Values(("HT_PUBLIC_URL", "https://heritage.example.org"), ("HT_SEED", "Reset"));
+        var error = Assert.Throws<InvalidOperationException>(() => EnvironmentConfig.Load(config));
+        Assert.Contains("HT_SEED", error.Message);
+    }
+
+    [Fact]
+    public async Task Missing_Gmail_credentials_never_report_success()
     {
         var services = new ServiceCollection();
-        services.AddIntegrations(Values(), new EnvironmentConfig());
-        Assert.Equal(typeof(MailOutbox), Assert.Single(services, item => item.ServiceType == typeof(IEmailSender)).ImplementationType);
-        Assert.DoesNotContain(services, item => item.ServiceType == typeof(EmailSettings));
+        services.AddIntegrations(Values(), Storage());
+        using var provider = services.BuildServiceProvider();
+        Assert.IsType<S3AssetStore>(provider.GetRequiredService<IAssetStore>());
+        var sender = provider.GetRequiredService<IEmailSender>();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => sender.SendAsync("friend@example.test", "Invite", "Hello"));
     }
 
     [Fact]
@@ -28,9 +38,9 @@ public sealed class IntegrationConfigurationTests
     {
         var config = Values(("GMAIL_ADDRESS", "sender@gmail.com"), ("GMAIL_APP_PASSWORD", "abcd efgh ijkl mnop"));
         var services = new ServiceCollection();
-        services.AddIntegrations(config, new EnvironmentConfig());
+        services.AddIntegrations(config, Storage());
         using var provider = services.BuildServiceProvider();
-        var settings = provider.GetRequiredService<EmailSettings>();
+        var settings = Assert.IsType<EmailSettings>(IntegrationConfiguration.Email(config));
         Assert.Equal("sender@gmail.com", settings.From);
         Assert.Equal("abcdefghijklmnop", settings.GmailAppPassword);
         Assert.DoesNotContain(settings.GmailAppPassword, settings.ToString());
@@ -47,11 +57,16 @@ public sealed class IntegrationConfigurationTests
         Assert.Throws<InvalidOperationException>(() => IntegrationConfiguration.Email(Values(
             ("GMAIL_ADDRESS", address), ("GMAIL_APP_PASSWORD", password))));
 
-    private static StorageConfig S3 => new()
+    private static StorageConfig Storage(params (string Key, string Value)[] overrides)
     {
-        Provider = "s3", Endpoint = "http://storage:9000", AccessKey = "test", SecretKey = "secret",
-        Bucket = "images", PublicBase = "http://127.0.0.1:9000/images/"
-    };
+        var values = new Dictionary<string, string?>
+        {
+            ["HT_S3_ENDPOINT"] = "http://storage:9000", ["HT_S3_KEY"] = "test", ["HT_S3_SECRET"] = "secret",
+            ["HT_S3_BUCKET"] = "images", ["HT_S3_PUBLIC"] = "http://127.0.0.1:9000/images/"
+        };
+        foreach (var (key, value) in overrides) values[key] = value;
+        return IntegrationConfiguration.Storage(new ConfigurationBuilder().AddInMemoryCollection(values).Build());
+    }
 
     [Fact]
     public void Storage_reads_the_mounted_key_without_changing_direct_configuration()
@@ -60,10 +75,9 @@ public sealed class IntegrationConfigurationTests
         try
         {
             File.WriteAllText(path, "mounted-test-value\r\n");
-            var mounted = IntegrationConfiguration.Storage(
-                Values(("HT_S3_SECRET_FILE", path), ("HT_S3_SECRET", "local-test-value")), S3);
+            var mounted = Storage(("HT_S3_SECRET_FILE", path), ("HT_S3_SECRET", "local-test-value"));
             Assert.Equal("mounted-test-value", mounted.SecretKey);
-            var direct = IntegrationConfiguration.Storage(Values(("HT_S3_SECRET", "local-test-value")), S3);
+            var direct = Storage(("HT_S3_SECRET", "local-test-value"));
             Assert.Equal("local-test-value", direct.SecretKey);
         }
         finally
@@ -77,7 +91,7 @@ public sealed class IntegrationConfigurationTests
     [InlineData("https://s3.example.test", "s3.example.test", true)]
     public void S3_endpoint_scheme_controls_tls(string endpoint, string authority, bool tls)
     {
-        var settings = IntegrationConfiguration.Storage(Values(("HT_S3_ENDPOINT", endpoint)), S3);
+        var settings = Storage(("HT_S3_ENDPOINT", endpoint));
         Assert.Equal(authority, settings.Endpoint);
         Assert.Equal(tls, settings.ForceSsl);
         Assert.Equal("http://127.0.0.1:9000/images", settings.PublicBase);
@@ -89,12 +103,11 @@ public sealed class IntegrationConfigurationTests
     [InlineData("HT_S3_ENDPOINT", "https://user:password@storage")]
     [InlineData("HT_S3_PUBLIC", "javascript:alert(1)")]
     [InlineData("HT_S3_PUBLIC", "https://cdn.example.test/images?token=secret")]
-    [InlineData("HT_S3_PROVIDER", "typo")]
+    [InlineData("HT_S3_SECRET", " ")]
     public void Invalid_storage_configuration_is_rejected(string key, string value) =>
-        Assert.Throws<InvalidOperationException>(() => IntegrationConfiguration.Storage(Values((key, value)), S3));
+        Assert.Throws<InvalidOperationException>(() => Storage((key, value)));
 
     [Fact]
     public void Incomplete_s3_configuration_does_not_fall_back_to_disk() =>
-        Assert.Throws<InvalidOperationException>(() => IntegrationConfiguration.Storage(
-            Values(("HT_S3_PROVIDER", "s3")), new StorageConfig()));
+        Assert.Throws<InvalidOperationException>(() => IntegrationConfiguration.Storage(Values()));
 }

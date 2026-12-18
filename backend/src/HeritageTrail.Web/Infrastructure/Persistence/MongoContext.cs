@@ -19,15 +19,11 @@ public sealed class MongoContext : IHeritageTrailDb
 {
     private readonly MongoClient _client;
 
-    /// <summary>
-    /// Builds the client from the environment configuration. The connection string comes from HT_MONGO_URI
-    /// when it is set (Docker, hosted databases); otherwise the local default is 127.0.0.1 plus the configured port.
-    /// </summary>
     public MongoContext(EnvironmentConfig config)
     {
         DatabaseName = config.Database;
         var connectionString = Environment.GetEnvironmentVariable("HT_MONGO_URI")
-            ?? $"mongodb://127.0.0.1:{config.MongoPort}";
+            ?? throw new InvalidOperationException("Missing HT_MONGO_URI.");
         var settings = MongoClientSettings.FromConnectionString(connectionString);
         // Fail fast while the server is being selected or connected, so a stopped database shows as "degraded"
         // in the health endpoint rather than stalling every request for the default 30 seconds.

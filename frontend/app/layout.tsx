@@ -1,6 +1,7 @@
 // Root layout of the public website: the <html> and <body> tags, the two brand fonts and the page metadata.
 // Every route renders inside PublicShell (navigation, route loading, footer).
 import type { Metadata, Viewport } from 'next';
+import { PUBLIC_SITE_URL } from '@/lib/seo';
 import localFont from 'next/font/local';
 import './globals.css';
 import PublicShell from '@/components/layout/PublicShell';
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
   title: { default: 'HeritageTrail', template: '%s | HeritageTrail' },
   description:
     'Explore the history, architecture and culture of heritage sites. Find guided walks, talks and exhibitions organised by HeritageTrail.',
-  metadataBase: new URL(process.env.HT_PUBLIC_URL || 'http://127.0.0.1:3200'),
+  metadataBase: new URL(PUBLIC_SITE_URL),
   alternates: { canonical: '/' },
   icons: { icon: { url: '/brand/identity/favicon.svg?v=2', type: 'image/svg+xml' } },
   openGraph: {

@@ -17,7 +17,7 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 namespace HeritageTrail.Web.Hosting;
 
 /// <summary>
-/// Registers application services, MongoDB, auth, email, asset storage, rate limiting, and Swagger.
+/// Registers application services, MongoDB, auth, email, asset storage, and rate limiting.
 /// </summary>
 public static class ServiceRegistration
 {
@@ -40,7 +40,7 @@ public static class ServiceRegistration
         // ---- Authentication: account creation and sign-in checks ---------------------------------------------------------------
         builder.Services.AddSingleton<AuthService>();
 
-        builder.Services.AddIntegrations(builder.Configuration, envConfig);
+        builder.Services.AddIntegrations(builder.Configuration, envConfig.Storage);
 
         // ---- MVC (API controllers + Razor views for the admin console) and CORS --------------------------------------
         builder.Services.AddControllersWithViews();
@@ -57,13 +57,6 @@ public static class ServiceRegistration
         builder.Services.AddScoped<AccountService>();
         builder.Services.AddScoped<ContactService>();
         builder.Services.AddScoped<ContentService>();
-
-        // ---- Swagger: interactive API documentation at /swagger while developing (not available in Production) ----------
-        builder.Services.AddEndpointsApiExplorer();
-        builder.Services.AddSwaggerGen(options =>
-        {
-            options.SwaggerDoc("v1", new() { Title = "HeritageTrail API", Version = "v1", Description = "REST API for the HeritageTrail heritage sites platform." });
-        });
 
         // ---- Rate limiting: strict 100/min on API mutations/auth, generous 600/min on SSR GET reads -----------------
         // Pages and static files are not limited. API rejections always return a valid JSON error payload so

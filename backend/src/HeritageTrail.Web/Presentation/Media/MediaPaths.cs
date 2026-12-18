@@ -14,7 +14,7 @@ public static class MediaPaths
 
     /// <summary>
     /// Returns the preview address of a media-library photograph. Anything that has no preview — an uploaded
-    /// file (/uploads/…, already a small WebP), a web address, null — is returned unchanged.
+    /// file, a web address or null — is returned unchanged.
     /// </summary>
     public static string Thumb(string? path)
     {

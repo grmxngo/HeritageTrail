@@ -28,7 +28,7 @@ public static class HttpPipeline
             {
                 var origin = request.Headers.Origin.ToString();
                 var sameOrigin = $"{request.Scheme}://{request.Host}";
-                var foreignOrigin = origin.Length > 0 && origin != sameOrigin && !envConfig.CorsOrigins.Contains(origin, StringComparer.OrdinalIgnoreCase);
+                var foreignOrigin = origin.Length > 0 && origin != sameOrigin && !origin.Equals(envConfig.PublicSiteUrl, StringComparison.OrdinalIgnoreCase);
                 var crossSiteWithoutOrigin = origin.Length == 0 && request.Headers["Sec-Fetch-Site"] == "cross-site";
                 if (foreignOrigin || crossSiteWithoutOrigin)
                 {
@@ -86,16 +86,6 @@ public static class HttpPipeline
             }
         });
 
-        if (envConfig.Storage.Provider == "local")
-        {
-            var uploads = Directory.CreateDirectory(Path.Combine(WorkspacePaths.DataRoot, envConfig.Uploads));
-            app.UseStaticFiles(new StaticFileOptions
-            {
-                FileProvider = new PhysicalFileProvider(uploads.FullName),
-                RequestPath = "/uploads"
-            });
-        }
-
         // 4. Friendly pages for plain HTTP errors: a 404 for a page is re-executed at /error/404, where
         //    ErrorController renders the error view. Re-execution only runs the middleware that comes after this
         //    one, so it has to sit BEFORE routing for /error/{code} to be matched at all. API responses are
@@ -106,30 +96,19 @@ public static class HttpPipeline
         // 5. Routing decides which endpoint matches the request (nothing executes yet).
         app.UseRouting();
 
-        // 6. Swagger UI and its JSON document, outside Production only.
-        if (!app.Environment.IsProduction())
-        {
-            app.UseSwagger();
-            app.UseSwaggerUI(options =>
-            {
-                options.SwaggerEndpoint("/swagger/v1/swagger.json", "HeritageTrail API v1");
-                options.RoutePrefix = "swagger";
-            });
-        }
-
-        // 7. Rate limiting (registered in ServiceRegistration) rejects excess API calls with 429.
+        // 6. Rate limiting (registered in ServiceRegistration) rejects excess API calls with 429.
         app.UseRateLimiter();
 
-        // 8. CORS adds the headers that let the public website's browser code read API responses.
-        app.UseCors(b => b.WithOrigins(envConfig.CorsOrigins)
+        // 7. CORS adds the headers that let the public website's browser code read API responses.
+        app.UseCors(b => b.WithOrigins(envConfig.PublicSiteUrl)
                          .AllowAnyHeader()
                          .AllowAnyMethod()
                          .AllowCredentials());
 
-        // 9. One compact log line per finished request.
+        // 8. One compact log line per finished request.
         app.UseSerilogRequestLogging();
 
-        // 10. Authentication reads the sign-in cookie and fills User; authorization enforces [Authorize].
+        // 9. Authentication reads the sign-in cookie and fills User; authorization enforces [Authorize].
         app.UseAuthentication();
         app.UseAuthorization();
     }

@@ -13,7 +13,7 @@ public sealed class GalleryItem
     [BsonId, BsonRepresentation(BsonType.ObjectId)]
     public string Id { get; set; } = ObjectId.GenerateNewId().ToString();
 
-    /// <summary>Image path: a media-library path ("/images/sites/petra/img2.jpg") or an upload ("/uploads/…webp").</summary>
+    /// <summary>Image path: a media-library path ("/images/sites/petra/img2.jpg") or an S3 URL.</summary>
     public string ImageUrl { get; set; } = "";
 
     /// <summary>Caption shown under the photograph.</summary>

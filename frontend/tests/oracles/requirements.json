@@ -57,9 +57,9 @@
     {
       "id": "deployment",
       "criteria": [
-        "Gmail acceptance, offline outbox and delivery errors reported accurately",
+        "Gmail acceptance and delivery failures reported accurately",
         "S3 upload/delete permissions and image normalization",
-        "Database, objects and mail survive container recreation",
+        "Database, objects and application keys survive container recreation",
         "Restore drill from backup; secrets and environment boundaries verified"
       ],
       "automatic": [

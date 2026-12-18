@@ -9,11 +9,12 @@ using MimeKit;
 namespace HeritageTrail.Web.Infrastructure.Email;
 
 /// <summary>One authenticated Gmail submission per request, with mandatory STARTTLS.</summary>
-public sealed class GmailEmailSender(EmailSettings settings) : IEmailSender
+public sealed class GmailEmailSender(EmailSettings? settings) : IEmailSender
 {
     public async Task<string> SendAsync(string to, string subject, string body)
     {
         EmailHeaders.Validate(to, subject);
+        if (settings is null) throw new InvalidOperationException("Gmail delivery is not configured.");
         var message = new MimeMessage
         {
             Subject = subject,

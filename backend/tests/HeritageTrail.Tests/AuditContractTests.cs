@@ -126,15 +126,13 @@ public sealed partial class SpecTests
         var programme = new Event { Title = slug, Slug = slug };
         var id = kind == "site" ? site.Id : programme.Id;
         var key = slug + ".webp";
-        var folder = Directory.CreateDirectory(Environment.GetEnvironmentVariable("HT_UPLOADS")!);
-        var path = Path.Combine(folder.FullName, key);
-        var image = "/uploads/" + key;
+        var image = TestAssetStore.BaseUrl + key;
         site.Images.Add(image);
         programme.PosterUrl = image;
         try
         {
             if (kind == "site") await _db.Sites.InsertOneAsync(site); else await _db.Events.InsertOneAsync(programme);
-            await File.WriteAllTextAsync(path, slug);
+            _factory.Assets.Objects[image] = Encoding.UTF8.GetBytes(slug);
             await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
             async Task LinkPhoto()
             {
@@ -160,14 +158,14 @@ public sealed partial class SpecTests
             Assert.Null(retained.RefId);
             Assert.Equal(image, retained.ImageUrl);
             Assert.Equal(slug, retained.Caption);
-            Assert.True(File.Exists(path));
+            Assert.True(_factory.Assets.Objects.ContainsKey(image));
             await LinkPhoto();
             Assert.Equal(1, await _db.Gallery.CountDocumentsAsync(g => g.Caption == slug));
         }
         finally
         {
             await _db.Gallery.DeleteManyAsync(x => x.Caption == slug);
-            File.Delete(path);
+            await _factory.Assets.DeleteAsync(image);
             await _db.Sites.DeleteOneAsync(x => x.Id == site.Id);
             await _db.Events.DeleteOneAsync(x => x.Id == programme.Id);
         }

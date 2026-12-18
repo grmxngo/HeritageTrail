@@ -57,7 +57,7 @@ public sealed class Event
     /// <summary>Optional name of the guide leading the programme.</summary>
     public string? GuideName { get; set; }
 
-    /// <summary>Optional poster image ("/images/events/temple-walk-angkor.jpg" or an uploaded "/uploads/…webp").</summary>
+    /// <summary>Optional poster image ("/images/events/temple-walk-angkor.jpg" or an S3 URL).</summary>
     public string? PosterUrl { get; set; }
 }
 

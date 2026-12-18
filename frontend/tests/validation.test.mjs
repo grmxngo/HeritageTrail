@@ -3,16 +3,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { loadTsModule } from './helpers/load-ts.mjs';
 
-const {
+import {
   validateRequired,
   validateEmail,
   validatePassword,
   validateFields,
   firstErrorKey,
-} = await loadTsModule('../src/lib/validation.ts');
-const { fieldMax, FIELD_LIMITS } = await loadTsModule('../src/lib/field-limits.ts');
+} from '../src/lib/validation.ts';
+import { fieldMax, FIELD_LIMITS } from '../src/lib/field-limits.ts';
 
 test('validateRequired rejects empty and whitespace-only values', () => {
   assert.equal(validateRequired('', 'Name'), 'Name is required.');

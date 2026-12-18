@@ -72,12 +72,12 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
             await db.AboutPages.UpdateOneAsync(p => p.Slug == "team",
                 Builders<AboutPage>.Update.Set(p => p.HeroImage, "/images/about/team.jpg").Set(p => p.Title, "Edited team"));
             await db.AboutPages.UpdateOneAsync(p => p.Slug == "supporters",
-                Builders<AboutPage>.Update.Set(p => p.HeroImage, "/uploads/custom.webp"));
+                Builders<AboutPage>.Update.Set(p => p.HeroImage, "https://storage.example.test/images/custom.webp"));
             await Start();
             var team = await db.AboutPages.Find(p => p.Slug == "team").SingleAsync();
             Assert.Equal("Edited team", team.Title);
             Assert.Equal("/brand/illustrations/fieldwork.svg", team.HeroImage);
-            Assert.Equal("/uploads/custom.webp", (await db.AboutPages.Find(p => p.Slug == "supporters").SingleAsync()).HeroImage);
+            Assert.Equal("https://storage.example.test/images/custom.webp", (await db.AboutPages.Find(p => p.Slug == "supporters").SingleAsync()).HeroImage);
             Assert.Equal("Edited after recovery", (await db.Gallery.Find(p => p.Id == first.Id).SingleAsync()).Caption);
         }
         finally
@@ -199,19 +199,19 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     }
 
     [Fact]
-    public async Task Invitation_records_actual_outbox_delivery_status()
+    public async Task Invitation_records_acceptance_and_includes_the_site_link()
     {
         await HttpApi.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         var email = UniqueEmail("friend");
         var response = await _client.PostAsync("/api/v1/sites/angkor-wat/invite",
             new StringContent($"{{\"email\":\"{email}\"}}", Encoding.UTF8, "application/json"));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("saved-to-outbox", await response.Content.ReadAsStringAsync());
+        Assert.Contains(DomainContracts.MailAccepted, await response.Content.ReadAsStringAsync());
         var invitation = await _db.Invitations.Find(item => item.ToEmail == email).FirstOrDefaultAsync();
         Assert.NotNull(invitation);
-        Assert.Equal("saved-to-outbox", invitation.Status);
-        var directory = Environment.GetEnvironmentVariable("HT_MAIL")!;
-        Assert.Contains(Directory.GetFiles(directory, "*.eml"), file => System.IO.File.ReadAllText(file).Contains(email));
+        Assert.Equal(DomainContracts.MailAccepted, invitation.Status);
+        var sent = Assert.Single(_factory.Mail.Messages, m => m.To == email);
+        Assert.Contains("http://127.0.0.1:3200/sites/angkor-wat", sent.Body);
     }
 
     private async Task<HttpResponseMessage> RegisterAsync(string email, string password = "Password123") =>
@@ -466,6 +466,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
         var updated = await _db.Queries.Find(q => q.Id == query.Id).FirstOrDefaultAsync();
         Assert.Equal("Answered", updated?.Status);
         Assert.Contains("Angkor opens daily", updated?.Reply);
+        Assert.Contains(_factory.Mail.Messages, m => m.To == TestAppFactory.MemberEmail && m.Body.Contains("Angkor opens daily"));
 
         await HttpApi.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         var account = await _client.GetStringAsync("/api/v1/account");
@@ -534,10 +535,8 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
     public async Task Gallery_missing_caption_preserves_existing_uploaded_image()
     {
         var key = Guid.NewGuid().ToString("N") + ".webp";
-        var directory = Environment.GetEnvironmentVariable("HT_UPLOADS")!;
-        Directory.CreateDirectory(directory);
-        var path = Path.Combine(directory, key);
-        await File.WriteAllBytesAsync(path, "existing image"u8.ToArray());
+        var image = TestAssetStore.BaseUrl + key;
+        _factory.Assets.Objects[image] = "existing image"u8.ToArray();
         try
         {
             await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
@@ -547,16 +546,16 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
             {
                 ["__RequestVerificationToken"] = token,
                 ["caption"] = " ",
-                ["imageUrl"] = "/uploads/" + key
+                ["imageUrl"] = image
             }));
             Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-            Assert.True(File.Exists(path));
+            Assert.True(_factory.Assets.Objects.ContainsKey(image));
             Assert.Equal(before, await _db.Gallery.CountDocumentsAsync(FilterDefinition<GalleryItem>.Empty));
             Assert.Contains("Enter a caption", await _client.GetStringAsync("/admin/gallery"));
         }
         finally
         {
-            File.Delete(path);
+            await _factory.Assets.DeleteAsync(image);
         }
     }
 
@@ -602,12 +601,12 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
 
         var item = await _db.Gallery.Find(g => g.Caption == "Uploaded pixel").FirstOrDefaultAsync();
         Assert.NotNull(item);
-        Assert.StartsWith("/uploads/", item.ImageUrl);
+        Assert.StartsWith(TestAssetStore.BaseUrl, item.ImageUrl);
         Assert.EndsWith(".webp", item.ImageUrl);
 
-        var served = await _client.GetAsync(item.ImageUrl);
-        Assert.Equal(HttpStatusCode.OK, served.StatusCode);
-        Assert.Equal("image/webp", served.Content.Headers.ContentType?.MediaType);
+        var bytes = _factory.Assets.Objects[item.ImageUrl];
+        Assert.True(bytes.AsSpan(0, 4).SequenceEqual("RIFF"u8));
+        Assert.True(bytes.AsSpan(8, 4).SequenceEqual("WEBP"u8));
     }
 
     // ---- Admin rules that keep the content clean. Each test pins one rule to its behaviour. --------------------------
@@ -685,7 +684,7 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
         var site = await _db.Sites.Find(s => s.Slug == "photo-tower-test").FirstOrDefaultAsync();
         Assert.NotNull(site);
         var image = Assert.Single(site.Images);
-        Assert.StartsWith("/uploads/", image);
+        Assert.StartsWith(TestAssetStore.BaseUrl, image);
         Assert.EndsWith(".webp", image);
     }
 

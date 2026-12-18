@@ -1,16 +1,7 @@
-// Unit test — eventClock / eventDate / eventDateTime: programme times are printed in the venue's zone.
-// The TypeScript source is transpiled in memory and imported as a data: module, so the real code is tested
-// without a bundler or a running server. Run with: npm test
-
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import ts from 'typescript';
+import { eventClock, eventDate, eventDateTime } from '../src/features/events/lib/event-time.ts';
 
-// Exercise the real TypeScript module without a bundler, the same way http.test.mjs does.
-const source = readFileSync(new URL('../src/features/events/lib/event-time.ts', import.meta.url), 'utf8');
-const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
-const { eventClock, eventDate, eventDateTime } = await import('data:text/javascript;base64,' + Buffer.from(outputText).toString('base64'));
 
 // Put the machine's own clock far from every venue. The results below must not depend on it: a plain
 // `new Date(iso).getDate()` would answer the 3rd for the Colosseum walk in this zone.

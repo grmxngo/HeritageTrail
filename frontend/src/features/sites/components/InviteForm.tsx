@@ -10,7 +10,6 @@ import { isUnauthorized } from '@/lib/api/http';
 import { signInUrl } from '@/features/auth/lib/auth-return';
 import { validateEmail } from '@/lib/validation';
 import { FIELD_LIMITS } from '@/lib/field-limits';
-import { MAIL_DELIVERY } from '@/lib/domain-contracts';
 
 export default function InviteForm({ slug, siteName }: { slug: string; siteName: string }) {
   const router = useRouter();
@@ -36,13 +35,10 @@ export default function InviteForm({ slug, siteName }: { slug: string; siteName:
     setError('');
     setNotice('');
     try {
-      // The API answers with what the mail sender did: "accepted-by-mail-server" or "saved-to-outbox".
       const cleanEmail = email.trim();
-      const result = await inviteToSite(slug, cleanEmail);
+      await inviteToSite(slug, cleanEmail);
       form.reset();
-      setNotice(result.delivery === MAIL_DELIVERY.accepted
-        ? `Invitation to explore ${siteName} accepted for sending to ${cleanEmail}.`
-        : `Invitation to explore ${siteName} saved locally for ${cleanEmail}. No email was sent.`);
+      setNotice(`Invitation to explore ${siteName} accepted for sending to ${cleanEmail}.`);
     } catch (err) {
       const message = err instanceof Error ? err.message : '';
       // Not signed in: go to the login page and come back to this site afterwards.

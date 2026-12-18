@@ -1,16 +1,7 @@
-// Unit test — createApiClient: cookies, timeouts, error mapping and the handling of non-JSON answers.
-// The TypeScript source is transpiled in memory and imported as a data: module, so the real code is tested
-// without a bundler or a running server. Run with: npm test
-
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import ts from 'typescript';
+import { createApiClient, ApiError, isUnauthorized } from '../src/lib/api/http.ts';
 
-// Exercise the real TypeScript transport with injected responses, without a running server.
-const source = readFileSync(new URL('../src/lib/api/http.ts', import.meta.url), 'utf8');
-const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
-const { createApiClient, ApiError, isUnauthorized } = await import('data:text/javascript;base64,' + Buffer.from(outputText).toString('base64'));
 
 test('successful requests preserve cookies, no-store and payload', async () => {
   const request = createApiClient('/backend/', async (url, init) => {

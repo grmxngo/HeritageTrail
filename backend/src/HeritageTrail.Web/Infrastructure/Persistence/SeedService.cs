@@ -17,37 +17,29 @@ public static class SeedService
         await db.EnsureIndexesAsync();
         if (config.SeedMode == "None") return;
 
-        var reset = config.SeedMode == "Reset";
-        if (reset && env.IsProduction())
-            throw new InvalidOperationException("Reset seeding is disabled in Production.");
-
         // Standalone MongoDB has no multi-document transactions. Reuse the exact IDs,
         // dates and password hashes of an interrupted first run.
         var pending = db.Database.GetCollection<BsonDocument>("pendingSeed");
         var key = new BsonDocument("_id", BatchId);
-        if (!reset)
+        var interrupted = await pending.Find(key).FirstOrDefaultAsync();
+        if (interrupted != null)
         {
-            var interrupted = await pending.Find(key).FirstOrDefaultAsync();
-            if (interrupted != null)
+            logger.LogWarning("Resuming interrupted initial load of {Database}", db.DatabaseName);
+            await ApplyAsync(db, interrupted);
+        }
+        if (interrupted != null || await db.Users.Find(FilterDefinition<User>.Empty).AnyAsync())
+        {
+            // Upgrade only the original About placeholders, preserving staff edits and custom images.
+            foreach (var page in SeedContent.AboutDefaults(env))
             {
-                logger.LogWarning("Resuming interrupted initial load of {Database}", db.DatabaseName);
-                await ApplyAsync(db, interrupted);
+                if (page.HeroImage?.StartsWith("/brand/illustrations/", StringComparison.Ordinal) != true) continue;
+                var oldPath = $"/images/about/{page.Slug}.jpg";
+                await db.AboutPages.UpdateOneAsync(p => p.Slug == page.Slug && p.HeroImage == oldPath,
+                    Builders<AboutPage>.Update.Set(p => p.HeroImage, page.HeroImage));
             }
-            if (interrupted != null || await db.Users.Find(FilterDefinition<User>.Empty).AnyAsync())
-            {
-                // Upgrade only the original About placeholders, preserving staff edits and custom images.
-                foreach (var page in SeedContent.AboutDefaults(env))
-                {
-                    if (page.HeroImage?.StartsWith("/brand/illustrations/", StringComparison.Ordinal) != true) continue;
-                    var oldPath = $"/images/about/{page.Slug}.jpg";
-                    await db.AboutPages.UpdateOneAsync(p => p.Slug == page.Slug && p.HeroImage == oldPath,
-                        Builders<AboutPage>.Update.Set(p => p.HeroImage, page.HeroImage));
-                }
-                return;
-            }
+            return;
         }
 
-        // Resolve all files and relationships before any destructive reset.
         var admin = CreateAdmin();
         var content = SeedContent.Load(env);
         var batch = new BsonDocument
@@ -62,17 +54,6 @@ public static class SeedService
             // Existing installations use the presence of users to mark a completed seed.
             { "users", Rows(new[] { admin }) }
         };
-
-        if (reset)
-        {
-            await pending.DeleteOneAsync(key);
-            foreach (var collection in batch.Names.Where(name => name != "_id")
-                .Concat(["interests", "queries", "invitations", "contactMessages"]))
-            {
-                await db.Database.DropCollectionAsync(collection);
-            }
-            await db.EnsureIndexesAsync();
-        }
 
         await pending.InsertOneAsync(batch);
         await ApplyAsync(db, batch);

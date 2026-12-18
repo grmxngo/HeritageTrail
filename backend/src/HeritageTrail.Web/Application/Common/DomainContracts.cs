@@ -19,7 +19,6 @@ public static class DomainContracts
     public static IReadOnlyList<string> ThumbnailRoots { get; } = Domain.GetProperty("thumbnailFolders")
         .EnumerateArray().Select(folder => ImagesPrefix + folder.GetString()).ToArray();
     public static string MailAccepted => Domain.GetProperty("mailDelivery").GetProperty("accepted").GetString()!;
-    public static string MailOutbox => Domain.GetProperty("mailDelivery").GetProperty("outbox").GetString()!;
     public static string MailFailed => Domain.GetProperty("mailDelivery").GetProperty("failed").GetString()!;
     public static IReadOnlyDictionary<string, string> ProgrammeTypes { get; } =
         Domain.GetProperty("programmeTypes").EnumerateArray().ToFrozenDictionary(

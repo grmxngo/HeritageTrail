@@ -215,7 +215,7 @@ export default function AccountDashboard() {
                   ) : null}
                 </span>
                 <span>
-                  {formatDate(invite.sentAt)} · {invite.status === MAIL_DELIVERY.accepted ? 'Accepted for sending' : invite.status === MAIL_DELIVERY.failed ? 'Delivery failed' : 'Saved locally'}
+                  {formatDate(invite.sentAt)} · {invite.status === MAIL_DELIVERY.accepted ? 'Accepted for sending' : invite.status === MAIL_DELIVERY.failed ? 'Delivery failed' : 'Unsent'}
                 </span>
               </li>
             ))}

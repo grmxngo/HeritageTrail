@@ -49,9 +49,7 @@ public static class InputRules
     }
 
     /// <summary>
-    /// True for a media address an admin may attach to content: a path inside this site's own media library or
-    /// upload folder ("/images/…", "/uploads/…", "/videos/…") or a full http(s) address. Everything else —
-    /// notably "javascript:" — is refused.
+    /// Accepts bundled image and video paths or absolute HTTP(S) addresses.
     /// </summary>
     public static bool IsSafeMediaUrl(string? value)
     {
@@ -60,7 +58,6 @@ public static class InputRules
 
         var isLocalPath = url.StartsWith('/') && !url.StartsWith("//")
             && (url.StartsWith("/images/", StringComparison.Ordinal)
-                || url.StartsWith("/uploads/", StringComparison.Ordinal)
                 || url.StartsWith("/videos/", StringComparison.Ordinal));
         var isHttp = Uri.TryCreate(url, UriKind.Absolute, out var uri)
             && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);

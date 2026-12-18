@@ -48,8 +48,7 @@ public sealed class SitesService : ApplicationService
         if (friend.Length == 0 || !InputRules.IsEmail(friend))
             return BadRequest(new { error = "Enter a valid email address." });
 
-        // 3. Send the mail first and keep the result the sender reports ("saved-to-outbox" or
-        //    "accepted-by-mail-server"), so the member's account page can say what really happened to it.
+        // 3. Send the invitation and record the outcome.
         var link = $"{_env.PublicSiteUrl}/sites/{site.Slug}";
         string delivery;
         try

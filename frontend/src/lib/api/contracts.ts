@@ -93,7 +93,7 @@ export interface AccountInvitation {
   siteName?: string | null;
   siteSlug?: string | null;
   sentAt: string;
-  /** "saved-to-outbox" or "accepted-by-mail-server": what the mail sender reported. */
+  /** SMTP acceptance or delivery failure. */
   status: string;
 }
 

@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadTsModule } from './helpers/load-ts.mjs';
 
-const { eventStatus, groupProgrammes, programmeHighlights, untilStart } = await loadTsModule('../src/features/events/lib/event-status.ts');
+import { eventStatus, groupProgrammes, programmeHighlights, untilStart } from '../src/features/events/lib/event-status.ts';
 const event = { startDate: '2026-12-03T09:00:00Z', endDate: '2026-12-03T11:00:00Z' };
 
 test('the programme is upcoming before its start', () => {

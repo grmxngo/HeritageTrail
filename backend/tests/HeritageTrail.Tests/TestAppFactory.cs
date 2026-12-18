@@ -1,4 +1,6 @@
+using HeritageTrail.Web.Application.Abstractions;
 using HeritageTrail.Web.Application.Authentication;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using System.Diagnostics;
 using System.Net.Sockets;
@@ -30,7 +32,7 @@ public sealed class TestAppFactory : WebApplicationFactory<Program>, IAsyncLifet
         _previousEnvironment.TryAdd(key, Environment.GetEnvironmentVariable(key));
         Environment.SetEnvironmentVariable(key, value);
     }
-    private readonly string _tmp = Path.Combine(HeritageTrail.Web.Configuration.WorkspacePaths.DataRoot, "tests", Guid.NewGuid().ToString("N"));
+    private readonly string _tmp = Path.Combine(Path.GetTempPath(), "HeritageTrail.Tests", Guid.NewGuid().ToString("N"));
 
     private static string Root()
     {
@@ -55,18 +57,21 @@ public sealed class TestAppFactory : WebApplicationFactory<Program>, IAsyncLifet
             await StartLocalMongoAsync();
 
         SetEnvironment("HT_DATA_ROOT", _tmp);
-        SetEnvironment("ASPNETCORE_ENVIRONMENT", "Staging");
-        SetEnvironment("HT_MONGO_PORT", MongoPort.ToString());
+        SetEnvironment("ASPNETCORE_ENVIRONMENT", "Production");
+        SetEnvironment("HT_PUBLIC_URL", "http://127.0.0.1:3200");
         SetEnvironment("HT_MONGO_URI", $"mongodb://127.0.0.1:{MongoPort}");
         SetEnvironment("HT_DB_NAME", _database);
-        SetEnvironment("HT_S3_PROVIDER", "local");
+        SetEnvironment("HT_S3_ENDPOINT", "https://storage.example.test");
+        SetEnvironment("HT_S3_PUBLIC", TestAssetStore.BaseUrl);
+        SetEnvironment("HT_S3_KEY", "test");
+        SetEnvironment("HT_S3_SECRET_FILE", null);
+        SetEnvironment("HT_S3_SECRET", "test");
+        SetEnvironment("HT_S3_BUCKET", "images");
         SetEnvironment("GMAIL_ADDRESS", null);
         SetEnvironment("GMAIL_APP_PASSWORD", null);
         SetEnvironment("HT_ADMIN_EMAIL", AdminEmail);
         SetEnvironment("HT_ADMIN_PASSWORD", AdminPassword);
-        SetEnvironment("HT_SEED", "Reset");
-        SetEnvironment("HT_UPLOADS", Path.Combine(_tmp, "uploads"));
-        SetEnvironment("HT_MAIL", Path.Combine(_tmp, "mail"));
+        SetEnvironment("HT_SEED", "Once");
 
         Client = CreateClient(new WebApplicationFactoryClientOptions
         {
@@ -135,6 +140,20 @@ public sealed class TestAppFactory : WebApplicationFactory<Program>, IAsyncLifet
         AllowAutoRedirect = false,
         HandleCookies = true
     });
+
+    internal TestAssetStore Assets { get; } = new();
+    internal TestEmailSender Mail { get; } = new();
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.ConfigureServices(services =>
+        {
+            services.RemoveAll<IAssetStore>();
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<IAssetStore>(Assets);
+            services.AddSingleton<IEmailSender>(Mail);
+        });
+    }
 
     protected override IHost CreateHost(IHostBuilder builder)
     {

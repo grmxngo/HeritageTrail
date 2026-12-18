@@ -15,7 +15,14 @@ docker compose ps -a
 
 Open the [website](http://127.0.0.1:3200/) or the [staff console](http://127.0.0.1:5382/admin). The [health endpoint](http://127.0.0.1:5382/healthz) checks the API and MongoDB. Use `127.0.0.1` consistently for sign-in cookies.
 
-The default installation binds to this computer. Public deployment requires a public URL, HTTPS and appropriate access controls for the database, object store and staff accounts.
+Compose binds the ports to loopback. For a public deployment, put the website and staff console behind HTTPS, and expose only public object reads from the bucket. Keep MongoDB and the RustFS console private. Before building, set both public addresses so invitation links, image URLs and browser policy use the same deployment.
+
+~~~dotenv
+HT_PUBLIC_URL=https://heritage.example.org
+HT_S3_PUBLIC=https://media.example.org/heritagetrail
+~~~
+
+Choose the public bucket address before the first upload. Changing it later requires migrating existing image URLs in MongoDB.
 
 ### First sign-in
 
@@ -46,11 +53,11 @@ The [media register](shared/media-credits.json) holds one entry per source. Each
 
 The API converts uploaded photographs to WebP and writes them to RustFS through the Minio client. [The initialisation script](docker/storage/init-storage.sh) uses the AWS CLI against `http://storage:9000` to create the local bucket and allow public reads. No AWS account is required.
 
-Use `docker compose stop` to stop the application. Run the startup command again after updating the code. Preserve the volumes for the database, objects, storage credentials, mail and application keys. Back up the database, images and keys together.
+Use `docker compose stop` to stop the application. Run the startup command again after updating the code. Preserve the volumes for the database, objects, storage credentials and application keys. Back up the database, images and keys together.
 
 ### Invitations and staff replies
 
-Without Gmail credentials, the API writes messages to the local outbox. List them with `docker compose exec api ls /data/mail`.
+Gmail is the only mail transport. With both settings absent, invitations return HTTP 503 and appear as failed in the member account. Staff replies remain available in the account even if the email notification fails. No messages are queued for later delivery.
 
 For delivery through Gmail, enable two-step verification and create a [Google app password](https://support.google.com/accounts/answer/185833). Place both settings in a private file outside the repository. On Windows the default path is `%USERPROFILE%\Desktop\HeritageTrail-Secrets\.env.mail`. Set `HT_MAIL_FILE` to choose a different file.
 
@@ -72,19 +79,25 @@ Run `docker compose up -d --force-recreate api` after changing the file. The API
 | Shared data | [fields.json](shared/contracts/fields.json) defines input limits. [domain.json](shared/contracts/domain.json) defines programme types, image prefixes, the cookie name and mail results. The API owns roles and query states in [DomainContracts.cs](backend/src/HeritageTrail.Web/Application/Common/DomainContracts.cs). |
 | Startup | [Compose](compose.yaml), [Program.cs](backend/src/HeritageTrail.Web/Program.cs) and [integration registration](backend/src/HeritageTrail.Web/Hosting/IntegrationRegistration.cs) |
 
-## Development and testing
+## Testing
 
-For development outside Docker, install the .NET SDK specified in [global.json](global.json), Node.js 22, MongoDB 8 and Chrome. Stop the Compose application before reusing its ports. Start a local MongoDB server on port 27017. From the repository root, run the following in PowerShell.
+Use the same Compose services during development and deployment. The API requires MongoDB and S3 settings. It imports initial content once and never resets the database. Set HT_SEED to None to skip the import.
 
-~~~powershell
-$env:ASPNETCORE_ENVIRONMENT = 'Staging'
-dotnet run --no-launch-profile --project backend/src/HeritageTrail.Web --urls http://127.0.0.1:5382
-~~~
-
-In a second terminal, run `npm ci` and `npm run dev` from `frontend`. Staging uses a separate database and serves uploads from local storage. The generated administrator password is under `%LOCALAPPDATA%\HeritageTrail\App\keys\initial-admin-password`. Swagger is available outside Production.
+The .NET tests use an isolated database and in-memory storage and mail adapters in [TestIntegrations.cs](backend/tests/HeritageTrail.Tests/TestIntegrations.cs). The browser integration suite uses a disposable RustFS bucket with Gmail credentials removed. It checks that delivery errors reach the sender and that saved replies remain readable.
 
 - Run `dotnet test HeritageTrail.sln -c Release` from the root. The Windows tests use their own MongoDB process on port 27020.
 - Run `npm test` and `npm run build` from `frontend` after installing dependencies.
 - Run `node --test tests/navigation.browser.mjs` from `frontend` with the website running. The [CI workflow](.github/workflows/ci.yml) runs the tests that write data on an isolated installation with external mail disabled.
+
+### Measure coverage
+
+Run the API suite from the repository root. Coverlet measures C# lines and branches, excluding Razor templates. For the web unit tests, c8 includes every TypeScript file in app and src. Playwright exercises the running product separately.
+
+~~~sh
+dotnet test HeritageTrail.sln -c Release --collect:"XPlat Code Coverage" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Include='[HeritageTrail.Web]*' DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.ExcludeByFile='**/*.cshtml'
+cd frontend
+npm ci
+npm exec --yes --package=c8@10.1.3 -- c8 --all --include 'src/**/*.ts' --include 'src/**/*.tsx' --include 'app/**/*.ts' --include 'app/**/*.tsx' --reporter=text-summary --reporter=html node --import tsx --test tests/*.test.mjs
+~~~
 
 A manual **Actions → CI → Run workflow** also packages the two Linux images and configuration for three days. After extracting the package, run `docker load -i images.tar.gz` followed by `docker compose up -d --no-build --wait`.

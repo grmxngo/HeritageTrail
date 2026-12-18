@@ -27,9 +27,5 @@ public sealed class Invitation
     /// <summary>UTC moment the invitation was sent.</summary>
     public DateTime SentAt { get; set; } = DateTime.UtcNow;
 
-    /// <summary>
-    /// Result reported by the mail sender: "saved-to-outbox" when mail is only written to the local outbox,
-    /// "accepted-by-mail-server" when the provider accepted the message.
-    /// </summary>
-    public string Status { get; set; } = DomainContracts.MailOutbox;
+    public string Status { get; set; } = DomainContracts.MailFailed;
 }
