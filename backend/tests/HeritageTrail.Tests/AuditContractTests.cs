@@ -161,6 +161,11 @@ public sealed partial class SpecTests
             Assert.True(_factory.Assets.Objects.ContainsKey(image));
             await LinkPhoto();
             Assert.Equal(1, await _db.Gallery.CountDocumentsAsync(g => g.Caption == slug));
+            var removeToken = await Http.TokenAsync(_client, "/admin/gallery");
+            using var removed = await _client.PostAsync($"/admin/gallery/{gallery.Id}/delete",
+                new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = removeToken }));
+            Assert.Equal(HttpStatusCode.Redirect, removed.StatusCode);
+            Assert.False(_factory.Assets.Objects.ContainsKey(image));
         }
         finally
         {

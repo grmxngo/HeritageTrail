@@ -10,8 +10,12 @@ internal sealed class TestAssetStore : IAssetStore
     public const string BaseUrl = "https://storage.example.test/images/";
     public ConcurrentDictionary<string, byte[]> Objects { get; } = new();
 
+    public int? WritesBeforeFailure { get; set; }
+
     public Task<string> SaveAsync(PreparedImage image)
     {
+        if (WritesBeforeFailure == 0) throw new IOException("Interrupted upload");
+        WritesBeforeFailure--;
         var url = BaseUrl + image.Key;
         Objects[url] = image.Bytes;
         return Task.FromResult(url);

@@ -112,6 +112,18 @@ public sealed class AdminEventsController : AdminControllerBase
             return View("EventEdit", await EventFormModelAsync(input));
         }
 
+        DateTime startUtc, endUtc;
+        try
+        {
+            startUtc = VenueTimeZones.ToUtc(startLocal, zone);
+            endUtc = VenueTimeZones.ToUtc(endLocal, zone);
+        }
+        catch (ArgumentException)
+        {
+            ModelState.AddModelError(nameof(input.StartDate), "That time does not exist on this date in the venue's time zone (clocks change that night).");
+            return View("EventEdit", await EventFormModelAsync(input));
+        }
+
         string? poster = input.RemovePoster ? null : InputRules.CleanOptional(input.PosterUrl);
         string? uploadedPoster = null;
         if (input.Poster is { Length: > 0 } file)
@@ -131,19 +143,7 @@ public sealed class AdminEventsController : AdminControllerBase
             return View("EventEdit", await EventFormModelAsync(input));
         }
 
-        DateTime startUtc, endUtc;
-        try
-        {
-            startUtc = VenueTimeZones.ToUtc(startLocal, zone);
-            endUtc = VenueTimeZones.ToUtc(endLocal, zone);
-        }
-        catch (ArgumentException)
-        {
-            await _uploads.DeleteAsync(uploadedPoster);
-            ModelState.AddModelError(nameof(input.StartDate), "That time does not exist on this date in the venue's time zone (clocks change that night).");
-            return View("EventEdit", await EventFormModelAsync(input));
-        }
-
+        Event? previous = null;
         try
         {
             if (id is null)
@@ -179,24 +179,24 @@ public sealed class AdminEventsController : AdminControllerBase
                     .Set(e => e.Itinerary, EventInput.ParseItinerary(input.ItineraryText))
                     .Set(e => e.GuideName, InputRules.CleanOptional(input.GuideName))
                     .Set(e => e.PosterUrl, poster);
-                var result = await _db.Events.UpdateOneAsync(e => e.Id == id, update);
-                if (result.MatchedCount == 0)
+                previous = await _db.Events.FindOneAndUpdateAsync(e => e.Id == id, update);
+                if (previous is null)
                 {
                     await _uploads.DeleteAsync(uploadedPoster);
                     return NotFound();
                 }
             }
         }
-        catch (MongoWriteException ex) when (ex.WriteError.Category == ServerErrorCategory.DuplicateKey)
+        catch (MongoException ex) when (IsDuplicateKey(ex))
         {
             await _uploads.DeleteAsync(uploadedPoster);
             ModelState.AddModelError(nameof(input.Title), "A programme with this title or address already exists. Choose another.");
             return View("EventEdit", await EventFormModelAsync(input));
         }
 
-        if (input.PosterUrl != poster)
+        if (previous?.PosterUrl is { } oldPoster && oldPoster != poster)
         {
-            await _uploads.DeleteIfUnusedAsync(_db, input.PosterUrl);
+            await _uploads.DeleteIfUnusedAsync(_db, oldPoster);
         }
 
         TempData["Notice"] = string.IsNullOrEmpty(id) ? "Programme created." : "Programme updated.";

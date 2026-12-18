@@ -122,6 +122,30 @@ public sealed class AdminSitesController : AdminControllerBase
             return await SiteFormAsync(input, images.Where(InputRules.IsSafeMediaUrl).ToList());
         }
 
+        if (!TryParseCoordinate(input.Lat, 90, out var latitude))
+        {
+            ModelState.AddModelError(nameof(input.Lat), "Latitude must be a number between -90 and 90.");
+            return await SiteFormAsync(input, images);
+        }
+        if (!TryParseCoordinate(input.Lon, 180, out var longitude))
+        {
+            ModelState.AddModelError(nameof(input.Lon), "Longitude must be a number between -180 and 180.");
+            return await SiteFormAsync(input, images);
+        }
+
+        foreach (var (field, value, label) in new[]
+                 {
+                     (nameof(input.Video), input.Video, "film"),
+                     (nameof(input.ExplainerVideo), input.ExplainerVideo, "explainer film")
+                 })
+        {
+            if (!string.IsNullOrWhiteSpace(value) && !InputRules.IsSafeMediaUrl(value))
+            {
+                ModelState.AddModelError(field, $"Enter a valid {label} address.");
+                return await SiteFormAsync(input, images);
+            }
+        }
+
         var savedNow = new List<string>();
         async Task CleanupSavedAsync()
         {
@@ -136,39 +160,13 @@ public sealed class AdminSitesController : AdminControllerBase
             {
                 ModelState.AddModelError(nameof(input.Photos), $"{photo.FileName}: {error}");
                 await CleanupSavedAsync();
-                return await SiteFormAsync(input, images);
+                return await SiteFormAsync(input);
             }
-            images.Add(url);
             savedNow.Add(url);
         }
 
-        if (!TryParseCoordinate(input.Lat, 90, out var latitude))
-        {
-            await CleanupSavedAsync();
-            ModelState.AddModelError(nameof(input.Lat), "Latitude must be a number between -90 and 90.");
-            return await SiteFormAsync(input, images);
-        }
-        if (!TryParseCoordinate(input.Lon, 180, out var longitude))
-        {
-            await CleanupSavedAsync();
-            ModelState.AddModelError(nameof(input.Lon), "Longitude must be a number between -180 and 180.");
-            return await SiteFormAsync(input, images);
-        }
-
-        foreach (var (field, value, label) in new[]
-                 {
-                     (nameof(input.Video), input.Video, "film"),
-                     (nameof(input.ExplainerVideo), input.ExplainerVideo, "explainer film")
-                 })
-        {
-            if (!string.IsNullOrWhiteSpace(value) && !InputRules.IsSafeMediaUrl(value))
-            {
-                await CleanupSavedAsync();
-                ModelState.AddModelError(field, $"Enter a valid {label} address.");
-                return await SiteFormAsync(input, images);
-            }
-        }
-
+        images.AddRange(savedNow);
+        HeritageSite? previous = null;
         try
         {
             if (id is null)
@@ -216,22 +214,22 @@ public sealed class AdminSitesController : AdminControllerBase
                     .Set(site => site.GuideName, InputRules.CleanOptional(input.GuideName))
                     .Set(site => site.Lat, latitude)
                     .Set(site => site.Lon, longitude);
-                var result = await _db.Sites.UpdateOneAsync(site => site.Id == id, update);
-                if (result.MatchedCount == 0)
+                previous = await _db.Sites.FindOneAndUpdateAsync(site => site.Id == id, update);
+                if (previous is null)
                 {
                     await CleanupSavedAsync();
                     return NotFound();
                 }
             }
         }
-        catch (MongoWriteException ex) when (ex.WriteError.Category == ServerErrorCategory.DuplicateKey)
+        catch (MongoException ex) when (IsDuplicateKey(ex))
         {
             await CleanupSavedAsync();
             ModelState.AddModelError(nameof(input.Name), "A site with this name or address already exists. Choose another name or address.");
-            return await SiteFormAsync(input, images);
+            return await SiteFormAsync(input);
         }
 
-        foreach (var image in removed)
+        foreach (var image in previous?.Images.Except(images) ?? [])
         {
             await _uploads.DeleteIfUnusedAsync(_db, image);
         }
@@ -281,8 +279,7 @@ public sealed class AdminSitesController : AdminControllerBase
     }
 
     /// <summary>
-    /// Shows the form again after a refused save. The image list is passed separately when the save stopped in
-    /// the middle of the upload step, so the thumbnails match what would be saved.
+    /// Show only retained photographs when an edit is refused.
     /// </summary>
     private async Task<IActionResult> SiteFormAsync(SiteInput input, List<string>? images = null)
     {

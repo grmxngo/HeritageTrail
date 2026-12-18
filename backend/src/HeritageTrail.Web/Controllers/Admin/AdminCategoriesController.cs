@@ -63,7 +63,7 @@ public sealed class AdminCategoriesController : AdminControllerBase
         {
             await _db.Categories.InsertOneAsync(new Category { Name = trimmed });
         }
-        catch (MongoWriteException ex) when (ex.WriteError.Category == ServerErrorCategory.DuplicateKey)
+        catch (MongoException ex) when (IsDuplicateKey(ex))
         {
             TempData["Error"] = $"The category \"{trimmed}\" already exists.";
             return RedirectToAction(nameof(Categories));

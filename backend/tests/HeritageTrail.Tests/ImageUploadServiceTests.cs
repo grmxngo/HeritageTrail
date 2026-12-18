@@ -2,6 +2,7 @@ using HeritageTrail.Web.Application.Abstractions;
 using HeritageTrail.Web.Application.Media;
 using Microsoft.AspNetCore.Http;
 using SkiaSharp;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace HeritageTrail.Tests;
@@ -13,7 +14,7 @@ public sealed class ImageUploadServiceTests
     {
         var store = new RecordingStore();
         var bytes = "<script>invalid</script>"u8.ToArray();
-        var result = await new ImageUploadService(store).SaveAsync(new FormFile(new MemoryStream(bytes), 0, bytes.Length, "photo", "photo.jpg"));
+        var result = await new ImageUploadService(store, NullLogger<ImageUploadService>.Instance).SaveAsync(new FormFile(new MemoryStream(bytes), 0, bytes.Length, "photo", "photo.jpg"));
         Assert.Null(result.Url);
         Assert.NotNull(result.Error);
         Assert.Null(store.Image);
@@ -27,7 +28,7 @@ public sealed class ImageUploadServiceTests
         using var png = bitmap.Encode(SKEncodedImageFormat.Png, 90);
         var bytes = png.ToArray();
         var store = new RecordingStore();
-        var result = await new ImageUploadService(store).SaveAsync(new FormFile(new MemoryStream(bytes), 0, bytes.Length, "photo", "original.png"));
+        var result = await new ImageUploadService(store, NullLogger<ImageUploadService>.Instance).SaveAsync(new FormFile(new MemoryStream(bytes), 0, bytes.Length, "photo", "original.png"));
         Assert.Null(result.Error);
         Assert.Equal("https://images.example.test/" + store.Image!.Key, result.Url);
         Assert.EndsWith(".webp", store.Image.Key);

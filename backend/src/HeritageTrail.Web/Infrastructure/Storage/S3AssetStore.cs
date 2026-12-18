@@ -15,13 +15,23 @@ public sealed class S3AssetStore(IMinioClient client, StorageConfig config) : IA
     public async Task<string> SaveAsync(PreparedImage image)
     {
         using var stream = new MemoryStream(image.Bytes);
-        await client.PutObjectAsync(new PutObjectArgs()
-            .WithBucket(config.Bucket)
-            .WithObject(image.Key)
-            .WithStreamData(stream)
-            .WithObjectSize(image.Bytes.Length)
-            .WithContentType("image/webp"));
-        return $"{_publicBase}/{image.Key}";
+        var url = $"{_publicBase}/{image.Key}";
+        try
+        {
+            await client.PutObjectAsync(new PutObjectArgs()
+                .WithBucket(config.Bucket)
+                .WithObject(image.Key)
+                .WithStreamData(stream)
+                .WithObjectSize(image.Bytes.Length)
+                .WithContentType("image/webp"));
+            return url;
+        }
+        catch
+        {
+            // A lost acknowledgement may leave the newly generated key in the bucket.
+            await DeleteAsync(url);
+            throw;
+        }
     }
 
     /// <summary>Removes an uploaded WebP object when the URL matches this bucket's public base and key pattern.</summary>
