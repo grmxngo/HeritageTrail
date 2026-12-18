@@ -1,6 +1,7 @@
 [
   {
     "Slug": "angkor-wat",
+    "ExplainerVideo": "/videos/explainers/angkor-wat.webm",
     "Name": "Angkor Wat",
     "Category": "Temples",
     "Location": "Siem Reap, Cambodia",
@@ -89,6 +90,7 @@
   },
   {
     "Slug": "machu-picchu",
+    "ExplainerVideo": "/videos/explainers/machu-picchu.webm",
     "Name": "Machu Picchu",
     "Category": "Monuments",
     "Location": "Cusco Region, Peru",
@@ -350,6 +352,7 @@
   },
   {
     "Slug": "colosseum",
+    "ExplainerVideo": "/videos/explainers/colosseum.webm",
     "Name": "Colosseum",
     "Category": "Monuments",
     "Location": "Rome, Italy",
@@ -480,6 +483,7 @@
   },
   {
     "Slug": "stonehenge",
+    "ExplainerVideo": "/videos/explainers/stonehenge.webm",
     "Name": "Stonehenge",
     "Category": "Monuments",
     "Location": "Wiltshire, England",

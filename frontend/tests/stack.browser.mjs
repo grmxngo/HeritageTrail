@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
+import { createHash, randomUUID } from 'node:crypto';
+import credits from '../../shared/media-credits.json' with { type: 'json' };
 import { test } from 'node:test';
 import { chromium } from 'playwright';
 import { contentContract } from './oracles/contracts.mjs';
@@ -138,8 +138,9 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
   await visitor.getByText('Updated by the organisation ' + id).waitFor();
 
   await admin.goto(api + '/admin/gallery');
-  const photo = new URL('../../backend/src/HeritageTrail.Web/wwwroot/images/sites/petra/img0.jpg', import.meta.url);
-  await admin.locator('#photo').setInputFiles(fileURLToPath(photo));
+  const photo = await visitor.request.get(api + '/images/sites/petra/img0.jpg');
+  assert.equal(photo.status(), 200);
+  await admin.locator('#photo').setInputFiles({ name: 'petra.jpg', mimeType: 'image/jpeg', buffer: await photo.body() });
   await admin.locator('#caption').fill(id);
   await admin.getByRole('button', { name: 'Add image' }).click();
   await admin.getByText(id, { exact: true }).first().waitFor();
@@ -163,4 +164,29 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
   assert.equal(await row.count(), 0);
   const removed = await visitor.request.get(uploaded.imageUrl);
   assert.ok([403, 404].includes(removed.status()), 'Unreferenced image must no longer be publicly readable');
+});
+
+test('the installed catalogue serves every credited file and supports video seeking', async () => {
+  const files = Object.entries(credits).flatMap(([path, credit]) =>
+    Object.entries({ [path]: credit.sha256, ...credit.derivatives }));
+  const photo = api + files[0][0];
+  const head = await fetch(photo, { method: 'HEAD' });
+  assert.equal(head.status, 200);
+  assert.match(head.headers.get('cache-control'), /max-age=86400/);
+  const tag = head.headers.get('etag');
+  assert.ok(tag);
+  assert.equal((await fetch(photo, { headers: { 'If-None-Match': tag } })).status, 304);
+  for (const [path, hash] of files) {
+    const response = await fetch(api + path);
+    assert.equal(response.status, 200, path);
+    const mime = path.endsWith('.jpg') ? 'image/jpeg' : path.endsWith('.webm') ? 'video/webm' : 'image/webp';
+    assert.equal(response.headers.get('content-type'), mime, path);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), hash, path);
+    if (mime === 'video/webm') {
+      const seek = await fetch(web + '/backend' + path, { headers: { Range: 'bytes=20-39' } });
+      assert.equal(seek.status, 206, path);
+      assert.deepEqual(Buffer.from(await seek.arrayBuffer()), bytes.subarray(20, 40));
+    }
+  }
 });

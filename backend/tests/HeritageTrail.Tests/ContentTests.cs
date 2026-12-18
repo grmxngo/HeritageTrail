@@ -19,8 +19,13 @@ public sealed class ContentTests(TestAppFactory factory) : IntegrationTest(facto
             var slug = page.GetProperty("slug").GetString();
             using var detail = Json(await _client.GetStringAsync("/api/v1/about/" + slug));
             Assert.Equal(page.GetRawText(), detail.RootElement.GetRawText());
-            using var image = await _client.GetAsync(page.GetProperty("heroImage").GetString());
-            Assert.Equal(HttpStatusCode.OK, image.StatusCode);
+            var path = page.GetProperty("heroImage").GetString()!;
+            if (path.StartsWith("/brand/"))
+            {
+                using var image = await _client.GetAsync(path);
+                Assert.Equal(HttpStatusCode.OK, image.StatusCode);
+            }
+            else Assert.StartsWith("/images/about/", path);
         }
         using var missing = await _client.GetAsync("/api/v1/about/unknown");
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);

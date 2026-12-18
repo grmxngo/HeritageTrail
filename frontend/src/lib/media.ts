@@ -15,7 +15,7 @@ export const coverSizes = [
   '100vw',
 ].join(', ');
 
-// Local photographs use Next's responsive image sizes. Uploaded images already have a public URL.
+// Catalogue photographs use Next's responsive image sizes. Uploaded images already have a public URL.
 export function imageProps(path: string) {
   return { src: media(path), unoptimized: isRemote(path) };
 }

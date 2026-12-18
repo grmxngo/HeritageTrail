@@ -1,9 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { artDirection } from '../src/features/sites/lib/direction.ts';
 import directions from '../src/features/sites/story-art.json' with { type: 'json' };
 import { media, mediaThumb } from '../src/lib/media.ts';
@@ -47,22 +44,26 @@ test('public previews follow the shared thumbnail rules', () => {
   }
 });
 
-test('each bundled image and film has one source and a matching checksum', () => {
-  const root = new URL('../../backend/src/HeritageTrail.Web/wwwroot/', import.meta.url);
-  const files = new Set(['images', 'videos'].flatMap(folder =>
-    readdirSync(new URL(folder, root), { recursive: true, withFileTypes: true })
-      .filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name))));
+test('the media register covers the original photos, previews and films', () => {
+  const paths = new Set();
   const urls = new Set();
   for (const [path, credit] of Object.entries(read('../../shared/media-credits.json'))) {
     assert.ok(credit.author && credit.license && credit.source && !urls.has(credit.source), path);
     urls.add(credit.source);
     for (const [file, hash] of Object.entries({ [path]: credit.sha256, ...credit.derivatives })) {
-      const local = fileURLToPath(new URL(file.slice(1), root));
-      assert.ok(files.delete(local), file);
-      assert.equal(createHash('sha256').update(readFileSync(local)).digest('hex'), hash, file);
+      assert.ok(!paths.has(media(file)), file);
+      assert.match(hash, /^[0-9a-f]{64}$/);
+      paths.add(media(file));
     }
   }
-  assert.deepEqual([...files], []);
+  for (const site of sites) {
+    for (const path of site.Images) {
+      assert.ok(paths.has(media(path)), path);
+      assert.ok(paths.has(mediaThumb(path)), path);
+    }
+  }
+  const films = sites.map(site => site.ExplainerVideo).filter(Boolean).map(media);
+  assert.deepEqual(films.sort(), [...paths].filter(path => path.endsWith('.webm')).sort());
 });
 
 test('film details include their credits and caption files', () => {

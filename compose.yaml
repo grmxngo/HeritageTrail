@@ -52,6 +52,7 @@ services:
     entrypoint: ["/bin/sh", "/init/init-storage.sh"]
     volumes:
       - ./docker/storage:/init:ro
+      - ./shared/media-credits.json:/media-credits.json:ro
       - storage-key:/run/storage:ro
     depends_on:
       storage:

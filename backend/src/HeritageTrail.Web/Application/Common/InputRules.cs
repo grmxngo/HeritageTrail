@@ -49,7 +49,7 @@ public static class InputRules
     }
 
     /// <summary>
-    /// Accepts bundled image and video paths or absolute HTTP(S) addresses.
+    /// Accepts catalogue image and video paths or absolute HTTP(S) addresses.
     /// </summary>
     public static bool IsSafeMediaUrl(string? value)
     {

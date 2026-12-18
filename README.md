@@ -13,7 +13,7 @@ docker compose up -d --build --wait
 docker compose ps -a
 ~~~
 
-The shallow clone includes every bundled photograph, preview and film. Omit `--depth 1` to include the full commit history. Docker caches the image and video directories separately from the published API.
+Keep `--depth 1` to skip the large media files in older commits. On the first start, Docker needs internet access to download a 152 MB archive from GitHub. It installs 295 verified photographs, previews, films and posters in RustFS. Subsequent starts reuse that collection.
 
 Open the [website](http://127.0.0.1:3200/) or the [staff console](http://127.0.0.1:5382/admin). The [health endpoint](http://127.0.0.1:5382/healthz) checks the API and MongoDB. Use `127.0.0.1` consistently for sign-in cookies.
 
@@ -40,18 +40,20 @@ Changing the initial settings does not change an existing account. Keep secrets 
 
 ### Data and storage
 
-Four services stay running. The `storage-init` job exits with code 0 after preparing the image bucket.
+Four services stay running. The `storage-init` job exits with code 0 after preparing the media bucket.
 
 | Service | Responsibility |
 | --- | --- |
 | `web` | Next.js serves the public site on port 3200 and proxies `/backend` to the API. |
-| `api` | ASP.NET Core serves the API, staff console and bundled photographs on port 5382. |
+| `api` | ASP.NET Core serves the API, staff console and catalogue media on port 5382. |
 | `mongo` | MongoDB stores records and image URLs in the `heritagetrail` database. It is reachable only inside the Compose network. |
-| `storage` | RustFS stores staff uploads. The S3 endpoint uses port 9200 and the console uses 9201. |
+| `storage` | RustFS stores the catalogue and staff uploads. The S3 endpoint uses port 9200 and the console uses 9201. |
 
-[The initial content](backend/src/HeritageTrail.Web/Content/Seed) includes 32 sites, 11 programmes and 49 gallery entries. Programme dates are calculated on first import. Restarts preserve edits and dates. The API image includes the original photographs, thumbnails, films and posters. A new installation can display them without populating the upload bucket.
+[The initial content](backend/src/HeritageTrail.Web/Content/Seed) includes 32 sites, 11 programmes and 49 gallery entries. Programme dates are calculated on first import. Restarts preserve edits and dates.
 
-The [media register](shared/media-credits.json) holds one entry per source. Each entry lists its licence, the SHA-256 hash of the bundled file and the hashes of its derivatives. The credits page and film player read this register directly.
+[Storage setup](docker/storage/init-storage.sh) checks the `catalogue/` prefix in RustFS. If the collection is incomplete, [the importer](docker/storage/catalogue.py) reads the [pinned archive](https://github.com/grmxngo/HeritageTrail/commit/c33e872131018cf8f4fe219837b76d1bd8ae92c2) and verifies each file against the SHA-256 hashes in the [media register](shared/media-credits.json) before uploading. Keep this revision available for new installations. If the download fails, restore connectivity and rerun the startup command.
+
+The [API](backend/src/HeritageTrail.Web/Hosting/CatalogueMedia.cs) streams `/images/` and `/videos/` from RustFS, preserving browser caching and video seeking. Staff uploads use separate keys and survive a catalogue import.
 
 The API converts uploaded photographs to WebP and writes them to RustFS through the Minio client. [The initialisation script](docker/storage/init-storage.sh) uses the AWS CLI against `http://storage:9000` to create the local bucket and allow public reads. No AWS account is required.
 

@@ -14,6 +14,11 @@ public static class IntegrationRegistration
         var gmail = IntegrationConfiguration.Email(configuration);
         services.AddSingleton<IEmailSender>(new GmailEmailSender(gmail));
         services.AddSingleton(storage);
+        services.AddHttpClient("catalogue", client =>
+        {
+            var scheme = storage.ForceSsl ? "https" : "http";
+            client.BaseAddress = new Uri($"{scheme}://{storage.Endpoint}/{storage.Bucket}/catalogue/");
+        }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
         services.AddSingleton<IMinioClient>(_ => new MinioClient()
             .WithEndpoint(storage.Endpoint)
             .WithCredentials(storage.AccessKey, storage.SecretKey)

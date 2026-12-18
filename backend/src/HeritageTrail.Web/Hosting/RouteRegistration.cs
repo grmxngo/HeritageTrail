@@ -12,6 +12,9 @@ public static class RouteRegistration
     /// <summary>Adds health, public-site redirects and default routes.</summary>
     public static void MapHeritageTrail(this WebApplication app, EnvironmentConfig envConfig)
     {
+        app.MapMethods("/images/{**file}", ["GET", "HEAD"], CatalogueMedia.ServeAsync);
+        app.MapMethods("/videos/{**file}", ["GET", "HEAD"], CatalogueMedia.ServeAsync);
+
         app.MapGet("/healthz", (MongoContext db) =>
         {
             var healthy = db.Ping();

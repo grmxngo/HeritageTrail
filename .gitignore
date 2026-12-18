@@ -45,3 +45,7 @@ frontend/public/brand/
 coverage/
 playwright-report/
 test-results/
+
+# Catalogue files live in RustFS.
+/backend/src/HeritageTrail.Web/wwwroot/images/
+/backend/src/HeritageTrail.Web/wwwroot/videos/

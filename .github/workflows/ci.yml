@@ -17,7 +17,7 @@ jobs:
           persist-credentials: false
       - name: Reject private files and local build output
         run: |
-          if git ls-files | grep -Ei '(^|/)(node_modules|bin|obj|\.next|TestResults)/|^frontend/public/brand/|(^|/)\.env\.|\.env$|\.(pem|pfx|dump|bak|zip|trx)$' | grep -vE '(^|/)\.env\.example$'; then
+          if git ls-files | grep -Ei '^backend/src/HeritageTrail.Web/wwwroot/(images|videos)/|(^|/)(node_modules|bin|obj|\.next|TestResults)/|^frontend/public/brand/|(^|/)\.env\.|\.env$|\.(pem|pfx|dump|bak|zip|trx)$' | grep -vE '(^|/)\.env\.example$'; then
             echo "::error::Review the listed files before merging."
             exit 1
           fi
@@ -104,19 +104,20 @@ jobs:
       - run: npm ci
         working-directory: frontend
       - name: Start HeritageTrail from a clean checkout
-        run: docker compose up -d --build --wait --wait-timeout 180
+        run: docker compose up -d --build --wait --wait-timeout 600
       - name: Verify navigation, member and admin actions, mail failures and object storage
         working-directory: frontend
         run: node --test --test-concurrency=1 tests/navigation.browser.mjs tests/members.browser.mjs tests/stack.browser.mjs
       - name: Package the two tested images and runtime configuration
         shell: bash
         run: |
-          mkdir delivery delivery/docker
+          mkdir delivery delivery/docker delivery/shared
+          cp shared/media-credits.json delivery/shared/
           cp compose.yaml README.md delivery/
           cp -R docker/storage delivery/docker/
           cd delivery
           docker image save heritagetrail-api:local heritagetrail-web:local | gzip -1 > images.tar.gz
-          sha256sum images.tar.gz compose.yaml README.md docker/storage/* > SHA256SUMS
+          sha256sum images.tar.gz compose.yaml README.md docker/storage/* shared/media-credits.json > SHA256SUMS
           gzip -t images.tar.gz
           sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

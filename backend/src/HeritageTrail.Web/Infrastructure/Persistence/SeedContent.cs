@@ -32,12 +32,6 @@ internal sealed record SeedContent(Category[] Categories, HeritageSite[] Sites, 
         var organisation = Read<Organisation>(env, "organisation.json");
         var categories = organisation.Categories.Select(name => new Category { Name = name }).ToArray();
         var sites = Read<HeritageSite[]>(env, "sites.json");
-        var webRoot = env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot");
-        foreach (var site in sites)
-        {
-            site.Video = VideoIfPresent(webRoot, site.Slug);
-            site.ExplainerVideo = VideoIfPresent(webRoot, $"explainers/{site.Slug}");
-        }
 
         var siteIds = sites.ToDictionary(site => site.Slug, site => site.Id);
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -66,11 +60,5 @@ internal sealed record SeedContent(Category[] Categories, HeritageSite[] Sites, 
         }).ToArray();
 
         return new SeedContent(categories, sites, events, gallery, organisation.AboutPages, organisation.Contact);
-    }
-
-    private static string? VideoIfPresent(string webRoot, string relativePath)
-    {
-        var path = $"videos/{relativePath}.webm";
-        return File.Exists(Path.Combine(webRoot, path)) ? "/" + path : null;
     }
 }

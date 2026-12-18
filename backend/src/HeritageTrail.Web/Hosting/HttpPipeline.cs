@@ -76,19 +76,10 @@ public static class HttpPipeline
             });
         }
 
-        // 3b. The media library shipped with the application (site photographs, films, admin styles).
-        //     Images and films may be cached for a day by browsers and proxies; styles and scripts are always
-        //     revalidated so an update is picked up immediately.
+        // Only the UI assets are local. Catalogue photos and films come from object storage.
         app.UseStaticFiles(new StaticFileOptions
         {
-            OnPrepareResponse = ctx =>
-            {
-                var path = ctx.Context.Request.Path.Value ?? "";
-                if (path.StartsWith("/images/") || path.StartsWith("/videos/"))
-                    ctx.Context.Response.Headers.CacheControl = "public, max-age=86400";
-                else if (path.StartsWith("/css/") || path.StartsWith("/js/"))
-                    ctx.Context.Response.Headers.CacheControl = "no-cache";
-            }
+            OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache"
         });
 
         // 4. Friendly pages for plain HTTP errors: a 404 for a page is re-executed at /error/404, where
