@@ -1,93 +1,88 @@
 # HeritageTrail
 
-HeritageTrail giúp người đọc tìm hiểu lịch sử, kiến trúc và văn hóa của 32 di sản, xem các chương trình của tổ chức và đăng ký quan tâm. Bộ nội dung ban đầu có 128 ảnh trong hồ sơ di sản, 49 mục thư viện và 4 đoạn phim. Thư viện có dùng lại ảnh từ các hồ sơ.
+HeritageTrail publishes heritage guides and cultural programmes. Visitors can explore 32 sites, browse photographs and find events. Members can register interest, invite friends and ask the organisation questions. Staff manage the collection and reply to members in the administration console.
 
-- Mở [nguồn ảnh và giấy phép](http://127.0.0.1:3200/credits) khi ứng dụng đang chạy. [Danh mục tài nguyên](shared/media-credits.csv) ghi nguồn, giấy phép và mã kiểm tra từng tệp.
-- Dữ liệu khởi tạo trong [Content/Seed](backend/src/HeritageTrail.Web/Content/Seed) chỉ được nạp khi database còn trống. Bản đang sử dụng giữ các chỉnh sửa của quản trị viên.
-- Cấu hình mặc định chỉ mở trên máy cục bộ. Khi triển khai công khai cần cấu hình riêng tên miền, HTTPS, tài khoản quản trị và dịch vụ lưu trữ.
+## Start the application
 
-## Khởi động
-
-Cần Docker Desktop ở chế độ Linux containers, Docker Compose hỗ trợ `env_file.required` và kết nối Internet cho lần tải đầu.
+Use Docker Desktop with Linux containers and Docker Compose with support for optional environment files. The first build downloads images and dependencies.
 
 ~~~sh
 git clone https://github.com/grmxngo/HeritageTrail.git
 cd HeritageTrail
 docker compose up -d --build --wait
+docker compose ps -a
 ~~~
 
-Mở [website](http://127.0.0.1:3200) để đăng ký thành viên. [Admin](http://127.0.0.1:5382/auth/login) và [kiểm tra API](http://127.0.0.1:5382/healthz) chạy trên cùng máy. Dùng địa chỉ `127.0.0.1` nhất quán cho cookie đăng nhập.
+Open the [website](http://127.0.0.1:3200/) or the [staff console](http://127.0.0.1:5382/admin). The [health endpoint](http://127.0.0.1:5382/healthz) checks the API and MongoDB. Use `127.0.0.1` consistently for sign-in cookies.
 
-Cơ sở dữ liệu mới chỉ có một tài khoản quản trị. Có thể đặt `HT_ADMIN_EMAIL` và `HT_ADMIN_PASSWORD` (ít nhất 12 ký tự) trước lần chạy đầu. Mặc định email là `admin@heritagetrail.local`. Nếu không đặt mật khẩu, ứng dụng sinh riêng một mật khẩu ngẫu nhiên. Để đọc mật khẩu này trên máy quản trị, chạy lệnh sau ở terminal riêng tư.
+The default installation binds to this computer. Public deployment requires a public URL, HTTPS and appropriate access controls for the database, object store and staff accounts.
+
+### First sign-in
+
+The initial import creates one administrator. Members register on the website. The default administrator email is `admin@heritagetrail.local`. To choose your own credentials, set `HT_ADMIN_EMAIL` and `HT_ADMIN_PASSWORD` before starting an empty database. Passwords must contain at least 12 characters.
+
+If you omit the password, the API generates a random one. Read it in a private terminal and store it in a password manager.
 
 ~~~sh
-docker compose exec api cat /data/keys/initial-admin-password
+docker compose exec -T api cat /data/keys/initial-admin-password
 ~~~
 
-Cất mật khẩu vào trình quản lý mật khẩu. Các biến khởi tạo không đổi mật khẩu của tài khoản đã tồn tại. Không đưa khóa, mật khẩu hay tệp môi trường lên Git.
+Changing the initial settings does not change an existing account. Keep secrets out of Git, screenshots and logs.
 
-Compose dùng tên `heritagetrail`. MongoDB chỉ truy cập được trên mạng nội bộ Docker. RustFS dùng cổng 9200 cho ảnh và 9201 cho quản trị. Dữ liệu, ảnh, thư ngoại tuyến, khóa cookie và khóa kho ảnh nằm trong volume riêng. Dùng `docker compose stop` để dừng và chạy lại lệnh khởi động để cập nhật. Giữ các volume khi nâng cấp.
+### Data and storage
 
-GitHub Actions chạy kiểm thử và dựng ứng dụng. Chạy thủ công **Actions → CI → Run workflow** để lưu gói image Linux trong 3 ngày. Sau khi giải nén, chạy `docker load -i images.tar.gz` rồi `docker compose up -d --no-build --wait`.
+Four services stay running. The `storage-init` job exits with code 0 after preparing the image bucket.
 
-## Thư mời và phản hồi của quản trị viên
+| Service | Responsibility |
+| --- | --- |
+| `web` | Next.js serves the public site on port 3200 and proxies `/backend` to the API. |
+| `api` | ASP.NET Core serves the API, staff console and bundled photographs on port 5382. |
+| `mongo` | MongoDB stores records and image URLs in the `heritagetrail` database. It is reachable only inside the Compose network. |
+| `storage` | RustFS stores staff uploads. The S3 endpoint uses port 9200 and the console uses 9201. |
 
-Khi chưa cấu hình Gmail, API chỉ lưu thư dạng .eml trong volume mail. Chạy lệnh sau để xem danh sách.
+[The initial content](backend/src/HeritageTrail.Web/Content/Seed) includes 32 sites, 11 programmes and 49 gallery entries. Programme dates are calculated on first import. Restarts preserve edits and dates. See the [media register](shared/media-credits.csv) for sources and licences.
 
-~~~sh
-docker compose exec api ls /data/mail
-~~~
+The API converts uploaded photographs to WebP and writes them to RustFS through the Minio client. [The initialisation script](docker/storage/init-storage.sh) uses the AWS CLI against `http://storage:9000` to create the local bucket and allow public reads. No AWS account is required.
 
-Để gửi thư thật, bật xác minh hai bước và [tạo mật khẩu ứng dụng Google](https://support.google.com/accounts/answer/185833). Trên Windows, tạo tệp %USERPROFILE%\Desktop\HeritageTrail-Secrets\.env.mail ngoài kho mã nguồn. Có thể đặt HT_MAIL_FILE để dùng đường dẫn khác. Điền cả hai giá trị sau.
+Use `docker compose stop` to stop the application. Run the startup command again after updating the code. Preserve the volumes for the database, objects, storage credentials, mail and application keys. Back up the database, images and keys together.
+
+### Invitations and staff replies
+
+Without Gmail credentials, the API writes messages to the local outbox. List them with `docker compose exec api ls /data/mail`.
+
+For delivery through Gmail, enable two-step verification and create a [Google app password](https://support.google.com/accounts/answer/185833). Place both settings in a private file outside the repository. On Windows the default path is `%USERPROFILE%\Desktop\HeritageTrail-Secrets\.env.mail`. Set `HT_MAIL_FILE` to choose a different file.
 
 ~~~dotenv
 GMAIL_ADDRESS=
 GMAIL_APP_PASSWORD=
 ~~~
 
-Áp dụng cấu hình mới bằng lệnh sau.
+Run `docker compose up -d --force-recreate api` after changing the file. The API uses Gmail SMTP with STARTTLS on port 587. Partial credentials prevent startup. Delivery errors are reported to the caller. For external recipients, set `HT_PUBLIC_URL` to the publicly reachable website before rebuilding. Links to 127.0.0.1 work only on the host computer.
 
-~~~sh
-docker compose up -d --force-recreate api
-~~~
+## Where to change the code
 
-- Nếu chạy .NET trực tiếp, đặt hai biến trong môi trường của tiến trình API. Để kiểm thử ngoại tuyến với Docker, đặt HT_MAIL_FILE trỏ tới tệp rỗng.
-- API gửi từ tài khoản đã xác thực qua [Gmail SMTP với STARTTLS trên cổng 587](https://developers.google.com/workspace/gmail/imap/imap-smtp). Nếu Gmail từ chối, ứng dụng báo lỗi và không gửi lại tự động.
-- Đặt HT_PUBLIC_URL thành URL website công khai trước khi dựng web và API để người nhận mở được liên kết trong thư mời. Địa chỉ 127.0.0.1 chỉ dùng trên máy cục bộ.
-- Giữ mật khẩu ứng dụng ngoài Git và nhật ký. Tránh in toàn bộ cấu hình Docker khi đã nạp mật khẩu.
+| Change | Start here |
+| --- | --- |
+| Public pages | [Routes](frontend/app) and [feature components](frontend/src/features) |
+| Member actions | [API client](frontend/src/lib/api) → [API controllers](backend/src/HeritageTrail.Web/Controllers/Api) → [application services](backend/src/HeritageTrail.Web/Application) → [infrastructure](backend/src/HeritageTrail.Web/Infrastructure) |
+| Staff tools | [Admin controllers](backend/src/HeritageTrail.Web/Controllers/Admin) and [Razor views](backend/src/HeritageTrail.Web/Views/Admin) |
+| Colours, type, spacing and motion | [tokens.css](shared/brand/tokens.css) is imported by Next.js and served to Razor at `/brand/tokens.css`. Edit [brand assets](shared/brand) at their source. npm copies them to `frontend/public/brand`. |
+| Shared data | [fields.json](shared/contracts/fields.json) defines input limits. [domain.json](shared/contracts/domain.json) defines programme types, image prefixes, the cookie name and mail results. The API owns roles and query states in [DomainContracts.cs](backend/src/HeritageTrail.Web/Application/Common/DomainContracts.cs). |
+| Startup | [Compose](compose.yaml), [Program.cs](backend/src/HeritageTrail.Web/Program.cs) and [integration registration](backend/src/HeritageTrail.Web/Hosting/IntegrationRegistration.cs) |
 
-## Bản đồ mã nguồn
+## Development and testing
 
-| Cần sửa | Bắt đầu từ đâu |
-|---|---|
-| Trang công khai, tài khoản, tìm kiếm, thư viện | [frontend/app](frontend/app) khai báo route. [frontend/src/features](frontend/src/features) chứa giao diện và xử lý theo tính năng. |
-| Gọi API | [frontend/src/lib/api](frontend/src/lib/api) → [Controllers/Api](backend/src/HeritageTrail.Web/Controllers/Api) → [Application](backend/src/HeritageTrail.Web/Application) → [Infrastructure](backend/src/HeritageTrail.Web/Infrastructure). |
-| Quản trị | [Controllers/Admin](backend/src/HeritageTrail.Web/Controllers/Admin) và [Views/Admin](backend/src/HeritageTrail.Web/Views/Admin) chạy bằng Razor trong API. |
-| Màu, chữ, khoảng cách, chuyển động | Sửa [tokens.css](shared/brand/tokens.css). Next.js nhập trực tiếp, Razor tải qua `/brand/tokens.css`. [shared/brand](shared/brand) cũng chứa font, logo và hình minh họa. Thư mục `frontend/public/brand` do npm sao chép khi chạy hoặc build. |
-| Giới hạn nhập liệu và dữ liệu dùng chung | [fields.json](shared/contracts/fields.json) quy định giới hạn từng trường. [domain.json](shared/contracts/domain.json) chứa loại chương trình, tên cookie, đường dẫn ảnh và kết quả gửi thư. API quản lý quyền và trạng thái câu hỏi trong [DomainContracts.cs](backend/src/HeritageTrail.Web/Application/Common/DomainContracts.cs). |
-| Cấu hình chạy | [compose.yaml](compose.yaml) khai báo các dịch vụ. [Program.cs](backend/src/HeritageTrail.Web/Program.cs) khởi động API. [IntegrationRegistration.cs](backend/src/HeritageTrail.Web/Hosting/IntegrationRegistration.cs) chọn cách lưu ảnh và gửi thư. |
+For development outside Docker, install the .NET SDK specified in [global.json](global.json), Node.js 22, MongoDB 8 and Chrome. Stop the Compose application before reusing its ports. Start a local MongoDB server on port 27017. From the repository root, run the following in PowerShell.
 
-### Ảnh được lưu ở đâu?
-
-- Ảnh mẫu nằm trong [wwwroot/images](backend/src/HeritageTrail.Web/wwwroot/images). MongoDB lưu dữ liệu nghiệp vụ và đường dẫn ảnh.
-- Khi chạy Docker, API xử lý ảnh tải lên thành WebP và dùng thư viện Minio để ghi vào RustFS nội bộ qua giao thức S3. Tác vụ [storage-init](docker/storage/init-storage.sh) chạy AWS CLI một lần để tạo bucket và cho phép đọc ảnh trên `http://storage:9000`. Ứng dụng không cần tài khoản AWS.
-- Khi chạy .NET trực tiếp theo hướng dẫn dưới đây, API lưu ảnh vào thư mục cục bộ và phục vụ qua `/uploads`. Swagger chỉ bật ngoài Production.
-
-## Phát triển trên Windows
-
-Cài .NET SDK 10.0.404 hoặc bản vá tương thích với `global.json`, Node.js 22, MongoDB 8 và Chrome. Kiểm tra `dotnet --version` tại gốc repo. Chạy `docker compose stop` trước khi dùng cùng cổng cho .NET và Next.js.
-
-Chạy MongoDB cục bộ ở cổng 27017. Từ gốc repo, mở PowerShell thứ nhất để chạy API cùng Admin. Chế độ Staging này dùng database riêng, lưu ảnh và thư thử trên máy. Mật khẩu tự sinh nằm trong %LOCALAPPDATA%\HeritageTrail\App\keys\initial-admin-password.
-
-```powershell
+~~~powershell
 $env:ASPNETCORE_ENVIRONMENT = 'Staging'
 dotnet run --no-launch-profile --project backend/src/HeritageTrail.Web --urls http://127.0.0.1:5382
-```
+~~~
 
-Trong PowerShell thứ hai, chạy `npm.cmd ci` rồi `npm.cmd run dev` trong thư mục `frontend`. Để debug, gắn trình gỡ lỗi vào tiến trình API và mở DevTools cho web.
+In a second terminal, run `npm ci` and `npm run dev` from `frontend`. Staging uses a separate database and serves uploads from local storage. The generated administrator password is under `%LOCALAPPDATA%\HeritageTrail\App\keys\initial-admin-password`. Swagger is available outside Production.
 
-## Kiểm tra
+- Run `dotnet test HeritageTrail.sln -c Release` from the root. The Windows tests use their own MongoDB process on port 27020.
+- Run `npm test` and `npm run build` from `frontend` after installing dependencies.
+- Run `node --test tests/navigation.browser.mjs` from `frontend` with the website running. The [CI workflow](.github/workflows/ci.yml) runs the tests that write data on an isolated installation with external mail disabled.
 
-- Từ gốc repo, chạy `dotnet test HeritageTrail.sln -c Release`. Bộ test Windows tìm mongod trong Program Files và cần cổng 27020 trống.
-- Trong `frontend`, chạy `npm.cmd test` rồi `npm.cmd run build` khi đã dừng web dev.
-- Khi ứng dụng đang chạy, dùng `node --test tests/navigation.browser.mjs` từ `frontend`. CI chạy thêm luồng ghi dữ liệu trên môi trường dùng một lần.
+A manual **Actions → CI → Run workflow** also packages the two Linux images and configuration for three days. After extracting the package, run `docker load -i images.tar.gz` followed by `docker compose up -d --no-build --wait`.
