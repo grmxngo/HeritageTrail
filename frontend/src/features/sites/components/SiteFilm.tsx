@@ -3,7 +3,7 @@
 import Icon from '@/components/brand/Icon';
 import { useState } from 'react';
 import { media } from '@/lib/media';
-import type { filmDetails } from '@/features/sites/films';
+import type { filmDetails } from '../lib/films';
 import styles from './story.module.css';
 
 type Props = { path: string; name: string; film: ReturnType<typeof filmDetails> };

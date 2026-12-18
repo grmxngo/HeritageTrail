@@ -1,0 +1,147 @@
+using System.Net;
+using HeritageTrail.Web.Models;
+using MongoDB.Driver;
+using Xunit;
+
+namespace HeritageTrail.Tests;
+
+[Collection(nameof(IntegrationTest))]
+public sealed class ProgrammeAdminTests(TestAppFactory factory) : IntegrationTest(factory)
+{
+    [Fact]
+    public async Task Event_EndBeforeStart_IsRejected()
+    {
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
+        var before = await _db.Events.CountDocumentsAsync(FilterDefinition<Event>.Empty);
+        var token = await Http.TokenAsync(_client, "/admin/events/new");
+
+        var resp = await _client.PostAsync("/admin/events", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = token,
+            ["title"] = "Broken Schedule",
+            ["slug"] = "broken-schedule",
+            ["type"] = "walk",
+            ["description"] = "Ends before it starts.",
+            ["startDate"] = "2026-01-03T10:00",
+            ["endDate"] = "2026-01-02T10:00",
+            ["timeZone"] = "Europe/Rome",
+            ["venue"] = "Nowhere"
+        }));
+
+        // The form comes back (HTTP 200, not a redirect) with the message and the typed title still in place.
+        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+        var form = await resp.BodyAsync();
+        Assert.Contains("end date must be after the start date", form);
+        Assert.Contains("value=\"Broken Schedule\"", form);
+
+        // Nothing was stored.
+        Assert.Equal(before, await _db.Events.CountDocumentsAsync(FilterDefinition<Event>.Empty));
+    }
+
+    [Fact]
+    public async Task Admin_SaveProgramme_WithUnreadableDate_IsRejected()
+    {
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
+        var before = await _db.Events.CountDocumentsAsync(FilterDefinition<Event>.Empty);
+        var token = await Http.TokenAsync(_client, "/admin/events/new");
+
+        var resp = await _client.PostAsync("/admin/events", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = token,
+            ["title"] = "Unreadable Date",
+            ["slug"] = "unreadable-date",
+            ["type"] = "walk",
+            ["description"] = "x",
+            ["startDate"] = "not-a-date",
+            ["endDate"] = "2030-01-05T11:00",
+            ["timeZone"] = "Europe/Rome",
+            ["venue"] = "Nowhere"
+        }));
+
+        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+        Assert.Contains("Enter a valid start date and time", await resp.BodyAsync());
+        Assert.Equal(before, await _db.Events.CountDocumentsAsync(FilterDefinition<Event>.Empty));
+    }
+
+    [Fact]
+    public async Task Admin_SaveProgramme_WithUnknownKind_IsRejected()
+    {
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
+        var before = await _db.Events.CountDocumentsAsync(FilterDefinition<Event>.Empty);
+
+        var token = await Http.TokenAsync(_client, "/admin/events/new");
+        await _client.PostAsync("/admin/events", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = token,
+            ["title"] = "Broken Kind",
+            ["slug"] = "broken-kind",
+            ["type"] = "bogus",
+            ["description"] = "x",
+            ["startDate"] = "2027-01-03T10:00",
+            ["endDate"] = "2027-01-03T11:00",
+            ["timeZone"] = "Europe/Rome",
+            ["venue"] = "Nowhere"
+        }));
+
+        Assert.Equal(before, await _db.Events.CountDocumentsAsync(FilterDefinition<Event>.Empty));
+    }
+
+    [Fact]
+    public async Task Admin_ProgrammeTimes_AreStoredAsUtcWithTheVenueZone()
+    {
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
+        var token = await Http.TokenAsync(_client, "/admin/events/new");
+
+        var resp = await _client.PostAsync("/admin/events", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = token,
+            ["title"] = "Test Venue Clock",
+            ["slug"] = "test-venue-clock",
+            ["type"] = "walk",
+            ["description"] = "x",
+            ["startDate"] = "2030-01-05T19:30",
+            ["endDate"] = "2030-01-05T21:00",
+            ["timeZone"] = "Europe/Rome",
+            ["venue"] = "Colosseum south entrance"
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+
+        var ev = Json(await _client.GetStringAsync("/api/v1/events/test-venue-clock")).RootElement;
+        Assert.Equal("Europe/Rome", ev.GetProperty("timeZone").GetString());
+        // 19:30 in Rome is one hour earlier in UTC in January (central European winter time). The trailing Z is
+        // part of the contract: it is what makes a browser read the text as an instant and not as local time.
+        Assert.Equal("2030-01-05T18:30:00Z", ev.GetProperty("startDate").GetString());
+        Assert.Equal("2030-01-05T20:00:00Z", ev.GetProperty("endDate").GetString());
+
+        // The edit form hands the times back as they were typed, so saving again does not shift them.
+        var form = await _client.GetStringAsync($"/admin/events/{ev.GetProperty("id").GetString()}/edit");
+        Assert.Contains("value=\"2030-01-05T19:30\"", form);
+        Assert.Contains("value=\"2030-01-05T21:00\"", form);
+    }
+
+    [Fact]
+    public async Task Admin_SaveProgramme_WithUnknownTimeZone_IsRejected()
+    {
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
+        var before = await _db.Events.CountDocumentsAsync(FilterDefinition<Event>.Empty);
+
+        var token = await Http.TokenAsync(_client, "/admin/events/new");
+        var resp = await _client.PostAsync("/admin/events", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = token,
+            ["title"] = "Broken Zone",
+            ["slug"] = "broken-zone",
+            ["type"] = "walk",
+            ["description"] = "x",
+            ["startDate"] = "2030-01-05T19:30",
+            ["endDate"] = "2030-01-05T21:00",
+            ["timeZone"] = "Mars/Olympus_Mons",
+            ["venue"] = "Nowhere"
+        }));
+
+        // The form comes back with the message; nothing is stored.
+        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+        Assert.Contains("Choose the time zone of the venue", await resp.BodyAsync());
+        Assert.Equal(before, await _db.Events.CountDocumentsAsync(FilterDefinition<Event>.Empty));
+    }
+}

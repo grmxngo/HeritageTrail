@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
 import credits from '../../../shared/media-credits.json';
-import collection from './collection.json';
+import sites from '../../../backend/src/HeritageTrail.Web/Content/Seed/sites.json';
+import references from './references.json';
 import styles from './page.module.css';
 
 export const metadata = {
@@ -9,9 +10,11 @@ export const metadata = {
   alternates: { canonical: '/credits' },
 };
 
+// Credits describe the original collection, including sources for subsequently edited sites.
+const sourcesBySlug: Record<string, string> = references;
 const groups = [
-  ...collection.map(({ slug, name, reference }) => ({
-    id: slug, name, reference, prefix: '/images/sites/' + slug + '/', href: '/sites/' + slug,
+  ...sites.map(({ Slug: slug, Name: name }) => ({
+    id: slug, name, reference: sourcesBySlug[slug], prefix: '/images/sites/' + slug + '/', href: '/sites/' + slug,
   })),
   { id: 'programmes', name: 'Programme posters', prefix: '/images/events/', href: '/events', reference: null },
   { id: 'organisation', name: 'About us', prefix: '/images/about/', href: '/about', reference: null },

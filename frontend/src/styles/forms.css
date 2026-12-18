@@ -57,8 +57,7 @@ textarea[aria-invalid="true"]:focus-visible {
 }
 
 /* The message shown when the form has validation errors or the API refused what was sent. */
-.form-error,
-.form-error-summary {
+.form-error {
   border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
   background: color-mix(in srgb, var(--danger) 8%, transparent);
   color: var(--danger);
@@ -81,7 +80,7 @@ textarea[aria-invalid="true"]:focus-visible {
   .field-control, .chip, input[type=search] {
     transition:border-color .16s,box-shadow .16s,background-color .16s,color .16s;
   }
-  :is(.form-notice,.form-error,.form-error-summary,.field-error):not(:empty),
+  :is(.form-notice,.form-error,.field-error):not(:empty),
   details[open] > :not(summary) {animation:disclose .22s var(--ease-out)}
 }
 @keyframes disclose {

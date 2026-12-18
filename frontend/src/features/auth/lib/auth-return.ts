@@ -11,3 +11,5 @@ export function safeReturnPath(value: string | string[] | null | undefined): str
 export function signInUrl(path: string): string {
   return '/login?next=' + encodeURIComponent(safeReturnPath(path));
 }
+
+export type AuthPageProps = { searchParams: Promise<{ next?: string | string[] }> };

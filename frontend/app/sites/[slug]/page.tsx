@@ -2,7 +2,7 @@ import RelatedPhotographs from '@/features/gallery/components/RelatedPhotographs
 // Site detail page (/sites/{slug}). Server-rendered dynamically so admin updates appear immediately.
 import styles from './page.module.css';
 import type { Metadata } from 'next';
-import SiteStory from './SiteStory';
+import SiteStory from '@/features/sites/components/SiteStory';
 import { ApiError } from '@/lib/api/http';
 import { fetchSiteEvents, fetchSites } from '@/lib/api';
 import { media } from '@/lib/media';

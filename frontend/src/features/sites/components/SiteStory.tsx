@@ -5,7 +5,7 @@ import { coverSizes, imageProps } from '@/lib/media';
 import type { artDirection } from '@/features/sites/lib/direction';
 import ReadingText from '@/features/sites/components/ReadingText';
 import SiteFilm from './SiteFilm';
-import { filmDetails } from '@/features/sites/films';
+import { filmDetails } from '../lib/films';
 import styles from './story.module.css';
 
 function Seal({ mark, category, alhambra }: { mark?: string; category: string; alhambra: boolean }) {

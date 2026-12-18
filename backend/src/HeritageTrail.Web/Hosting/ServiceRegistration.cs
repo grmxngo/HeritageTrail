@@ -6,6 +6,7 @@ using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Application.Contact;
 using HeritageTrail.Web.Application.Content;
 using HeritageTrail.Web.Application.Events;
+using HeritageTrail.Web.Application.Media;
 using HeritageTrail.Web.Application.Sites;
 using HeritageTrail.Web.Configuration;
 using HeritageTrail.Web.Hosting.Mvc;
@@ -52,11 +53,20 @@ public static class ServiceRegistration
         builder.Services.AddCors();
 
         // ---- Application services (one per request) ---------------------------------------------------------------------
-        builder.Services.AddScoped<SitesService>();
-        builder.Services.AddScoped<EventsService>();
         builder.Services.AddScoped<AccountService>();
         builder.Services.AddScoped<ContactService>();
         builder.Services.AddScoped<ContentService>();
+        builder.Services.AddScoped<EventsService>();
+        builder.Services.AddScoped<SitesService>();
+        builder.Services.AddScoped<AdminAboutService>();
+        builder.Services.AddScoped<AdminCategoriesService>();
+        builder.Services.AddScoped<AdminContactService>();
+        builder.Services.AddScoped<AdminDashboardService>();
+        builder.Services.AddScoped<AdminEventsService>();
+        builder.Services.AddScoped<AdminGalleryService>();
+        builder.Services.AddScoped<AdminMembersService>();
+        builder.Services.AddScoped<AdminQueriesService>();
+        builder.Services.AddScoped<AdminSitesService>();
 
         // ---- Rate limiting: strict 100/min on API mutations/auth, generous 600/min on SSR GET reads -----------------
         // Pages and static files are not limited. API rejections always return a valid JSON error payload so

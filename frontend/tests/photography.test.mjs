@@ -4,9 +4,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { directions } from '../src/features/sites/story-art.ts';
+import { artDirection } from '../src/features/sites/lib/direction.ts';
+import directions from '../src/features/sites/story-art.json' with { type: 'json' };
 import { media, mediaThumb } from '../src/lib/media.ts';
-import { filmDetails } from '../src/features/sites/films.ts';
+import { filmDetails } from '../src/features/sites/lib/films.ts';
 
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const sites = read('../../backend/src/HeritageTrail.Web/Content/Seed/sites.json');
@@ -18,7 +19,9 @@ test('each curated story uses its own seal and accounts for every seed photograp
   for (const [slug, art] of Object.entries(directions)) {
     assert.ok(art.mark && !seals.has(art.mark), slug);
     seals.add(art.mark);
-    const paths = art.photos.map(([number, caption]) => {
+    assert.equal(art.titles.length, 3, slug);
+    assert.ok(art.titles.every(title => title.trim()), slug);
+    const paths = art.photos.map(({ index: number, alt: caption }) => {
       assert.ok(caption.trim(), slug);
       return '/images/sites/' + slug + '/img' + number + '.jpg';
     });
@@ -71,3 +74,20 @@ test('film details include their credits and caption files', () => {
   }
   assert.equal(filmDetails('/uploads/custom.webm'), undefined);
 });
+
+for (const [slug, originals] of images) {
+  test(slug + ' preserves photo order and drops removed cover metadata', () => {
+    const ordered = directions[slug].photos.map(({ index }) => '/images/sites/' + slug + '/img' + index + '.jpg');
+    const initial = artDirection({ slug, images: originals });
+    assert.deepEqual([initial.cover, ...initial.rest], ordered);
+    const replacement = 'https://media.example.test/new.webp';
+    const updated = artDirection({ slug, images: [replacement, ...ordered.slice(1)] });
+    assert.equal(updated.original, false);
+    assert.ok([replacement, ...ordered.slice(1)].includes(updated.cover));
+    assert.deepEqual(new Set([updated.cover, ...updated.rest]), new Set([replacement, ...ordered.slice(1)]));
+    assert.equal(updated.captions.has(replacement), false);
+    const empty = artDirection({ slug, images: [] });
+    assert.equal(empty.cover, undefined);
+    assert.deepEqual(empty.rest, []);
+  });
+}

@@ -3,13 +3,14 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using HeritageTrail.Web.Models;
-using HeritageTrail.Web.Presentation.Media;
+using HeritageTrail.Web.Application.Media;
 using MongoDB.Driver;
 using Xunit;
 
 namespace HeritageTrail.Tests;
 
-public sealed partial class SpecTests
+[Collection(nameof(IntegrationTest))]
+public sealed class AuditContractTests(TestAppFactory factory) : IntegrationTest(factory)
 {
     private static JsonDocument Contract(string file)
     {

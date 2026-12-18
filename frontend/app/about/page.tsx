@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getCachedAboutPages } from '@/lib/api/server-cache';
-import AboutImage from './AboutImage';
+import AboutImage from '@/features/about/components/AboutImage';
 import styles from './page.module.css';
 
 export const metadata = { title: 'About us', alternates: { canonical: '/about' } };

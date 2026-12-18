@@ -6,32 +6,25 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import MotionMark from '@/components/brand/MotionMark';
 import { useRouter } from 'next/navigation';
-import { fetchMe, fetchAccount, sendAccountQuery, logoutUser } from '@/lib/api';
+import { fetchMe, fetchAccount, logoutUser } from '@/lib/api';
 import { isUnauthorized } from '@/lib/api/http';
 import { eventDate } from '@/features/events/lib/event-time';
 import { MAIL_DELIVERY } from '@/lib/domain-contracts';
 import type { AccountData } from '@/lib/api';
-import { validateRequired } from '@/lib/validation';
-import { useFormValidation } from '@/components/ui/useFormValidation';
-import { FIELD_LIMITS } from '@/lib/field-limits';
+import QueryForm from './QueryForm';
 
 // Reads "12 Nov 2026" from an ISO date.
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-
-type QueryField = 'subject' | 'message';
 
 export default function AccountDashboard() {
   const router = useRouter();
   const [name, setName] = useState('');
   const [data, setData] = useState<AccountData | null>(null);
   const [error, setError] = useState('');
-  const { fieldErrors, clearField, validate } = useFormValidation<QueryField>();
-  const [notice, setNotice] = useState('');
-  const [busy, setBusy] = useState(false);
-
   // Loads the member's profile and account data in parallel to avoid a sequential waterfall.
   const load = useCallback(async () => {
+    setError('');
     try {
       const [me, account] = await Promise.all([fetchMe(), fetchAccount()]);
       setName(me.name);
@@ -53,46 +46,13 @@ export default function AccountDashboard() {
     }
   }
 
-  // "USER: raise query" — stores the question for the admin.
-  async function onQuery(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (busy) return;
-    const form = e.currentTarget;
-    const fields = new FormData(form);
-    const subject = String(fields.get('subject') || '');
-    const message = String(fields.get('message') || '');
-
-    if (!validate(form, {
-      subject: () => validateRequired(subject, 'Subject'),
-      message: () => validateRequired(message, 'Message'),
-    })) {
-      setError('Please check the highlighted fields.');
-      return;
-    }
-
-    setBusy(true);
-    setError('');
-    setNotice('');
-    try {
-      await sendAccountQuery(subject.trim(), message.trim());
-      form.reset();
-      setNotice('Your query has been sent. Replies will appear here.');
-      await load();
-    } catch (err) {
-      if (isUnauthorized(err)) router.replace('/login');
-      else setError(err instanceof Error ? err.message : 'Could not send your query.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
   // While loading, or after a failure that is not "not signed in".
   if (!data && error) {
     return (
       <section className="reading" role="alert">
         <h1 className={styles.title}>Account</h1>
         <p>{error}</p>
-        <button className="btn" onClick={() => { setError(''); void load(); }}>Retry</button>
+        <button className="btn" onClick={load}>Retry</button>
       </section>
     );
   }
@@ -120,6 +80,8 @@ export default function AccountDashboard() {
         <button type="button" className="btn btn-ghost" onClick={onSignOut}>Log out</button>
       </div>
 
+      {error && <p className="form-error" role="alert">{error}</p>}
+
       {/* Programmes the member registered interest in. */}
       <section>
         <div className="section-head"><h2>Programme interests</h2></div>
@@ -141,48 +103,7 @@ export default function AccountDashboard() {
         )}
       </section>
 
-      {/* Raise a query. */}
-      <section>
-        <div className="section-head"><h2>Raise a query</h2></div>
-        {error ? <p className="form-error" role="alert">{error}</p> : null}
-        {notice ? <p className="form-notice" role="status">{notice}</p> : null}
-        <form onSubmit={onQuery} noValidate className={styles.queryForm}>
-          <div>
-            <label htmlFor="subject" className="field-label">Subject</label>
-            <input
-              id="subject"
-              name="subject"
-              required
-              readOnly={busy}
-              maxLength={FIELD_LIMITS.account.subject}
-              aria-invalid={fieldErrors.subject ? 'true' : undefined}
-              aria-describedby={fieldErrors.subject ? 'query-subject-error' : undefined}
-              onChange={() => clearField('subject')}
-              className="field-control"
-            />
-            {fieldErrors.subject ? <p id="query-subject-error" className="field-error">{fieldErrors.subject}</p> : null}
-          </div>
-          <div>
-            <label htmlFor="message" className="field-label">Message</label>
-            <textarea
-              id="message"
-              name="message"
-              rows={4}
-              required
-              readOnly={busy}
-              maxLength={FIELD_LIMITS.account.message}
-              aria-invalid={fieldErrors.message ? 'true' : undefined}
-              aria-describedby={fieldErrors.message ? 'query-message-error' : undefined}
-              onChange={() => clearField('message')}
-              className="field-control"
-            ></textarea>
-            {fieldErrors.message ? <p id="query-message-error" className="field-error">{fieldErrors.message}</p> : null}
-          </div>
-          <button type="submit" className={`btn ${styles.submit}`} disabled={busy}>
-            {busy ? 'Sending…' : 'Send query'}
-          </button>
-        </form>
-      </section>
+      <QueryForm onSent={load} />
 
       {/* Queries with replies. */}
       <section>

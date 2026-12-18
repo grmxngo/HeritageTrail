@@ -2,7 +2,6 @@ using HeritageTrail.Web.Application.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson;
-using MongoDB.Driver;
 
 namespace HeritageTrail.Web.Controllers.Admin;
 
@@ -11,10 +10,12 @@ public abstract class AdminControllerBase(string viewFolder) : Controller
 {
     protected static bool IsValidId(string? id) => ObjectId.TryParse(id, out _);
 
-    // Inserts report a write error. FindOneAndUpdate can report the same conflict as a command error.
-    protected static bool IsDuplicateKey(MongoException error) =>
-        error is MongoWriteException { WriteError.Category: ServerErrorCategory.DuplicateKey }
-            or MongoCommandException { Code: 11000 };
+    protected IActionResult Finish(EditResult result, string action)
+    {
+        if (result.Message.Length > 0)
+            TempData[result.Outcome == Outcome.Success ? "Notice" : "Error"] = result.Message;
+        return RedirectToAction(action);
+    }
 
     public override ViewResult View(string? viewName, object? model)
     {

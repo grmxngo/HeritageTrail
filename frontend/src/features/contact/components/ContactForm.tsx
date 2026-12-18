@@ -6,6 +6,7 @@ import styles from './ContactForm.module.css';
 import { useState } from 'react';
 import { sendContactMessage } from '@/lib/api';
 import { validateEmail, validateRequired } from '@/lib/validation';
+import RequiredInput from '@/components/ui/RequiredInput';
 import { useFormValidation } from '@/components/ui/useFormValidation';
 import { FIELD_LIMITS } from '@/lib/field-limits';
 
@@ -50,37 +51,12 @@ export default function ContactForm() {
     <form onSubmit={onSubmit} noValidate className={styles.form}>
       {error ? <p className="form-error" role="alert">{error}</p> : null}
       {status === 'sent' ? <p className="form-notice" role="status">Message sent. We reply within two working days.</p> : null}
-      <div>
-        <label htmlFor="name" className="field-label">Name</label>
-        <input
-          id="name"
-          name="name"
-          required
-          maxLength={FIELD_LIMITS.contact.name}
-          autoComplete="name"
-          aria-invalid={fieldErrors.name ? 'true' : undefined}
-          aria-describedby={fieldErrors.name ? 'contact-name-error' : undefined}
-          onChange={() => clearField('name')}
-          className="field-control"
-        />
-        {fieldErrors.name ? <p id="contact-name-error" className="field-error">{fieldErrors.name}</p> : null}
-      </div>
-      <div>
-        <label htmlFor="email" className="field-label">Email</label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          required
-          maxLength={FIELD_LIMITS.contact.email}
-          autoComplete="email"
-          aria-invalid={fieldErrors.email ? 'true' : undefined}
-          aria-describedby={fieldErrors.email ? 'contact-email-error' : undefined}
-          onChange={() => clearField('email')}
-          className="field-control"
-        />
-        {fieldErrors.email ? <p id="contact-email-error" className="field-error">{fieldErrors.email}</p> : null}
-      </div>
+      <RequiredInput name="name" label="Name"
+        maxLength={FIELD_LIMITS.contact.name} autoComplete="name"
+        errorId="contact-name-error" error={fieldErrors.name} onChange={() => clearField('name')} />
+      <RequiredInput name="email" label="Email"
+        type="email" maxLength={FIELD_LIMITS.contact.email} autoComplete="email"
+        errorId="contact-email-error" error={fieldErrors.email} onChange={() => clearField('email')} />
       <div>
         <label htmlFor="message" className="field-label">Message</label>
         <textarea

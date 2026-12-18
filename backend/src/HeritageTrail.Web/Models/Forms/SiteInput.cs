@@ -6,7 +6,7 @@ namespace HeritageTrail.Web.Models.Forms;
 
 /// <summary>
 /// Everything the admin "Site" form posts. ASP.NET Core MVC binds every property from the form field of the
-/// same name (name, slug, category …), the data annotations validate it, and the controller maps it to a
+/// same name (name, slug, category …), the data annotations validate it, and the site service maps it to a
 /// <see cref="HeritageSite"/>. Keeping the form shape separate from the entity means the entity never has to
 /// carry strings such as "year | text" that only exist on the way in.
 /// </summary>
@@ -93,8 +93,6 @@ public sealed class SiteInput
     /// <summary>True when the entry belongs to "Other heritage locations" instead of "Sites".</summary>
     public bool IsAssociated { get; set; }
 
-    // ---- helpers shared by the controller and the view -----------------------------------------------------------------
-
     /// <summary>
     /// Fills a form from a stored site: the "edit" form opens with exactly the values that are in the database.
     /// </summary>
@@ -120,6 +118,9 @@ public sealed class SiteInput
         Lon = site.Lon?.ToString(CultureInfo.InvariantCulture),
         IsAssociated = site.IsAssociated
     };
+
+    public List<string> RetainedImages() =>
+        SplitList(ImagesCsv).Where(path => !RemoveImages.Contains(path)).ToList();
 
     /// <summary>Splits a comma-separated list and drops empty entries and surrounding spaces.</summary>
     public static List<string> SplitList(string? csv) =>

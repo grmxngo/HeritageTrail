@@ -7,7 +7,7 @@ namespace HeritageTrail.Web.Models.Forms;
 /// <summary>
 /// Everything the admin "Programme" form posts. The two date fields are kept as text on purpose: the admin
 /// types the venue's local clock time, an unparseable value must be shown back instead of silently turning
-/// into a default date, and the conversion to UTC is a deliberate step in the controller.
+/// into a default date, and the conversion to UTC is handled by AdminEventsService.
 /// </summary>
 public sealed class EventInput
 {

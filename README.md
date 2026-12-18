@@ -7,11 +7,13 @@ HeritageTrail publishes heritage guides and cultural programmes. Visitors can ex
 Use Docker Desktop with Linux containers and Docker Compose with support for optional environment files. The first build downloads images and dependencies.
 
 ~~~sh
-git clone https://github.com/grmxngo/HeritageTrail.git
+git clone --depth 1 https://github.com/grmxngo/HeritageTrail.git
 cd HeritageTrail
 docker compose up -d --build --wait
 docker compose ps -a
 ~~~
+
+The shallow clone includes every bundled photograph, preview and film. Omit `--depth 1` to include the full commit history. Docker caches the image and video directories separately from the published API.
 
 Open the [website](http://127.0.0.1:3200/) or the [staff console](http://127.0.0.1:5382/admin). The [health endpoint](http://127.0.0.1:5382/healthz) checks the API and MongoDB. Use `127.0.0.1` consistently for sign-in cookies.
 
@@ -88,6 +90,16 @@ The .NET tests use an isolated database and in-memory storage and mail adapters 
 - Run `dotnet test HeritageTrail.sln -c Release` from the root. The Windows tests use their own MongoDB process on port 27020.
 - Use Node.js 22.15+ for the test suite. Run `npm ci`, `npm test` and `npm run build` from `frontend`. The [page tests](frontend/tests/pages.test.mjs) render the routes with controlled API responses. They use Node's module hooks to skip CSS imports. Playwright checks the compiled styles and interactive flows.
 - Run `node --test --test-concurrency=1 tests/navigation.browser.mjs tests/members.browser.mjs` from `frontend` with the website running. The member tests intercept writes in Chrome and simulate failures without sending mail. The [CI workflow](.github/workflows/ci.yml) runs the tests that write data on an isolated installation with external mail disabled.
+
+### Trace a change
+
+| Task | Start here | Follow through |
+| --- | --- | --- |
+| Edit a public page | [Routes](frontend/app) | [Feature components and logic](frontend/src/features) → [HTTP client](frontend/src/lib/api/index.ts) → [API controllers](backend/src/HeritageTrail.Web/Controllers/Api) |
+| Save a site or location | [AdminSitesController](backend/src/HeritageTrail.Web/Controllers/Admin/AdminSitesController.cs) | [AdminSitesService](backend/src/HeritageTrail.Web/Application/Sites/AdminSitesService.cs) → [MongoDB](backend/src/HeritageTrail.Web/Infrastructure/Persistence/MongoContext.cs) and [uploads](backend/src/HeritageTrail.Web/Application/Media/ImageUploadService.cs) |
+| Change programme registration | [InterestButton](frontend/src/features/events/components/InterestButton.tsx) | [Events API](backend/src/HeritageTrail.Web/Controllers/Api/EventsApiController.cs) → [EventsService](backend/src/HeritageTrail.Web/Application/Events/EventsService.cs) |
+| Change a photograph or credit | [Original catalogue](backend/src/HeritageTrail.Web/Content/Seed/sites.json) | [Story order and captions](frontend/src/features/sites/story-art.json), [historical references](frontend/app/credits/references.json) and [media licences](shared/media-credits.json) |
+| Check rules shared across languages | [Contracts](shared/contracts) | [Backend tests](backend/tests/HeritageTrail.Tests) and [frontend tests](frontend/tests) |
 
 ### Measure coverage
 

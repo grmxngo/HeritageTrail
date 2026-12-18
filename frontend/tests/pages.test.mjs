@@ -15,7 +15,7 @@ const styles = registerHooks({
   },
 });
 const { AppRouterContext } = require('next/dist/shared/lib/app-router-context.shared-runtime');
-const { SearchParamsContext } = require('next/dist/shared/lib/hooks-client-context.shared-runtime');
+const { PathnameContext, SearchParamsContext } = require('next/dist/shared/lib/hooks-client-context.shared-runtime');
 
 const site = {
   id: 's1', slug: 'hill-fort', name: 'Hill Fort', location: 'York', category: 'Forts',
@@ -53,8 +53,13 @@ after(() => {
 async function render(path, searchParams = {}, slug) {
   const page = require('../app/' + path + 'page.tsx').default;
   const content = await page({ params: Promise.resolve({ slug }), searchParams: Promise.resolve(searchParams) });
+  return markup(content, '/' + path.replace('[slug]', slug).replace(/\/$/, ''), searchParams);
+}
+
+async function markup(content, pathname, searchParams = {}) {
   const tree = React.createElement(AppRouterContext.Provider, { value: {} },
-    React.createElement(SearchParamsContext.Provider, { value: new URLSearchParams(searchParams) }, content));
+    React.createElement(PathnameContext.Provider, { value: pathname },
+      React.createElement(SearchParamsContext.Provider, { value: new URLSearchParams(searchParams) }, content)));
   const html = await new Response(await renderToReadableStream(tree)).text();
   return html.replaceAll('<!-- -->', '');
 }
@@ -199,4 +204,60 @@ test('unavailable details propagate a server error instead of reporting a missin
     routes['/' + kind + '/missing'] = new Response(null, { status: 404 });
     await assert.rejects(render(kind + '/[slug]/', {}, 'missing'), /404/);
   }
+});
+
+test('credits keep every original site and its available historical references', async () => {
+  const sites = require('../../backend/src/HeritageTrail.Web/Content/Seed/sites.json');
+  const references = require('../app/credits/references.json');
+  const html = await render('credits/');
+  for (const { Slug, Name } of sites) {
+    assert.ok(html.includes('href="/sites/' + Slug + '"'), Slug);
+    assert.ok(html.includes(Name), Name);
+  }
+  for (const [slug, url] of Object.entries(references)) {
+    assert.ok(sites.some(site => site.Slug === slug), slug);
+    assert.match(url, /^https?:\/\//);
+    assert.ok(html.includes(url.replaceAll('&', '&amp;')), slug);
+  }
+});
+
+test('member links agree in the header and footer and the active section survives deep links', async () => {
+  const nav = require('../src/components/layout/Nav.tsx').default;
+  const footer = require('../src/components/layout/Footer.tsx').default;
+  for (const signedIn of [true, false]) {
+    for (const component of [nav, footer]) {
+      const html = await markup(React.createElement(component, { signedIn }), '/sites/angkor-wat');
+      assert.equal(html.includes('href="/account"'), signedIn);
+      assert.equal(html.includes('href="/register"'), !signedIn);
+      assert.equal(html.includes('href="/login"'), !signedIn);
+      if (component === nav) assert.match(html, /<a(?=[^>]*href="\/sites")(?=[^>]*aria-current="page")/);
+    }
+  }
+});
+
+test('About displays staff edits in the article, section navigation and preview', async () => {
+  const page = { id: 'a', slug: 'our-team', title: 'New guides', content: '\nFirst line\nSecond line', heroImage: '/brand/illustrations/fieldwork.svg' };
+  routes['/about'] = [page];
+  const article = await render('about/[slug]/', {}, page.slug);
+  assert.match(article, /New guides[\s\S]*fieldwork.svg[\s\S]*First line[\s\S]*Second line/);
+  const layout = require('../app/about/[slug]/layout.tsx').default;
+  const nav = await markup(await layout({ children: 'Article' }), '/about/our-team');
+  assert.match(nav, /aria-current="page"[^>]*>New guides/);
+  const { generateMetadata } = require('../app/about/[slug]/page.tsx');
+  const params = Promise.resolve({ slug: page.slug });
+  assert.equal((await generateMetadata({ params })).openGraph.images, undefined);
+  page.heroImage = '/images/about/team.jpg';
+  assert.equal((await generateMetadata({ params })).openGraph.images[0].url, '/backend/images/about/team.jpg');
+  routes['/about'] = [];
+  assert.match(await render('about/[slug]/', {}, 'what-we-do'), /being updated/);
+  await assert.rejects(render('about/[slug]/', {}, page.slug), /404/);
+});
+
+test('public policies link to a contact route and member routes stay out of search', async () => {
+  for (const path of ['terms/', 'privacy/']) assert.match(await render(path), /href="\/contact"/);
+  const robots = require('../app/robots.ts').default();
+  for (const path of ['/account', '/login', '/register', '/backend/']) {
+    assert.ok(robots.rules[0].disallow.includes(path));
+  }
+  assert.equal(new URL(robots.sitemap).pathname, '/sitemap.xml');
 });

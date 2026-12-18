@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import HomeSites, { FeaturedPlace } from './HomeSites';
+import HomeSites, { FeaturedPlace } from '@/features/home/components/HomeSites';
 import { fetchAllSites, fetchEvents } from '@/lib/api';
 import { imageProps } from '@/lib/media';
 import JsonLd from '@/components/seo/JsonLd';
@@ -11,7 +11,7 @@ import PlaceRail from '@/features/home/components/PlaceRail';
 import ProgrammeCards from '@/features/events/components/ProgrammeCards';
 import { coverImage } from '@/features/sites/lib/cover-image';
 import { programmeHighlights } from '@/features/events/lib/event-status';
-import styles from './page.module.css';
+import styles from '@/features/home/components/Home.module.css';
 import art from '@/features/home/home-art.json';
 
 export const dynamic = 'force-dynamic';

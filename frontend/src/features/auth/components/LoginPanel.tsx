@@ -8,6 +8,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { loginUser } from '@/lib/api';
 import { validateEmail, validateRequired } from '@/lib/validation';
+import RequiredInput from '@/components/ui/RequiredInput';
 import { useFormValidation } from '@/components/ui/useFormValidation';
 import { FIELD_LIMITS } from '@/lib/field-limits';
 
@@ -55,38 +56,12 @@ export default function LoginPanel({ destination }: { destination: string }) {
 
       <form onSubmit={onSubmit} noValidate className={styles.form}>
         {error ? <p role="alert" className="form-error">{error}</p> : null}
-        <div>
-          <label htmlFor="email" className="field-label">Email</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            maxLength={FIELD_LIMITS.login.email}
-            required
-            aria-invalid={fieldErrors.email ? 'true' : undefined}
-            aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
-            onChange={() => clearField('email')}
-            className="field-control"
-          />
-          {fieldErrors.email ? <p id="login-email-error" className="field-error">{fieldErrors.email}</p> : null}
-        </div>
-        <div>
-          <label htmlFor="password" className="field-label">Password</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            maxLength={FIELD_LIMITS.login.password}
-            required
-            aria-invalid={fieldErrors.password ? 'true' : undefined}
-            aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
-            onChange={() => clearField('password')}
-            className="field-control"
-          />
-          {fieldErrors.password ? <p id="login-password-error" className="field-error">{fieldErrors.password}</p> : null}
-        </div>
+        <RequiredInput name="email" label="Email"
+          type="email" autoComplete="email" maxLength={FIELD_LIMITS.login.email}
+          errorId="login-email-error" error={fieldErrors.email} onChange={() => clearField('email')} />
+        <RequiredInput name="password" label="Password"
+          type="password" autoComplete="current-password" maxLength={FIELD_LIMITS.login.password}
+          errorId="login-password-error" error={fieldErrors.password} onChange={() => clearField('password')} />
         <button type="submit" className="btn" disabled={busy}>
           {busy ? 'Signing in…' : 'Log in'}
         </button>

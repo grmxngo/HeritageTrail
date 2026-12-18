@@ -1,6 +1,6 @@
 using HeritageTrail.Web.Application.Common;
 
-namespace HeritageTrail.Web.Presentation.Media;
+namespace HeritageTrail.Web.Application.Media;
 
 /// <summary>
 /// Resolves addresses inside the media library, including generated WebP thumbnails (/images/thumbs/).

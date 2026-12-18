@@ -4,13 +4,15 @@ WORKDIR /src
 COPY global.json ./
 COPY backend/src/HeritageTrail.Web/HeritageTrail.Web.csproj backend/src/HeritageTrail.Web/
 RUN dotnet restore backend/src/HeritageTrail.Web/HeritageTrail.Web.csproj -a "$TARGETARCH"
-COPY backend/src/HeritageTrail.Web/ backend/src/HeritageTrail.Web/
+COPY --exclude=wwwroot/images --exclude=wwwroot/videos backend/src/HeritageTrail.Web/ backend/src/HeritageTrail.Web/
 COPY shared/ shared/
 RUN dotnet publish backend/src/HeritageTrail.Web/HeritageTrail.Web.csproj -a "$TARGETARCH" --no-self-contained -c Release --no-restore -o /publish /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
+COPY backend/src/HeritageTrail.Web/wwwroot/images/ wwwroot/images/
+COPY backend/src/HeritageTrail.Web/wwwroot/videos/ wwwroot/videos/
 COPY --from=build /publish .
 RUN mkdir -p /data/keys /data/logs \
     && chown -R app:app /data

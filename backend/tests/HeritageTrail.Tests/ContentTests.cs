@@ -5,7 +5,8 @@ using Xunit;
 
 namespace HeritageTrail.Tests;
 
-public sealed partial class SpecTests
+[Collection(nameof(IntegrationTest))]
+public sealed class ContentTests(TestAppFactory factory) : IntegrationTest(factory)
 {
     [Fact]
     public async Task Public_about_pages_and_category_filters_match_the_collection()
@@ -83,5 +84,64 @@ public sealed partial class SpecTests
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Contains("role=\"alert\"", await _client.GetStringAsync("/admin/contact"));
         Assert.Equal(before, await _client.GetStringAsync("/api/v1/contact"));
+    }
+
+    [Fact]
+    public async Task AboutEditUpdatesPublicPage()
+    {
+        const string path = "/admin/about/what-we-do";
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
+        var form = await _client.GetStringAsync(path);
+        Assert.Contains("name=\"Page.Title\"", form);
+        Assert.Contains("name=\"Page.Content\"", form);
+        var original = await _db.AboutPages.Find(x => x.Slug == "what-we-do").FirstAsync();
+        var marker = Guid.NewGuid().ToString("N");
+        try
+        {
+            var response = await _client.PostAsync(path, new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["__RequestVerificationToken"] = await Http.TokenAsync(_client, path),
+                ["Page.Title"] = "Our work " + marker,
+                ["Page.Content"] = "Public update " + marker,
+            }));
+            Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+            using var visitor = _factory.NewClient();
+            var pages = await visitor.GetStringAsync("/api/v1/about");
+            Assert.Contains("Our work " + marker, pages);
+            Assert.Contains("Public update " + marker, pages);
+        }
+        finally
+        {
+            await _db.AboutPages.ReplaceOneAsync(x => x.Id == original.Id, original);
+        }
+    }
+
+    [Fact]
+    public async Task Admin_ContactMessage_CanBeDeleted()
+    {
+        var marker = $"msg-{Guid.NewGuid():N}";
+        var message = new ContactMessage
+        {
+            Name = "Inbox Probe",
+            Email = $"{marker}@example.test",
+            Message = "Please check this contact message."
+        };
+        await _db.ContactMessages.InsertOneAsync(message);
+        try
+        {
+            await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
+            var token = await Http.TokenAsync(_client, "/admin/contact");
+            var response = await _client.PostAsync($"/admin/contact/messages/{message.Id}/delete",
+                new FormUrlEncodedContent(new Dictionary<string, string>
+                {
+                    ["__RequestVerificationToken"] = token
+                }));
+            Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+            Assert.Equal(0, await _db.ContactMessages.CountDocumentsAsync(m => m.Id == message.Id));
+        }
+        finally
+        {
+            await _db.ContactMessages.DeleteManyAsync(m => m.Id == message.Id);
+        }
     }
 }

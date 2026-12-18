@@ -1,14 +1,14 @@
 'use client';
 
 import { type CSSProperties, type ReactNode, useRef, useState } from 'react';
-import { useNearby } from '@/features/home/components/useNearby';
+import { useNearby } from './useNearby';
 import Link from 'next/link';
 import Icon from '@/components/brand/Icon';
 import Image from 'next/image';
 import { thumbnailProps } from '@/lib/media';
 import { FIELD_LIMITS } from '@/lib/field-limits';
 import { siteSearchUrl } from '@/features/sites/lib/site-search';
-import styles from './page.module.css';
+import styles from './Home.module.css';
 
 type Suggestion = { slug: string; name: string; location: string; image?: string };
 const normalize = (value: string) => value.trim().toLowerCase();

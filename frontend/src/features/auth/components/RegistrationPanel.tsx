@@ -7,6 +7,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { registerUser } from '@/lib/api';
 import { validateEmail, validatePassword, validateRequired } from '@/lib/validation';
+import RequiredInput from '@/components/ui/RequiredInput';
 import { useFormValidation } from '@/components/ui/useFormValidation';
 import { FIELD_LIMITS } from '@/lib/field-limits';
 
@@ -68,77 +69,24 @@ export default function RegistrationPanel({ destination }: { destination: string
       <form onSubmit={onSubmit} noValidate className={styles.form}>
         {error ? <p role="alert" className="form-error">{error}</p> : null}
 
-        <div>
-          <label htmlFor="name" className="field-label">Name</label>
-          <input
-            id="name"
-            name="name"
-            autoComplete="name"
-            maxLength={FIELD_LIMITS.register.name}
-            required
-            aria-invalid={fieldErrors.name ? 'true' : undefined}
-            aria-describedby={fieldErrors.name ? 'reg-name-error' : undefined}
-            onChange={() => clearField('name')}
-            className="field-control"
-          />
-          {fieldErrors.name ? <p id="reg-name-error" className="field-error">{fieldErrors.name}</p> : null}
-        </div>
-        <div>
-          <label htmlFor="email" className="field-label">Email</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            maxLength={FIELD_LIMITS.register.email}
-            required
-            aria-invalid={fieldErrors.email ? 'true' : undefined}
-            aria-describedby={fieldErrors.email ? 'reg-email-error' : undefined}
-            onChange={() => clearField('email')}
-            className="field-control"
-          />
-          {fieldErrors.email ? <p id="reg-email-error" className="field-error">{fieldErrors.email}</p> : null}
-        </div>
-        <div>
-          <label htmlFor="password" className="field-label">Password (min 8 characters)</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            maxLength={FIELD_LIMITS.register.password}
-            required
-            aria-invalid={fieldErrors.password ? 'true' : undefined}
-            aria-describedby={fieldErrors.password ? 'reg-password-error' : undefined}
-            onChange={() => clearField('password')}
-            className="field-control"
-          />
-          {fieldErrors.password ? <p id="reg-password-error" className="field-error">{fieldErrors.password}</p> : null}
-        </div>
+        <RequiredInput name="name" label="Name"
+          autoComplete="name" maxLength={FIELD_LIMITS.register.name}
+          errorId="reg-name-error" error={fieldErrors.name} onChange={() => clearField('name')} />
+        <RequiredInput name="email" label="Email"
+          type="email" autoComplete="email" maxLength={FIELD_LIMITS.register.email}
+          errorId="reg-email-error" error={fieldErrors.email} onChange={() => clearField('email')} />
+        <RequiredInput name="password" label="Password (min 8 characters)"
+          type="password" autoComplete="new-password" minLength={8} maxLength={FIELD_LIMITS.register.password}
+          errorId="reg-password-error" error={fieldErrors.password} onChange={() => clearField('password')} />
 
-        <div>
-          <label htmlFor="occupation" className="field-label">Occupation</label>
-          <input
-            id="occupation"
-            name="occupation"
-            list="occupations"
-            autoComplete="organization-title"
-            placeholder="Choose or type your occupation"
-            maxLength={FIELD_LIMITS.register.occupation}
-            required
-            aria-invalid={fieldErrors.occupation ? 'true' : undefined}
-            aria-describedby={fieldErrors.occupation ? 'reg-occupation-error' : undefined}
-            onChange={() => clearField('occupation')}
-            className="field-control"
-          />
-          <datalist id="occupations">
-            {['Student', 'Teacher', 'Researcher', 'Architect', 'Tour guide', 'Curator'].map(role => (
-              <option key={role} value={role} />
-            ))}
-          </datalist>
-          {fieldErrors.occupation && <p id="reg-occupation-error" className="field-error">{fieldErrors.occupation}</p>}
-        </div>
+        <RequiredInput name="occupation" label="Occupation"
+          list="occupations" autoComplete="organization-title" placeholder="Choose or type your occupation" maxLength={FIELD_LIMITS.register.occupation}
+          errorId="reg-occupation-error" error={fieldErrors.occupation} onChange={() => clearField('occupation')} />
+        <datalist id="occupations">
+          {['Student', 'Teacher', 'Researcher', 'Architect', 'Tour guide', 'Curator'].map(role => (
+            <option key={role} value={role} />
+          ))}
+        </datalist>
 
         <details className={styles.optional}>
           <summary>Additional details (optional)</summary>

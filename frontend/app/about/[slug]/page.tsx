@@ -2,7 +2,7 @@
 // Our team, Our achievements, Our supporters, Read About us); the admin edits the title and text of each.
 import styles from './page.module.css';
 import type { Metadata } from 'next';
-import AboutImage, { isIllustration } from '../AboutImage';
+import AboutImage, { isIllustration } from '@/features/about/components/AboutImage';
 import { media } from '@/lib/media';
 import { getCachedAboutPages } from '@/lib/api/server-cache';
 import type { AboutPage } from '@/lib/api';

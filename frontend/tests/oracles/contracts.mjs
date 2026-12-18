@@ -9,7 +9,7 @@ export function allowsAuditRequest(method, url, origins) {
     ['/auth/login', '/api/v1/auth/login', '/api/v1/auth/logout', '/backend/api/v1/auth/login', '/backend/api/v1/auth/logout'].includes(target.pathname);
 }
 
-export async function jsonGet(url) {
+async function jsonGet(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
   return response.json();

@@ -1,5 +1,5 @@
-import credits from '../../../../shared/media-credits.json';
-import films from './site-films.json';
+import credits from '../../../../../shared/media-credits.json';
+import films from '../site-films.json';
 
 export function filmDetails(path: string) {
   if (!Object.hasOwn(films, path)) return;
