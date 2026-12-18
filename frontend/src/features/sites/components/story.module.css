@@ -106,7 +106,7 @@
 .film { margin: var(--space-md) 0 0; }
 .film video, .preview { display: block; width: 100%; aspect-ratio: 16/9; background: var(--tone); }
 .preview { position: relative; overflow: hidden; }
-.preview img { width: 100%; height: 100%; }
+.preview img { width: 100%; height: 100%; object-fit: contain; }
 .preview svg {
   box-sizing: content-box;
   position: absolute;
@@ -121,8 +121,7 @@
 }
 .preview:is(:hover,:focus-visible) svg { transform: scale(1.08); }
 .film figcaption { padding-top: var(--space-xs); font-size: var(--fs-small); font-weight: 600; }
-.film a { white-space: nowrap; }
-.film small { display: block; margin-top: .25rem; font-size: var(--fs-micro); font-weight: 400; }
+.film small { display: block; overflow-wrap: anywhere; margin-top: .25rem; font-size: var(--fs-micro); font-weight: 400; }
 @media (min-width: 801px) {
   .walk .copy:has(.film) { padding-block: 1.25rem; }
   .copy:has(.film) h2 { font-size: clamp(2.65rem, min(4vw, 7svh), 5rem); margin-block: .4em .25em; }

@@ -9,8 +9,8 @@
     "Lat": 13.412521,
     "Lon": 103.8665921,
     "HistoricalBackground": "Suryavarman II, king of the Khmer Empire, commissions Angkor Wat in the early 12th century as a state temple for Vishnu — its original name, Vrah Vishnuloka, honours the god and perhaps the deified king himself. Work runs from about 1122 until his death around 1150, leaving some bas-reliefs unfinished. After the Chams sack Angkor and Jayavarman VII shifts the capital to Angkor Thom, the temple turns gradually Buddhist from the late 13th century onward. It is never fully abandoned: 17th-century inscriptions record Japanese Buddhist pilgrims living beside Khmer locals, one celebrating the Khmer New Year here in 1632. Portuguese friar António da Madalena reaches it in 1586, but it is Henri Mouhot's 1860 travels that carry Angkor Wat to Western readers.",
-    "ArchitectureSignificance": "The complex covers 162.6 hectares inside a moat 190 m wide and over 5 km around — the largest religious monument in the world, raised on roughly 3 million cubic metres of fill. Three rectangular galleries climb to a quincunx of towers, the central sanctuary rising 65 m above the ground; the plan reads as Mount Meru, home of the gods, with the moat standing for the cosmic ocean. The outer gallery, 187 m by 215 m, carries nearly 1,000 square metres of bas-reliefs — what archaeologist Charles Higham calls 'the greatest known linear arrangement of stone carving' — including the Churning of the Sea of Milk with 92 asuras and 88 devas tugging the serpent Vasuki. Builders fitted five to ten million sandstone blocks, each up to 1.5 tonnes, without mortar; the stone came from quarries 40 km away at Mount Kulen, and a 2011 study identified the canal route the Khmer likely floated it down. The temple faces west — rare for a Khmer Hindu shrine — which scholars read either as a funerary intention or as a nod to Vishnu's association with the west.",
-    "CulturalBackground": "Angkor Wat remains a working Buddhist monastery and an active centre of worship, a continuity that largely explains why it survived while other Angkor temples did not. UNESCO inscribed it in 1992, and international conservation teams from Japan, France, Germany, India and China work on its stonework today under a UNESCO co-ordinating committee. The temple has appeared on Cambodia's national flag since 1863, and the complex now receives more than 2.5 million visitors a year.",
+    "ArchitectureSignificance": "In the east gallery, the serpent in the Churning of the Ocean of Milk stretches past ranks of figures pulling in opposite directions. At the centre, a mountain turns on the back of a turtle. Above the straining arms, dancers emerge from the churned sea. The sculptors found a way to show several moments of a story on one continuous wall. The complex covers 162.6 hectares inside a moat 190 m wide and over 5 km around — the largest religious monument in the world, raised on roughly 3 million cubic metres of fill. Three rectangular galleries climb to a quincunx of towers, the central sanctuary rising 65 m above the ground; the plan reads as Mount Meru, home of the gods, with the moat standing for the cosmic ocean. The outer gallery, 187 m by 215 m, carries nearly 1,000 square metres of bas-reliefs — what archaeologist Charles Higham calls 'the greatest known linear arrangement of stone carving' — including the Churning of the Sea of Milk with 92 asuras and 88 devas tugging the serpent Vasuki. Builders fitted five to ten million sandstone blocks, each up to 1.5 tonnes, without mortar; the stone came from quarries 40 km away at Mount Kulen, and a 2011 study identified the canal route the Khmer likely floated it down. The temple faces west — rare for a Khmer Hindu shrine — which scholars read either as a funerary intention or as a nod to Vishnu's association with the west.",
+    "CulturalBackground": "Angkor Wat remains a working Buddhist monastery and an active centre of worship, a continuity that largely explains why it survived while other Angkor temples did not. UNESCO inscribed it in 1992, and international conservation teams from Japan, France, Germany, India and China work on its stonework today under a UNESCO co-ordinating committee. The temple has appeared on Cambodia's national flag since 1863.",
     "Story": "Khmer legend says a divine architect built the temple in a single night.",
     "Images": [
       "/images/sites/angkor-wat/img0.jpg",
@@ -19,10 +19,8 @@
       "/images/sites/angkor-wat/img3.jpg"
     ],
     "Facts": [
-      "Open 05:00–17:30 daily; the 05:00 entry exists for sunrise viewing from the west causeway",
-      "Angkor Pass: 1-day about US$37, 3-day about US$62, bought at the official ticket centre outside Siem Reap",
-      "Best time: dawn at the west causeway — because the temple faces west, sunrise silhouettes the towers; December–January is cool and dry",
-      "Getting there: about 20 minutes north of Siem Reap by tuk-tuk or taxi"
+      "Use the western causeway to see how the towers overlap, then separate as you move off the central line.",
+      "In the reliefs, follow the serpent from the hands of the figures to the central pivot."
     ],
     "Timeline": [
       {
@@ -46,6 +44,7 @@
   },
   {
     "Slug": "petra",
+    "ExplainerVideo": "/videos/explainers/petra.webm",
     "Name": "Petra",
     "Category": "Monuments",
     "Location": "Ma’an, Jordan",
@@ -53,8 +52,8 @@
     "Lat": 30.3258363,
     "Lon": 35.4745669,
     "HistoricalBackground": "The Nabataeans, a nomadic Arab people, settle the watered gorge of Raqmu by the 4th century BCE and grow rich taxing the incense and spice caravans between Arabia and the Mediterranean, with branch routes running to Gaza, Damascus and the Red Sea. Their real genius is hydrology: dams, cisterns and rock-cut conduits tame flash floods and store water through droughts, an artificial oasis that supports an estimated 20,000 inhabitants at the city's 1st-century CE peak. Rome annexes the kingdom in 106 CE and Hadrian grants it the name Hadriana Petra Metropolis on his visit in 130, but sea routes and the rise of Palmyra drain its trade, and the earthquake of 363 cripples the water system. Byzantine churches and 140 papyri of 6th-century contracts prove the city still lives on, yet by the early Islamic era it fades to a handful of nomads — and the West loses its location until Swiss traveller Johann Burckhardt, disguised in Arabic dress, walks the Siq in 1812.",
-    "ArchitectureSignificance": "Petra's monuments are carved rather than built: the Treasury (Al-Khazneh) facade, 24 m wide and 37 m tall and possibly the mausoleum of King Aretas IV, is cut straight into the cliff where the 1.2 km Siq — pinching to 3–4 m wide — suddenly opens. The facades fold Greek vocabulary into Nabataean craft: broken pediments, a central tholos, Castor and Pollux guarding the Treasury's base, evidence of the Hellenistic world arriving along the caravan routes. The Monastery (Ad Deir), 50 m wide and 45 m tall and the largest monument in the city, takes all its light through a single 8 m entrance. A theatre for about 8,500 spectators is cut so deep into the hillside that it slices through earlier tombs, and the rectangular gaps still show in the seating. The Romans later narrowed the colonnaded street and lined it with 72 columns a side.",
-    "CulturalBackground": "Petra still anchors the identity of the Bdoul Bedouin, who lived in its caves for generations until the government resettled them at Umm Sayhoun in the 1980s; many now work as guides and craftspeople around the park, and UNESCO inscribed their heritage on its Intangible Cultural Heritage list. The site draws close to a million visitors a year, and conservation teams battle erosion, salt weathering and flood damage through a running series of international projects. UNESCO listed Petra in 1985, and a 2007 popular poll named it one of the New 7 Wonders of the World.",
+    "ArchitectureSignificance": "The bend in the Siq that hides the Treasury also reveals a less conspicuous feat of engineering. A narrow channel follows the cliff alongside the path. The Nabataeans had to bring drinking water into the city and keep sudden floods out of the gorge. A dam near the entrance diverted the dangerous flow away from the route below. Petra's monuments are carved rather than built: the Treasury (Al-Khazneh) facade, 24 m wide and 37 m tall and possibly the mausoleum of King Aretas IV, is cut straight into the cliff where the 1.2 km Siq — pinching to 3–4 m wide — suddenly opens. The facades fold Greek vocabulary into Nabataean craft: broken pediments, a central tholos, Castor and Pollux guarding the Treasury's base, evidence of the Hellenistic world arriving along the caravan routes. The Monastery (Ad Deir), 50 m wide and 45 m tall and the largest monument in the city, takes all its light through a single 8 m entrance. A theatre for about 8,500 spectators is cut so deep into the hillside that it slices through earlier tombs, and the rectangular gaps still show in the seating. The Romans later narrowed the colonnaded street and lined it with 72 columns a side.",
+    "CulturalBackground": "Petra still anchors the identity of the Bdoul Bedouin, who lived in its caves for generations until the government resettled them at Umm Sayhoun in the 1980s; many now work as guides and craftspeople around the park, and UNESCO inscribed their heritage on its Intangible Cultural Heritage list. Conservation teams work to limit erosion, salt weathering and flood damage through a running series of international projects. UNESCO listed Petra in 1985, and a 2007 popular poll named it one of the New 7 Wonders of the World.",
     "Story": "Bedouin tradition says Al-Khazneh held the pharaoh’s treasure — visitors once fired bullets at the great urn, hoping to make gold fall.",
     "Images": [
       "/images/sites/petra/img0.jpg",
@@ -63,10 +62,8 @@
       "/images/sites/petra/img3.jpg"
     ],
     "Facts": [
-      "Open about 06:00–18:00 in summer, closing earlier in winter; entry is on foot or by horse-cart through the Siq",
-      "1-day ticket about 50 JD with a night's stay in Jordan (90 JD without); the candlelit 'Petra by Night' walk, usually Monday, Wednesday and Thursday evenings, is a separate ticket",
-      "Best time: early morning inside the Siq, when the sun angles onto the rock and the crowds are thinnest; March–May and September–November are the kindest months",
-      "Getting there: about 3 hours south of Amman by car or bus; the park entrance is at the town of Wadi Musa"
+      "Wadi Musa is the gateway to the archaeological park. The walk through the Siq precedes the first view of the Treasury.",
+      "At the cliff edge, distinguish a channel running along the route from a band of colour running through the rock."
     ],
     "Timeline": [
       {
@@ -98,8 +95,8 @@
     "Lat": -13.164341,
     "Lon": -72.5450094,
     "HistoricalBackground": "The Inca emperor Pachacuti orders this royal estate built around 1450 — radiocarbon dating now places its occupation between about 1420 and 1530 — on a ridge 2,430 m up in cloud forest, 80 km from Cusco and over 1,000 m below it. Roughly 750 people live here, mostly yanacona retainers drawn from across the empire; skeletal studies show Andean, coastal and Amazonian ancestries living, working and being buried together. The estate serves about 80 years — smallpox may have reached its people before the conquistadors did — and it empties during the collapse of Inca rule, leaving the jungle to cover the walls. Local farmers know it throughout: Agustín Lizárraga signs his name on the Temple of the Three Windows in 1902, and on 24 July 1911 innkeeper Melchor Arteaga leads Hiram Bingham up the ridge, where an 11-year-old boy walks him to the main ruins.",
-    "ArchitectureSignificance": "Around 200 structures stand on the ridge in classic Inca dry-stone masonry: granite blocks shaped and fitted without mortar, trapezoidal doorways, rounded corners and offset courses that let the walls ride out five centuries of earthquakes. The builders site the city directly on fault lines — the fractured rock was a ready quarry, and the fractures help drain the 1,800+ mm of rain that falls each year. The roughly 4.9 ha of agricultural terraces are layered from stones up through gravel to rich topsoil probably carried from the valley floor, so water filters down instead of sliding the mountain away. The Intihuatana stone — Quechua for 'where the sun is tied' — casts no shadow at midday on 11 November and 30 January, and the cave of Inti Mach'ay admits sunlight only around the December solstice, when noble boys underwent their ear-piercing initiation. Excavations record about 174 burials in the caves around the site, mostly retainers rather than royalty.",
-    "CulturalBackground": "Peru protects the ruins and their cloud forest as a 325 km² National Historic Sanctuary (1981), home to spectacled bears and more than 420 bird species; UNESCO inscribed the site in 1983 as both cultural and natural heritage. Access is capped at 4,500 visitors a day routed through timed one-way circuits, and the Inca Trail requires a licensed guide and permits that sell out months ahead. The artifacts Bingham shipped to Yale came home for good in 2012 and are displayed at the Casa Concha museum in Cusco; the site now receives over 1.5 million visitors a year.",
+    "ArchitectureSignificance": "On the uphill side of a terrace the walking surface can be almost level with the surrounding ground. At the downhill edge a wall drops to the next strip of soil. Seen from across the valley those small changes of level turn an entire mountainside into a sequence of horizontal lines. Around 200 structures stand on the ridge in classic Inca dry-stone masonry: granite blocks shaped and fitted without mortar, trapezoidal doorways, rounded corners and offset courses that let the walls ride out five centuries of earthquakes. The builders site the city directly on fault lines — the fractured rock was a ready quarry, and the fractures help drain the 1,800+ mm of rain that falls each year. The roughly 4.9 ha of agricultural terraces are layered from stones up through gravel to rich topsoil probably carried from the valley floor, so water filters down instead of sliding the mountain away. The Intihuatana stone — Quechua for 'where the sun is tied' — casts no shadow at midday on 11 November and 30 January, and the cave of Inti Mach'ay admits sunlight only around the December solstice, when noble boys underwent their ear-piercing initiation. Excavations record about 174 burials in the caves around the site, mostly retainers rather than royalty.",
+    "CulturalBackground": "Peru protects the ruins and their cloud forest as a 325 km² National Historic Sanctuary (1981), home to spectacled bears and more than 420 bird species; UNESCO inscribed the site in 1983 as both cultural and natural heritage. The artifacts Bingham shipped to Yale came home for good in 2012 and are displayed at the Casa Concha museum in Cusco.",
     "Images": [
       "/images/sites/machu-picchu/img0.jpg",
       "/images/sites/machu-picchu/img1.jpg",
@@ -107,10 +104,8 @@
       "/images/sites/machu-picchu/img3.jpg"
     ],
     "Facts": [
-      "Timed circuit tickets (foreign adults about 150 soles) sell out in high season; Huayna Picchu and the big mountain climbs cost extra and need advance permits",
-      "Circuits run about 06:00–17:30; buses from Aguas Calientes start around 05:30 for sunrise viewers",
-      "Best time: May–October dry season, first circuit of the morning — the cloud-forest mist usually burns off by mid-morning",
-      "Getting there: train from Cusco or Ollantaytambo to Aguas Calientes, then the 8.6 km bus road up — or the 4-day Inca Trail (guide required, permits months ahead)"
+      "Aguas Calientes sits below the sanctuary in the Urubamba valley.",
+      "Check which sectors your entry circuit covers before choosing a viewpoint. The terraces and the rooms give very different views of the ridge."
     ],
     "Timeline": [
       {
@@ -140,9 +135,9 @@
     "IsAssociated": false,
     "Lat": 27.1750075,
     "Lon": 78.0421013,
-    "HistoricalBackground": "Mumtaz Mahal dies on 17 June 1631, giving birth to her fourteenth child, and her husband — the Mughal emperor Shah Jahan — commissions a tomb on the Yamuna that occupies more than 20,000 artisans for over two decades. Court historians record the grief as real: the emperor withdraws from state affairs for a week and gives up music and fine dress for two years. The mausoleum itself is finished in 1648 and the full 17-hectare complex by 1653, at a recorded cost of about ₹32 million — roughly US$827 million in today's money. In 1658 his son Aurangzeb deposes him and confines him to Agra Fort, where the emperor spends eight years looking at the tomb across the river until his burial beside Mumtaz in 1666.",
-    "ArchitectureSignificance": "The tomb stands on a 95.5 m square plinth, its marble onion dome rising 23 m on a drum of 18.4 m inner diameter to a gilded finial, flanked by four minarets over 40 m tall deliberately pitched outward so a collapsing tower falls away from the tomb. The white marble comes from Makrana in Rajasthan, and 28 varieties of stone — jade and crystal from China, turquoise from Tibet, lapis lazuli from Afghanistan, sapphire from Sri Lanka, carnelian from Arabia — are cut and fitted into it as parchin kari (pietra dura) inlay. A board of architects under Ustad Ahmad Lahori directs the work alongside an Ottoman dome specialist and the calligrapher Amanat Khan, who sizes his Qur'anic thuluth script larger on the high panels so it reads true from below. The charbagh garden breaks Mughal convention by placing the tomb at the far end rather than the centre, and the Archaeological Survey argues the Yamuna itself was designed in as one of the rivers of Paradise.",
-    "CulturalBackground": "The Taj Mahal still functions as a mausoleum — the cenotaphs in the main chamber are false, and the real graves of Mumtaz Mahal and Shah Jahan lie in the crypt below, aligned toward Mecca. The Archaeological Survey of India administers it as a Monument of National Importance inside a 10,400 km² 'Taj Trapezium Zone' of emissions controls, imposed because air and river pollution were yellowing the marble. About five million people visit a year under a three-hour timed limit, and the marble shifts tone with the light — pinkish at dawn, white at midday, gold under the moon.",
+    "HistoricalBackground": "Mumtaz Mahal dies on 17 June 1631, giving birth to her fourteenth child, and her husband — the Mughal emperor Shah Jahan — commissions a tomb on the Yamuna that occupies more than 20,000 artisans for over two decades. Court historians record the grief as real: the emperor withdraws from state affairs for a week and gives up music and fine dress for two years. The mausoleum itself is finished in 1648 and the full 17-hectare complex by 1653. In 1658 his son Aurangzeb deposes him and confines him to Agra Fort, where the emperor spends eight years looking at the tomb across the river until his burial beside Mumtaz in 1666.",
+    "ArchitectureSignificance": "There are flowers here that would be difficult to grow. Some carved stems combine features of different species. On the lower walls, relief petals cast their own shadows. On the borders beside them, coloured petals lie flush with the marble. Two workshops could evoke the same garden with opposite ways of working stone. The tomb stands on a 95.5 m square plinth, its marble onion dome rising 23 m on a drum of 18.4 m inner diameter to a gilded finial, flanked by four minarets over 40 m tall deliberately pitched outward so a collapsing tower falls away from the tomb. The white marble comes from Makrana in Rajasthan, and 28 varieties of stone — jade and crystal from China, turquoise from Tibet, lapis lazuli from Afghanistan, sapphire from Sri Lanka, carnelian from Arabia — are cut and fitted into it as parchin kari (pietra dura) inlay. A board of architects under Ustad Ahmad Lahori directs the work alongside an Ottoman dome specialist and the calligrapher Amanat Khan, who sizes his Qur'anic thuluth script larger on the high panels so it reads true from below. The charbagh garden breaks Mughal convention by placing the tomb at the far end rather than the centre, and the Archaeological Survey argues the Yamuna itself was designed in as one of the rivers of Paradise.",
+    "CulturalBackground": "The Taj Mahal still functions as a mausoleum — the cenotaphs in the main chamber are false, and the real graves of Mumtaz Mahal and Shah Jahan lie in the crypt below, aligned toward Mecca. The Archaeological Survey of India administers it as a Monument of National Importance inside a 10,400 km² 'Taj Trapezium Zone' of emissions controls, imposed because air and river pollution were yellowing the marble. The marble shifts tone with the light — pinkish at dawn, white at midday, gold under the moon.",
     "Story": "Stories say Shah Jahan planned a mirror tomb in black marble across the river — cut short when his son imprisoned him at Agra Fort.",
     "Images": [
       "/images/sites/taj-mahal/img0.jpg",
@@ -151,10 +146,8 @@
       "/images/sites/taj-mahal/img3.jpg"
     ],
     "Facts": [
-      "Open from one hour before sunrise to 45 minutes before sunset, closed Fridays; full-moon night viewing runs except in Ramadan",
-      "Tickets (2024): about ₹1,100 for foreign visitors, ₹540 for SAARC/BIMSTEC citizens, ₹50 for Indians; visits are limited to three hours",
-      "Best time: dawn, when the marble reads pink and the crowds are thinnest — December and January mornings can bring fog",
-      "Getting there: 10 minutes from Agra Cantonment station by auto-rickshaw; polluting vehicles stop short of the complex, so expect a walk or electric-bus shuttle from parking"
+      "The main gateway frames the whole mausoleum. Moving sideways brings the two red sandstone buildings beside it into view.",
+      "Compare a flower carved in white marble with one assembled from coloured stone."
     ],
     "Timeline": [
       {
@@ -181,6 +174,7 @@
   },
   {
     "Slug": "great-wall",
+    "ExplainerVideo": "/videos/explainers/great-wall.webm",
     "Name": "The Great Wall",
     "Category": "Forts",
     "Location": "Northern China",
@@ -188,8 +182,8 @@
     "Lat": 39.0953442,
     "Lon": 112.3541328,
     "HistoricalBackground": "The warring states of China raise the first northern walls in the 7th century BCE — rammed earth and stone against steppe raiders — and in 221 BCE the First Emperor joins the surviving stretches into a single frontier while demolishing the walls that divided his new empire internally. Later dynasties, Han and non-Han alike, repair and extend the system at enormous cost, working to the principle of 'build and move on' — a shifting border, never a fixed line. The wall travellers recognise today is overwhelmingly Ming: after the catastrophe of the 1449 Tumu defeat, the dynasty rebuilds in brick and stone and raises perhaps as many as 25,000 watchtowers, with general Qi Jiguang adding 1,200 in the capital's approaches alone. Even this barrier ends by invitation — in 1644 the Ming general Wu Sangui opens the gates at Shanhai Pass to the Manchus, who take Beijing and found the Qing.",
-    "ArchitectureSignificance": "A 2012 state survey counts 21,196 km of walls, trenches and natural barriers across all dynasties, of which the Ming system measures 8,850 km. The Ming sections differ from their earthen predecessors: brick and cut stone faced over rammed earth, bonded with sticky-rice mortar — rice soup mixed with slaked lime — and crowned with crenellations whose gaps run about 30 cm tall and 23 cm wide. Signal towers on the high points relayed smoke and fire along the line, and barracks, stables and armouries lined the wall's inner face. At Jinshanling the wall traces 11 km over ridge crests between 5 and 8 m high and 6 m wide at the base, threading 67 watchtowers; at Mutianyu a 2.25 km restored stretch links the Juyongguan and Gubeikou approaches to the capital.",
-    "CulturalBackground": "UNESCO inscribed the wall in 1987, but 'the Great Wall' is really hundreds of walls: about half the recorded sites lie in Inner Mongolia and Hebei, and 22% of the Ming line has already vanished through erosion, quarrying and the theft of inscribed bricks. Badaling, the first section opened to the public in modern China, absorbs nearly ten million visitors a year under a 65,000-per-day cap, while Mutianyu and Jinshanling spread the numbers over quieter ridges. The Chinese name itself, wanli changcheng or 'ten-thousand-li wall', uses ten thousand in its classical sense of countless — the number was always poetic, not measured.",
+    "ArchitectureSignificance": "Near Dunhuang the exposed wall has a striped edge. Builders in western Gansu laid vegetation such as reeds between layers of packed material. Erosion has made the sequence visible in section. The low, rough bands in the film belong to a different period and landscape from the brick battlements around Beijing. A 2012 state survey counts 21,196 km of walls, trenches and natural barriers across all dynasties, of which the Ming system measures 8,850 km. The Ming sections differ from their earthen predecessors: brick and cut stone faced over rammed earth, bonded with sticky-rice mortar — rice soup mixed with slaked lime — and crowned with crenellations whose gaps run about 30 cm tall and 23 cm wide. Signal towers on the high points relayed smoke and fire along the line, and barracks, stables and armouries lined the wall's inner face. At Jinshanling the wall traces 11 km over ridge crests between 5 and 8 m high and 6 m wide at the base, threading 67 watchtowers; at Mutianyu a 2.25 km restored stretch links the Juyongguan and Gubeikou approaches to the capital.",
+    "CulturalBackground": "UNESCO inscribed the wall in 1987, but 'the Great Wall' is really hundreds of walls: about half the recorded sites lie in Inner Mongolia and Hebei, and 22% of the Ming line has already vanished through erosion, quarrying and the theft of inscribed bricks. At Badaling, steep ramps between watchtowers let visitors follow the line of the Ming defences over the ridge. The Chinese name itself, wanli changcheng or 'ten-thousand-li wall', uses ten thousand in its classical sense of countless — the number was always poetic, not measured.",
     "Story": "In the Meng Jiangnü legend, a woman’s tears brought the wall down when she learned her husband had died building it.",
     "Images": [
       "/images/sites/great-wall/img0.jpg",
@@ -198,10 +192,8 @@
       "/images/sites/great-wall/img3.jpg"
     ],
     "Facts": [
-      "Mutianyu is open about 07:00–18:00 with longer summer hours; a shuttle runs from the ticket gate to the wall itself",
-      "Tickets: Mutianyu entry about 40 CNY plus the shuttle, with cable car and toboggan charged separately; Badaling costs similar but caps at 65,000 visitors a day",
-      "Best time: weekday morning once the first tour buses clear — Mutianyu or Jinshanling for the half-wild skyline away from the crowds",
-      "Getting there: about 1.5 hours from Beijing by road or tourist bus to Mutianyu; Jinshanling runs 2–2.5 hours, usually with a transfer at Miyun"
+      "Choose a section before planning the journey. Mutianyu and Jinshanling are separate approaches to the Ming defences.",
+      "Follow a line between two towers to see where a fold in the ridge interrupts the view."
     ],
     "Timeline": [
       {
@@ -224,6 +216,7 @@
   },
   {
     "Slug": "forbidden-city",
+    "ExplainerVideo": "/videos/explainers/forbidden-city.webm",
     "Name": "Forbidden City",
     "Category": "Palaces",
     "Location": "Beijing, China",
@@ -231,8 +224,8 @@
     "Lat": 39.9172757,
     "Lon": 116.3907694,
     "HistoricalBackground": "The Yongle emperor moves his capital from Nanjing to Beijing and builds the Forbidden City between 1406 and 1420, with more than a million workers labouring fourteen years. Precious nanmu logs travel from the jungles of the southwest and 'golden bricks' are baked in Suzhou for the floors of its great halls. Twenty-four emperors — fourteen Ming and ten Qing — occupy its courts between 1420 and 1924, the year republican troops expel the last emperor, Puyi, from the Inner Court. The Palace Museum opens in 1925 and has administered the complex ever since.",
-    "ArchitectureSignificance": "The complex holds 980 surviving buildings with 8,886 bays of rooms on a 961-by-753-metre rectangle — the largest collection of preserved ancient wooden structures in the world. A 7.9-metre wall and a 52-metre-wide moat enclose its 72 hectares; the wall tapers from 8.62 metres at the base to 6.66 at the top around a rammed-earth core. The Hall of Supreme Harmony rises about 30 metres on three tiers of white marble, nine bays wide and five deep in the emperor's symbolic numbers. Behind the Hall of Preserving Harmony, a ceremonial ramp carved from a single 16.57-metre stone of roughly 200 tonnes reaches the palace by ice-sledge road. Yellow glazed tiles mark the imperial monopoly everywhere but the library (black, against fire) and the crown prince's residences (green, for growth).",
-    "CulturalBackground": "UNESCO inscribes the palace as World Heritage in 1987 for its place in the development of Chinese architecture. The Palace Museum now cares for over 1.86 million artefacts — among them 340,000 ceramics and one of the world's largest collections of 18th- and 19th-century timepieces — and receives around 14 million visitors a year. The palace's central axis still organises Beijing itself, running south through Tiananmen Square and north over Jingshan's artificial hill.",
+    "ArchitectureSignificance": "The dragon turns up in some unexpected places. At the edges of the marble terraces, projecting stone heads serve as waterspouts. The mouths give rain a route off the platform. In a downpour the carved creatures appear to breathe out streams of water all along the balustrade. The complex holds 980 surviving buildings with 8,886 bays of rooms on a 961-by-753-metre rectangle — the largest collection of preserved ancient wooden structures in the world. A 7.9-metre wall and a 52-metre-wide moat enclose its 72 hectares; the wall tapers from 8.62 metres at the base to 6.66 at the top around a rammed-earth core. The Hall of Supreme Harmony rises about 30 metres on three tiers of white marble, nine bays wide and five deep in the emperor's symbolic numbers. Behind the Hall of Preserving Harmony, a ceremonial ramp carved from a single 16.57-metre stone of roughly 200 tonnes reaches the palace by ice-sledge road. Yellow glazed tiles mark the imperial monopoly everywhere but the library (black, against fire) and the crown prince's residences (green, for growth).",
+    "CulturalBackground": "UNESCO inscribes the palace as World Heritage in 1987 for its place in the development of Chinese architecture. The Palace Museum displays porcelain and elaborate mechanical clocks once collected by the court. The palace's central axis still organises Beijing itself, running south through Tiananmen Square and north over Jingshan's artificial hill.",
     "Story": "Popular belief counts 9,999 and a half rooms — half a room short of heaven, so only the Jade Emperor could hold ten thousand.",
     "Images": [
       "/images/sites/forbidden-city/img0.jpg",
@@ -241,10 +234,8 @@
       "/images/sites/forbidden-city/img3.jpg"
     ],
     "Facts": [
-      "Closed Mondays; open about 08:30–17:00, entering through the Meridian Gate",
-      "Book the first slot of the day — the great courts are emptiest and the light is low",
-      "The clock gallery displays over a thousand imperial timepieces, largely British- and Chinese-made",
-      "Metro lines 1/2 to Tiananmen East, then a 5-minute walk north"
+      "The Meridian Gate opens onto the southern approach to the ceremonial courts.",
+      "Compare a dragon in the central carved ramp with the smaller heads beneath the railings."
     ],
     "Timeline": [
       {
@@ -274,8 +265,8 @@
     "Lat": 41.011344,
     "Lon": 28.9832034,
     "HistoricalBackground": "Mehmed the Conqueror begins the palace in 1459, six years after taking Constantinople, on the promontory where the acropolis of ancient Byzantion stood. Süleyman the Magnificent expands it between 1520 and 1560, and after fire destroys the Old Palace in 1541 the imperial harem moves in — breaking Mehmed's own decree that no women reside where government is conducted. Mimar Sinan rebuilds the kitchens and enlarges the harem, baths and shoreline pavilions after the fire of 1574. In 1856 Abdülmecid I moves the court to the new Dolmabahçe Palace, and a decree of 3 April 1924 opens Topkapı as a museum of the young republic.",
-    "ArchitectureSignificance": "The palace defies European expectations — travellers call it 'irregular, asymmetric, non-axial and un-monumental', while the Ottomans name it the Palace of Felicity. Four courtyards deepen behind the Imperial Gate, each more restricted than the last; only the sultan rides through the Gate of Salutation, a privilege inherited from Byzantine ceremony. Sinan's kitchens run ten domed buildings under twenty wide chimneys, cooking daily for about 4,000 people, and the Tower of Justice — the palace's tallest structure — carries a golden-grilled window through which the sultan watches council deliberations unseen. The harem spreads through more than 400 rooms along the Golden Path, its courtyards housing everyone from the queen mother to the eunuch guard. Walls up to three metres thick carry the complex through earthquakes, most recently that of 1999.",
-    "CulturalBackground": "The palace anchors the Historic Areas of Istanbul, UNESCO-listed in 1985. Its kitchens hold 10,700 pieces of Chinese porcelain, among the finest collections in the world, and the treasury displays the emerald-hilted Topkapı Dagger, made in 1747 for a shah of Persia assassinated before it could be delivered. The Chamber of Sacred Relics, which preserves the mantle of Muhammad, still draws Muslim pilgrims.",
+    "ArchitectureSignificance": "The palace defies European expectations — travellers call it 'irregular, asymmetric, non-axial and un-monumental', while the Ottomans name it the Palace of Felicity. Four courtyards deepen behind the Imperial Gate, each more restricted than the last; only the sultan rides through the Gate of Salutation, a privilege inherited from Byzantine ceremony. Sinan's kitchens run ten domed buildings under twenty wide chimneys, cooking daily for about 4,000 people, and the Tower of Justice — the palace's tallest structure — carries a golden-grilled window through which the sultan watches council deliberations unseen. The harem spreads through more than 400 rooms along the Golden Path, its courtyards housing everyone from the queen mother to the eunuch guard. Successive rebuilding campaigns left rooms of different periods opening onto the same narrow passages.",
+    "CulturalBackground": "Two kinds of work faced each other across the second court. On one side the Imperial Council received petitions and debated affairs of state. Along the other side a battery of kitchens supplied the household. A plan of the palace reads differently once the chimneys carry as much weight as the domes. The palace anchors the Historic Areas of Istanbul, UNESCO-listed in 1985. Its kitchens hold 10,700 pieces of Chinese porcelain, among the finest collections in the world, and the treasury displays the emerald-hilted Topkapı Dagger, made in 1747 for a shah of Persia assassinated before it could be delivered. The Chamber of Sacred Relics, which preserves the mantle of Muhammad, still draws Muslim pilgrims.",
     "Images": [
       "/images/sites/topkapi-palace/img0.jpg",
       "/images/sites/topkapi-palace/img4.jpg",
@@ -283,10 +274,8 @@
       "/images/sites/topkapi-palace/img3.jpg"
     ],
     "Facts": [
-      "Closed Tuesdays; open about 09:00–18:00 in summer",
-      "The Harem requires a separate ticket inside the palace — allow an extra hour for it",
-      "Morning light falls across the terraces above the Bosphorus",
-      "Tram T1 to Gülhane, then 5 minutes uphill to the Imperial Gate"
+      "The approach from Gülhane climbs towards the Imperial Gate beside Hagia Sophia.",
+      "In the second court, match the kitchen chimneys on one side with the council chambers opposite."
     ],
     "Timeline": [
       {
@@ -317,8 +306,8 @@
     "Lat": 37.9685331,
     "Lon": 23.7284706,
     "HistoricalBackground": "The first Acropolis museum, finished on the rock itself in 1874, overflows as excavations multiply — and when Greece asks for the Parthenon marbles back, officials in London answer that the country has nowhere worthy to display them. Four design competitions follow between 1976 and 1999, the third annulled when sensitive ruins surface beneath the foundations. Bernard Tschumi, with Greek architect Michael Photiadis, wins the final invited competition by lifting the building on pillars above the archaeology. The museum opens on 20 June 2009, after three tower cranes move the sculptures the 280 metres from the rock over four months without mishap.",
-    "ArchitectureSignificance": "The building floats above the Makrygianni excavation on pillars seated in bedrock, riding roller bearings rated for a magnitude-10 earthquake; glass floors leave the classical-to-Byzantine neighbourhood visible — and, since 2019, walkable — below. The ground floor ramps upward like the ascent to the sacred rock itself. In the Parthenon Gallery the whole top storey rotates to match the temple's cardinal orientation, and 48 columns stand at the ancient spacing so that pediments, metopes and frieze face outward as they did on the building, lit through glass walls. More than 4,250 objects fill 14,000 square metres of display.",
-    "CulturalBackground": "The museum's central argument is the gap: plaster casts hang where the originals sit in London and elsewhere, waiting for return. It anchors Athens' pedestrian archaeology spine from the Acropolis metro station to the slopes of the rock, and on August full-moon nights it stays open until midnight, free, with concerts in the courtyard.",
+    "ArchitectureSignificance": "The building floats above the Makrygianni excavation on pillars seated in bedrock, with seismic bearings to reduce the transfer of ground movement; glass floors leave the classical-to-Byzantine neighbourhood visible — and, since 2019, walkable — below. The ground floor ramps upward like the ascent to the sacred rock itself. In the Parthenon Gallery the whole top storey rotates to match the temple's cardinal orientation, and 48 columns stand at the ancient spacing so that pediments, metopes and frieze face outward as they did on the building, lit through glass walls. More than 4,250 objects fill 14,000 square metres of display.",
+    "CulturalBackground": "A threshold in the excavation beneath the museum brings the scale down to a single household. Walls meet at different angles, and later builders laid their floors over earlier rooms. From the walkways it is possible to trace a street and then lose it where another generation rebuilt the block. The museum's central argument is the gap: plaster casts hang where the originals sit in London and elsewhere, waiting for return. It anchors Athens' pedestrian archaeology spine from the Acropolis metro station to the slopes of the rock.",
     "Images": [
       "/images/sites/acropolis-museum/img0.jpg",
       "/images/sites/acropolis-museum/img1.jpg",
@@ -326,10 +315,8 @@
       "/images/sites/acropolis-museum/img3.jpg"
     ],
     "Facts": [
-      "Open about 09:00–20:00 in summer; Mondays run shorter",
-      "Tickets €15 in summer, €10 in winter (2024 rates)",
-      "Metro Akropoli exits directly at the museum entrance",
-      "Go in the first hour — the glass floor over the excavation glows in morning light"
+      "The museum stands by Akropoli metro station on the south side of the Acropolis.",
+      "Compare the street plan under the ground floor with the temple-shaped layout of the top gallery."
     ],
     "Timeline": [
       {
@@ -360,8 +347,8 @@
     "Lat": 41.8909421,
     "Lon": 12.491903,
     "HistoricalBackground": "Vespasian begins the amphitheatre around 72 CE on the drained lake of Nero's Golden House, returning to the public an area the emperor had seized for himself. A reconstructed inscription records that he pays for it 'from his general's share of the booty' taken from the Jewish Temple in Jerusalem after 70. Titus opens it in 80 with inaugural games during which, Dio Cassius reports, 9,000 wild animals die. Gladiatorial fights are last mentioned around 435 and animal hunts continue until at least 523; the great earthquake of 1349 then collapses the south outer ring, its fallen stone feeding Rome's palaces and churches.",
-    "ArchitectureSignificance": "The ellipse spans 189 by 156 metres under a 48-metre outer wall on a 24,000-square-metre footprint — the largest amphitheatre the Romans ever build. More than 100,000 cubic metres of travertine go up without mortar, locked by some 300 tonnes of iron clamps that later stone-robbers hack out, leaving the pockmarks visible today. Eighty numbered entrances, pottery-shard tickets and the vomitoria behind the seats let a crowd modern estimates put near 50,000 disperse within minutes. Beneath the sand-covered wooden floor, Domitian's two-level hypogeum runs lifts, cages and eighty vertical shafts that raise animals and scenery to the surface. Around the attic, 240 mast corbels once carried the velarium, an awning rigged by sailors drafted from the fleet at Misenum.",
-    "CulturalBackground": "The Colosseum stands within the UNESCO-listed Historic Centre of Rome (1980), at the heart of an archaeological park that includes the Forum and the Palatine. Each Good Friday the pope leads the Way of the Cross here, and the arcades light gold at night whenever a death sentence is commuted anywhere in the world.",
+    "ArchitectureSignificance": "The ellipse spans 189 by 156 metres under a 48-metre outer wall on a 24,000-square-metre footprint — the largest amphitheatre the Romans ever build. More than 100,000 cubic metres of travertine go up without mortar, locked by some 300 tonnes of iron clamps that later stone-robbers hack out, leaving the pockmarks visible today. Of the eighty entrances, seventy-six carried numbers for spectators. Passages called vomitoria connected the seating tiers to the circulation routes behind them. Beneath the sand-covered wooden floor, Domitian's two-level hypogeum runs lifts, cages and eighty vertical shafts that raise animals and scenery to the surface. Around the attic, 240 mast corbels once carried the velarium, an awning rigged by sailors drafted from the fleet at Misenum.",
+    "CulturalBackground": "Above the entrances, Roman numerals cut into the stone once stood out in red. A spectator could find the assigned arch before entering the maze of stairs. The route continued to a particular tier, so a distinction of social rank became a physical distance from the arena. The Colosseum stands within the UNESCO-listed Historic Centre of Rome (1980), at the heart of an archaeological park that includes the Forum and the Palatine. Each Good Friday the pope leads the Way of the Cross here, and the arcades light gold at night whenever a death sentence is commuted anywhere in the world.",
     "Story": "Medieval pilgrims said 'as long as the Colosseum stands, Rome stands' — the amphitheatre survived as fortress, quarry and shrine.",
     "Images": [
       "/images/sites/colosseum/img0.jpg",
@@ -370,10 +357,8 @@
       "/images/sites/colosseum/img3.jpg"
     ],
     "Facts": [
-      "Timed entry; the arena floor and hypogeum require separate tickets",
-      "Doors open about 08:30 — book the first slot for low sun through the arches",
-      "The upper two levels are open on guided visits only",
-      "Metro line B stops at Colosseo, at the monument's door"
+      "Colosseo metro station faces the amphitheatre. Access to the underground passages depends on the chosen visit.",
+      "Look above the outer arches for a surviving numeral, then trace a stair rising behind the arcade."
     ],
     "Timeline": [
       {
@@ -403,7 +388,7 @@
     "Lat": 20.6828763,
     "Lon": -88.5687184,
     "HistoricalBackground": "Maya of the northern Yucatán found the city, and around 800 CE a group called the Itzá — 'those who speak our language brokenly', as locals name them — move in and give the place its name: 'at the mouth of the well of the Itzá'. Between 900 and 1050 Chichen Itza rules as regional capital, trading through its port of Isla Cerritos for obsidian from central Mexico and gold from the south. Its earliest inscribed date reads 832 and its last 998; power fades by about 1100, yet the Sacred Cenote keeps its pilgrimage role into the colonial era. Excavation by the Carnegie Institution from 1923 restores the Temple of Warriors and the Caracol, opening a century of research.",
-    "ArchitectureSignificance": "The ceremonial core packs about 5 square kilometres laced by more than 80 paved causeways (sacbeob), and its buildings once carried paint in red, green, blue and purple. El Castillo rises about 30 metres — nine terraces of 2.57 metres each crowned by a 6-metre temple on a 55.3-metre base — and wholly encases an earlier pyramid whose jade-inlaid jaguar throne archaeologists uncovered in the 1930s. The Great Ball Court, 168 by 70 metres with 8-metre walls, is the largest and best preserved in Mesoamerica; its panels show a ballplayer decapitated, the wound bleeding serpents. The Sacred Cenote yawns 60 metres across, its water 27 metres below the cliff rim. Round El Caracol, with openings cut to the path of Venus, serves as a proto-observatory.",
+    "ArchitectureSignificance": "A player on the Great Ball Court would have seen a different kind of monument from the pyramid across the plaza. Two parallel walls confine a long strip of ground. High stone rings interrupt the walls, while carved scenes of players run much closer to eye level. The distance between the two makes the height of the rings startling. The ceremonial core packs about 5 square kilometres laced by more than 80 paved causeways (sacbeob), and its buildings once carried paint in red, green, blue and purple. El Castillo rises about 30 metres — nine terraces of 2.57 metres each crowned by a 6-metre temple on a 55.3-metre base — and wholly encases an earlier pyramid whose jade-inlaid jaguar throne archaeologists uncovered in the 1930s. The Great Ball Court, 168 by 70 metres with 8-metre walls, is the largest and best preserved in Mesoamerica; its panels show a ballplayer decapitated, the wound bleeding serpents. The Sacred Cenote yawns 60 metres across, its water 27 metres below the cliff rim. Round El Caracol, with openings cut to the path of Venus, serves as a proto-observatory.",
     "CulturalBackground": "UNESCO lists the site in 1988, and in 2007 El Castillo joins the New Seven Wonders by worldwide vote. Climbing the monuments is prohibited — access to El Castillo closed after a fatal fall in 2006 — and the state of Yucatán bought the land under the monuments in 2010. The Great Museum of Chichen Itza opened beside the Maya Train station in 2024 with over a thousand pieces.",
     "Story": "At each equinox a serpent shadow crawls down El Castillo’s stair — the Maya’s Kukulkan descending to earth.",
     "Images": [
@@ -413,10 +398,8 @@
       "/images/sites/chichen-itza/img3.jpg"
     ],
     "Facts": [
-      "Open about 08:00–17:00 daily",
-      "Arrive at opening for cool air and thin crowds — or 20–21 March for the serpent shadow",
-      "A sound-and-light show runs most evenings",
-      "About 1.5 hours by bus from Mérida or Valladolid"
+      "The Great Ball Court lies to the west of the main pyramid.",
+      "At the base of the court walls, look for the belts and protective clothing carved on the players."
     ],
     "Timeline": [
       {
@@ -440,6 +423,7 @@
   },
   {
     "Slug": "giza",
+    "ExplainerVideo": "/videos/explainers/giza.webm",
     "Name": "Pyramids of Giza",
     "Category": "Monuments",
     "Location": "Giza, Egypt",
@@ -448,7 +432,7 @@
     "Lon": 31.1242335,
     "HistoricalBackground": "Three kings of the Fourth Dynasty raise the necropolis within a single century, about 2600–2500 BCE: Khufu's Great Pyramid (completed around 2560 BCE), then Khafre's pyramid with the Great Sphinx, then Menkaure's, finished around 2510 BCE. A workers' town excavated beside the pyramids reveals bakeries, breweries, a copper workshop, a hospital and cemeteries of paid labourers buried with bread and beer — evidence that dismantles the old slave-labour story. The diary of the inspector Merer, found at Wadi el-Jarf in 2013, records his crew hauling Tura limestone to the Great Pyramid by boat. Hellenistic writers list the Great Pyramid among the Seven Wonders of the World; it is the only one still standing.",
     "ArchitectureSignificance": "The Great Pyramid consumes 5.5 million tonnes of limestone and 8,000 tonnes of granite, most of it quarried on the plateau, with fine white casing brought by barge from Tura across the Nile — a few casing blocks survive at its base, and Khafre's pyramid keeps its casing at the apex. Its sides align with the cardinal points to within a fifteenth of a degree. At 146.6 metres it remains the tallest structure on earth for nearly 3,800 years, until a cathedral spire in England surpasses it. Khafre's pyramid, on higher ground and at a steeper angle, only looks the larger of the two. Workers shift the blocks on wooden sledges over ground wetted with water to cut friction.",
-    "CulturalBackground": "UNESCO inscribes Giza in 1979 within 'Memphis and its Necropolis — the Pyramid Fields from Giza to Dahshur'. The Sphinx keeps the Dream Stele between its paws, where Thutmose IV records the god who promised him kingship for clearing away the sand. Cairo's streets now run to the ticket gate, and the nearby Grand Egyptian Museum displays the restored Khufu ship found sealed in its pit beside the pyramid in 1954.",
+    "CulturalBackground": "An early film preserves a version of the Sphinx that a visitor can no longer see. In 1897, when Alexandre Promio positioned his camera beside the monument, sand concealed much of the body. People crossing the foreground briefly obscure the face. Their movement supplies a scale that a photograph of the head alone can hide. UNESCO inscribes Giza in 1979 within 'Memphis and its Necropolis — the Pyramid Fields from Giza to Dahshur'. The Sphinx keeps the Dream Stele between its paws, where Thutmose IV records the god who promised him kingship for clearing away the sand. Cairo's streets now run to the ticket gate, and the nearby Grand Egyptian Museum displays the restored Khufu ship found sealed in its pit beside the pyramid in 1954.",
     "Story": "Herodotus wrote that a hundred thousand men built Khufu’s pyramid in twenty years; later estimates put the workforce in the tens of thousands.",
     "Images": [
       "/images/sites/giza/img0.jpg",
@@ -457,10 +441,8 @@
       "/images/sites/giza/img3.jpg"
     ],
     "Facts": [
-      "Open about 07:00–17:00, with a sound-and-light show after dark",
-      "Interior tickets are limited and sold separately — take the first entry",
-      "Late afternoon light flatters the Sphinx view from the east side",
-      "30–60 minutes from central Cairo by taxi, or metro to Giza then taxi"
+      "The Sphinx sits below the pyramids on the eastern side of the plateau.",
+      "Compare the level of the sand in the archival film with the exposed forepaws in modern views."
     ],
     "Timeline": [
       {
@@ -491,7 +473,7 @@
     "Lat": 51.1788293,
     "Lon": -1.826183,
     "HistoricalBackground": "Stonehenge evolves across at least 1,500 years of building, from the first circular bank and ditch around 3100 BCE to the last known works around 1600 BCE. The earliest enclosure, with its 56 Aubrey holes, serves as a cremation cemetery — the earliest known in the British Isles — and strontium analysis shows some of the dead grew up in Wales, near the bluestone quarries. Around 2600–2400 BCE the builders raise the great sarsen circle and five trilithons, fixing the midsummer sunrise and midwinter sunset into the axis of the whole monument. Work at Waun Mawn in Wales suggests some bluestones first stood in an earlier circle there, later dismantled and carried east — Stonehenge may preserve a migration's memory.",
-    "ArchitectureSignificance": "The sarsen circle, about 30 metres across, uses roughly 30 uprights each around 4 metres high and weighing about 25 tonnes, topped by lintels locked with mortise-and-tenon joints and linked to one another by tongue-and-groove — woodworking techniques translated into stone, unique among contemporary monuments. The masons dress each stone so the uprights widen slightly toward the top, holding the perspective true from the ground. In 2020 geochemistry matched the sarsens to West Woods, 26 kilometres north; the smaller bluestones come from the Preseli Hills of Wales roughly 240 kilometres away, where quarry faces identified in 2019 confirm they were dug out by hand. How such loads moved stays open — experiments with log tracks and greased sledges show Neolithic technology was equal to it.",
+    "ArchitectureSignificance": "Broken hammerstones and chips found north of the monument reveal a workshop in the open air. The builders struck the stone repeatedly to remove high points. On a surviving upright, a projection at the top tells you where a lintel once sat, even when the horizontal stone has gone. The sarsen circle, about 30 metres across, uses roughly 30 uprights each around 4 metres high and weighing about 25 tonnes, topped by lintels locked with mortise-and-tenon joints and linked to one another by tongue-and-groove — woodworking techniques translated into stone, unique among contemporary monuments. The masons dress each stone so the uprights widen slightly toward the top, holding the perspective true from the ground. In 2020 geochemistry matched the sarsens to West Woods, 26 kilometres north; the smaller bluestones come from the Preseli Hills of Wales roughly 240 kilometres away, where quarry faces identified in 2019 confirm they were dug out by hand. How such loads moved stays open — experiments with log tracks and greased sledges show Neolithic technology was equal to it.",
     "CulturalBackground": "UNESCO listed Stonehenge with Avebury in 1986 at the heart of the densest concentration of Neolithic and Bronze Age monuments in England. English Heritage manages the stones and the National Trust holds much of the surrounding downland; visits normally follow a roped path, but the circle opens for free access at the solstices and equinoxes, when Neo-Druids and other pagans hold ceremonies through the night. A visitor centre 2.4 kilometres away interprets the wider ritual landscape.",
     "Story": "Geoffrey of Monmouth had Merlin carry the stones from Ireland by magic; how the 25-tonne sarsens were moved is still debated.",
     "Images": [
@@ -501,10 +483,8 @@
       "/images/sites/stonehenge/img3.jpg"
     ],
     "Facts": [
-      "Timed tickets; hours shift with the seasons (roughly 09:30–17:00, later in summer)",
-      "Normal visits keep you on a path back from the stones; book an early-morning or evening Stone Circle Access slot to walk among them",
-      "Park at the visitor centre off the A303 and take the shuttle, or walk the 2.4 km across the downland",
-      "About 2 h from London: train to Salisbury, then the Stonehenge Tour bus"
+      "The approach from the visitor centre crosses open chalk grassland. The surrounding burial mounds are part of the landscape.",
+      "Look for a raised knob on an upright and the matching socket on the underside of a fallen lintel."
     ],
     "Timeline": [
       {
@@ -527,6 +507,7 @@
   },
   {
     "Slug": "borobudur",
+    "ExplainerVideo": "/videos/explainers/borobudur.webm",
     "Name": "Borobudur",
     "Category": "Temples",
     "Location": "Java, Indonesia",
@@ -534,8 +515,8 @@
     "Lat": -7.6079583,
     "Lon": 110.2038245,
     "HistoricalBackground": "Borobudur rises from the Kedu Plain between twin volcanoes as the largest Buddhist temple in the world, built in stages from about 780 to 833 CE under the Sailendra and Sanjaya dynasties. No written record of its construction or purpose survives; scholars date it by inscriptions, relief styles and royal successions. When the court moved east and Java turned to Islam, the monument fell silent, and volcanic ash and jungle buried it for centuries — Javanese chronicles came to regard it as a place of misfortune. Stamford Raffles sent the engineer Hermann Cornelius and 200 men to clear it in 1814, and between 1975 and 1983 Indonesia and UNESCO dismantled more than a million stones and reassembled them by anastylosis.",
-    "ArchitectureSignificance": "The monument stacks nine platforms — six square, three circular — on a foundation roughly 118 metres square, rising 35 metres to the central stupa: read from above, a giant mandala. Some 55,000 cubic metres of andesite went into it, cut and laid without mortar, joined by knobs, indentations and dovetails, with corbelled archways and 100 carved makara gargoyles to shed monsoon water. Its galleries carry 2,672 relief panels and originally 504 Buddha statues; the upper terraces hold 72 perforated stupas, each sheltering a seated Buddha. Pilgrims traditionally climb clockwise through galleries read as the three realms of Buddhist cosmology — desire, form, formlessness — a scheme recent scholarship questions but guides still tell. The layout follows a 4:6:9 ratio measured in talas (a hand-span or face-length), a geometry with probable calendrical meaning.",
-    "CulturalBackground": "UNESCO listed Borobudur in 1991, and it anchors Buddhist life in Indonesia: each Waisak full moon in May or June, monks and pilgrims walk from Mendut via Pawon to Borobudur in a national-holiday procession. In a Muslim-majority country the temple is held up as proof of religious coexistence and draws more visitors than any other Indonesian monument. To protect its worn stair surfaces, access is now capped and visitors climb in bamboo slippers, ascending by the east stairs and descending by the north.",
+    "ArchitectureSignificance": "The change in shape also changes what a walker can see. In a square gallery, a high wall of carving holds the gaze close to the body. On the circular terraces the enclosing walls fall away. Between the perforated stupas, the volcanic landscape comes back into view. The monument stacks nine platforms — six square, three circular — on a foundation roughly 118 metres square, rising 35 metres to the central stupa: read from above, a giant mandala. Some 55,000 cubic metres of andesite went into it, cut and laid without mortar, joined by knobs, indentations and dovetails, with corbelled archways and 100 carved makara gargoyles to shed monsoon water. Its galleries carry 2,672 relief panels and originally 504 Buddha statues; the upper terraces hold 72 perforated stupas, each sheltering a seated Buddha. Pilgrims traditionally climb clockwise through galleries read as the three realms of Buddhist cosmology — desire, form, formlessness — a scheme recent scholarship questions but guides still tell. The layout follows a 4:6:9 ratio measured in talas (a hand-span or face-length), a geometry with probable calendrical meaning.",
+    "CulturalBackground": "UNESCO listed Borobudur in 1991, and it anchors Buddhist life in Indonesia: each Waisak full moon in May or June, monks and pilgrims walk from Mendut via Pawon to Borobudur in a national-holiday procession. The procession connects three temples now separated by roads and settlements. Seen on foot, the long approach is part of the observance.",
     "Images": [
       "/images/sites/borobudur/img0.jpg",
       "/images/sites/borobudur/img1.jpg",
@@ -543,10 +524,8 @@
       "/images/sites/borobudur/img3.jpg"
     ],
     "Facts": [
-      "Open roughly 06:30–17:00; a pre-dawn sunrise ticket (sold via the adjacent Manohara resort) opens the terraces before the public",
-      "Ascent is one-way — up the eastern stairs, down the northern — and sarongs are handed out at the gate",
-      "About 1 h from Yogyakarta by car or bus; most itineraries pair it with the Hindu temples of Prambanan",
-      "Borobudur is the western point of three temples — Mendut, Pawon, Borobudur — aligned east–west, possibly an ancient pilgrimage route"
+      "Mendut and Pawon are separate temples east of Borobudur and share its World Heritage listing.",
+      "From the foot of the monument, follow a straight staircase through the horizontal tiers."
     ],
     "Timeline": [
       {
@@ -577,7 +556,7 @@
     "Lon": 135.7295373,
     "HistoricalBackground": "The site began as the Kitayama-dai villa of the statesman Saionji Kintsune; the shogun Ashikaga Yoshimitsu bought it in 1397 and made it his retirement complex, with the Golden Pavilion believed finished by 1399. On his death his son converted the villa into a Zen temple, Rokuon-ji, according to Yoshimitsu's will. The Onin War (1467–77) burned every building on the grounds except the pavilion; fire finished the job on 2 July 1950, when a 22-year-old novice monk burned it down at half past two in the morning. The pavilion standing today dates from 1955, and the arson lives on in Yukio Mishima's novel The Temple of the Golden Pavilion (1956).",
     "ArchitectureSignificance": "The three-storey pavilion stands 12.5 metres high, its top two floors sheathed in gold leaf 0.5 micrometres thick — regilded in 1986–87 with some 20 kilograms of gold, five times the thickness of the 1955 rebuilding. Each floor quotes a different world: the open, unpainted Chamber of Dharma Waters in shinden palace style; the samurai-style Tower of Sound Waves with its shrine to Kannon; and the Zen-style Cupola of the Ultimate, capped by a bronze phoenix. The pavilion works as a shariden, a reliquary for relics of the Buddha, so the gold exterior announces what it holds. It sits over Kyoko-chi, the Mirror Pond, whose ten islands are arranged so the garden path frames a new reflection at every turn — Muromachi strolling-garden design that borrows the mountains beyond as scenery.",
-    "CulturalBackground": "Rokuon-ji remains a working temple of the Rinzai sect attached to Shokoku-ji; 'Kinkaku-ji', Temple of the Golden Pavilion, is its popular nickname rather than its formal name. UNESCO listed it in 1994 among the 17 Historic Monuments of Ancient Kyoto. Yoshimitsu's grandson Yoshimasa echoed its design at the Silver Pavilion (Ginkaku-ji), even borrowing its upper-floor room names.",
+    "CulturalBackground": "The temple garden has named landmarks of its own. Ashihara Island occupies part of the pond, and stones such as the Hatakeyama stone have individual identities. A few steps along the bank can bring a small rock in front of a distant island, changing the apparent depth of the water between them. Rokuon-ji remains a working temple of the Rinzai sect attached to Shokoku-ji; 'Kinkaku-ji', Temple of the Golden Pavilion, is its popular nickname rather than its formal name. UNESCO listed it in 1994 among the 17 Historic Monuments of Ancient Kyoto. Yoshimitsu's grandson Yoshimasa echoed its design at the Silver Pavilion (Ginkaku-ji), even borrowing its upper-floor room names.",
     "Images": [
       "/images/sites/kinkaku-ji/img0.jpg",
       "/images/sites/kinkaku-ji/img4.jpg",
@@ -585,10 +564,8 @@
       "/images/sites/kinkaku-ji/img3.jpg"
     ],
     "Facts": [
-      "Open daily about 09:00–17:00; go at opening, before the coaches arrive mid-morning",
-      "The garden circuit is one-way and takes 30–45 minutes; you view the pavilion from the pond and hillside paths and cannot enter it",
-      "City bus 101 or 205 from Kyoto Station, about 40 minutes; Ryoan-ji and Ninna-ji pair well on the same route",
-      "Snow days give the classic view — gold against white — and January delivers them most reliably"
+      "The pavilion stands beside Kyōko-chi, the Mirror Pond. The garden path gives several oblique views across it.",
+      "Use the dark timber of the lowest storey to pick out the waterline below the two gilded floors."
     ],
     "Timeline": [
       {
@@ -616,6 +593,7 @@
   },
   {
     "Slug": "alhambra",
+    "ExplainerVideo": "/videos/explainers/alhambra.webm",
     "Name": "Alhambra",
     "Category": "Palaces",
     "Location": "Granada, Spain",
@@ -623,7 +601,7 @@
     "Lat": 37.1760548,
     "Lon": -3.5881101,
     "HistoricalBackground": "Muhammad I Ibn al-Ahmar, founder of the Nasrid emirate — the last Muslim state in Iberia — began the Alhambra in 1238 on the red earth of Sabika hill, where fortifications had stood since at least the 9th century. Successive sultans rebuilt and redecorated for 250 years; the palaces' defining character dates to the 14th century under Yusuf I and Muhammad V. In January 1492 the last sultan, Muhammad XI (Boabdil), surrendered Granada without assault, and the Catholic Monarchs moved in: in the Hall of Ambassadors they signed the Alhambra Decree expelling Spain's Jews and the contract for Columbus's first voyage. Charles V set an unfinished Renaissance palace inside the walls from 1527, and Napoleon's retreating troops dynamited eight towers in 1812 — a Spanish soldier, Jose Garcia, cut the remaining fuses. Washington Irving's Tales of the Alhambra (1832), written while lodging in the empty halls, turned the ruin into a Romantic icon and drew the first restorers.",
-    "ArchitectureSignificance": "The Alhambra is the only medieval Islamic palace complex to survive so completely, and its unit of design is the courtyard: the Court of the Myrtles centres on a 34-by-7-metre reflecting pool, the Court of the Lions (28.7 by 15.6 metres) on twelve marble lions that once spouted water, their basin rim carrying a poem by Ibn Zamrak that describes the hydraulics. The walls are humble — rammed earth, brick, timber — dressed inside with tile mosaic (zellij), carved stucco and muqarnas vaults, all originally painted in red, blue and gold. The Hall of Ambassadors, 11.3 metres square and 18.2 metres high, holds a ceiling of 8,017 interlocking wooden pieces representing the seven heavens; the Hall of Two Sisters unfolds a muqarnas dome of more than 5,000 prismatic cells. Water reaches everything by gravity along the Sultan's Canal, drawn from the Darro above the city and feeding fountains, baths and gardens without a pump. The repeated inscription is the Nasrid motto: 'There is no victor but God.'",
+    "ArchitectureSignificance": "At the Court of the Lions the most revealing detail is just inside each animal’s mouth. A pale stone spout carries the water clear of the carved muzzle. Seen close up, its creamy colour differs from the white marble of the lions. That small distinction separates the plumbing from the sculpture. The Alhambra is the only medieval Islamic palace complex to survive so completely, and its unit of design is the courtyard: the Court of the Myrtles centres on a 34-by-7-metre reflecting pool, the Court of the Lions (28.7 by 15.6 metres) on twelve marble lions that spout water, their basin rim carrying a poem by Ibn Zamrak that describes the hydraulics. The walls are humble — rammed earth, brick, timber — dressed inside with tile mosaic (zellij), carved stucco and muqarnas vaults, all originally painted in red, blue and gold. The Hall of Ambassadors, 11.3 metres square and 18.2 metres high, holds a ceiling of 8,017 interlocking wooden pieces representing the seven heavens; the Hall of Two Sisters unfolds a muqarnas dome of more than 5,000 prismatic cells. Water reaches everything by gravity along the Sultan's Canal, drawn from the Darro above the city and feeding fountains, baths and gardens without a pump. The repeated inscription is the Nasrid motto: 'There is no victor but God.'",
     "CulturalBackground": "UNESCO listed the Alhambra and the Generalife in 1984, and the complex is now among Spain's most visited monuments, its Nasrid palaces capped by timed entries booked well ahead. For Granada it remains the emblem of al-Andalus — its walls carry the poetry of Ibn al-Khatib and Ibn Zamrak, courtiers who also ran the chancery that shaped the buildings. Evening sessions light the palaces after dark.",
     "Story": "The last Nasrid king, Boabdil, is said to have sighed at the pass where he last saw Granada — the 'Moor’s sigh'.",
     "Images": [
@@ -633,10 +611,8 @@
       "/images/sites/alhambra/img3.jpg"
     ],
     "Facts": [
-      "Entry is strictly timed; the half-hour Nasrid Palaces slot printed on your ticket governs the whole visit — miss it and you miss the palaces",
-      "Open roughly 08:30–20:00 in summer with an earlier winter close, plus evening visits; buy online weeks ahead",
-      "Buses 30 and 32 run up from central Granada, or walk the Cuesta de Gomerez in 15–20 minutes",
-      "Allow 3–4 hours for Alcazaba, Nasrid palaces, Partal and the Generalife; wear shoes for cobbles and hills"
+      "The Nasrid Palaces and the Generalife are different parts of the complex. Check the assigned palace entry time when planning the walk.",
+      "Follow a floor channel from an arcade towards the basin to see how the fountain sets out the court."
     ],
     "Timeline": [
       {
@@ -666,8 +642,8 @@
     "Lat": -27.1259317,
     "Lon": -109.3495887,
     "HistoricalBackground": "Polynesian voyagers settled Rapa Nui — called Te Pito o Te Henua, 'the navel of the world', by its first people — sometime between 300 and 1200 CE, at the most remote inhabited corner of the Pacific: 3,700 kilometres from Chile, 2,200 from Pitcairn. Over centuries the islanders carved 887 moai, monolithic ancestor figures, and raised them on stone ahu platforms near the coast. Between 1837 and 1864, for reasons still debated, islanders toppled every standing statue, probably in internal strife. Jacob Roggeveen's Dutch squadron arrived on Easter Day 1722 and gave the island its European name; the 19th century then brought disease and slave raids that cut the population to a reported 111 by 1877, and Chile took the island in 1888.",
-    "ArchitectureSignificance": "The 887 recorded moai range from 2 to 20 metres; most stand about 4 metres and weigh around 13 tonnes, and nearly half never left Rano Raraku, the crater whose yellow-brown volcanic tuff was the island's only source — some stand buried to the shoulder, frozen mid-carving. Finished statues received separate red scoria topknots (pukao) lowered onto their heads. The figures embody a clan's most revered forebears, believed to channel mana, spiritual power, to living leaders — which is why they stand with their backs to the sea, facing the villages. How multi-tonne statues crossed the island remains contested: islanders say they walked, and in 2012 researchers tested that account by rocking an upright replica with ropes.",
-    "CulturalBackground": "UNESCO inscribed Rapa Nui National Park in 1995. Since 2017 the park has been run by Ma'u Henua, an indigenous Rapa Nui body — the first autonomous institute on the island — so ticket revenue now stays local and funds conservation. The undeciphered rongorongo script, the birdman cult's stone village at Orongo, and the annual Tapati festival in early February keep the open questions and the living culture in the same frame.",
+    "ArchitectureSignificance": "Most moai were carved from the yellow-brown volcanic tuff at Rano Raraku. Some figures remain attached to the rock, while others stand partly buried on the slope. Some finished statues received separate red scoria topknots (pukao) lowered onto their heads. The figures embody a clan's most revered forebears, believed to channel mana, spiritual power, to living leaders — which is why they stand with their backs to the sea, facing the villages. How multi-tonne statues crossed the island remains contested: islanders say they walked, and in 2012 researchers tested that account by rocking an upright replica with ropes.",
+    "CulturalBackground": "At Orongo, low stone houses sit along the rim of the Rano Kau crater. Their narrow entrances and roofs of overlapping slabs have little in common with the upright silhouettes on the coast. The settlement was a centre of the birdman ceremonies, in which the offshore islets played a central part. UNESCO inscribed Rapa Nui National Park in 1995. Since 2017 the park has been run by Ma'u Henua, an indigenous Rapa Nui body — the first autonomous institute on the island — so ticket revenue now stays local and funds conservation. The undeciphered rongorongo script, the birdman cult's stone village at Orongo, and the annual Tapati festival in early February keep the open questions and the living culture in the same frame.",
     "Images": [
       "/images/sites/rapa-nui/img0.jpg",
       "/images/sites/rapa-nui/img1.jpg",
@@ -675,10 +651,8 @@
       "/images/sites/rapa-nui/img3.jpg"
     ],
     "Facts": [
-      "One national park pass covers the main sites; Rano Raraku, the quarry, allows only a single entry per ticket",
-      "The only practical access is by air — flights connect solely with Santiago (about 5.5 h) and Tahiti",
-      "Main sites open roughly 09:00–18:00 in high season; Orongo's clifftop village and the museum at Hanga Roa complete a 3–4 day stay",
-      "Hire a car, bike or guide in Hanga Roa — there is no public transport — and keep to marked paths: an October 2022 wildfire irreparably damaged moai"
+      "Rano Raraku is the statue quarry. Rano Kau is the volcanic crater beside Orongo.",
+      "From a permitted viewpoint at an ahu, check which way the figures face in relation to the former settlement."
     ],
     "Timeline": [
       {
@@ -708,7 +682,7 @@
     "Lat": 7.9566634,
     "Lon": 80.7599301,
     "HistoricalBackground": "According to the Sri Lankan chronicle the Culavamsa, Kashyapa I seized the throne in 477 CE by coup, walling his father, King Dhatusena, alive; the rightful heir, Moggallana, fled to South India and vowed revenge. Expecting his return, Kashyapa moved the capital from Anuradhapura to a 180-metre granite rock rising sheer from the central plains and built palace, gardens and fortifications on and around it between 477 and 495. When Moggallana finally came, Kashyapa's army misread a battlefield manoeuvre as flight and deserted him; too proud to surrender, the king cut his own throat. The site then served as a Buddhist monastery until the 13th or 14th century, after which it slipped from record until the British surveyor Major Jonathan Forbes came on the brush-covered summit in 1831.",
-    "ArchitectureSignificance": "Sigiriya preserves one of the most elaborate urban plans of the first millennium: a 1.6-hectare summit palace with cisterns cut into the rock, below it water, boulder and terraced gardens that interlock geometric design with natural form. The western water gardens run on an underground conduit network fed by a reservoir to the south — gravity-driven, and their limestone-plate fountains still play in heavy rain. A sheltered pocket halfway up the rock holds the frescoes, cloud-borne women painted in sweeping strokes across what was once a decorated face 140 metres long and 40 metres high; the graffiti refer to 500 ladies, and about 22 survive. The polished 'mirror wall' beside them carries more than 1,500 poems scratched by visitors between the 8th and 10th centuries — 685 deciphered by the scholar Senarath Paranavithana — some of the earliest vernacular poetry in Sri Lanka. The final ascent passes between the carved paws of a colossal brick lion whose head collapsed long ago, the beast that gave the rock its name, Sihagiri, Lion Rock.",
+    "ArchitectureSignificance": "Two large paws remain beside the upper stair. They once belonged to a brick and plaster lion through whose mouth the approach continued. The paws make it possible to imagine the scale of the missing head. Even the full height of a person fits within a small part of the animal’s outline. Sigiriya preserves one of the most elaborate urban plans of the first millennium: a 1.6-hectare summit palace with cisterns cut into the rock, below it water, boulder and terraced gardens that interlock geometric design with natural form. The western water gardens run on an underground conduit network fed by a reservoir to the south — gravity-driven, and their limestone-plate fountains still play in heavy rain. A sheltered pocket halfway up the rock holds the frescoes, cloud-borne women painted in sweeping strokes across what was once a decorated face 140 metres long and 40 metres high; the graffiti refer to 500 ladies, and about 22 survive. The polished 'mirror wall' beside them carries more than 1,500 poems scratched by visitors between the 8th and 10th centuries — 685 deciphered by the scholar Senarath Paranavithana — some of the earliest vernacular poetry in Sri Lanka. The final ascent passes between the carved paws of a colossal brick lion whose head collapsed long ago, the beast that gave the rock its name, Sihagiri, Lion Rock.",
     "CulturalBackground": "UNESCO listed Sigiriya in 1982, and the climb of roughly 1,200 steps is a working pilgrimage through Sri Lanka's oldest documented landscape design. Buddhist monks sheltered in caves on these slopes from as early as the 3rd century BCE, so modest dress and covered shoulders matter. The mirror-wall verses anchor the rock in Sinhalese literary memory, and local guides still recite them on the way up.",
     "Images": [
       "/images/sites/sigiriya/img0.jpg",
@@ -717,10 +691,8 @@
       "/images/sites/sigiriya/img1.jpg"
     ],
     "Facts": [
-      "Open about 07:00–17:30 (or later); start at 07:00 for cool air and thin crowds",
-      "The climb is roughly 1,200 steps, including open metal stairways bolted to the rock face — not for the acrophobic",
-      "The site is 30 minutes from Dambulla and about 3.5 hours from Colombo by car or bus",
-      "Pidurangala Rock, 1 km north, gives the classic dawn view across to Sigiriya for a fraction of the crowd"
+      "The water gardens occupy the western approach. The ascent changes character at the boulders below the cliff.",
+      "At the Lion Platform, compare the width of the stairs with the space taken up by a single paw."
     ],
     "Timeline": [
       {
@@ -743,6 +715,7 @@
   },
   {
     "Slug": "ephesus",
+    "ExplainerVideo": "/videos/explainers/ephesus.webm",
     "Name": "Ephesus",
     "Category": "Monuments",
     "Location": "Selçuk, Türkiye",
@@ -751,7 +724,7 @@
     "Lon": 27.3393194,
     "HistoricalBackground": "Attic and Ionian Greek colonists founded Ephesus in the 10th century BCE near the earlier Hittite-era settlement of Apasa, and the city became one of the twelve members of the Ionian League. Around 290 BCE Alexander's successor Lysimachus forced the population two kilometres to the present site — legend says by flooding the old town — as the River Cayster silted the ancient harbour. From 27 BCE, under Augustus, Ephesus served as capital of Roman Asia; Strabo ranked it second only to Rome, though modern estimates put its population nearer 34,000–70,000 than the 200,000 once claimed. St Paul lived here from 52 to 54 CE until the silversmiths' riot filled the Great Theatre, and the Council of 431 met in the Church of Mary. The harbour kept moving inland until trade died, and by the 15th century the city was abandoned to the marsh.",
     "ArchitectureSignificance": "Curetes Street runs downhill past the Temple of Hadrian to the Library of Celsus, completed around 125 CE by a son honouring his father, a governor of Asia, whose sarcophagus lies beneath the reading hall. The library held some 12,000 scrolls in a roughly 180-square-metre interior, its facade deliberately exaggerated and turned east so the rooms caught the morning light; that facade, re-erected from original fragments between 1970 and 1978, is Ephesus' emblem. The Great Theatre seats an estimated 25,000 — believed the largest in the ancient world — and gladiatorial combats were staged here in the later Roman era. The Temple of Artemis, completed around 550 BCE with more than 100 columns some 17 metres high, ranked among the Seven Wonders; a single reconstructed column marks it today, located by John Turtle Wood under the marsh in 1869. On the slope opposite stand the Terrace Houses, six luxury Roman residences preserved under glass roofing, mosaics and frescoes still in place.",
-    "CulturalBackground": "UNESCO listed Ephesus in 2015, and the Austrian Archaeological Institute has excavated here continuously since 1898. Christian tradition runs deep: Ephesus is one of the seven churches addressed in Revelation, the Gospel of John may have been written here, and Justinian's Basilica of St. John stands over the traditional apostle's tomb at Selcuk, with the House of the Virgin Mary nearby drawing Catholic pilgrims. The ruins remain one of the largest and most-visited Roman sites in the eastern Mediterranean, walkable end to end in half a day.",
+    "CulturalBackground": "The Library of Celsus presents an unusual conservation problem. Once the ancient fragments had been joined together again, the reconstructed façade had to withstand weather and movement as a tall, freestanding structure. A close view reveals joints between blocks high above the street that are almost invisible from the square. UNESCO listed Ephesus in 2015, and the Austrian Archaeological Institute has excavated here continuously since 1898. Christian tradition runs deep: Ephesus is one of the seven churches addressed in Revelation, the Gospel of John may have been written here, and Justinian's Basilica of St. John stands over the traditional apostle's tomb at Selcuk, with the House of the Virgin Mary nearby drawing Catholic pilgrims. The ruins remain one of the largest and most-visited Roman sites in the eastern Mediterranean, walkable end to end in half a day.",
     "Images": [
       "/images/sites/ephesus/img0.jpg",
       "/images/sites/ephesus/img1.jpg",
@@ -759,10 +732,8 @@
       "/images/sites/ephesus/img3.jpg"
     ],
     "Facts": [
-      "Open roughly 08:00–19:00 in summer, 08:00–17:00 in winter; enter at the Upper Gate and walk downhill, ending at the Great Theatre",
-      "The Terrace Houses carry a separate ticket inside the site — take it; the mosaics under glass are the highlight",
-      "The site lies 3 km from Selcuk, about 1 h from Izmir by train or bus; cruise excursions from Kusadasi crowd the marble streets after mid-morning",
-      "There is little shade on the polished paving — carry water, a hat and grippy shoes"
+      "Curetes Street descends towards the library. The Great Theatre stands farther along the route towards the former harbour.",
+      "At the library, compare the pairs of columns on the lower storey with the positions of the columns above."
     ],
     "Timeline": [
       {
@@ -792,9 +763,9 @@
     "IsAssociated": false,
     "Lat": 16.46972,
     "Lon": 107.57778,
-    "HistoricalBackground": "Gia Long made Huế the capital of a united Vietnam in 1802. The Nguyễn court governed from a city within a city. Inside the larger citadel, another set of walls marked out the spaces where emperors met officials and honoured their ancestors.",
-    "ArchitectureSignificance": "Stand in front of Ngọ Môn and follow the openings in its stone base. The middle passage belonged to the emperor. The routes to either side sorted the rest of the procession by rank. Above them, a timber pavilion opens towards the square.",
-    "CulturalBackground": "Diên Thọ Palace was home to queens mother. Its carved screens, lacquered columns and low furnishings offer a quieter picture of the court than the ceremonial gates outside.",
+    "HistoricalBackground": "Gia Long made Huế the capital of a united Vietnam in 1802. The Nguyễn court governed from a city within a city. Inside the larger citadel, another set of walls marked out the spaces where emperors met officials and honoured their ancestors. Beyond the gate, officials assembled in the court before Thái Hòa Palace. The distance between a mandarin and the imperial throne could be read on the paving, where stone markers indicated the places assigned to different ranks.",
+    "ArchitectureSignificance": "Stand in front of Ngọ Môn and follow the openings in its stone base. The middle passage belonged to the emperor. The routes to either side sorted the rest of the procession by rank. Above them, a timber pavilion opens towards the square. From the front, the roof of Thái Hòa looks like a single sweep of yellow tiles. Inside, two connected halls share a forest of red columns. Gilded dragons wind around the shafts and panels of verse alternate with painted scenes overhead.",
+    "CulturalBackground": "Diên Thọ Palace was home to queens mother. Its carved screens, lacquered columns and low furnishings offer a quieter picture of the court than the ceremonial gates outside. Across the enclosure, the Nine Dynastic Urns offer another portrait of the realm. Metalworkers cast rivers, mountains, birds, boats and crops into the bronze. A visitor can move from a landscape to a single plant simply by walking around one vessel.",
     "Images": [
       "/images/sites/hue-imperial-city/img0.jpg",
       "/images/sites/hue-imperial-city/img1.jpg",
@@ -822,15 +793,16 @@
   },
   {
     "Slug": "himeji-castle",
+    "ExplainerVideo": "/videos/explainers/himeji-castle.webm",
     "Name": "Himeji Castle",
     "Category": "Forts",
     "Location": "Himeji, Japan",
     "IsAssociated": false,
     "Lat": 34.83944,
     "Lon": 134.69389,
-    "HistoricalBackground": "A succession of warriors fortified this hill before Ikeda Terumasa began rebuilding the castle in 1601. His great keep still rises above a network of smaller towers, gates and walled passages.",
-    "ArchitectureSignificance": "White plaster wraps even the joints between the dark roof tiles. It helps protect the timber from fire. From below, the overlapping gables break the silhouette into shapes that earned the castle its nickname, White Heron.",
-    "CulturalBackground": "The brilliant white finish needs regular renewal. During the restoration completed in 2015, craftspeople took down roof tiles, checked them individually and reset them with fresh plaster.",
+    "HistoricalBackground": "A succession of warriors fortified this hill before Ikeda Terumasa began rebuilding the castle in 1601. His great keep still rises above a network of smaller towers, gates and walled passages. Under the Honda family the West Bailey acquired another purpose. Princess Sen lived here with Honda Tadatoki. Rooms along the long covered passage housed women of the household, close to the same towers that guarded the perimeter.",
+    "ArchitectureSignificance": "White plaster wraps even the joints between the dark roof tiles. It helps protect the timber from fire. From below, the overlapping gables break the silhouette into shapes that earned the castle its nickname, White Heron. The keep stays visible for much of the climb, yet the path often turns away from it. A visitor can see where to go and still lose sight of the next gate. Openings in the plaster gave defenders a view along those turns.",
+    "CulturalBackground": "The brilliant white finish needs regular renewal. During the restoration completed in 2015, craftspeople took down roof tiles, checked them individually and reset them with fresh plaster. The same material changes character with distance. From the town, the roofs read as a continuous white outline. At the eaves, each raised white seam records a separate run of tiles and a plasterer’s work.",
     "Images": [
       "/images/sites/himeji-castle/img0.jpg",
       "/images/sites/himeji-castle/img1.jpg",
@@ -864,9 +836,9 @@
     "IsAssociated": false,
     "Lat": 34.29583,
     "Lon": 132.31972,
-    "HistoricalBackground": "In the twelfth century, the patronage of Taira no Kiyomori helped give this Shinto sanctuary its distinctive form. Visitors arriving by boat approached through a great gate set offshore, with the wooded slopes of the sacred island behind it.",
-    "ArchitectureSignificance": "Vermilion corridors run between halls raised on posts. At high tide the boards seem to float. At low tide the exposed supports show how the builders carried a sequence of courtyards and passages out across the shore.",
-    "CulturalBackground": "During the Kangen-sai festival, musicians carry the sound of court music across the bay in boats. The water becomes part of the ritual route.",
+    "HistoricalBackground": "In the twelfth century, the patronage of Taira no Kiyomori helped give this Shinto sanctuary its distinctive form. Visitors arriving by boat approached through a great gate set offshore, with the wooded slopes of the sacred island behind it. A pilgrim approaching from the bay would see a line of openings. The torii frames the shore, the shore frames the halls, and the mountain rises above their roofs. The shrine occupies the narrow interval between the wooded island and the tide.",
+    "ArchitectureSignificance": "Vermilion corridors run between halls raised on posts. At high tide the boards seem to float. At low tide the exposed supports show how the builders carried a sequence of courtyards and passages out across the shore. There are narrow gaps between the floorboards. Water pushed up by waves can escape through them, easing pressure on the deck. On a calm day those same slits let a walker glimpse the surface of the bay beneath the corridor.",
+    "CulturalBackground": "During the Kangen-sai festival, musicians carry the sound of court music across the bay in boats. The water becomes part of the ritual route. The roofed Noh stage projects over the shore too. Its bare wooden boards and unpainted posts stand out against the red corridors. Even a seated audience has a changing backdrop as the water moves beneath the stage.",
     "Images": [
       "/images/sites/itsukushima-shrine/img0.jpg",
       "/images/sites/itsukushima-shrine/img1.jpg",
@@ -894,15 +866,16 @@
   },
   {
     "Slug": "bagan",
+    "ExplainerVideo": "/videos/explainers/bagan.webm",
     "Name": "Bagan",
     "Category": "Temples",
     "Location": "Mandalay Region, Myanmar",
     "IsAssociated": false,
     "Lat": 21.1725,
     "Lon": 94.86,
-    "HistoricalBackground": "Between the eleventh and thirteenth centuries, rulers and other donors built Buddhist monuments across the plain beside the Ayeyarwady River. Some commissioned immense temples. Others left small brick shrines beside paths and fields.",
-    "ArchitectureSignificance": "At Dhammayazika, five sides give way to a rounded dome and a tapering spire. Compare its outline with the stepped brick terraces of Mingalazedi. Small changes in the base alter the whole profile against the sky.",
-    "CulturalBackground": "The gold surface of Shwezigon catches the sun above the trees. Worshippers continue to visit Bagan’s pagodas, bringing offerings and supporting the care of sacred buildings.",
+    "HistoricalBackground": "Between the eleventh and thirteenth centuries, rulers and other donors built Buddhist monuments across the plain beside the Ayeyarwady River. Some commissioned immense temples. Others left small brick shrines beside paths and fields. An inscription at Myazedi tells the story of a prince’s gift in four languages. Readers can follow related accounts in Pyu, Mon, Burmese and Pali on different faces of the stone. The parallel texts helped scholars decipher Pyu.",
+    "ArchitectureSignificance": "At Dhammayazika, five sides give way to a rounded dome and a tapering spire. Compare its outline with the stepped brick terraces of Mingalazedi. Small changes in the base alter the whole profile against the sky. A stupa encloses a sacred core. In a temple such as Ananda, a doorway leads into passages around the centre. Four standing Buddhas face the cardinal directions, so a circuit through the building brings a succession of encounters.",
+    "CulturalBackground": "The gold surface of Shwezigon catches the sun above the trees. Worshippers continue to visit Bagan’s pagodas, bringing offerings and supporting the care of sacred buildings. Inscriptions record gifts of land and labour as well as the names of donors. They give some of the people behind the skyline a voice, from those who paid for an image to those who provided for its upkeep.",
     "Images": [
       "/images/sites/bagan/img0.jpg",
       "/images/sites/bagan/img1.jpg",
@@ -930,15 +903,16 @@
   },
   {
     "Slug": "red-fort",
+    "ExplainerVideo": "/videos/explainers/red-fort.webm",
     "Name": "Red Fort",
     "Category": "Forts",
     "Location": "Delhi, India",
     "IsAssociated": false,
     "Lat": 28.65583,
     "Lon": 77.24083,
-    "HistoricalBackground": "Shah Jahan commissioned a fortified palace for his new capital of Shahjahanabad in 1639. Inside, the Diwan-i-Am provided a setting for public audiences, where the emperor could receive petitions beneath a high canopy.",
-    "ArchitectureSignificance": "The private audience hall changes the scale and the material. Slender marble piers support scalloped arches. Coloured stone set into the surface traces stems and flowers across the white marble.",
-    "CulturalBackground": "The route through the Lahori Gate passes beneath the vaults of Chhatta Chowk. Traders once supplied the imperial household here. Shops still line both sides of the passage.",
+    "HistoricalBackground": "Shah Jahan commissioned a fortified palace for his new capital of Shahjahanabad in 1639. Inside, the Diwan-i-Am provided a setting for public audiences, where the emperor could receive petitions beneath a high canopy. The emperor’s position is still easy to find in the empty hall. Rows of red arches converge on a pale marble recess raised above the floor. A petitioner looking across the crowd would have had a clear line of sight towards it.",
+    "ArchitectureSignificance": "The private audience hall changes the scale and the material. Slender marble piers support scalloped arches. Coloured stone set into the surface traces stems and flowers across the white marble. The river once ran close to the eastern wall. A watercourse called the Nahr-i-Bihisht, or Stream of Paradise, linked the imperial pavilions. Its shallow channels carry the garden plan right through the floors of the rooms.",
+    "CulturalBackground": "The route through the Lahori Gate passes beneath the vaults of Chhatta Chowk. Traders once supplied the imperial household here. Shops still line both sides of the passage. On Independence Day the prime minister addresses the country from the ramparts. A façade built to mark the threshold of an imperial residence has become a familiar setting for a public speech.",
     "Images": [
       "/images/sites/red-fort/img0.jpg",
       "/images/sites/red-fort/img1.jpg",
@@ -972,9 +946,9 @@
     "IsAssociated": false,
     "Lat": 26.9859,
     "Lon": 75.8507,
-    "HistoricalBackground": "Before the founding of Jaipur, the Kachwaha rulers governed from Amer. Raja Man Singh began the palace complex in the late sixteenth century. Successive rulers added courtyards as the residence spread across the ridge.",
-    "ArchitectureSignificance": "Ganesh Pol marks a turn from the public court towards the private apartments. Painted flowers spread out from the central arch. Above it, pierced screens let members of the household look down into the court.",
-    "CulturalBackground": "In the Sheesh Mahal, tiny pieces of mirror follow the contours of flowers and curling stems. A small change in the viewer’s position sends points of light across the ceiling.",
+    "HistoricalBackground": "Before the founding of Jaipur, the Kachwaha rulers governed from Amer. Raja Man Singh began the palace complex in the late sixteenth century. Successive rulers added courtyards as the residence spread across the ridge. From the approach beside Maota Lake the palace appears to rise straight out of its defences. The first great open space, Jaleb Chowk, once received returning troops. A flight of steps takes the visitor from that gathering ground into the audience court.",
+    "ArchitectureSignificance": "Ganesh Pol marks a turn from the public court towards the private apartments. Painted flowers spread out from the central arch. Above it, pierced screens let members of the household look down into the court. Inside the residential court a formal garden divides two contrasting experiences. A mirrored hall catches points of light on one side. On the other, a channel in the Sukh Niwas carried water through a room open to the breeze.",
+    "CulturalBackground": "In the Sheesh Mahal, tiny pieces of mirror follow the contours of flowers and curling stems. A small change in the viewer’s position sends points of light across the ceiling. A floral panel rewards a second look at the edges of the petals. The curved pieces of glass return fragments of the garden and sky. A person walking across the room changes the pattern that a seated observer sees.",
     "Images": [
       "/images/sites/amber-fort/img0.jpg",
       "/images/sites/amber-fort/img1.jpg",
@@ -1002,15 +976,16 @@
   },
   {
     "Slug": "palace-of-versailles",
+    "ExplainerVideo": "/videos/explainers/palace-of-versailles.webm",
     "Name": "Palace of Versailles",
     "Category": "Palaces",
     "Location": "Versailles, France",
     "IsAssociated": false,
     "Lat": 48.8047,
     "Lon": 2.1203,
-    "HistoricalBackground": "Louis XIII built a hunting lodge here. His son Louis XIV expanded the residence and settled the court and government at Versailles in 1682. Arriving through the successive courtyards meant coming closer to the king’s own rooms.",
-    "ArchitectureSignificance": "In the Royal Chapel, a colonnade rises above a row of arches. The king heard Mass from the upper gallery, while much of the court stood below. The architecture made rank visible even during worship.",
-    "CulturalBackground": "The Royal Opera opened in 1770 for the marriage celebrations of the future Louis XVI and Marie Antoinette. Much of the apparent marble inside is painted wood.",
+    "HistoricalBackground": "Louis XIII built a hunting lodge here. His son Louis XIV expanded the residence and settled the court and government at Versailles in 1682. Arriving through the successive courtyards meant coming closer to the king’s own rooms. On the garden side, the Hall of Mirrors gave courtiers another way to encounter their sovereign. The king crossed it on his way to the chapel. A room remembered for diplomatic ceremonies was also a place to wait, exchange news and submit a request.",
+    "ArchitectureSignificance": "In the Royal Chapel, a colonnade rises above a row of arches. The king heard Mass from the upper gallery, while much of the court stood below. The architecture made rank visible even during worship. Light enters the Hall of Mirrors through seventeen tall windows. Seventeen mirrored arches stand opposite. From the middle of the room the garden appears on both sides, with the people in the gallery reflected among the trees.",
+    "CulturalBackground": "The Royal Opera opened in 1770 for the marriage celebrations of the future Louis XVI and Marie Antoinette. Much of the apparent marble inside is painted wood. In the garden, the figures around Latona tell a story from Ovid. Villagers who denied water to the goddess and her children turn into frogs. The fountain gives the creatures a very public supply of the water they tried to withhold.",
     "Images": [
       "/images/sites/palace-of-versailles/img0.jpg",
       "/images/sites/palace-of-versailles/img1.jpg",
@@ -1038,15 +1013,16 @@
   },
   {
     "Slug": "mont-saint-michel",
+    "ExplainerVideo": "/videos/explainers/mont-saint-michel.webm",
     "Name": "Mont-Saint-Michel",
     "Category": "Monuments",
     "Location": "Normandy, France",
     "IsAssociated": false,
     "Lat": 48.636,
     "Lon": -1.511,
-    "HistoricalBackground": "Benedictine monks settled on the mount in 966. A community of pilgrims, merchants and craftspeople grew below the abbey. An aerial view shows how little ground there was between the summit and the surrounding tidal flats.",
-    "ArchitectureSignificance": "The builders stacked halls against the steep north side of the rock. At the top of this complex, known as La Merveille, two rows of slender columns surround the cloister garden. The monks could walk here high above the sea.",
-    "CulturalBackground": "The narrow climb through the village still follows the route of pilgrims on their way to the abbey church. Shops and lodgings have long been part of that journey.",
+    "HistoricalBackground": "Benedictine monks settled on the mount in 966. A village of merchants and craftspeople grew below the abbey. An aerial view shows how little ground there was between the summit and the surrounding tidal flats. For centuries, reaching the sanctuary meant crossing a bay whose channels shifted with the tide. The climb continued indoors. Steps and passages carried arrivals through buildings set at different heights against the rock.",
+    "ArchitectureSignificance": "The builders stacked halls against the steep north side of the rock. At the top of this complex, known as La Merveille, two rows of slender columns surround the cloister garden. The monks could walk here high above the sea. Beneath the cloister lies the Knights’ Hall. Its stout columns bear the weight of the garden above. An adjoining stack of rooms placed the monks’ refectory over a hall for important guests. The slope made an entire floor of one building a neighbour to the next.",
+    "CulturalBackground": "The narrow climb through the village still follows the route of pilgrims on their way to the abbey church. Shops and lodgings have long been part of that journey. The community dispersed during the French Revolution and the abbey became a prison. A large wheel still inside the buildings once powered a hoist that brought supplies up the slope. Prisoners walked inside it to turn the drum.",
     "Images": [
       "/images/sites/mont-saint-michel/img0.jpg",
       "/images/sites/mont-saint-michel/img1.jpg",
@@ -1074,15 +1050,16 @@
   },
   {
     "Slug": "hagia-sophia",
+    "ExplainerVideo": "/videos/explainers/hagia-sophia.webm",
     "Name": "Hagia Sophia",
     "Category": "Monuments",
     "Location": "Istanbul, Türkiye",
     "IsAssociated": false,
     "Lat": 41.00833,
     "Lon": 28.98,
-    "HistoricalBackground": "Justinian ordered a new church after a revolt destroyed its predecessor in 532. Anthemius of Tralles and Isidore of Miletus designed the vast interior. The church opened five years later and became a mosque after the Ottoman conquest in 1453.",
-    "ArchitectureSignificance": "Follow a pier upwards to the arches and the curving triangular surfaces between them. These pendentives carry the circular base of the dome over a square space. A ring of windows brings daylight to the joint.",
-    "CulturalBackground": "In the nineteenth century, calligrapher Kazasker Mustafa İzzet Efendi created monumental roundels for the interior. Their lettering can be read from the floor far below.",
+    "HistoricalBackground": "Justinian ordered a new church after a revolt destroyed its predecessor in 532. Anthemius of Tralles and Isidore of Miletus designed the vast interior. The church opened five years later and became a mosque after the Ottoman conquest in 1453. The first dome failed in 558 after earthquakes damaged the building. Isidore the Younger rebuilt it with a higher profile. The curve visible from the floor reflects a problem the builders had to solve within a generation of the dedication.",
+    "ArchitectureSignificance": "Follow a pier upwards to the arches and the curving triangular surfaces between them. These pendentives carry the circular base of the dome over a square space. A ring of windows brings daylight to the joint. Follow the light towards either end of the nave. A half-dome opens under the great arch and smaller curved recesses open beneath it. In the side aisles, deeply cut stone capitals turn the edges of solid blocks into patterns of light and shadow.",
+    "CulturalBackground": "In the nineteenth century, calligrapher Kazasker Mustafa İzzet Efendi created monumental roundels for the interior. Their lettering can be read from the floor far below. The roundels share the interior with layers of Byzantine mosaic. Gold tesserae set at slightly different angles catch the light in patches. A change of viewpoint can make one area shine while the next appears almost dark.",
     "Images": [
       "/images/sites/hagia-sophia/img0.jpg",
       "/images/sites/hagia-sophia/img1.jpg",
@@ -1114,15 +1091,16 @@
   },
   {
     "Slug": "tower-of-london",
+    "ExplainerVideo": "/videos/explainers/tower-of-london.webm",
     "Name": "Tower of London",
     "Category": "Forts",
     "Location": "London, United Kingdom",
     "IsAssociated": false,
     "Lat": 51.50806,
     "Lon": -0.07611,
-    "HistoricalBackground": "After the Norman conquest, William I built a stone keep beside the Thames. The White Tower stood high above the surrounding buildings. Later monarchs enclosed it within two circuits of walls and a moat.",
-    "ArchitectureSignificance": "Inside the keep, St John’s Chapel is lined with thick round columns. An aisle curves behind the altar and the stone vault follows the length of the nave. The walls of a military stronghold shelter a remarkably complete Norman church.",
-    "CulturalBackground": "The houses around Tower Green are a reminder that the fortress has long been a place to live and work. Yeoman Warders and their families still make their homes inside the Tower.",
+    "HistoricalBackground": "After the Norman conquest, William I built a stone keep beside the Thames. The White Tower stood high above the surrounding buildings. Later monarchs enclosed it within two circuits of walls and a moat. From the river, the first challenge was to control the landing. Edward I built a water entrance beneath St Thomas’s Tower. The arch now known as Traitors’ Gate once gave the royal household a way to arrive by boat behind the walls.",
+    "ArchitectureSignificance": "Inside the keep, St John’s Chapel is lined with thick round columns. An aisle curves behind the altar and the stone vault follows the length of the nave. The walls of a military stronghold shelter a remarkably complete Norman church. The original entrance to the White Tower was above ground. An external stair could be removed when danger threatened. Inside, the curve of the chapel can also be read from outside, where its apse projects from a corner of the keep.",
+    "CulturalBackground": "The houses around Tower Green are a reminder that the fortress has long been a place to live and work. Yeoman Warders and their families still make their homes inside the Tower. For centuries the Tower also housed a royal menagerie. A white bear sent by the king of Norway in the thirteenth century was allowed into the Thames to fish, restrained by a long cord. The river served the animals as well as the garrison.",
     "Images": [
       "/images/sites/tower-of-london/img0.jpg",
       "/images/sites/tower-of-london/img1.jpg",
@@ -1156,9 +1134,9 @@
     "IsAssociated": false,
     "Lat": 19.6925,
     "Lon": -98.84389,
-    "HistoricalBackground": "In the first centuries CE, a great city grew around the Avenue of the Dead. The Pyramid of the Moon anchors its northern end. Alongside the ceremonial buildings, thousands of people lived in apartment compounds arranged around shared courtyards.",
-    "ArchitectureSignificance": "A sloping base supports an upright panel on each stage of the Temple of the Feathered Serpent. Carved heads project from the surface. Seen from the side, the shadows give the repeating bands another layer of depth.",
-    "CulturalBackground": "Painters covered residential walls with vivid scenes of plants, animals and processions. Surviving murals and their reproductions suggest how much colour has disappeared from the stone buildings outside.",
+    "HistoricalBackground": "In the first centuries CE, a great city grew around the Avenue of the Dead. The Pyramid of the Moon anchors its northern end. Alongside the ceremonial buildings, thousands of people lived in apartment compounds arranged around shared courtyards. The names used today came long after the city’s builders. The people who laid out its streets left no account that tells us what they called their capital. Archaeologists can follow its connections through materials such as green obsidian carried far from its source.",
+    "ArchitectureSignificance": "A sloping base supports an upright panel on each stage of the Temple of the Feathered Serpent. Carved heads project from the surface. Seen from the side, the shadows give the repeating bands another layer of depth. The pairing of slope and panel is called talud-tablero. On the avenue the same arrangement runs along much lower platforms. The eye can follow it across several buildings even where the carved decoration and painted finish have disappeared.",
+    "CulturalBackground": "Painters covered residential walls with vivid scenes of plants, animals and processions. Surviving murals and their reproductions suggest how much colour has disappeared from the stone buildings outside. At the compound known as Tetitla, repeated figures and borders once surrounded people as they moved between rooms. A fragment in a museum shows a single image. The setting reveals how many times a resident might have passed that image in a day.",
     "Images": [
       "/images/sites/teotihuacan/img0.jpg",
       "/images/sites/teotihuacan/img1.jpg",
@@ -1192,9 +1170,9 @@
     "IsAssociated": false,
     "Lat": 22.33694,
     "Lon": 31.62556,
-    "HistoricalBackground": "Ramesses II had two sanctuaries cut into the cliffs of Nubia in the thirteenth century BCE. When the Aswan High Dam threatened to flood them in the 1960s, an international team cut the temples into blocks and reassembled them on higher ground.",
-    "ArchitectureSignificance": "Four colossal figures of Ramesses guard the Great Temple. The broken head and torso of one lie at its feet. The relocation team preserved the position of these fallen pieces alongside the standing façade.",
-    "CulturalBackground": "The smaller temple honours Hathor and Queen Nefertari. On its façade the queen stands as tall as the king, an unusual choice in Egyptian royal imagery.",
+    "HistoricalBackground": "Ramesses II had two sanctuaries cut into the cliffs of Nubia in the thirteenth century BCE. When the Aswan High Dam threatened to flood them in the 1960s, an international team cut the temples into blocks and reassembled them on higher ground. The move changed the landscape around the temples. Engineers built artificial hills over the reassembled rooms to reproduce the mass of rock above them. The cliff face seen from the lake conceals a modern supporting structure.",
+    "ArchitectureSignificance": "Four colossal figures of Ramesses guard the Great Temple. The broken head and torso of one lie at its feet. The relocation team preserved the position of these fallen pieces alongside the standing façade. Beyond the entrance, standing figures attached to square pillars lead towards smaller, darker rooms. Twice a year sunlight travels down this axis into the sanctuary, lighting three of the four seated figures. Ptah remains in shadow.",
+    "CulturalBackground": "The smaller temple honours Hathor and Queen Nefertari. On its façade the queen stands as tall as the king, an unusual choice in Egyptian royal imagery. Inside the Great Temple a wall gives the king a very different role. In the reliefs of the Battle of Kadesh he stands in a chariot with his bow drawn. The scale of the royal figure singles him out from the press of horses and soldiers.",
     "Images": [
       "/images/sites/abu-simbel/img0.jpg",
       "/images/sites/abu-simbel/img1.jpg",
@@ -1228,9 +1206,9 @@
     "IsAssociated": false,
     "Lat": 51.5194,
     "Lon": -0.1269,
-    "HistoricalBackground": "Parliament established the museum in 1753 around the collection of Hans Sloane. Its first visitors entered Montagu House in 1759. Admission was free, but an early ticket shows how carefully entry was arranged.",
-    "ArchitectureSignificance": "The circular Reading Room occupies the middle of a rectangular courtyard. To close the irregular gap, the designers of the Great Court used a steel lattice fitted with thousands of triangular glass panes. The roof opened in 2000.",
-    "CulturalBackground": "The Duveen Gallery was built to display sculptures from the Parthenon. Seeing the ancient stones in a London gallery raises a question that continues to shape public debate about museums and the places their collections came from.",
+    "HistoricalBackground": "Parliament established the museum in 1753 around the collection of Hans Sloane. Its first visitors entered Montagu House in 1759. Admission was free, but an early ticket shows how carefully entry was arranged. A century later, readers entered a circular room in the courtyard to consult the library. When the British Library moved its collections to St Pancras, the museum gained the chance to reopen the space around the room as a public square.",
+    "ArchitectureSignificance": "The circular Reading Room occupies the middle of a rectangular courtyard. To close the irregular gap, the designers of the Great Court used a steel lattice fitted with thousands of triangular glass panes. The roof opened in 2000. The curve continues inside the Reading Room. Desks radiate from a central point like the spokes of a wheel. Outside, stairways wrap around the drum, giving visitors a view across the court that was once occupied by book stacks.",
+    "CulturalBackground": "The Duveen Gallery was built to display sculptures from the Parthenon. Seeing the ancient stones in a London gallery raises a question that continues to shape public debate about museums and the places their collections came from. The former King’s Library offers another way of reading the museum. Long cases gather books, specimens, instruments and antiquities together. Their arrangement recalls an eighteenth-century ambition to make sense of the world by bringing unlike objects into the same room.",
     "Images": [
       "/images/sites/british-museum/img0.jpg",
       "/images/sites/british-museum/img1.jpg",
@@ -1262,15 +1240,16 @@
   },
   {
     "Slug": "schonbrunn-palace",
+    "ExplainerVideo": "/videos/explainers/schonbrunn-palace.webm",
     "Name": "Schönbrunn Palace",
     "Category": "Palaces",
     "Location": "Vienna, Austria",
     "IsAssociated": false,
     "Lat": 48.184516,
     "Lon": 16.311865,
-    "HistoricalBackground": "A seventeenth-century engraving shows the estate before its transformation into a great palace. In the eighteenth century Maria Theresa oversaw the expansion of Schönbrunn into the summer centre of the Habsburg court.",
-    "ArchitectureSignificance": "From the garden front, a long open space runs towards the Neptune Fountain. Beyond the fountain the ground rises to the Gloriette. Architecture and planting work together to carry the eye up the hill.",
-    "CulturalBackground": "The broken arches of the Roman Ruin were designed that way. In 1778 the court commissioned a picturesque scene that let visitors imagine a distant antiquity during a walk in a Viennese park.",
+    "HistoricalBackground": "A seventeenth-century engraving shows the estate before its transformation into a great palace. In the eighteenth century Maria Theresa oversaw the expansion of Schönbrunn into the summer centre of the Habsburg court. Inside the Great Gallery, the court had a place for banquets and balls. The ceiling made a political statement above the guests. In the central fresco Maria Theresa and Francis Stephen appear enthroned together, surrounded by an idealised view of their territories.",
+    "ArchitectureSignificance": "From the garden front, a long open space runs towards the Neptune Fountain. Beyond the fountain the ground rises to the Gloriette. Architecture and planting work together to carry the eye up the hill. The Gloriette has the shape of a triumphal arch extended by open arcades. From below, sky shows through its openings. From the hill, the same arches frame a view back over the formal beds to the palace and Vienna beyond.",
+    "CulturalBackground": "The broken arches of the Roman Ruin were designed that way. In 1778 the court commissioned a picturesque scene that let visitors imagine a distant antiquity during a walk in a Viennese park. The contrast with the formal garden is deliberate. On the central axis, straight paths make the whole design visible from a distance. At the ruin a visitor has to come close to distinguish the broken masonry, figures and pool.",
     "Images": [
       "/images/sites/schonbrunn-palace/img0.jpg",
       "/images/sites/schonbrunn-palace/img1.jpg",

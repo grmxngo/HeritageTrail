@@ -12,7 +12,7 @@ fi
 aws --endpoint-url "$endpoint" s3api put-bucket-policy --bucket "$bucket" --policy file:///init/public-images-policy.json
 
 # Only this prefix belongs to the initial collection. Staff uploads use separate keys.
-release=media-v1
+release=media-v2
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cd "$work"

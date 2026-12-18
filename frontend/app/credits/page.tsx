@@ -29,7 +29,7 @@ export default function Credits() {
   return (
     <div className="reading">
       <PageHeader title="Sources & credits" />
-      <p>Photographs and films come from Wikimedia Commons. Images have been resized or cropped for display. Film excerpts and captions are identified on the site pages.</p>
+      <p>Photographs and films come from Wikimedia Commons. Images have been resized or cropped for display. The site pages identify excerpts and English tracks. Silent excerpts have been trimmed, resized and encoded without audio. Each excerpt and its poster retain the source licence.</p>
       {groups.map(({ id, name, href, reference, prefix }) => (
         <section key={id} id={id} className={styles.group}>
           <h2>{href ? <Link href={href} prefetch={false}>{name}</Link> : name}</h2>

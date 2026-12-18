@@ -68,8 +68,12 @@ test('the media register covers the original photos, previews and films', () => 
 
 test('film details include their credits and caption files', () => {
   const films = read('../src/features/sites/site-films.json');
+  const credits = read('../../shared/media-credits.json');
+  assert.deepEqual(Object.keys(films).sort(), sites.map(site => site.ExplainerVideo).filter(Boolean).sort());
   for (const path of Object.keys(films)) {
     const film = filmDetails(path);
+    const poster = path.replace(/\.webm$/, '.webp');
+    assert.ok(Object.hasOwn(credits[path].derivatives, poster), poster);
     assert.ok(film.title && film.licenseUrl && film.author && film.source);
     assert.match(readFileSync(new URL('../public' + film.track, import.meta.url), 'utf8'), /^WEBVTT/);
   }

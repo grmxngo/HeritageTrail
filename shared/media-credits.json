@@ -1474,5 +1474,155 @@
     "derivatives": {
       "/videos/explainers/stonehenge.webp": "91715348c354f0a1eee6075b11e96d19db75884cd29a38a9346c5f50e35b82a7"
     }
+  },
+  "/videos/explainers/alhambra.webm": {
+    "author": "Jynus",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Patio_de_los_Leones.webm",
+    "sha256": "a3a343822b221c6b5fa20180894159fc1a3d15193bb931826df03af5803b4171",
+    "derivatives": {
+      "/videos/explainers/alhambra.webp": "4509d20c993bd4f41364a87c2cf93bf73a76d2eef08bb2e9b9b55cd5e6638d9b"
+    }
+  },
+  "/videos/explainers/petra.webm": {
+    "author": "Ankur P",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Siq_at_Petra_Ankur_P_Nov2018.webm",
+    "sha256": "1784c02c5e29b4e4ce3a59cc67ff3ed631834762bc3b36f5834fb9e60c98ab3b",
+    "derivatives": {
+      "/videos/explainers/petra.webp": "7ec2d14a070e88b14515061710334e0093dfd81545682b0df7596f85ba419ee5"
+    }
+  },
+  "/videos/explainers/great-wall.webm": {
+    "author": "Bairuilong",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Han_dynasty_Great_Wall_2014.webmhd.webm",
+    "sha256": "eb95e08aee639aadd3e0781fa3e5a8ab77f376d3d2e9cd4e33a9117e1a8fbd9a",
+    "derivatives": {
+      "/videos/explainers/great-wall.webp": "3db8c2f3fe6abbf042ef29f1f880d5bf358a149e2b0e62155ac24b07353b03fe"
+    }
+  },
+  "/videos/explainers/forbidden-city.webm": {
+    "author": "Nicor",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Verbotene_Stadt.ogv",
+    "sha256": "cf4c58a925ac304664b34dd2ff41e452124f66a92b42449018fd17d4f1939889",
+    "derivatives": {
+      "/videos/explainers/forbidden-city.webp": "e9d923c2f8fb4bdb7e777f58237d0a428e18f8ff17a4bec38dfac91c00219caf"
+    }
+  },
+  "/videos/explainers/giza.webm": {
+    "author": "Alexandre Promio",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Les_Pyramides,_1897.webm",
+    "sha256": "40108ddd6987dd95a0f3bfb3a72df99c1ea5ba5ee7e011c6ab69a74d7f062963",
+    "derivatives": {
+      "/videos/explainers/giza.webp": "078374fef9a7648fd8afed6c39c9bc219cf62661d103d20d3089d549ca3a52c8"
+    }
+  },
+  "/videos/explainers/borobudur.webm": {
+    "author": "Spasimir Pilev",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Borobudur_2019.webm",
+    "sha256": "d6744cab9cfd68fa95fec93a442070aac81a09d8127b822834a158104a1e3ee5",
+    "derivatives": {
+      "/videos/explainers/borobudur.webp": "f4a05bef762f2d4b1c77198f38cb8e3897c953eda727692f3b2bfa338f8aca27"
+    }
+  },
+  "/videos/explainers/ephesus.webm": {
+    "author": "Klapi",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Ephesus_Efes_Library_of_Celsus_Turkey_2015.webm",
+    "sha256": "c19a40429bfa2a71724f9ef69b4cbdb4aeaba12e85a1a7ac95c6f5745c8d5225",
+    "derivatives": {
+      "/videos/explainers/ephesus.webp": "cefb4edaf7b80b4f4fd43debac320c321633873f66e70f6f2554ac75e17d87e8"
+    }
+  },
+  "/videos/explainers/himeji-castle.webm": {
+    "author": "Nesnad",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Himeji_castle_various_views_-_2019_8_13.webm",
+    "sha256": "e26f4f7a1003c896818f741d3ce7b2c723d7953b2221a3bdae35c10171a132ef",
+    "derivatives": {
+      "/videos/explainers/himeji-castle.webp": "083fb84fceff2d2b8d7d83ca125f627f5f828290dbc80305298282f71798060a"
+    }
+  },
+  "/videos/explainers/bagan.webm": {
+    "author": "Anagoria",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:20200217_070419_Tour_over_Bagan_with_hot_air_balloon_anagoria.webm",
+    "sha256": "199875769509dfc8dcad46d440c5163193c51787d660a7f7f97bc07695e9dce8",
+    "derivatives": {
+      "/videos/explainers/bagan.webp": "623f8ad40803df875c576165c8dc94bb9759da01c98105c1c9ceccb1cf611734"
+    }
+  },
+  "/videos/explainers/palace-of-versailles.webm": {
+    "author": "Tangopaso",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Bassin_de_Latone.ogv",
+    "sha256": "d4ed2b03e22e91010418f7c738669154c3a510832d2cd8e929310b55e6589f6e",
+    "derivatives": {
+      "/videos/explainers/palace-of-versailles.webp": "f83ae1f826e6237c053b21228fee452a1e5738e97488348a99e6fad999c957d9"
+    }
+  },
+  "/videos/explainers/mont-saint-michel.webm": {
+    "author": "Tellement drone",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Vue_a%C3%A9rienne_du_Mont_Saint_Michel.webm",
+    "sha256": "f38e21e198cce7a36a96c345f9857e07e6a909f309078bf3d3bccfade6bc2c48",
+    "derivatives": {
+      "/videos/explainers/mont-saint-michel.webp": "9e2fa7e3ec825cb67384ceb538256a44dd271953271c0191d1e32e038bddb1bb"
+    }
+  },
+  "/videos/explainers/hagia-sophia.webm": {
+    "author": "Miklos Kiss",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Aya_Sofya,_May_2016.webm",
+    "sha256": "097a121b87dfcc14f84afba7029a9701488f3345a075447f93212462f3238a37",
+    "derivatives": {
+      "/videos/explainers/hagia-sophia.webp": "e74233eda54bb3b7463d40b7550c0025b252f48263214d0887e71c5846dcf476"
+    }
+  },
+  "/videos/explainers/tower-of-london.webm": {
+    "author": "FASTILY",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Tower_of_London_4_2013-07-02.ogv",
+    "sha256": "432ffd61495d199e16307409509573ee97d7f1ead9ce4c0b7097a692e238f2b2",
+    "derivatives": {
+      "/videos/explainers/tower-of-london.webp": "946f3c5514da0417ba5e6810aac17f8d51b071fa18b562e48774e2ec8e02d331"
+    }
+  },
+  "/videos/explainers/schonbrunn-palace.webm": {
+    "author": "Quahadi",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Sch%C3%B6nbrunn_Palace_175212.webm",
+    "sha256": "5841f76b0784fabbd7e9d9894020f204dcba2b3153fd8eed096e09a4c46e6fe0",
+    "derivatives": {
+      "/videos/explainers/schonbrunn-palace.webp": "4338e61722c4c01cbd8c0cca7a55aef96844acdf5d1aa85add7797eb20758e49"
+    }
+  },
+  "/videos/explainers/red-fort.webm": {
+    "author": "Subhashish Panigrahi",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Diwan-I-Am.ogv",
+    "sha256": "3100021eb07447135ca5b33e29318e73d46db490464b060ac1b8a0d0a16c1239",
+    "derivatives": {
+      "/videos/explainers/red-fort.webp": "259c3ca8a79578196542920f4e2adff3bca2e19fd4d8745e030fafb3fe2c1f4f"
+    }
   }
 }

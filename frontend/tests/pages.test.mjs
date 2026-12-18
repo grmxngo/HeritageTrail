@@ -206,10 +206,11 @@ test('unavailable details propagate a server error instead of reporting a missin
   }
 });
 
-test('credits keep every original site and its available historical references', async () => {
+test('credits cover every original site with a historical reference', async () => {
   const sites = require('../../backend/src/HeritageTrail.Web/Content/Seed/sites.json');
   const references = require('../app/credits/references.json');
   const html = await render('credits/');
+  assert.deepEqual(Object.keys(references).sort(), sites.map(site => site.Slug).sort());
   for (const { Slug, Name } of sites) {
     assert.ok(html.includes('href="/sites/' + Slug + '"'), Slug);
     assert.ok(html.includes(Name), Name);

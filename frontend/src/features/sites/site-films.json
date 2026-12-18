@@ -22,5 +22,95 @@
     "edition": "Silent excerpt · 15 s",
     "track": "/assets/captions/stonehenge.vtt",
     "kind": "captions"
+  },
+  "/videos/explainers/alhambra.webm": {
+    "title": "Water from the mouths of the lions",
+    "edition": "Silent excerpt · 12 s",
+    "track": "/assets/captions/alhambra.vtt",
+    "kind": "captions"
+  },
+  "/videos/explainers/petra.webm": {
+    "title": "Walking the bends of the Siq",
+    "edition": "Silent excerpt · 12 s",
+    "track": "/assets/captions/petra.vtt",
+    "kind": "captions"
+  },
+  "/videos/explainers/great-wall.webm": {
+    "title": "Layers of the Han wall near Dunhuang",
+    "edition": "Silent excerpt · 13 s",
+    "track": "/assets/captions/great-wall.vtt",
+    "kind": "captions"
+  },
+  "/videos/explainers/forbidden-city.webm": {
+    "title": "The scale of a ceremonial courtyard",
+    "edition": "Silent excerpt · 15 s",
+    "track": "/assets/captions/forbidden-city.vtt",
+    "kind": "captions"
+  },
+  "/videos/explainers/giza.webm": {
+    "title": "The Sphinx on film in 1897",
+    "edition": "Silent excerpt · 14 s",
+    "track": "/assets/captions/giza.vtt",
+    "kind": "captions"
+  },
+  "/videos/explainers/borobudur.webm": {
+    "title": "From the lower terraces to the summit",
+    "edition": "Silent excerpt · 12 s",
+    "track": "/assets/captions/borobudur.vtt",
+    "kind": "captions"
+  },
+  "/videos/explainers/ephesus.webm": {
+    "title": "Looking up at the Library of Celsus",
+    "edition": "Silent excerpt · 12 s",
+    "track": "/assets/captions/ephesus.vtt",
+    "kind": "captions"
+  },
+  "/videos/explainers/himeji-castle.webm": {
+    "title": "The keep beyond the trees",
+    "edition": "Silent excerpt · 17 s",
+    "track": "/assets/captions/himeji-castle.vtt",
+    "kind": "captions"
+  },
+  "/videos/explainers/bagan.webm": {
+    "title": "Shrines among the fields at sunrise",
+    "edition": "Silent excerpt · 7 s",
+    "track": "/assets/captions/bagan.vtt",
+    "kind": "captions"
+  },
+  "/videos/explainers/palace-of-versailles.webm": {
+    "title": "The jets of the Latona Fountain",
+    "edition": "Silent excerpt · 12 s",
+    "track": "/assets/captions/palace-of-versailles.vtt",
+    "kind": "captions"
+  },
+  "/videos/explainers/mont-saint-michel.webm": {
+    "title": "From the village walls to the abbey spire",
+    "edition": "Silent excerpt · 11 s",
+    "track": "/assets/captions/mont-saint-michel.vtt",
+    "kind": "captions"
+  },
+  "/videos/explainers/hagia-sophia.webm": {
+    "title": "Light around the dome in 2016",
+    "edition": "Silent excerpt · 12 s",
+    "track": "/assets/captions/hagia-sophia.vtt",
+    "kind": "captions"
+  },
+  "/videos/explainers/tower-of-london.webm": {
+    "title": "A gate across the dry moat",
+    "edition": "Silent excerpt · 9 s",
+    "track": "/assets/captions/tower-of-london.vtt",
+    "kind": "captions"
+  },
+  "/videos/explainers/schonbrunn-palace.webm": {
+    "title": "The parterre below the Gloriette",
+    "edition": "Silent excerpt · 12 s",
+    "track": "/assets/captions/schonbrunn-palace.vtt",
+    "kind": "captions"
+  },
+  "/videos/explainers/red-fort.webm": {
+    "title": "Inside the Hall of Public Audience",
+    "edition": "Silent excerpt · 13 s",
+    "track": "/assets/captions/red-fort.vtt",
+    "kind": "captions"
   }
 }
