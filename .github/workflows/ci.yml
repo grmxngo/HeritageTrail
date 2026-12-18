@@ -107,7 +107,7 @@ jobs:
         run: docker compose up -d --build --wait --wait-timeout 180
       - name: Verify navigation, member and admin actions, mail failures and object storage
         working-directory: frontend
-        run: node --test --test-concurrency=1 tests/navigation.browser.mjs tests/stack.browser.mjs
+        run: node --test --test-concurrency=1 tests/navigation.browser.mjs tests/members.browser.mjs tests/stack.browser.mjs
       - name: Package the two tested images and runtime configuration
         shell: bash
         run: |

@@ -1,5 +1,6 @@
 import { API_BASE } from '../config';
-import { createApiClient } from './http';
+import { MAIL_DELIVERY } from '../domain-contracts';
+import { ApiError, createApiClient } from './http';
 import type {
   Site, EventItem, AboutPage, Category, GalleryItem, ContactInfo,
   CurrentUser, AccountData, RegisterBody,
@@ -40,8 +41,13 @@ export async function fetchAllSites(filterParams?: string): Promise<{ total: num
 export const fetchSite = (slug: string) => get<Site>(`/api/v1/sites/${encodeURIComponent(slug)}`);
 export const fetchSiteEvents = (slug: string) => get<EventItem[]>(`/api/v1/sites/${encodeURIComponent(slug)}/events`);
 /** Sends an invitation mail for one site (members only). */
-export const inviteToSite = (slug: string, email: string) =>
-  post<{ ok: boolean; delivery: string }>(`/api/v1/sites/${encodeURIComponent(slug)}/invite`, { email });
+export async function inviteToSite(slug: string, email: string) {
+  const result = await post<{ ok: boolean; delivery: string }>(`/api/v1/sites/${encodeURIComponent(slug)}/invite`, { email });
+  if (result?.ok !== true || result.delivery !== MAIL_DELIVERY.accepted) {
+    throw new ApiError(502, 'Could not confirm the invitation. Check your account before trying again.');
+  }
+  return result;
+}
 
 // Programmes
 /** `all` = every programme (otherwise upcoming only); `type` narrows to one of the four kinds. */
@@ -49,11 +55,17 @@ export const fetchEvents = (all = false, type?: string) =>
   get<{ count: number; items: EventItem[] }>(
     `/api/v1/events?${new URLSearchParams({ ...(all ? { all: 'true' } : {}), ...(type ? { type } : {}) })}`);
 export const fetchEvent = (slug: string) => get<EventItem>(`/api/v1/events/${encodeURIComponent(slug)}`);
+
+function confirmedInterest(result: { interested: boolean }) {
+  if (typeof result?.interested !== 'boolean') throw new ApiError(502, 'Could not confirm your saved interest.');
+  return result;
+}
+
 export const fetchInterest = (slug: string) =>
-  get<{ interested: boolean }>(`/api/v1/events/${encodeURIComponent(slug)}/interest`);
+  get<{ interested: boolean }>(`/api/v1/events/${encodeURIComponent(slug)}/interest`).then(confirmedInterest);
 /** Registers (first call) or withdraws (second call) the member's interest. */
 export const toggleInterest = (slug: string) =>
-  post<{ interested: boolean }>(`/api/v1/events/${encodeURIComponent(slug)}/interest`, {});
+  post<{ interested: boolean }>(`/api/v1/events/${encodeURIComponent(slug)}/interest`, {}).then(confirmedInterest);
 
 // Organisation content
 export const fetchAboutPages = () => get<AboutPage[]>('/api/v1/about');

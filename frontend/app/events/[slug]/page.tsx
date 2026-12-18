@@ -109,7 +109,7 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
             {programme.guideName && <li>Guide: {programme.guideName}</li>}
           </ul>
           {/* "USER: can send the interest to take part in the upcoming programmes." */}
-          <InterestButton slug={programme.slug} startDate={programme.startDate} />
+          <InterestButton key={programme.slug} slug={programme.slug} startDate={programme.startDate} />
         </aside>
         <article>
           {programme.posterUrl && (

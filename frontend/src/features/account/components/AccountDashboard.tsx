@@ -55,6 +55,7 @@ export default function AccountDashboard() {
   // "USER: raise query" — stores the question for the admin.
   async function onQuery(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy) return;
     const form = e.currentTarget;
     const fields = new FormData(form);
     const subject = String(fields.get('subject') || '');
@@ -77,7 +78,8 @@ export default function AccountDashboard() {
       setNotice('Your query has been sent. Replies will appear here.');
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not send your query.');
+      if (isUnauthorized(err)) router.replace('/login');
+      else setError(err instanceof Error ? err.message : 'Could not send your query.');
     } finally {
       setBusy(false);
     }
@@ -148,6 +150,7 @@ export default function AccountDashboard() {
               id="subject"
               name="subject"
               required
+              readOnly={busy}
               maxLength={FIELD_LIMITS.account.subject}
               aria-invalid={fieldErrors.subject ? 'true' : undefined}
               aria-describedby={fieldErrors.subject ? 'query-subject-error' : undefined}
@@ -163,6 +166,7 @@ export default function AccountDashboard() {
               name="message"
               rows={4}
               required
+              readOnly={busy}
               maxLength={FIELD_LIMITS.account.message}
               aria-invalid={fieldErrors.message ? 'true' : undefined}
               aria-describedby={fieldErrors.message ? 'query-message-error' : undefined}

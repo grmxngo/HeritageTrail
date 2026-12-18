@@ -50,12 +50,31 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
   await visitor.getByRole('heading', { name: 'Test member' }).waitFor();
   await visitor.locator('header a[href="/account"]').waitFor();
 
-  await visitor.goto(web + '/sites/machu-picchu');
+  // Expire an actual session after the form opens. Login must never replay a POST.
+  const site = '/sites/machu-picchu';
+  await visitor.goto(web + site);
+  const sends = [];
+  visitor.on('request', request => {
+    if (request.method() === 'POST' && request.url().endsWith(site + '/invite')) sends.push(request);
+  });
+  const invite = visitor.getByRole('button', { name: 'Send invitation' });
   await visitor.locator('#invite-email').fill(recipient);
-  const response = visitor.waitForResponse(r => r.url().endsWith('/sites/machu-picchu/invite') && r.request().method() === 'POST');
-  await visitor.getByRole('button', { name: 'Send invitation' }).click();
-  assert.equal((await response).status(), 503);
+  await visitor.context().clearCookies();
+  await invite.click();
+  await visitor.waitForURL(web + '/login?next=' + encodeURIComponent(site));
+  await visitor.locator('#email').fill(id + '@example.test');
+  await visitor.locator('#password').fill('Sample-' + id);
+  await visitor.locator('main button[type=submit]').click();
+  await visitor.waitForURL(web + site);
+  await visitor.locator('header a[href="/account"]').waitFor();
+  assert.equal(sends.length, 1);
+  assert.equal((await sends[0].response()).status(), 401);
+
+  await visitor.locator('#invite-email').fill(recipient);
+  await invite.click();
   await visitor.getByRole('alert').filter({ hasText: 'Could not deliver' }).waitFor();
+  assert.equal(sends.length, 2);
+  assert.equal((await sends[1].response()).status(), 503);
 
   await visitor.locator('main a[href="' + programme + '"]').first().click();
   await visitor.getByRole('button', { name: 'Register interest' }).click();
@@ -66,6 +85,7 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
   await visitor.getByRole('button', { name: 'Withdraw interest' }).waitFor();
   await visitor.goto(web + '/account');
   await visitor.locator('main a[href="' + programme + '"]').waitFor();
+  await visitor.locator('.invitation-list li').filter({ hasText: recipient }).getByText(/Delivery failed/).waitFor();
   await visitor.locator('#subject').fill(id);
   await visitor.locator('#message').fill('Where does the walk begin?');
   await visitor.getByRole('button', { name: 'Send query' }).click();
@@ -93,7 +113,6 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
   await other.locator('#message').fill('A general enquiry ' + id);
   await other.locator('main form button[type=submit]').click();
   await other.getByText(/Message sent/).waitFor();
-  const site = '/sites/machu-picchu';
   await other.goto(web + '/register?next=' + encodeURIComponent(site));
   await other.locator('main a[href^="/login"]').click();
   await other.waitForURL(web + '/login?next=' + encodeURIComponent(site));

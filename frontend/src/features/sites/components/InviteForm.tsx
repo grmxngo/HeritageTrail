@@ -20,20 +20,20 @@ export default function InviteForm({ slug, siteName }: { slug: string; siteName:
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy) return;
+    setError('');
+    setNotice('');
     const form = e.currentTarget;
     const email = String(new FormData(form).get('email') || '');
     const emailError = validateEmail(email);
     if (emailError) {
       setFieldError(emailError);
-      setNotice('');
       form.querySelector<HTMLElement>('[name="email"]')?.focus();
       return;
     }
 
     setFieldError('');
     setBusy(true);
-    setError('');
-    setNotice('');
     try {
       const cleanEmail = email.trim();
       await inviteToSite(slug, cleanEmail);
@@ -62,10 +62,15 @@ export default function InviteForm({ slug, siteName }: { slug: string; siteName:
           type="email"
           maxLength={FIELD_LIMITS.siteInvite.email}
           required
+          readOnly={busy}
           placeholder="name@example.com"
           aria-invalid={fieldError ? 'true' : undefined}
           aria-describedby={fieldError ? 'invite-email-error' : undefined}
-          onChange={() => { if (fieldError) setFieldError(''); }}
+          onChange={() => {
+            setFieldError('');
+            setError('');
+            setNotice('');
+          }}
           className="field-control"
         />
       </div>

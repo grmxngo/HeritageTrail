@@ -87,7 +87,7 @@ The .NET tests use an isolated database and in-memory storage and mail adapters 
 
 - Run `dotnet test HeritageTrail.sln -c Release` from the root. The Windows tests use their own MongoDB process on port 27020.
 - Run `npm test` and `npm run build` from `frontend` after installing dependencies.
-- Run `node --test tests/navigation.browser.mjs` from `frontend` with the website running. The [CI workflow](.github/workflows/ci.yml) runs the tests that write data on an isolated installation with external mail disabled.
+- Run `node --test --test-concurrency=1 tests/navigation.browser.mjs tests/members.browser.mjs` from `frontend` with the website running. The member tests intercept writes in Chrome and simulate failures without sending mail. The [CI workflow](.github/workflows/ci.yml) runs the tests that write data on an isolated installation with external mail disabled.
 
 ### Measure coverage
 

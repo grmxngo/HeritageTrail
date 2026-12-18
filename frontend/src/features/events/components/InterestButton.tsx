@@ -12,8 +12,9 @@ import { signInUrl } from '@/features/auth/lib/auth-return';
 
 export default function InterestButton({ slug, startDate }: { slug: string; startDate: string }) {
   const router = useRouter();
-  // null until the member's state has loaded; then true (interested) or false.
+  // A null state requires a read before the next toggle.
   const [interested, setInterested] = useState<boolean | null>(null);
+  const [check, setCheck] = useState(0);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -40,22 +41,23 @@ export default function InterestButton({ slug, startDate }: { slug: string; star
     // `active` stops a late response for a previous programme from overwriting the current one.
     let active = true;
     setInterested(null);
+    setError('');
     fetchInterest(slug)
       .then((result) => { if (active) setInterested(result.interested); })
       .catch((err) => {
         if (!active) return;
-        // A visitor who is not signed in is simply "not interested"; other failures are shown.
-        setInterested(false);
-        if (!isUnauthorized(err)) setError('Could not check your saved interest. Please try again.');
+        if (isUnauthorized(err)) setInterested(false);
+        else setError('Could not check your saved interest.');
       });
     return () => { active = false; };
-  }, [slug]);
+  }, [slug, check]);
 
   // Interest is only possible for programmes that have not taken place yet: hide the control for past ones.
   if (started) return null;
 
   // The first click registers interest; the next one withdraws it (the API is a toggle).
   async function onToggle() {
+    if (busy || interested === null) return;
     if (untilStart(startDate) <= 0) {
       setStarted(true);
       return;
@@ -66,15 +68,28 @@ export default function InterestButton({ slug, startDate }: { slug: string; star
       const result = await toggleInterest(slug);
       setInterested(result.interested);
     } catch (err) {
-      const message = err instanceof Error ? err.message : '';
       if (isUnauthorized(err)) {
         router.push(signInUrl('/events/' + slug));
         return;
       }
-      setError(message || 'We couldn’t save that — please try again.');
+      // The server may have applied the change before the response was lost.
+      // A second POST could undo it, so offer a fresh GET instead.
+      setInterested(null);
+      setError(err instanceof Error && err.message ? err.message : 'Could not confirm the change.');
     } finally {
       setBusy(false);
     }
+  }
+
+  if (interested === null && error) {
+    return (
+      <div className={styles.control}>
+        <span className={styles.error} role="alert">{error}</span>
+        <button type="button" className="btn btn-ghost" onClick={() => setCheck(n => n + 1)}>
+          Check saved interest
+        </button>
+      </div>
+    );
   }
 
   return (
@@ -90,7 +105,6 @@ export default function InterestButton({ slug, startDate }: { slug: string; star
       >
         {interested === null ? 'Checking…' : interested ? 'Withdraw interest' : 'Register interest'}
       </button>
-      {error ? <span className={styles.error} role="alert">{error}</span> : null}
     </div>
   );
 }
