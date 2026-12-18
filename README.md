@@ -7,13 +7,13 @@ HeritageTrail publishes heritage guides and cultural programmes. Visitors can ex
 Use Docker Desktop with Linux containers and Docker Compose with support for optional environment files. The first build downloads images and dependencies.
 
 ~~~sh
-git clone --depth 1 https://github.com/grmxngo/HeritageTrail.git
+git clone https://github.com/grmxngo/HeritageTrail.git
 cd HeritageTrail
 docker compose up -d --build --wait
 docker compose ps -a
 ~~~
 
-Keep `--depth 1` to skip the large media files in older commits. On the first start, Docker needs internet access to download a 152 MB archive from GitHub. It installs 295 verified photographs, previews, films and posters in RustFS. Subsequent starts reuse that collection.
+On first start, Docker needs internet access to download the 151 MB media archive from GitHub Releases. It installs 295 verified photographs, previews, films and posters in RustFS. Subsequent starts reuse that collection.
 
 Open the [website](http://127.0.0.1:3200/) or the [staff console](http://127.0.0.1:5382/admin). The [health endpoint](http://127.0.0.1:5382/healthz) checks the API and MongoDB. Use `127.0.0.1` consistently for sign-in cookies.
 
@@ -51,7 +51,7 @@ Four services stay running. The `storage-init` job exits with code 0 after prepa
 
 [The initial content](backend/src/HeritageTrail.Web/Content/Seed) includes 32 sites, 11 programmes and 49 gallery entries. Programme dates are calculated on first import. Restarts preserve edits and dates.
 
-[Storage setup](docker/storage/init-storage.sh) checks the `catalogue/` prefix in RustFS. If the collection is incomplete, [the importer](docker/storage/catalogue.py) reads the [pinned archive](https://github.com/grmxngo/HeritageTrail/commit/c33e872131018cf8f4fe219837b76d1bd8ae92c2) and verifies each file against the SHA-256 hashes in the [media register](shared/media-credits.json) before uploading. Keep this revision available for new installations. If the download fails, restore connectivity and rerun the startup command.
+[Storage setup](docker/storage/init-storage.sh) checks the `catalogue/` prefix in RustFS. If the collection is incomplete, [the importer](docker/storage/catalogue.py) reads the [media-v1 release](https://github.com/grmxngo/HeritageTrail/releases/tag/media-v1) and verifies each file against the SHA-256 hashes in the [media register](shared/media-credits.json) before uploading. Keep the release asset available for new installations. If the download fails, restore connectivity and rerun the startup command.
 
 The [API](backend/src/HeritageTrail.Web/Hosting/CatalogueMedia.cs) streams `/images/` and `/videos/` from RustFS, preserving browser caching and video seeking. Staff uploads use separate keys and survive a catalogue import.
 
