@@ -67,6 +67,12 @@ export const fetchInterest = (slug: string) =>
 export const toggleInterest = (slug: string) =>
   post<{ interested: boolean }>(`/api/v1/events/${encodeURIComponent(slug)}/interest`, {}).then(confirmedInterest);
 
+// A completed request must confirm the write before a form discards its contents.
+function confirmedWrite(result: { ok: boolean }) {
+  if (result?.ok !== true) throw new ApiError(502, 'The server did not confirm your request.');
+  return result;
+}
+
 // Organisation content
 export const fetchAboutPages = () => get<AboutPage[]>('/api/v1/about');
 export const fetchCategories = () => get<Category[]>('/api/v1/categories');
@@ -75,16 +81,21 @@ export const fetchRelatedPhotographs = (refType: 'site' | 'event', refId: string
   get<Pick<GalleryItem, 'id' | 'caption'>[]>('/api/v1/gallery/related?' + new URLSearchParams({ refType, refId }));
 export const fetchContactInfo = () => get<ContactInfo>('/api/v1/contact');
 export const sendContactMessage = (name: string, email: string, message: string) =>
-  post<{ ok: boolean }>('/api/v1/contact', { name, email, message });
+  post<{ ok: boolean }>('/api/v1/contact', { name, email, message }).then(confirmedWrite);
 
 // Accounts
-export const registerUser = (body: RegisterBody) => post<CurrentUser>('/api/v1/auth/register', body);
+function signedInUser(user: CurrentUser) {
+  if (!user?.id || !user.email) throw new ApiError(502, 'The server did not confirm your session.');
+  return user;
+}
+
+export const registerUser = (body: RegisterBody) => post<CurrentUser>('/api/v1/auth/register', body).then(signedInUser);
 export const loginUser = (email: string, password: string) =>
-  post<CurrentUser>('/api/v1/auth/login', { email, password });
-export const logoutUser = () => post<{ ok: boolean }>('/api/v1/auth/logout', {});
+  post<CurrentUser>('/api/v1/auth/login', { email, password }).then(signedInUser);
+export const logoutUser = () => post<{ ok: boolean }>('/api/v1/auth/logout', {}).then(confirmedWrite);
 export const fetchMe = () => get<CurrentUser>('/api/v1/auth/me');
 
 // The member's account page
 export const fetchAccount = () => get<AccountData>('/api/v1/account');
 export const sendAccountQuery = (subject: string, message: string) =>
-  post<{ ok: boolean }>('/api/v1/account/queries', { subject, message });
+  post<{ ok: boolean }>('/api/v1/account/queries', { subject, message }).then(confirmedWrite);

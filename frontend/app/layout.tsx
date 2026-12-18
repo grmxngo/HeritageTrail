@@ -1,5 +1,5 @@
 // Root layout of the public website: the <html> and <body> tags, the two brand fonts and the page metadata.
-// Every route renders inside PublicShell (navigation, route loading, footer).
+// Every route renders inside PublicShell (navigation, content and footer).
 import type { Metadata, Viewport } from 'next';
 import { PUBLIC_SITE_URL } from '@/lib/seo';
 import localFont from 'next/font/local';

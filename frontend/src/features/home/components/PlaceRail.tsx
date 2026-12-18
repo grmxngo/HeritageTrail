@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { mediaThumb } from '@/lib/media';
 import PlaybackToggle from './PlaybackToggle';
+import { useNearby } from './useNearby';
 import { usePlayback } from './usePlayback';
 import styles from './PlaceRail.module.css';
 
@@ -12,6 +13,7 @@ type Place = { slug: string; name: string; location: string; image: string };
 export default function PlaceRail({ places }: { places: Place[] }) {
   const track = useRef<HTMLDivElement>(null);
   const { allowed, running: visiblePlayback, paused, setPaused, hover, hoverEvents } = usePlayback(track);
+  const nearby = useNearby(track);
   const [overflow, setOverflow] = useState(places.length > 3);
 
   useEffect(() => {
@@ -63,13 +65,16 @@ export default function PlaceRail({ places }: { places: Place[] }) {
         onPointerDown={event => { if (event.pointerType !== 'mouse') setPaused(true); }}
         onFocus={e => { if (e.target.matches(':focus-visible')) setPaused(true); }}
         onWheel={e => { if (e.deltaX || e.shiftKey) setPaused(true); }}>
-        {places.map(place => (
-          <a className={styles.card} key={place.slug} href={'/sites/' + place.slug}>
-            <div><img src={mediaThumb(place.image)} alt="" width="640" height="480" loading="lazy" decoding="async" /></div>
-            <p>{place.location}</p>
-            <h3>{place.name} <span aria-hidden="true">↗</span></h3>
-          </a>
-        ))}
+        {places.map(place => {
+          const photo = <img src={mediaThumb(place.image)} alt="" width="640" height="480" loading="lazy" decoding="async" />;
+          return (
+            <a className={styles.card} key={place.slug} href={'/sites/' + place.slug}>
+              <div>{nearby ? photo : <noscript>{photo}</noscript>}</div>
+              <p>{place.location}</p>
+              <h3>{place.name} <span aria-hidden="true">↗</span></h3>
+            </a>
+          );
+        })}
       </div>
     </section>
   );

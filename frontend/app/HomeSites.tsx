@@ -1,9 +1,11 @@
 'use client';
 
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useRef, useState } from 'react';
+import { useNearby } from '@/features/home/components/useNearby';
 import Link from 'next/link';
 import Icon from '@/components/brand/Icon';
-import { mediaThumb } from '@/lib/media';
+import Image from 'next/image';
+import { thumbnailProps } from '@/lib/media';
 import { FIELD_LIMITS } from '@/lib/field-limits';
 import { siteSearchUrl } from '@/features/sites/lib/site-search';
 import styles from './page.module.css';
@@ -20,21 +22,8 @@ export function FeaturedPlace({ index, href, photo, children }: {
   children: ReactNode;
 }) {
   const caption = useRef<HTMLAnchorElement>(null);
-  const [nearby, setNearby] = useState(index === 0);
+  const nearby = useNearby(caption, index === 0);
   const chapter = { '--chapter': '--place-' + index } as CSSProperties;
-
-  useEffect(() => {
-    if (nearby || !caption.current) return;
-    if (!('IntersectionObserver' in window)) {
-      setNearby(true);
-      return;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) setNearby(true);
-    }, { rootMargin: '480px 0px' });
-    observer.observe(caption.current);
-    return () => observer.disconnect();
-  }, [nearby]);
 
   return (
     <>
@@ -73,7 +62,7 @@ export default function HomeSites({ sites, children }: { sites: Suggestion[]; ch
         <div className={styles.matches}>
           {matches.slice(0, 4).map(site => (
             <Link prefetch={false} href={'/sites/' + site.slug} key={site.slug}>
-              {site.image && <img src={mediaThumb(site.image)} alt="" width={86} height={64} />}
+              {site.image && <Image {...thumbnailProps(site.image)} alt="" width={86} height={64} />}
               <span>{site.name}<small>{site.location}</small></span>
               <span aria-hidden="true">↗</span>
             </Link>

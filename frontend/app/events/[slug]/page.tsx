@@ -118,6 +118,7 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
                 {...imageProps(programme.posterUrl)}
                 alt={programme.title}
                 priority
+                fetchPriority="high"
                 width={1680}
                 height={720}
                 sizes="(max-width: 900px) 100vw, 60vw"

@@ -1,6 +1,7 @@
 import styles from './page.module.css';
 import { fetchAllSites, fetchEvents } from '@/lib/api';
-import { mediaThumb } from '@/lib/media';
+import Image from 'next/image';
+import { thumbnailProps } from '@/lib/media';
 import PageHeader from '@/components/ui/PageHeader';
 import Link from 'next/link';
 import {
@@ -80,7 +81,7 @@ export default async function EventsPage({
                 {clock.weekday} · {clock.time}
                 <small>{clock.zone.replaceAll('_', ' ')} ({clock.offset})</small>
               </div>
-              {image && <img alt="" src={mediaThumb(image)} loading="lazy" decoding="async" />}
+              {image && <Image {...thumbnailProps(image)} alt="" width={240} height={160} sizes="(max-width: 560px) 72px, (max-width: 850px) 24vw, 16vw" />}
             </a>;
           })}
         </section>

@@ -27,7 +27,7 @@
   transition:background var(--motion-base);
 }
 .row:is(:hover,:focus-visible) {background:var(--surface)}
-.row img,.missing {width:100%;aspect-ratio:1.6;object-fit:cover;background:var(--surface)}
+.row img,.missing {width:100%;height:auto;aspect-ratio:1.6;object-fit:cover;background:var(--surface)}
 .row h3 {font-size:clamp(1.55rem,2.5vw,2.6rem);margin:.25em 0 .1em}
 .arrow {font:var(--fs-h3) var(--font-display);color:var(--accent-alt)}
 .row .arrow {transition:transform var(--motion-base)}

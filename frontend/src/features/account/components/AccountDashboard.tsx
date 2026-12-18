@@ -4,6 +4,7 @@ import styles from './AccountDashboard.module.css';
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import MotionMark from '@/components/brand/MotionMark';
 import { useRouter } from 'next/navigation';
 import { fetchMe, fetchAccount, sendAccountQuery, logoutUser } from '@/lib/api';
 import { isUnauthorized } from '@/lib/api/http';
@@ -101,7 +102,9 @@ export default function AccountDashboard() {
         <div className={styles.header}>
           <div>
             <h1 className={styles.title}>Account</h1>
-            <p className={`lede ${styles.intro}`}>Loading your account…</p>
+            <p className={`lede ${styles.intro}`} role="status">
+              <MotionMark variant="loop" className={styles.mark} /> Loading your account…
+            </p>
           </div>
         </div>
       </div>

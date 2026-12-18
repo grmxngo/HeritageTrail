@@ -37,9 +37,12 @@ const securityHeaders = [
 const config = {
   output: 'standalone',
   poweredByHeader: false,
+  // Send titles, descriptions and canonical URLs in the initial head on every route.
+  htmlLimitedBots: /.*/,
   images: {
     // Intermediate sizes keep laptop covers and narrow columns close to their rendered width.
     deviceSizes: [480, 640, 750, 828, 960, 1080, 1200, 1440, 1600, 1920, 2560],
+    imageSizes: [16, 32, 48, 64, 96, 128, 160, 256, 320, 384],
     formats: ['image/webp'],
   },
   async headers() {

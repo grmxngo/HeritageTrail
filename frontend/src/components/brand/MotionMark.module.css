@@ -176,7 +176,7 @@
   .draw .arch {
     stroke-dashoffset: 0;
   }
-  /* A streaming fallback can still be visible before hydration or during a preference change. */
+  /* The loading mark can still be visible before hydration or during a preference change. */
   .loop .trail {
     stroke-dasharray: none;
     stroke-linecap: round;

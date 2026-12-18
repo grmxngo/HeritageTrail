@@ -17,6 +17,8 @@
   margin-top: var(--space-xs);
 }
 
+.mark { width: 1.5em; height: 1.5em; vertical-align: middle; }
+
 .emptyEvents {
   margin: 0.5rem 0 2rem;
 }

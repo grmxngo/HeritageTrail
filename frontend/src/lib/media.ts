@@ -20,6 +20,11 @@ export function imageProps(path: string) {
   return { src: media(path), unoptimized: isRemote(path) };
 }
 
+// Small controls use the existing preview as the source for responsive widths.
+export function thumbnailProps(path: string) {
+  return { src: mediaThumb(path), unoptimized: isRemote(path) };
+}
+
 export function mediaThumb(path: string) {
   const { images, thumbs } = MEDIA_PREFIXES;
   if (!MEDIA_PREFIXES.thumbnailRoots.some(root => path.startsWith(root))) return media(path);

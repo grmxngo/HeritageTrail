@@ -20,7 +20,7 @@ function show(id: string) {
 const PhotoGrid = memo(function PhotoGrid({ photos }: { photos: GalleryItem[] }) {
   return (
     <div className={styles.grid}>
-      {photos.map(item => {
+      {photos.map((item, index) => {
         const captionId = `gallery-caption-${item.id}`;
         return (
           <figure key={item.id} className={`${styles.item} gallery-item`}>
@@ -38,7 +38,8 @@ const PhotoGrid = memo(function PhotoGrid({ photos }: { photos: GalleryItem[] })
                 alt=""
                 width={640}
                 height={480}
-                loading="lazy"
+                loading={index === 0 ? 'eager' : 'lazy'}
+                fetchPriority={index === 0 ? 'high' : 'auto'}
                 decoding="async"
               />
               <span className={styles.enlarge} aria-hidden="true">⤢</span>

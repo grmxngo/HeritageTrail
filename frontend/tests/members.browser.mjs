@@ -129,3 +129,99 @@ test('an expired session sends a member back to login without resubmitting a que
   await page.waitForURL(origin + '/login');
   assert.deepEqual(submissions, [{ subject: 'Walk', message: 'Where do we meet?' }]);
 });
+
+test('registration keeps the destination and the entered occupation after a duplicate address', async t => {
+  const page = await memberPage(t);
+  const attempts = [];
+  await page.route('**/api/v1/auth/register', route => {
+    const body = route.request().postDataJSON();
+    attempts.push(body);
+    return route.fulfill(attempts.length === 1
+      ? { status: 409, json: { error: 'Email already registered.' } }
+      : { json: { id: 'm1', name: body.name, email: body.email, role: 'user' } });
+  });
+  await navigate(page, origin + '/register?next=' + encodeURIComponent(site));
+  await page.locator('#name').fill(' Ava ');
+  await page.locator('#email').fill('taken@example.test');
+  await page.locator('#password').fill('Example-Only-123');
+  const submit = page.locator('main button[type=submit]');
+  await submit.click();
+  await page.locator('#occupation[aria-invalid=true]:focus').waitFor();
+  assert.equal(attempts.length, 0);
+  await page.locator('#occupation').fill(' Archivist ');
+  await submit.click();
+  await page.getByRole('alert').filter({ hasText: 'Email already registered' }).waitFor();
+  await page.locator('#email').fill('ava@example.test');
+  await submit.click();
+  await page.waitForURL(origin + site);
+  assert.equal(attempts.length, 2);
+  assert.deepEqual(attempts[1], { name: 'Ava', email: 'ava@example.test', password: 'Example-Only-123', occupation: 'Archivist' });
+});
+
+test('a rejected login stays on the form and a retry returns to the intended programme', async t => {
+  const page = await memberPage(t);
+  let calls = 0;
+  await page.route('**/api/v1/auth/login', route => route.fulfill(++calls === 1
+    ? { status: 401, json: { error: 'Incorrect password.' } }
+    : { json: { id: 'm1', name: 'Ava', email: 'ava@example.test', role: 'user' } }));
+  await navigate(page, origin + '/login?next=' + encodeURIComponent(programme));
+  await page.locator('#email').fill('ava@example.test');
+  await page.locator('#password').fill('incorrect');
+  const submit = page.locator('main button[type=submit]');
+  await submit.click();
+  await page.getByRole('alert').filter({ hasText: 'Incorrect password' }).waitFor();
+  assert.equal(await page.locator('#email').inputValue(), 'ava@example.test');
+  await page.locator('#password').fill('Example-Only-123');
+  await submit.click();
+  await page.waitForURL(origin + programme);
+  assert.equal(calls, 2);
+});
+
+test('contact keeps the message after an unconfirmed response and clears it after a successful retry', async t => {
+  const page = await memberPage(t);
+  const attempts = [];
+  await page.route('**/api/v1/contact', route => {
+    if (route.request().method() === 'GET') return route.continue();
+    attempts.push(route.request().postDataJSON());
+    return route.fulfill({ json: { ok: attempts.length === 2 } });
+  });
+  await navigate(page, origin + '/contact');
+  await page.locator('#name').fill('Ava');
+  await page.locator('#email').fill('ava@example.test');
+  const message = page.locator('#message');
+  await message.fill('When do you open?');
+  const submit = page.locator('main button[type=submit]');
+  await submit.click();
+  await page.getByRole('alert').filter({ hasText: 'did not confirm' }).waitFor();
+  assert.equal(await message.inputValue(), 'When do you open?');
+  await submit.click();
+  await page.getByRole('status').filter({ hasText: 'Message sent' }).waitFor();
+  assert.equal(await message.inputValue(), '');
+  assert.equal(attempts.length, 2);
+  assert.deepEqual(attempts[0], attempts[1]);
+});
+
+test('account retries a failed read, keeps an unsaved question and refreshes once after confirmation', async t => {
+  const page = await memberPage(t);
+  let reads = 0, writes = 0;
+  const question = { subject: 'Walk', message: 'Where do we meet?' };
+  await page.route('**/api/v1/auth/me', route => route.fulfill({ json: { name: 'Ava', role: 'user' } }));
+  await page.route('**/api/v1/account', route => {
+    if (++reads === 1) return route.fulfill({ status: 503, json: { error: 'Account unavailable' } });
+    const queries = writes === 2 ? [{ id: 'q1', ...question, status: 'Open', createdAt: new Date().toISOString() }] : [];
+    return route.fulfill({ json: { events: [], queries, invitations: [] } });
+  });
+  await page.route('**/api/v1/account/queries', route => route.fulfill({ json: { ok: ++writes === 2 } }));
+  await navigate(page, origin + '/account');
+  await page.getByRole('button', { name: 'Retry' }).click();
+  await page.locator('#subject').fill(question.subject);
+  await page.locator('#message').fill(question.message);
+  const send = page.getByRole('button', { name: 'Send query' });
+  await send.click();
+  await page.getByRole('alert').filter({ hasText: 'did not confirm' }).waitFor();
+  assert.equal(await page.locator('#message').inputValue(), question.message);
+  await send.click();
+  await page.locator('main p').filter({ hasText: question.message }).waitFor();
+  assert.equal(await page.locator('#message').inputValue(), '');
+  assert.deepEqual([reads, writes], [3, 2]);
+});

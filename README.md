@@ -86,7 +86,7 @@ Use the same Compose services during development and deployment. The API require
 The .NET tests use an isolated database and in-memory storage and mail adapters in [TestIntegrations.cs](backend/tests/HeritageTrail.Tests/TestIntegrations.cs). The browser integration suite uses a disposable RustFS bucket with Gmail credentials removed. It checks that delivery errors reach the sender and that saved replies remain readable.
 
 - Run `dotnet test HeritageTrail.sln -c Release` from the root. The Windows tests use their own MongoDB process on port 27020.
-- Run `npm test` and `npm run build` from `frontend` after installing dependencies.
+- Use Node.js 22.15+ for the test suite. Run `npm ci`, `npm test` and `npm run build` from `frontend`. The [page tests](frontend/tests/pages.test.mjs) render the routes with controlled API responses. They use Node's module hooks to skip CSS imports. Playwright checks the compiled styles and interactive flows.
 - Run `node --test --test-concurrency=1 tests/navigation.browser.mjs tests/members.browser.mjs` from `frontend` with the website running. The member tests intercept writes in Chrome and simulate failures without sending mail. The [CI workflow](.github/workflows/ci.yml) runs the tests that write data on an isolated installation with external mail disabled.
 
 ### Measure coverage
@@ -98,6 +98,14 @@ dotnet test HeritageTrail.sln -c Release --collect:"XPlat Code Coverage" -- Data
 cd frontend
 npm ci
 npm exec --yes --package=c8@10.1.3 -- c8 --all --include 'src/**/*.ts' --include 'src/**/*.tsx' --include 'app/**/*.ts' --include 'app/**/*.tsx' --reporter=text-summary --reporter=html node --import tsx --test tests/*.test.mjs
+~~~
+
+### Check mobile performance
+
+Start Docker and run the following command from the repository root with Chrome installed. Repeat for `/sites`, `/sites/angkor-wat`, `/events/temple-walk-angkor` and `/gallery`. Compare the median of three runs under similar load. The first visit may also populate the image cache.
+
+~~~sh
+npm exec --yes --package=lighthouse@13.9.0 -- lighthouse http://127.0.0.1:3200/ --chrome-flags="--headless=new" --only-categories=performance,accessibility,best-practices,seo --output=html --output-path=../heritage-audit.html
 ~~~
 
 A manual **Actions → CI → Run workflow** also packages the two Linux images and configuration for three days. After extracting the package, run `docker load -i images.tar.gz` followed by `docker compose up -d --no-build --wait`.

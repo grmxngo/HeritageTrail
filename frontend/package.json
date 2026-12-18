@@ -12,7 +12,7 @@
     "audit": "node tests/oracles/run-audit.mjs"
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": "^22.15.0 || >=23.5.0"
   },
   "dependencies": {
     "next": "^15",

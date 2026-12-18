@@ -1,0 +1,202 @@
+import test, { after, beforeEach, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire, registerHooks } from 'node:module';
+import React from 'react';
+import { renderToReadableStream } from 'react-dom/server';
+
+// Render the actual route components. Next normally supplies the JSX runtime,
+// CSS modules and router. Browser tests cover styles, effects and navigation.
+const require = createRequire(import.meta.url);
+globalThis.React = React;
+const styles = registerHooks({
+  load(url, context, next) {
+    if (url.endsWith('.module.css')) return { format: 'commonjs', source: 'module.exports = {}', shortCircuit: true };
+    return next(url, context);
+  },
+});
+const { AppRouterContext } = require('next/dist/shared/lib/app-router-context.shared-runtime');
+const { SearchParamsContext } = require('next/dist/shared/lib/hooks-client-context.shared-runtime');
+
+const site = {
+  id: 's1', slug: 'hill-fort', name: 'Hill Fort', location: 'York', category: 'Forts',
+  historicalBackground: 'A Roman   outpost.', architectureSignificance: 'Stone walls.',
+  images: ['/images/sites/hill-fort/img0.jpg'], facts: ['Open daily'], timeline: [],
+};
+const walk = {
+  id: 'w1', slug: 'city-walk', type: 'walk', title: 'City walk', siteId: site.id,
+  description: 'Walk the walls.', venue: 'East gate', timeZone: 'UTC',
+  startDate: '2099-03-02T11:00Z', endDate: '2099-03-02T12:00Z', itinerary: ['Meet at the gate'],
+};
+
+let routes;
+beforeEach(() => {
+  transport.mock.resetCalls();
+  routes = {
+    '/sites': { items: [site], total: 1, pageSize: 10 },
+    '/categories': [{ id: 'c1', name: 'Forts' }],
+    '/events': { items: [walk] },
+    '/gallery/related': [],
+  };
+});
+const transport = mock.method(globalThis, 'fetch', async url => {
+  const path = new URL(url).pathname.slice('/api/v1'.length);
+  const data = routes[path];
+  assert.ok(data, 'Unhandled request ' + path);
+  return data instanceof Response ? data : Response.json(data);
+});
+after(() => {
+  transport.mock.restore();
+  styles.deregister();
+  delete globalThis.React;
+});
+
+async function render(path, searchParams = {}, slug) {
+  const page = require('../app/' + path + 'page.tsx').default;
+  const content = await page({ params: Promise.resolve({ slug }), searchParams: Promise.resolve(searchParams) });
+  const tree = React.createElement(AppRouterContext.Provider, { value: {} },
+    React.createElement(SearchParamsContext.Provider, { value: new URLSearchParams(searchParams) }, content));
+  const html = await new Response(await renderToReadableStream(tree)).text();
+  return html.replaceAll('<!-- -->', '');
+}
+
+test('home keeps a usable directory and drops empty programme links when content is absent', async () => {
+  const html = await render('');
+  assert.match(html, /href="\/events\/city-walk"/);
+  assert.match(html, /href="\/sites\/hill-fort"/);
+  routes['/sites'] = { total: 0, items: [] };
+  routes['/events'] = { items: [] };
+  const empty = await render('');
+  assert.match(empty, /href="\/sites">Explore heritage sites/);
+  assert.doesNotMatch(empty, /id="programmes"/);
+});
+
+test('search preserves filters and escapes special characters on both paging links', async () => {
+  routes['/sites'].total = 23;
+  const html = await render('sites/', { q: 'A & B', category: 'Forts', associated: 'true', page: '2' });
+  const prefix = '/sites?q=A+%26+B&amp;category=Forts&amp;associated=true';
+  assert.ok(html.includes('href="' + prefix + '"'));
+  assert.ok(html.includes('href="' + prefix + '&amp;page=3"'));
+  assert.match(html, /Page 2 of 3/);
+  assert.match(html, /href="\/sites\/hill-fort"/);
+});
+
+test('overlong searches respect the API limit and empty results offer a reset', async () => {
+  routes['/sites'] = { total: 0, items: [] };
+  const html = await render('sites/', { q: 'x'.repeat(201), page: '-1' });
+  const [url] = transport.mock.calls.findLast(call => new URL(call.arguments[0]).pathname === '/api/v1/sites').arguments;
+  const params = new URL(url).searchParams;
+  assert.equal(params.get('q'), 'x'.repeat(200));
+  assert.equal(params.has('page'), false);
+  assert.match(html, /first 200 characters/);
+  assert.match(html, /href="\/sites">Clear search and filters/);
+  assert.doesNotMatch(html, /x{201}|Results pages/);
+});
+
+test('Explore lists an associated place once, outside its usual category', async () => {
+  routes['/sites'].items.push({ ...site, id: 's2', name: 'Other fort', slug: 'other', images: [], isAssociated: true });
+  const html = await render('explore/');
+  assert.equal(html.split('href="/sites/other"').length, 2);
+  assert.match(html, /Other heritage locations[\s\S]*href="\/sites\/other"/);
+});
+
+test('a profile links the venue, public gallery and upcoming walks before earlier visits', async () => {
+  routes['/sites/hill-fort'] = { ...site, lat: 0, lon: -1, guideName: 'Lee' };
+  routes['/sites/hill-fort/events'] = [
+    { ...walk, id: 'past', slug: 'earlier', startDate: '2020-01-01T11:00Z', endDate: '2020-01-01T12:00Z' }, walk,
+  ];
+  routes['/gallery/related'] = [{ id: 'first & last', caption: 'The gate' }];
+  const html = await render('sites/[slug]/', {}, site.slug);
+  assert.match(html, /mlat=0&amp;mlon=-1/);
+  assert.match(html, /gallery\?kind=site&amp;photo=first%20%26%20last/);
+  assert.match(html, /href="\/events\/city-walk"[\s\S]*href="\/events\/earlier"[\s\S]*Past event/);
+  assert.match(html, /Invite a friend/);
+  assert.doesNotMatch(html, /More forts/);
+});
+
+test('an unavailable gallery leaves the programme itinerary and site link intact', async () => {
+  routes['/events/city-walk'] = { ...walk, site, posterUrl: 'https://images.example.test/walk.webp' };
+  routes['/gallery/related'] = new Response(null, { status: 503 });
+  const html = await render('events/[slug]/', {}, walk.slug);
+  assert.match(html, /href="\/sites\/hill-fort"/);
+  assert.match(html, /Meet at the gate/);
+  assert.match(html, /src="https:\/\/images.example.test\/walk.webp"/);
+  assert.doesNotMatch(html, /Related photographs/);
+});
+
+test('programme lists use the site photo until staff provide a poster', async () => {
+  const html = await render('events/', { type: 'walk' });
+  assert.match(decodeURIComponent(html), /thumbs\/sites\/hill-fort\/img0.webp/);
+  routes['/events'] = { items: [{ ...walk, posterUrl: '/images/events/city-walk.jpg' }] };
+  const updated = await render('events/');
+  assert.match(decodeURIComponent(updated), /thumbs\/events\/city-walk.webp/);
+  assert.doesNotMatch(updated, /hill-fort/);
+});
+
+test('filtered gallery prioritises one preview and loads the original only for a selected photograph', async () => {
+  routes['/gallery'] = ['site', 'event', 'event'].map((refType, i) => ({
+    id: String(i), refType, imageUrl: '/images/events/photo' + i + '.jpg', caption: 'Caption ' + i,
+  }));
+  const grid = await render('gallery/', { kind: 'event' });
+  assert.doesNotMatch(grid, /Caption 0|\.jpg/);
+  assert.equal(grid.match(/loading="eager"/g)?.length, 1);
+  assert.equal(grid.match(/loading="lazy"/g)?.length, 1);
+  const viewer = await render('gallery/', { kind: 'event', photo: '2' });
+  assert.match(viewer, /src="\/backend\/images\/events\/photo2.jpg"/);
+  assert.doesNotMatch(viewer, /photo1.jpg/);
+});
+
+test('sign-in and registration preserve a public destination and discard an external one', async () => {
+  for (const [path, other] of [['login/', 'register'], ['register/', 'login']]) {
+    const html = await render(path, { next: '/events/city-walk' });
+    assert.ok(html.includes('href="/' + other + '?next=%2Fevents%2Fcity-walk"'));
+    const unsafe = await render(path, { next: '//untrusted.example' });
+    assert.ok(unsafe.includes('href="/' + other + '"'));
+    assert.doesNotMatch(unsafe, /untrusted/);
+  }
+});
+
+test('contact keeps the form for missing office details and propagates a service failure', async () => {
+  routes['/contact'] = new Response(null, { status: 404 });
+  assert.match(await render('contact/'), /<form[\s\S]*updating our office/);
+  routes['/contact'] = new Response(null, { status: 503 });
+  await assert.rejects(render('contact/'), { status: 503 });
+});
+
+test('the sitemap keeps working sections when one listing fails and excludes member routes', async () => {
+  routes['/events'] = new Response(null, { status: 503 });
+  routes['/about'] = [{ slug: 'our-team', title: 'Our team', content: 'Meet the guides.' }];
+  const sitemap = require('../app/sitemap.ts').default;
+  const urls = (await sitemap()).map(entry => new URL(entry.url).pathname);
+  assert.ok(urls.includes('/sites/hill-fort') && urls.includes('/about/our-team'));
+  assert.ok(!urls.includes('/account') && !urls.includes('/events/city-walk'));
+  assert.match(await render('about/'), /href="\/about\/our-team"[\s\S]*Meet the guides/);
+});
+
+test('the account starts with a private loading view and no member data', async () => {
+  const html = await render('account/');
+  assert.match(html, /Loading your account/);
+  assert.doesNotMatch(html, /Send query|Log out/);
+  assert.equal(require('../app/account/page.tsx').metadata.robots.index, false);
+});
+
+test('profile metadata uses the current photo and falls back to text when staff remove it', async () => {
+  const { generateMetadata } = require('../app/sites/[slug]/page.tsx');
+  const params = Promise.resolve({ slug: site.slug });
+  routes['/sites/hill-fort'] = site;
+  const published = await generateMetadata({ params });
+  assert.equal(published.description, 'A Roman outpost.');
+  assert.equal(published.openGraph.images[0].url, '/backend' + site.images[0]);
+  routes['/sites/hill-fort'] = { ...site, images: [], historicalBackground: '' };
+  const edited = await generateMetadata({ params });
+  assert.equal(edited.description, site.architectureSignificance);
+  assert.equal(edited.openGraph.images, undefined);
+});
+
+test('unavailable details propagate a server error instead of reporting a missing page', async () => {
+  for (const kind of ['sites', 'events']) {
+    routes['/' + kind + '/missing'] = new Response(null, { status: 503 });
+    await assert.rejects(render(kind + '/[slug]/', {}, 'missing'), { status: 503 });
+    routes['/' + kind + '/missing'] = new Response(null, { status: 404 });
+    await assert.rejects(render(kind + '/[slug]/', {}, 'missing'), /404/);
+  }
+});

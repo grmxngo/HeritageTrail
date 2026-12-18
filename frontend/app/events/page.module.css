@@ -18,7 +18,7 @@
 .row h3 {margin:.2em 0;font-size:clamp(1.5rem,2.3vw,2.3rem)}
 .clock {font-weight:600}
 .clock small {display:block;color:var(--ink-muted);font-weight:400}
-.row img {width:100%;aspect-ratio:1.5;object-fit:cover}
+.row img {width:100%;height:auto;aspect-ratio:1.5;object-fit:cover}
 @media(max-width:850px){
   .row {grid-template-columns:5rem 1fr 24%;gap:var(--space-xs) var(--space-sm)}
   .clock {grid-column:2}

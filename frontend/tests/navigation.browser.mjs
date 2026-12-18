@@ -39,6 +39,22 @@ test('concurrent first visits hydrate Contact and Explore without replacing the 
   } finally { await context.close(); }
 });
 
+test('public content and cover images are available before hydration', async t => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  t.after(() => page.close());
+  for (const [path, heading] of [['/sites', 'Heritage Sites'], ['/sites/angkor-wat', 'Angkor Wat'], ['/gallery', 'Gallery']]) {
+    const response = await page.goto(origin + path);
+    assert.equal(response.status(), 200);
+    assert.equal(await page.locator('main h1').innerText(), heading);
+    assert.ok(await page.locator('head meta[name=description]').getAttribute('content'));
+    if (path !== '/sites') {
+      const cover = page.locator('main img').first();
+      assert.equal(await cover.getAttribute('fetchpriority'), 'high');
+      assert.notEqual(await cover.getAttribute('loading'), 'lazy');
+    }
+  }
+});
+
 test('Machu Picchu cover loads and decodes at desktop width', async () => {
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   try {
@@ -375,6 +391,8 @@ test('home defers hidden slides and distant chapters until needed', async t => {
   await hero.locator('figure').hover();
   await hero.locator('picture img').first().evaluate(img => img.decode());
   assert.equal(await hero.locator('picture img').count(), 1);
+  const rail = page.locator('section[aria-labelledby="collection-heading"]');
+  assert.equal(await rail.locator('img').count(), 0);
   assert.ok(!photos.some(url => url.includes('/images/sites/alhambra/') || url.includes('/images/sites/colosseum/')));
   await hero.getByRole('button', { name: 'The setting' }).click();
   await hero.locator('button[aria-label="The setting"][aria-pressed=true]').waitFor();
@@ -386,6 +404,8 @@ test('home defers hidden slides and distant chapters until needed', async t => {
     await image.evaluate(img => img.decode());
   }
   assert.equal(await page.locator('#discover img').count(), await captions.count());
+  await rail.scrollIntoViewIfNeeded();
+  await rail.locator('img').first().evaluate(img => img.decode());
 });
 
 test('the hero advances on its own, yields to the visitor and never changes the destination', async t => {

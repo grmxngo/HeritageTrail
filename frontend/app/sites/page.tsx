@@ -4,7 +4,8 @@
 
 import styles from './page.module.css';
 import { fetchSites, fetchCategories } from '@/lib/api';
-import { mediaThumb } from '@/lib/media';
+import Image from 'next/image';
+import { thumbnailProps } from '@/lib/media';
 import { coverImage } from '@/features/sites/lib/cover-image';
 import PageHeader from '@/components/ui/PageHeader';
 import Link from 'next/link';
@@ -98,7 +99,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
               const image = coverImage(site);
               return (
                 <a key={site.id} href={'/sites/' + site.slug} className={`site-card ${styles.row}`}>
-                  {image ? <img src={mediaThumb(image)} loading="lazy" decoding="async" alt="" /> : <span className={styles.missing}>No photograph</span>}
+                  {image ? <Image {...thumbnailProps(image)} alt="" width={272} height={170} sizes="(max-width: 550px) 29vw, (max-width: 950px) 25vw, (max-width: 1360px) 20vw, 272px" /> : <span className={styles.missing}>No photograph</span>}
                   <div>
                     <span className="eyebrow">{site.category}{site.isAssociated ? ' · Associated' : ''}</span>
                     <h3>{site.name}</h3>

@@ -6,7 +6,10 @@ import domain from '../../shared/contracts/domain.json' with { type: 'json' };
 // The client captures fetch when it loads. Supply a transport before importing it.
 const unexpected = () => { throw new Error('Unexpected request'); };
 const transport = mock.method(globalThis, 'fetch', unexpected);
-const { fetchAllSites, inviteToSite, fetchInterest, toggleInterest, sendAccountQuery } = await import('../src/lib/api/index.ts');
+const {
+  fetchAllSites, inviteToSite, fetchInterest, toggleInterest, sendAccountQuery,
+  registerUser, loginUser, logoutUser, sendContactMessage,
+} = await import('../src/lib/api/index.ts');
 afterEach(() => {
   transport.mock.mockImplementation(unexpected);
   transport.mock.resetCalls();
@@ -63,4 +66,38 @@ test('an expired session never retries a member action automatically', async () 
     await assert.rejects(action(), { status: 401 });
   }
   assert.equal(transport.mock.callCount(), actions.length);
+});
+
+test('registration and login need a confirmed account before leaving the form', async () => {
+  const user = { id: 'member-1', name: 'Ava', email: 'ava@example.test', role: 'user' };
+  const credentials = { email: user.email, password: 'example only' };
+  const registration = { ...credentials, name: user.name, occupation: 'Student' };
+  for (const [path, body, send] of [
+    ['register', registration, () => registerUser(registration)],
+    ['login', credentials, () => loginUser(credentials.email, credentials.password)],
+  ]) {
+    transport.mock.mockImplementationOnce(() => Response.json({ ok: true }));
+    await assert.rejects(send(), { status: 502 });
+    transport.mock.mockImplementationOnce(() => Response.json(user));
+    assert.deepEqual(await send(), user);
+    const [url, options] = transport.mock.calls.at(-1).arguments;
+    assert.equal(new URL(url).pathname, '/api/v1/auth/' + path);
+    assert.equal(options.method, 'POST');
+    assert.deepEqual(JSON.parse(options.body), body);
+  }
+});
+
+test('contact, member questions and logout reject an ambiguous success without replaying it', async () => {
+  const actions = [
+    () => sendContactMessage('Ava', 'ava@example.test', 'When do you open?'),
+    () => sendAccountQuery('Walk', 'Where do we meet?'),
+    logoutUser,
+  ];
+  for (const send of actions) {
+    transport.mock.mockImplementationOnce(() => Response.json({ ok: false }));
+    await assert.rejects(send(), { status: 502 });
+    transport.mock.mockImplementationOnce(() => Response.json({ ok: true }));
+    assert.deepEqual(await send(), { ok: true });
+  }
+  assert.equal(transport.mock.callCount(), actions.length * 2);
 });

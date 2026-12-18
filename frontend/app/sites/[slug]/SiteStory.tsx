@@ -42,7 +42,7 @@ function Cover({ site, direction }: { site: Site; direction: Direction }) {
   return (
     <header className={styles.cover} data-size={scale}>
       {cover && <div className={styles.landscape}>
-        <Image {...imageProps(cover)} fill priority sizes={coverSizes} alt={direction.captions.get(cover) ?? `${site.name}, ${site.location}`}
+        <Image {...imageProps(cover)} fill priority fetchPriority="high" sizes={coverSizes} alt={direction.captions.get(cover) ?? `${site.name}, ${site.location}`}
           style={{ '--focus': original ? art.focus : 'center', '--mobile': original ? art.mobile ?? art.focus : 'center' } as CSSProperties} />
       </div>}
       <div className={`${styles.title} cover-type`}>

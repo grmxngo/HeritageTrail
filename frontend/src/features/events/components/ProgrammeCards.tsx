@@ -35,7 +35,7 @@ export default function ProgrammeCards({
                   {...imageProps(image)}
                   alt=""
                   fill
-                  sizes={index === 0 ? '(max-width: 1000px) 94vw, 50vw' : '(max-width: 550px) 50vw, (max-width: 1000px) 280px, 22vw'}
+                  sizes={index === 0 ? '(max-width: 1000px) 94vw, 50vw' : '(max-width: 550px) 28vw, (max-width: 1000px) 160px, 14vw'}
                 />
               )}
             </div>

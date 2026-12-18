@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useHorizontalSwipe } from '@/components/ui/useHorizontalSwipe';
 import { type Site } from '@/lib/api';
-import { getImageProps } from 'next/image';
-import { coverSizes, imageProps, mediaThumb } from '@/lib/media';
+import Image, { getImageProps } from 'next/image';
+import { coverSizes, imageProps, thumbnailProps } from '@/lib/media';
 import art from '../home-art.json';
 import PlaybackToggle from './PlaybackToggle';
 import { usePlayback } from './usePlayback';
@@ -103,7 +103,7 @@ export default function PlaceStudy({ site, featured }: { site: Site; featured: b
           {slides.map((item, i) => (
             <button type="button" key={item.image} aria-label={item.label} title={item.label}
               className={styles.thumb} aria-pressed={active === i} onClick={() => choose(i)}>
-              <img src={mediaThumb(item.image)} alt="" decoding="async" />
+              <Image {...thumbnailProps(item.image)} alt="" width={80} height={60} fetchPriority="low" />
             </button>
           ))}
         </div>}
