@@ -12,6 +12,10 @@ public static class HttpPipeline
     /// <summary>Registers middleware before route mapping.</summary>
     public static void UseHeritageTrail(this WebApplication app, EnvironmentConfig envConfig)
     {
+        // TLS can terminate at the proxy. Protect session, form and flash cookies alike.
+        var publicHttps = envConfig.PublicSiteUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+        if (publicHttps) app.UseCookiePolicy(new CookiePolicyOptions { Secure = CookieSecurePolicy.Always });
+
         // Security headers and origin check on state-changing /api requests.
         app.Use(async (context, next) =>
         {
@@ -27,8 +31,9 @@ public static class HttpPipeline
             if (request.Path.StartsWithSegments("/api") && changesState)
             {
                 var origin = request.Headers.Origin.ToString();
-                var sameOrigin = $"{request.Scheme}://{request.Host}";
-                var foreignOrigin = origin.Length > 0 && origin != sameOrigin && !origin.Equals(envConfig.PublicSiteUrl, StringComparison.OrdinalIgnoreCase);
+                var directOrigin = !publicHttps && origin == $"{request.Scheme}://{request.Host}";
+                var foreignOrigin = origin.Length > 0 && !directOrigin
+                    && !origin.Equals(envConfig.PublicSiteUrl, StringComparison.OrdinalIgnoreCase);
                 var crossSiteWithoutOrigin = origin.Length == 0 && request.Headers["Sec-Fetch-Site"] == "cross-site";
                 if (foreignOrigin || crossSiteWithoutOrigin)
                 {

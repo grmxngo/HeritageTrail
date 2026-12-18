@@ -103,9 +103,6 @@ public static class ServiceRegistration
                 options.Cookie.Name = DomainContracts.AuthCookieName;
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SameSite = SameSiteMode.Lax;
-                // "Secure" is switched on only when the public site is served over https, so local HTTP requests still work.
-                options.Cookie.SecurePolicy = envConfig.PublicSiteUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
-                    ? CookieSecurePolicy.Always : CookieSecurePolicy.SameAsRequest;
 
                 // A signed-in member stays signed in for 14 days; every visit moves the expiry forward.
                 options.ExpireTimeSpan = TimeSpan.FromDays(14);
