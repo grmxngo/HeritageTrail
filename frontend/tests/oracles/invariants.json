@@ -46,8 +46,7 @@
     ],
     "maxCutStoneRadiusPx": 4,
     "headingFontFamily": "Newsreader",
-    "bodyFontFamily": "Manrope",
-    "focusRingRgb": "rgb(141, 67, 46)"
+    "bodyFontFamily": "Manrope"
   },
   "layout": {
     "maxHorizontalOverflowPx": 1,

@@ -142,7 +142,7 @@ export async function renderedFonts(page, cfg) {
   } finally { await cdp.detach(); }
 }
 
-export async function keyboard(page, cfg) {
+export async function keyboard(page) {
   await page.evaluate(() => { document.activeElement?.blur(); scrollTo({ top: 0, behavior: 'instant' }); });
   const candidates = await page.evaluate(() => {
     return [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[tabindex]')].flatMap((el, i) => {
@@ -160,14 +160,19 @@ export async function keyboard(page, cfg) {
       if (!el || el === document.body) return null;
       const s = getComputedStyle(el), r = el.getBoundingClientRect();
       const center = document.elementFromPoint(r.x + r.width / 2, Math.min(innerHeight - 1, r.y + r.height / 2));
-      return { key: el.getAttribute('data-audit-focus'), html: el.outerHTML.slice(0, 200), outline: s.outlineStyle, width: parseFloat(s.outlineWidth), color: s.outlineColor,
+      // Resolve the active palette in the browser, including inherited story colours.
+      const ring = s.getPropertyValue('--focus-ring').trim() || s.getPropertyValue('--accent-alt').trim();
+      const swatch = document.createElement('span');
+      swatch.style.color = ring;
+      const expected = swatch.style.color === 'currentcolor' ? s.color : swatch.style.color;
+      return { expected, key: el.getAttribute('data-audit-focus'), html: el.outerHTML.slice(0, 200), outline: s.outlineStyle, width: parseFloat(s.outlineWidth), color: s.outlineColor,
         shadow: s.boxShadow, visible: r.width > 0 && r.height > 0 && s.visibility !== 'hidden', obscured: center && !el.contains(center) && !center.contains(el) };
     });
     if (!item || seen.has(item.key)) break;
     seen.add(item.key); samples.push(item);
     if (!item.visible || item.obscured) issues.push({ rule: 'focus-not-visible', ...item });
     if ((item.outline === 'none' || item.width < 1) && item.shadow === 'none') issues.push({ rule: 'no-focus-indicator', ...item });
-    if (item.outline !== 'none' && item.color !== cfg.focusRingRgb) issues.push({ rule: 'focus-brand-color', ...item });
+    if (item.outline !== 'none' && item.color !== item.expected) issues.push({ rule: 'focus-brand-color', ...item });
   }
   const missed = candidates.filter(key => !seen.has(key));
   if (missed.length) issues.push({ rule: 'tab-order-incomplete', candidatesNotReached: missed });

@@ -27,6 +27,7 @@
 .frame picture { opacity: 0; }
 .frame picture[aria-hidden=false] { opacity: 1; }
 .caption {
+  --focus-ring: currentColor;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -62,7 +63,6 @@
 }
 .credit::before { content: ''; width: 2.3rem; border-top: 1px solid; }
 .credit span { display: inline-block; }
-.caption :focus-visible { outline-color: currentColor; }
 .choices { display: flex; align-items: center; gap: .7rem; pointer-events: auto; }
 .choices button { padding: 0; color: inherit; background: transparent; touch-action: manipulation; }
 .rotation {

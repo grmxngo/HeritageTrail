@@ -1,11 +1,11 @@
 .story {
+  --focus-ring: currentColor;
   --edge: clamp(1.35rem, 5vw, 7rem);
   --ivory: #fffaf0;
   background: var(--paper);
   color: var(--tone);
 }
 .story :is(p,h1,h2) { margin: 0; }
-.story :focus-visible { outline-color: currentColor; }
 .story img { object-fit: cover; }
 .story :is(section, [id]) { scroll-margin-top: 1rem; }
 .cover {

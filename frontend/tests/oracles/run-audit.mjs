@@ -165,7 +165,7 @@ async function main() {
     const page = await contexts.get(route.startsWith('/admin') ? 'admin' : 'public').newPage();
     try {
       const url = (route.startsWith('/admin') ? api : web) + route;
-      await ledger.run(`keyboard:${route}`, async () => { await navigate(page, url); return keyboard(page, config.visualLanguage); });
+      await ledger.run(`keyboard:${route}`, async () => { await navigate(page, url); return keyboard(page); });
       await ledger.run(`states:${route}`, () => contrastStates(page, url));
     } finally { await page.close(); }
   }

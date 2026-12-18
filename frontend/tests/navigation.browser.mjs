@@ -126,7 +126,7 @@ test('rapid Tab through Contact and opening About from the header', async () => 
   page.on('pageerror', error => errors.push(error.message));
   try {
     await navigate(page, origin + '/contact');
-    const result = await keyboard(page, invariants.visualLanguage);
+    const result = await keyboard(page);
     assert.deepEqual(result.evidence.issues, []);
     const toggle = page.locator('button[aria-controls="primary-navigation"]');
     if (await toggle.isVisible()) await toggle.click();
@@ -469,4 +469,17 @@ test('a site film starts on request, keeps its captions and reserves its space',
   await page.waitForFunction(() => document.querySelector('video')?.currentTime > 0);
   assert.equal(await page.locator('video[controls] track').count(), 1);
   assert.equal((await page.locator('video').boundingBox()).height, size.height);
+});
+
+test('mobile home and story chapters keep keyboard focus visible across palettes', async () => {
+  for (const path of ['/', '/sites/angkor-wat']) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    try {
+      await navigate(page, origin + path);
+      const spacing = await layout(page, invariants.layout);
+      assert.equal(spacing.status, 'PASS', JSON.stringify(spacing.evidence.issues));
+      const focus = await keyboard(page);
+      assert.equal(focus.status, 'PASS', JSON.stringify(focus.evidence.issues));
+    } finally { await page.close(); }
+  }
 });

@@ -20,8 +20,8 @@ button { cursor: pointer; }
 
 button:disabled { opacity: .55; cursor: not-allowed; }
 
-/* Keyboard users get a clear focus ring in the terracotta accent. */
-:focus-visible { outline: 3px solid var(--accent-alt); outline-offset: 4px; }
+/* Dark sections can supply a contrasting ring for their controls. */
+:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-alt)); outline-offset: 4px; }
 
 img, video { display: block; max-width: 100%; height: auto; }
 

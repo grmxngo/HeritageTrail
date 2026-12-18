@@ -74,7 +74,7 @@ export default function SiteStory({ site, direction }: { site: Site; direction: 
                 alt={direction.captions.get(image) ?? `${site.name} in ${site.location} — ${name.toLowerCase()}`} />
             </div>}
             <section className={styles.copy} id={id} aria-labelledby={id + '-title'}>
-              {art.photos.length > 0 && <p className={styles.label}>0{index + 1} &nbsp; / &nbsp; {name}</p>}
+              {art.photos.length > 0 && <span className={styles.label}>0{index + 1} &nbsp; / &nbsp; {name}</span>}
               <h2 id={id + '-title'}><Title>{art.titles[index]}</Title></h2>
               <ReadingText text={text} label={more} />
               {id === 'architecture' && site.explainerVideo && (
@@ -100,7 +100,7 @@ export default function SiteStory({ site, direction }: { site: Site; direction: 
         <section id="culture" className={styles.culture}
           aria-label={culture ? 'Culture' : 'Photographs of ' + site.name}>
           {culture && <div className={styles.copy}>
-            {art.photos.length > 0 && <p className={styles.label}>03 &nbsp; / &nbsp; Culture</p>}
+            {art.photos.length > 0 && <span className={styles.label}>03 &nbsp; / &nbsp; Culture</span>}
             <h2 id="culture-title"><Title>{art.titles[2]}</Title></h2>
             {site.culturalBackground && <ReadingText text={site.culturalBackground} label="Cultural background" />}
             {site.video && site.video !== site.explainerVideo && <SiteFilm path={site.video} film={filmDetails(site.video)} name={site.name} />}

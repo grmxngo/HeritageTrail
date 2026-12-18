@@ -4,6 +4,7 @@
   gap: 0 clamp(1.5rem, 3.6vw, 4.5rem);
 }
 .card {
+  --focus-ring: var(--gold);
   position: relative;
   display: grid;
   grid-template-columns: 31% minmax(0, 1fr);
@@ -15,7 +16,6 @@
   border-top: 1px solid var(--on-dark-border);
 }
 .card:last-child { border-bottom: 1px solid var(--on-dark-border); }
-.card:focus-visible { outline-color: var(--gold); }
 .image {
   position: relative;
   aspect-ratio: 1;
