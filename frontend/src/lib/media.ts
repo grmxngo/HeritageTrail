@@ -22,6 +22,6 @@ export function imageProps(path: string) {
 
 export function mediaThumb(path: string) {
   const { images, thumbs } = MEDIA_PREFIXES;
-  if (!path.startsWith(images) || path.startsWith(thumbs)) return media(path);
+  if (!MEDIA_PREFIXES.thumbnailRoots.some(root => path.startsWith(root))) return media(path);
   return media(thumbs + path.slice(images.length).replace(/\.[^.]+$/, '') + '.webp');
 }

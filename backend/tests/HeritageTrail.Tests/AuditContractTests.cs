@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using HeritageTrail.Web.Models;
+using HeritageTrail.Web.Presentation.Media;
 using MongoDB.Driver;
 using Xunit;
 
@@ -10,12 +11,25 @@ namespace HeritageTrail.Tests;
 
 public sealed partial class SpecTests
 {
-    public static IEnumerable<object[]> AuditContracts(string page)
+    private static JsonDocument Contract(string file)
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root is not null && !Directory.Exists(Path.Combine(root.FullName, "shared"))) root = root.Parent;
         if (root is null) throw new InvalidOperationException("Audit contract registry not found");
-        using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(root.FullName, "shared/contracts/fields.json")));
+        return JsonDocument.Parse(File.ReadAllText(Path.Combine(root.FullName, "shared", "contracts", file)));
+    }
+
+    [Fact]
+    public void Staff_previews_follow_the_shared_thumbnail_rules()
+    {
+        using var json = Contract("thumbnails.json");
+        foreach (var item in json.RootElement.EnumerateObject())
+            Assert.Equal(item.Value.GetString(), MediaPaths.Thumb(item.Name));
+    }
+
+    public static IEnumerable<object[]> AuditContracts(string page)
+    {
+        using var json = Contract("fields.json");
         return json.RootElement.EnumerateArray()
             .Where(c => c.GetProperty("page").GetString() == page)
             .Select(c => new object[] { c.GetProperty("field").GetString()!, c.GetProperty("max").GetInt32() }).ToArray();

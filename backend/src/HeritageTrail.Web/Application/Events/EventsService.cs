@@ -1,6 +1,7 @@
 using HeritageTrail.Web.Application.Abstractions;
 using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Models;
+using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace HeritageTrail.Web.Application.Events;
@@ -44,6 +45,12 @@ public sealed class EventsService : ApplicationService
     {
         var ev = await _db.Events.Find(e => e.Slug == slug).FirstOrDefaultAsync();
         if (ev is null) return NotFound(new { error = $"Event '{slug}' not found" });
+        if (ObjectId.TryParse(ev.SiteId, out _))
+        {
+            ev.Site = await _db.Sites.Find(s => s.Id == ev.SiteId)
+                .Project(s => new SiteSummary(s.Name, s.Slug, s.Location))
+                .FirstOrDefaultAsync();
+        }
         return Ok(ev);
     }
 

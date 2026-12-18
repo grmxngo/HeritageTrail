@@ -4,9 +4,8 @@ import RelatedPhotographs from '@/features/gallery/components/RelatedPhotographs
 import styles from './page.module.css';
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import type { EventItem, Site } from '@/lib/api/contracts';
+import type { EventItem } from '@/lib/api/contracts';
 import { ApiError } from '@/lib/api/http';
-import { fetchAllSites } from '@/lib/api';
 import { imageProps, media } from '@/lib/media';
 import { getCachedEvent } from '@/lib/api/server-cache';
 import Link from 'next/link';
@@ -44,19 +43,16 @@ export const dynamic = 'force-dynamic';
 export default async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
-  // 1. Read the programme (deduplicated via React cache), and — when tied to a site — find that site.
+  // 1. Read the programme (deduplicated via React cache), including its optional site.
   let programme: EventItem;
-  let site: Site | null = null;
   try {
     programme = await getCachedEvent(slug);
-    if (programme.siteId) {
-      const all = await fetchAllSites();
-      site = all.items.find((item: Site) => item.id === programme.siteId) || null;
-    }
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
   }
+
+  const { site } = programme;
 
   // 2. Times are printed in the clock of the venue, whatever the visitor's own zone is.
   const starts = eventDateTime(programme.startDate, programme.timeZone);

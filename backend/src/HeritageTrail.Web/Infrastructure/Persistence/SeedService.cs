@@ -32,9 +32,19 @@ public static class SeedService
             {
                 logger.LogWarning("Resuming interrupted initial load of {Database}", db.DatabaseName);
                 await ApplyAsync(db, interrupted);
+            }
+            if (interrupted != null || await db.Users.Find(FilterDefinition<User>.Empty).AnyAsync())
+            {
+                // Upgrade only the original About placeholders, preserving staff edits and custom images.
+                foreach (var page in SeedContent.AboutDefaults(env))
+                {
+                    if (page.HeroImage?.StartsWith("/brand/illustrations/", StringComparison.Ordinal) != true) continue;
+                    var oldPath = $"/images/about/{page.Slug}.jpg";
+                    await db.AboutPages.UpdateOneAsync(p => p.Slug == page.Slug && p.HeroImage == oldPath,
+                        Builders<AboutPage>.Update.Set(p => p.HeroImage, page.HeroImage));
+                }
                 return;
             }
-            if (await db.Users.Find(FilterDefinition<User>.Empty).AnyAsync()) return;
         }
 
         // Resolve all files and relationships before any destructive reset.

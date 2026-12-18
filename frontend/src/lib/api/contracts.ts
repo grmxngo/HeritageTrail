@@ -40,6 +40,7 @@ export interface EventItem {
   type: string;
   description: string;
   siteId?: string;
+  site?: Pick<Site, 'name' | 'slug' | 'location'>;
   startDate: string;
   endDate: string;
   /** IANA id of the venue's zone, used to print the venue's local time. */

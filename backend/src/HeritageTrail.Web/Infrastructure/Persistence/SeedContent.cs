@@ -18,18 +18,20 @@ internal sealed record SeedContent(Category[] Categories, HeritageSite[] Sites, 
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
     };
 
+    private static T Read<T>(IWebHostEnvironment env, string file)
+    {
+        var path = Path.Combine(env.ContentRootPath, "Content", "Seed", file);
+        return JsonSerializer.Deserialize<T>(File.ReadAllText(path), Json)
+            ?? throw new InvalidDataException($"Empty seed file: {file}");
+    }
+
+    public static AboutPage[] AboutDefaults(IWebHostEnvironment env) => Read<Organisation>(env, "organisation.json").AboutPages;
+
     public static SeedContent Load(IWebHostEnvironment env)
     {
-        T Read<T>(string file)
-        {
-            var path = Path.Combine(env.ContentRootPath, "Content", "Seed", file);
-            return JsonSerializer.Deserialize<T>(File.ReadAllText(path), Json)
-                ?? throw new InvalidDataException($"Empty seed file: {file}");
-        }
-
-        var organisation = Read<Organisation>("organisation.json");
+        var organisation = Read<Organisation>(env, "organisation.json");
         var categories = organisation.Categories.Select(name => new Category { Name = name }).ToArray();
-        var sites = Read<HeritageSite[]>("sites.json");
+        var sites = Read<HeritageSite[]>(env, "sites.json");
         var webRoot = env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot");
         foreach (var site in sites)
         {
@@ -39,7 +41,7 @@ internal sealed record SeedContent(Category[] Categories, HeritageSite[] Sites, 
 
         var siteIds = sites.ToDictionary(site => site.Slug, site => site.Id);
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
-        var events = Read<Schedule[]>("programmes.json").Select(schedule =>
+        var events = Read<Schedule[]>(env, "programmes.json").Select(schedule =>
         {
             var programme = schedule.Programme;
             var date = today.AddDays(schedule.DayOffset);
@@ -51,7 +53,7 @@ internal sealed record SeedContent(Category[] Categories, HeritageSite[] Sites, 
         }).ToArray();
 
         var eventIds = events.ToDictionary(item => item.Slug, item => item.Id);
-        var gallery = Read<Photograph[]>("gallery.json").Select(entry =>
+        var gallery = Read<Photograph[]>(env, "gallery.json").Select(entry =>
         {
             var photo = entry.Photo;
             photo.RefId = photo.RefType switch

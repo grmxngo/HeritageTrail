@@ -1,10 +1,10 @@
 import type { MetadataRoute } from 'next';
-import { fetchAboutPages, fetchEvents, fetchSites } from '@/lib/api';
+import { fetchAboutPages, fetchEvents, fetchAllSites } from '@/lib/api';
+import { PUBLIC_SITE_URL as baseUrl } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = (process.env.HT_PUBLIC_URL || 'http://127.0.0.1:3200').replace(/\/$/, '');
   const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -15,12 +15,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/gallery`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/about`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/contact`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${baseUrl}/credits`, lastModified: now, changeFrequency: 'monthly', priority: 0.3 },
     { url: `${baseUrl}/privacy`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/terms`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
   ];
 
   const [sites, events, aboutPages] = await Promise.all([
-    fetchSites('pageSize=100').then((r) => r.items).catch(() => []),
+    fetchAllSites().then((r) => r.items).catch(() => []),
     fetchEvents(true).then((r) => r.items).catch(() => []),
     fetchAboutPages().catch(() => []),
   ]);

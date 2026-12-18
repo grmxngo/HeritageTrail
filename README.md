@@ -40,7 +40,9 @@ Four services stay running. The `storage-init` job exits with code 0 after prepa
 | `mongo` | MongoDB stores records and image URLs in the `heritagetrail` database. It is reachable only inside the Compose network. |
 | `storage` | RustFS stores staff uploads. The S3 endpoint uses port 9200 and the console uses 9201. |
 
-[The initial content](backend/src/HeritageTrail.Web/Content/Seed) includes 32 sites, 11 programmes and 49 gallery entries. Programme dates are calculated on first import. Restarts preserve edits and dates. See the [media register](shared/media-credits.csv) for sources and licences.
+[The initial content](backend/src/HeritageTrail.Web/Content/Seed) includes 32 sites, 11 programmes and 49 gallery entries. Programme dates are calculated on first import. Restarts preserve edits and dates. The API image includes the original photographs, thumbnails, films and posters. A new installation can display them without populating the upload bucket.
+
+The [media register](shared/media-credits.json) holds one entry per source. Each entry lists its licence, the SHA-256 hash of the bundled file and the hashes of its derivatives. The credits page and film player read this register directly.
 
 The API converts uploaded photographs to WebP and writes them to RustFS through the Minio client. [The initialisation script](docker/storage/init-storage.sh) uses the AWS CLI against `http://storage:9000` to create the local bucket and allow public reads. No AWS account is required.
 

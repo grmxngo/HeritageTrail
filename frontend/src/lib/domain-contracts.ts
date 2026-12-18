@@ -6,5 +6,6 @@ export const MAIL_DELIVERY = domain.mailDelivery;
 export const MEDIA_PREFIXES = {
   images: domain.imagesPrefix,
   thumbs: domain.thumbsPrefix,
+  thumbnailRoots: domain.thumbnailFolders.map(folder => domain.imagesPrefix + folder),
 } as const;
 export const PROGRAMME_TYPE_DEFS = domain.programmeTypes;

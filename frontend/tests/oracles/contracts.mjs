@@ -21,11 +21,22 @@ export function isStackFixture(text) {
   return /^(?:Updated by the organisation )?[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(text?.trim());
 }
 
+export async function allSites(api) {
+  const items = [];
+  for (let page = 1; ; page++) {
+    const result = await jsonGet(api + '/api/v1/sites?pageSize=50&page=' + page);
+    items.push(...result.items);
+    if (items.length === result.total) return items;
+    if (!result.items.length || items.length > result.total) throw new Error('Inconsistent site pagination');
+  }
+}
+
 export async function contentContract(api) {
-  const [sitePage, eventPage, gallery, about] = await Promise.all(['sites?pageSize=100', 'events?all=true', 'gallery', 'about'].map(p => jsonGet(`${api}/api/v1/${p}`)));
-  const sites = sitePage.items, events = eventPage.items;
+  const [sites, eventPage, gallery, about] = await Promise.all([
+    allSites(api), jsonGet(api + '/api/v1/events?all=true'), jsonGet(api + '/api/v1/gallery'), jsonGet(api + '/api/v1/about'),
+  ]);
+  const events = eventPage.items;
   if (![sites, events, gallery, about].every(Array.isArray)) throw new Error('Unexpected content API response shape');
-  if (sites.length < sitePage.total) throw new Error('Site pagination not exhausted; content coverage would be incomplete');
   const issues = [];
   for (const [name, list] of Object.entries({ sites, events, gallery, about })) if (!list.length) issues.push({ resource: name, reason: 'No content to assess' });
   const site = sites.find(s => !s.isAssociated) ?? sites[0], event = events[0];

@@ -1,6 +1,7 @@
 using HeritageTrail.Web.Application.Common;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson;
+using System.Text.Json.Serialization;
 
 namespace HeritageTrail.Web.Models;
 
@@ -30,6 +31,10 @@ public sealed class Event
     /// <summary>Id of the <see cref="HeritageSite"/> the programme takes place at; null when not tied to a site.</summary>
     public string? SiteId { get; set; }
 
+    /// <summary>Resolved for programme detail. Site edits remain visible without copying them into events.</summary>
+    [BsonIgnore, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SiteSummary? Site { get; set; }
+
     /// <summary>
     /// Start of the programme as a UTC instant. The admin types the venue's local time; it is converted on save.
     /// </summary>
@@ -55,3 +60,5 @@ public sealed class Event
     /// <summary>Optional poster image ("/images/events/temple-walk-angkor.jpg" or an uploaded "/uploads/…webp").</summary>
     public string? PosterUrl { get; set; }
 }
+
+public sealed record SiteSummary(string Name, string Slug, string Location);

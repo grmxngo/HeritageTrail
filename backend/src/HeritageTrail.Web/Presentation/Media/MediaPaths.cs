@@ -18,7 +18,8 @@ public static class MediaPaths
     /// </summary>
     public static string Thumb(string? path)
     {
-        if (string.IsNullOrEmpty(path) || !path.StartsWith(ImagesRoot, StringComparison.Ordinal) || path.StartsWith(ThumbsRoot, StringComparison.Ordinal))
+        if (string.IsNullOrEmpty(path) ||
+            !DomainContracts.ThumbnailRoots.Any(root => path.StartsWith(root, StringComparison.Ordinal)))
         {
             return path ?? "";
         }

@@ -1,6 +1,7 @@
 using HeritageTrail.Web.Application.Abstractions;
 using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Models;
+using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace HeritageTrail.Web.Application.Content;
@@ -34,12 +35,24 @@ public sealed class ContentService : ApplicationService
     public async Task<OperationResult> Categories() =>
         Ok(await _db.Categories.Find(FilterDefinition<Category>.Empty).ToListAsync());
 
+    /// <summary>Only the links used by a site or programme page.</summary>
+    public async Task<OperationResult> RelatedPhotographs(string refType, string refId)
+    {
+        if (refType is not ("site" or "event") || !ObjectId.TryParse(refId, out _))
+            return BadRequest(new { error = "Expected a site or event and its ID." });
+
+        return Ok(await _db.Gallery.Find(g => g.RefType == refType && g.RefId == refId)
+            .Project(g => new { g.Id, g.Caption }).ToListAsync());
+    }
+
     /// <summary>Every image in the gallery, enriched with resolved site or programme links when available.</summary>
     public async Task<OperationResult> Gallery()
     {
         var items = await _db.Gallery.Find(FilterDefinition<GalleryItem>.Empty).ToListAsync();
-        var sites = await _db.Sites.Find(FilterDefinition<HeritageSite>.Empty).ToListAsync();
-        var events = await _db.Events.Find(FilterDefinition<Event>.Empty).ToListAsync();
+        var sites = await _db.Sites.Find(FilterDefinition<HeritageSite>.Empty)
+            .Project(s => new { s.Id, s.Slug, s.Name }).ToListAsync();
+        var events = await _db.Events.Find(FilterDefinition<Event>.Empty)
+            .Project(e => new { e.Id, e.Slug, e.Title }).ToListAsync();
 
         var siteById = sites.ToDictionary(s => s.Id);
         var siteBySlug = sites.ToDictionary(s => s.Slug, StringComparer.OrdinalIgnoreCase);

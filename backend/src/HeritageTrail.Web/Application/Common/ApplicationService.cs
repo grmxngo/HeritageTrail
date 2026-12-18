@@ -12,9 +12,6 @@ public abstract class ApplicationService
     /// <summary>404 with the error in <paramref name="value"/>.</summary>
     protected static OperationResult NotFound(object value) => new(Outcome.Missing, value);
 
-    /// <summary>409 with the error in <paramref name="value"/>.</summary>
-    protected static OperationResult Conflict(object value) => new(Outcome.Conflict, value);
-
     /// <summary>503 with the error in <paramref name="value"/>.</summary>
     protected static OperationResult Unavailable(object value) => new(Outcome.Unavailable, value);
 }

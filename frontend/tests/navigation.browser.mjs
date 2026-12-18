@@ -3,6 +3,7 @@ import { after, before, test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { keyboard, layout, navigate, revealContent } from './oracles/browser.mjs';
+import { allSites } from './oracles/contracts.mjs';
 import invariants from './oracles/invariants.json' with { type: 'json' };
 
 const origin = process.env.AUDIT_WEB_URL || 'http://127.0.0.1:3200';
@@ -252,10 +253,7 @@ for (const kind of ['site', 'event']) {
 test('Explore lists each place once and keeps associated places in their own chapter', async t => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   t.after(() => page.close());
-  const response = await page.request.get(origin + '/backend/api/v1/sites?pageSize=100');
-  assert.ok(response.ok());
-  const { items, total } = await response.json();
-  assert.equal(items.length, total);
+  const items = await allSites(origin + '/backend');
   await navigate(page, origin + '/explore');
   const width = await page.locator('main section figure img').first().evaluate(async image => {
     await image.decode();

@@ -8,6 +8,6 @@ export function categoryIcon(category: string): IconName {
   return names[category] ?? 'pin';
 }
 
-export default function Icon({ name, className = '' }: { name: IconName; className?: string }) {
-  return <svg width="24" height="24" viewBox="0 0 24 24" className={`icon ${className}`} aria-hidden="true" focusable="false"><use href={`/brand/generated/sprite.svg#${name}`} /></svg>;
+export default function Icon({ name, className = '', size = 24 }: { name: IconName; className?: string; size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" className={`icon ${className}`} aria-hidden="true" focusable="false"><use href={`/brand/generated/sprite.svg#${name}`} /></svg>;
 }

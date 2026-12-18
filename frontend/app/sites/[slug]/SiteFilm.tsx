@@ -1,12 +1,14 @@
 'use client';
 
+import Icon from '@/components/brand/Icon';
 import { useState } from 'react';
 import { media } from '@/lib/media';
-import films from '@/features/sites/site-films.json';
+import type { filmDetails } from '@/features/sites/films';
 import styles from './story.module.css';
 
-export default function SiteFilm({ path, name }: { path: string; name: string }) {
-  const film = Object.hasOwn(films, path) ? films[path as keyof typeof films] : undefined;
+type Props = { path: string; name: string; film: ReturnType<typeof filmDetails> };
+
+export default function SiteFilm({ path, name, film }: Props) {
   const subtitles = film?.kind === 'subtitles';
   const poster = film ? media(path.replace(/\.webm$/, '.webp')) : undefined;
   const [requested, setRequested] = useState(false);
@@ -23,9 +25,7 @@ export default function SiteFilm({ path, name }: { path: string; name: string })
             setRequested(true);
           }}>
           <img src={poster} width={640} height={360} alt="" decoding="async" loading="lazy" />
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-            <path d="M7 4v16l13-8z" fill="currentColor" />
-          </svg>
+          <Icon name="play" />
         </a>
       ) : (
         <video controls playsInline preload="none" src={media(path)} poster={poster}

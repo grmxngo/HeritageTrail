@@ -29,4 +29,8 @@ public sealed class ContentApiController : ApiControllerBase
     /// <summary>GET /api/v1/gallery — the images of the public gallery.</summary>
     [HttpGet("api/v1/gallery")]
     public async Task<IActionResult> Gallery() => Respond(await _service.Gallery());
+
+    [HttpGet("api/v1/gallery/related")]
+    public async Task<IActionResult> RelatedPhotographs([FromQuery] string refType, [FromQuery] string refId) =>
+        Respond(await _service.RelatedPhotographs(refType, refId));
 }

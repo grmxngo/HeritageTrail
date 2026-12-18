@@ -1,9 +1,8 @@
-import { fetchGallery } from '@/lib/api';
+import { fetchRelatedPhotographs } from '@/lib/api';
 
 export default async function RelatedPhotographs({ kind, id }: { kind: 'event' | 'site'; id: string }) {
   // The main profile should remain readable if the supplementary gallery is unavailable.
-  const photos = await fetchGallery().catch(() => []);
-  const related = photos.filter(photo => photo.refType === kind && photo.refId === id);
+  const related = await fetchRelatedPhotographs(kind, id).catch(() => []);
   if (!related.length) return null;
 
   return (

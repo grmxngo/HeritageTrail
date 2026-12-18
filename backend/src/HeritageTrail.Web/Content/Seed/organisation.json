@@ -21,7 +21,7 @@
     },
     {
       "Content": "Six guides lead our programmes. Sophal works at Angkor, Nawaf in Petra, Rosa at Machu Picchu, Kenji in Kyoto, Elif at Ephesus and Topkapı, and Diego in Yucatán.\n\nOur researchers, Amara and Tom, check dates, measurements and historical accounts before publication.",
-      "HeroImage": "/images/about/team.jpg",
+      "HeroImage": "/brand/illustrations/fieldwork.svg",
       "Slug": "team",
       "Title": "Our team"
     },
@@ -33,13 +33,13 @@
     },
     {
       "Content": "Member contributions fund guides and research. Site partners arrange access, visiting times and conservation clearance.\n\nAdmission fees go to the site. HeritageTrail takes no commission on tickets or travel. Members’ registrations of interest help us decide which programmes to repeat.",
-      "HeroImage": "/images/about/supporters.jpg",
+      "HeroImage": "/brand/illustrations/stewardship.svg",
       "Slug": "supporters",
       "Title": "Our supporters"
     },
     {
       "Content": "HeritageTrail began in 2019 with twelve visitors and one guide at Angkor Wat at dawn.\n\nAt the end of the walk, a visitor asked why the temple faces west. That question became the subject of our first talk.",
-      "HeroImage": "/images/about/read-about-us.jpg",
+      "HeroImage": "/brand/illustrations/field-notes.svg",
       "Slug": "read-about-us",
       "Title": "Read About us"
     }

@@ -69,13 +69,48 @@ public sealed partial class SpecTests : IClassFixture<TestAppFactory>
             }
             await db.Gallery.UpdateOneAsync(p => p.Id == first.Id,
                 Builders<GalleryItem>.Update.Set(p => p.Caption, "Edited after recovery"));
+            await db.AboutPages.UpdateOneAsync(p => p.Slug == "team",
+                Builders<AboutPage>.Update.Set(p => p.HeroImage, "/images/about/team.jpg").Set(p => p.Title, "Edited team"));
+            await db.AboutPages.UpdateOneAsync(p => p.Slug == "supporters",
+                Builders<AboutPage>.Update.Set(p => p.HeroImage, "/uploads/custom.webp"));
             await Start();
+            var team = await db.AboutPages.Find(p => p.Slug == "team").SingleAsync();
+            Assert.Equal("Edited team", team.Title);
+            Assert.Equal("/brand/illustrations/fieldwork.svg", team.HeroImage);
+            Assert.Equal("/uploads/custom.webp", (await db.AboutPages.Find(p => p.Slug == "supporters").SingleAsync()).HeroImage);
             Assert.Equal("Edited after recovery", (await db.Gallery.Find(p => p.Id == first.Id).SingleAsync()).Caption);
         }
         finally
         {
             await db.Database.Client.DropDatabaseAsync(config.Database);
         }
+    }
+
+    [Theory]
+    [InlineData("site")]
+    [InlineData("event")]
+    public async Task Related_photographs_return_only_matching_links(string kind)
+    {
+        var photo = await _db.Gallery.Find(g => g.RefType == kind && g.RefId != null).FirstAsync();
+        var expected = await _db.Gallery.Find(g => g.RefType == kind && g.RefId == photo.RefId).ToListAsync();
+        using var response = Json(await _client.GetStringAsync($"/api/v1/gallery/related?refType={kind}&refId={photo.RefId}"));
+        var actual = response.RootElement.EnumerateArray().ToList();
+        Assert.Equal(expected.Select(g => (g.Id, g.Caption)), actual.Select(g =>
+            (g.GetProperty("id").GetString()!, g.GetProperty("caption").GetString()!)));
+        Assert.All(actual, g => Assert.Equal(2, g.EnumerateObject().Count()));
+    }
+
+    [Fact]
+    public async Task Programme_detail_resolves_the_linked_site()
+    {
+        var item = await _db.Events.Find(e => e.SiteId != null).FirstAsync();
+        var site = await _db.Sites.Find(s => s.Id == item.SiteId).SingleAsync();
+        using var response = Json(await _client.GetStringAsync("/api/v1/events/" + item.Slug));
+        var summary = response.RootElement.GetProperty("site");
+        Assert.Equal(site.Name, summary.GetProperty("name").GetString());
+        Assert.Equal(site.Slug, summary.GetProperty("slug").GetString());
+        Assert.Equal(site.Location, summary.GetProperty("location").GetString());
+        Assert.Equal(3, summary.EnumerateObject().Count());
     }
 
     [Theory]

@@ -5,6 +5,7 @@ import { coverSizes, imageProps } from '@/lib/media';
 import type { artDirection } from '@/features/sites/lib/direction';
 import ReadingText from '@/features/sites/components/ReadingText';
 import SiteFilm from './SiteFilm';
+import { filmDetails } from '@/features/sites/films';
 import styles from './story.module.css';
 
 function Seal({ mark, category, alhambra }: { mark?: string; category: string; alhambra: boolean }) {
@@ -77,7 +78,7 @@ export default function SiteStory({ site, direction }: { site: Site; direction: 
               <h2 id={id + '-title'}><Title>{art.titles[index]}</Title></h2>
               <ReadingText text={text} label={more} />
               {id === 'architecture' && site.explainerVideo && (
-                <SiteFilm path={site.explainerVideo} name={site.name} />
+                <SiteFilm path={site.explainerVideo} film={filmDetails(site.explainerVideo)} name={site.name} />
               )}
               {id === 'history' && site.timeline.length > 0 && (
                 <details id="timeline">
@@ -102,7 +103,7 @@ export default function SiteStory({ site, direction }: { site: Site; direction: 
             {art.photos.length > 0 && <p className={styles.label}>03 &nbsp; / &nbsp; Culture</p>}
             <h2 id="culture-title"><Title>{art.titles[2]}</Title></h2>
             {site.culturalBackground && <ReadingText text={site.culturalBackground} label="Cultural background" />}
-            {site.video && site.video !== site.explainerVideo && <SiteFilm path={site.video} name={site.name} />}
+            {site.video && site.video !== site.explainerVideo && <SiteFilm path={site.video} film={filmDetails(site.video)} name={site.name} />}
             {site.story && <p className={styles.storyNote}>{site.story}</p>}
             {site.quote && (
               <blockquote className={styles.quote}>

@@ -2,7 +2,7 @@
 // Our team, Our achievements, Our supporters, Read About us); the admin edits the title and text of each.
 import styles from './page.module.css';
 import type { Metadata } from 'next';
-import AboutImage, { drawing } from '../AboutImage';
+import AboutImage, { isIllustration } from '../AboutImage';
 import { media } from '@/lib/media';
 import { getCachedAboutPages } from '@/lib/api/server-cache';
 import type { AboutPage } from '@/lib/api';
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const description = summariseText(page.content);
   const canonical = `/about/${page.slug}`;
-  const illustration = drawing(page.heroImage);
+  const illustration = isIllustration(page.heroImage);
   const ogImage = !illustration && page.heroImage ? media(page.heroImage) : undefined;
   return {
     title: page.title,

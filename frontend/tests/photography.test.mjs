@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
 import { loadTsModule } from './helpers/load-ts.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
@@ -32,4 +35,40 @@ test('card overrides, featured views and the collection reference existing sites
   const slugs = [home.siteSlug, ...home.places.map(item => item.slug), ...home.collection];
   assert.equal(new Set(slugs).size, slugs.length);
   for (const slug of slugs) assert.ok(images.has(slug), slug);
+});
+
+test('public previews follow the shared thumbnail rules', async () => {
+  const { media, mediaThumb } = await loadTsModule('../src/lib/media.ts');
+  for (const [path, expected] of Object.entries(read('../../shared/contracts/thumbnails.json'))) {
+    assert.equal(mediaThumb(path), media(expected));
+  }
+});
+
+test('each bundled image and film has one source and a matching checksum', () => {
+  const root = new URL('../../backend/src/HeritageTrail.Web/wwwroot/', import.meta.url);
+  const files = new Set(['images', 'videos'].flatMap(folder =>
+    readdirSync(new URL(folder, root), { recursive: true, withFileTypes: true })
+      .filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name))));
+  const urls = new Set();
+  for (const [path, credit] of Object.entries(read('../../shared/media-credits.json'))) {
+    assert.ok(credit.author && credit.license && credit.source && !urls.has(credit.source), path);
+    urls.add(credit.source);
+    for (const [file, hash] of Object.entries({ [path]: credit.sha256, ...credit.derivatives })) {
+      const local = fileURLToPath(new URL(file.slice(1), root));
+      assert.ok(files.delete(local), file);
+      assert.equal(createHash('sha256').update(readFileSync(local)).digest('hex'), hash, file);
+    }
+  }
+  assert.deepEqual([...files], []);
+});
+
+test('film details include their credits and caption files', async () => {
+  const { filmDetails } = await loadTsModule('../src/features/sites/films.ts');
+  const films = read('../src/features/sites/site-films.json');
+  for (const path of Object.keys(films)) {
+    const film = filmDetails(path);
+    assert.ok(film.title && film.licenseUrl && film.author && film.source);
+    assert.match(readFileSync(new URL('../public' + film.track, import.meta.url), 'utf8'), /^WEBVTT/);
+  }
+  assert.equal(filmDetails('/uploads/custom.webm'), undefined);
 });

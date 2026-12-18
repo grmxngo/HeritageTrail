@@ -59,6 +59,8 @@ export const toggleInterest = (slug: string) =>
 export const fetchAboutPages = () => get<AboutPage[]>('/api/v1/about');
 export const fetchCategories = () => get<Category[]>('/api/v1/categories');
 export const fetchGallery = () => get<GalleryItem[]>('/api/v1/gallery');
+export const fetchRelatedPhotographs = (refType: 'site' | 'event', refId: string) =>
+  get<Pick<GalleryItem, 'id' | 'caption'>[]>('/api/v1/gallery/related?' + new URLSearchParams({ refType, refId }));
 export const fetchContactInfo = () => get<ContactInfo>('/api/v1/contact');
 export const sendContactMessage = (name: string, email: string, message: string) =>
   post<{ ok: boolean }>('/api/v1/contact', { name, email, message });

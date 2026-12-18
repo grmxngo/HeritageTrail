@@ -16,6 +16,8 @@ public static class DomainContracts
     public static string AuthCookieName => Domain.GetProperty("authCookieName").GetString()!;
     public static string ImagesPrefix => Domain.GetProperty("imagesPrefix").GetString()!;
     public static string ThumbsPrefix => Domain.GetProperty("thumbsPrefix").GetString()!;
+    public static IReadOnlyList<string> ThumbnailRoots { get; } = Domain.GetProperty("thumbnailFolders")
+        .EnumerateArray().Select(folder => ImagesPrefix + folder.GetString()).ToArray();
     public static string MailAccepted => Domain.GetProperty("mailDelivery").GetProperty("accepted").GetString()!;
     public static string MailOutbox => Domain.GetProperty("mailDelivery").GetProperty("outbox").GetString()!;
     public static string MailFailed => Domain.GetProperty("mailDelivery").GetProperty("failed").GetString()!;
