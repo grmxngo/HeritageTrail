@@ -65,9 +65,9 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile.api
-    # Gmail credentials are private to the API.
+    # Opt in with HT_MAIL_FILE or a private .env.mail beside compose.yaml.
     env_file:
-      - path: ${HT_MAIL_FILE:-${USERPROFILE:-.}/Desktop/HeritageTrail-Secrets/.env.mail}
+      - path: ${HT_MAIL_FILE:-.env.mail}
         required: false
     environment:
       <<: *public-urls

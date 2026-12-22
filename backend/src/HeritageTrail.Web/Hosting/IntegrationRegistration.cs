@@ -17,7 +17,7 @@ public static class IntegrationRegistration
         services.AddHttpClient("catalogue", client =>
         {
             var scheme = storage.ForceSsl ? "https" : "http";
-            client.BaseAddress = new Uri($"{scheme}://{storage.Endpoint}/{storage.Bucket}/catalogue/");
+            client.BaseAddress = new Uri($"{scheme}://{storage.Endpoint}/{storage.Bucket}/");
         }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
         services.AddSingleton<IAmazonS3>(_ => new AmazonS3Client(storage.AccessKey, storage.SecretKey,
             new AmazonS3Config

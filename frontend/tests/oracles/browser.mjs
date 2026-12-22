@@ -1,7 +1,15 @@
 import fs from 'node:fs';
+import { chromium } from 'playwright';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { outcome, AuditFailure } from './results.mjs';
+
+// Honour the selected binary, otherwise use Playwright's own Chromium or the installed Chrome channel.
+export function launchBrowser() {
+  if (process.env.CHROME_PATH) return chromium.launch({ executablePath: process.env.CHROME_PATH });
+  if (fs.existsSync(chromium.executablePath())) return chromium.launch({ executablePath: chromium.executablePath() });
+  return chromium.launch({ channel: 'chrome' });
+}
 
 export async function navigate(page, url, expectedStatus = 200, destination = new URL(url).pathname) {
   const response = await page.goto(url, { waitUntil: 'load', timeout: 30000 });

@@ -32,11 +32,11 @@ public sealed class ImageUploadServiceTests(TestAppFactory factory)
         var store = new RecordingStore();
         var result = await new ImageUploadService(store, factory.Services.GetRequiredService<AssetCleanup>(), NullLogger<ImageUploadService>.Instance).SaveAsync(new FormFile(new MemoryStream(bytes), 0, bytes.Length, "photo", "original.png"));
         Assert.Null(result.Error);
-        Assert.Equal("https://images.example.test/" + store.Image!.Key, result.Url);
+        Assert.Equal(TestAssetStore.UploadRoot + store.Image!.Key, result.Url);
         Assert.EndsWith(".webp", store.Image.Key);
         using var codec = SKCodec.Create(new MemoryStream(store.Image.Bytes));
         Assert.Equal(SKEncodedImageFormat.Webp, codec.EncodedFormat);
-        await factory.Services.GetRequiredService<AssetCleanup>().DiscardAsync(TestAssetStore.BaseUrl + store.Image.Key);
+        await factory.Services.GetRequiredService<AssetCleanup>().DiscardAsync(TestAssetStore.UploadRoot + store.Image.Key);
     }
 
     private sealed class RecordingStore : IAssetStore
@@ -46,7 +46,7 @@ public sealed class ImageUploadServiceTests(TestAppFactory factory)
         public Task<string> SaveAsync(PreparedImage image)
         {
             Image = image;
-            return Task.FromResult("https://images.example.test/" + image.Key);
+            return Task.FromResult(TestAssetStore.UploadRoot + image.Key);
         }
         public Task<bool> VerifyAsync(string key, string contentType, string? expectedHash) => Task.FromResult(key == Image?.Key);
         public Task DeleteAsync(string? url) => Task.CompletedTask;

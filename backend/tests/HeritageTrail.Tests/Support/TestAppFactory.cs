@@ -122,10 +122,8 @@ public sealed class TestAppFactory : WebApplicationFactory<Program>, IAsyncLifet
         var dbPath = Path.Combine(_tmp, "mongo");
         Directory.CreateDirectory(dbPath);
 
-        var mongod = Directory.GetFiles(@"C:\Program Files\MongoDB\Server", "mongod.exe", SearchOption.AllDirectories)
-            .OrderByDescending(x => x)
-            .FirstOrDefault()
-            ?? throw new InvalidOperationException("mongod.exe not found under C:\\Program Files\\MongoDB\\Server");
+        // The test fixture owns this process. CI can still supply an isolated replica set.
+        var mongod = Environment.GetEnvironmentVariable("HT_TEST_MONGOD") ?? "mongod";
 
         _mongo = Process.Start(new ProcessStartInfo
         {

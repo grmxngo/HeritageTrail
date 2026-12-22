@@ -79,7 +79,7 @@ public sealed class GalleryTests(TestAppFactory factory) : IntegrationTest(facto
 
         var item = await _db.Gallery.Find(g => g.Caption == "Uploaded pixel").FirstOrDefaultAsync();
         Assert.NotNull(item);
-        Assert.StartsWith(TestAssetStore.BaseUrl, item.ImageUrl);
+        Assert.StartsWith(TestAssetStore.UploadRoot, item.ImageUrl);
         Assert.EndsWith(".webp", item.ImageUrl);
 
         var bytes = _factory.Assets.Objects[item.ImageUrl];

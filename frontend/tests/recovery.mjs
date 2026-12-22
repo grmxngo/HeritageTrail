@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { chromium } from 'playwright';
+import { launchBrowser } from './oracles/browser.mjs';
 import credits from '../../shared/media-credits.json' with { type: 'json' };
 
 const cwd = fileURLToPath(new URL('../../', import.meta.url));
@@ -66,7 +66,7 @@ try {
   console.log('Starting isolated source', source);
   compose(source, 'up', '--build', '-d', '--wait', '--wait-timeout', '600');
   compose(source, 'exec', '-T', 'api', 'sh', '-c', 'test -z "$GMAIL_ADDRESS" && test -z "$GMAIL_APP_PASSWORD"');
-  browser = await chromium.launch({ channel: 'chrome' });
+  browser = await launchBrowser();
   const admin = await browser.newPage();
   const member = await browser.newContext();
   const request = async (client, path, data) => {
@@ -99,7 +99,10 @@ try {
     await admin.getByText(caption, { exact: true }).first().waitFor();
     const item = (await request(member, '/gallery')).find(x => x.caption === caption);
     assert.ok(item);
-    assert.equal(await status(item.imageUrl), 200);
+    assert.match(item.imageUrl, /^\/images\/uploads\/[a-f0-9]{32}\.webp$/);
+    assert.equal(await status(api + item.imageUrl), 200);
+    // Inspect storage directly while the API is stopped.
+    item.object = env.HT_S3_PUBLIC + '/' + item.imageUrl.split('/').at(-1);
     return item;
   };
   const remove = async item => {
@@ -111,7 +114,7 @@ try {
     assert.ok(!(await request(member, '/gallery')).some(x => x.id === item.id));
   };
   const keep = await upload('Preserved upload');
-  const beforeHash = hash(await readBytes(keep.imageUrl));
+  const beforeHash = hash(await readBytes(keep.object));
   const retire = await upload('Interrupted removal');
   compose(source, 'stop', 'storage');
   await remove(retire);
@@ -122,12 +125,12 @@ try {
   console.log('PASS database commit with object store offline, one failed job retained, staff warning visible');
   compose(source, 'kill', '-s', 'SIGKILL', 'api');
   compose(source, 'start', '--wait', '--wait-timeout', '90', 'storage');
-  assert.equal(await status(retire.imageUrl), 200, 'File must still exist before retry');
+  assert.equal(await status(retire.object), 200, 'File must still exist before retry');
   compose(source, 'start', '--wait', '--wait-timeout', '120', 'api');
   for (let i = 0; i < 32 && pending(); i++) await delay(2000);
   assert.equal(pending(), 0);
-  assert.ok([403, 404].includes(await status(retire.imageUrl)));
-  assert.equal(hash(await readBytes(keep.imageUrl)), beforeHash);
+  assert.ok([403, 404].includes(await status(retire.object)));
+  assert.equal(hash(await readBytes(keep.object)), beforeHash);
   await admin.reload();
   assert.equal(await admin.getByText(/awaiting removal from storage/).count(), 0);
   await admin.goto(api + '/admin/gallery');
@@ -148,7 +151,7 @@ try {
   await remove(keep);
   await request(member, interest, { interested: false, startDate, registrationClosesAt, attendanceVersion });
   assert.equal((await request(member, '/account')).events.length, 0);
-  assert.ok([403, 404].includes(await status(keep.imageUrl)));
+  assert.ok([403, 404].includes(await status(keep.object)));
   compose(source, 'stop');
   console.log('PASS source changed after snapshot and taken offline');
   console.log(recover('restore', backup, '--project', target));
@@ -157,7 +160,7 @@ try {
   // Do not let the catalogue installer repair missing files and disguise a bad restore.
   compose(target, 'up', '--no-build', '--no-deps', '-d', '--wait', 'mongo', 'storage');
   assert.equal(counts(target), before, 'Stored documents or indexes differ before starting the application');
-  assert.equal(hash(await readBytes(keep.imageUrl)), beforeHash);
+  assert.equal(hash(await readBytes(keep.object)), beforeHash);
   compose(target, 'up', '--no-build', '--no-deps', '-d', '--wait', 'api');
   compose(target, 'up', '--no-build', '--no-deps', '-d', '--wait', 'web');
   assert.equal(counts(target), before);
@@ -169,6 +172,7 @@ try {
   assert.deepEqual(await request(login, '/account'), account);
   assert.ok((await request(login, '/gallery')).some(x => x.id === keep.id && x.imageUrl === keep.imageUrl));
   await admin.goto(api + '/admin/gallery');
+  assert.equal(hash(await readBytes(api + keep.imageUrl)), beforeHash);
   await admin.getByText(keep.caption, { exact: true }).first().waitFor();
   const files = Object.entries(credits).flatMap(([path, meta]) => Object.entries({ [path]: meta.sha256, ...meta.derivatives }));
   for (const [path, expected] of files) assert.equal(hash(await readBytes(api + path)), expected, path);

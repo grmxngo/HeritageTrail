@@ -15,14 +15,15 @@ export const coverSizes = [
   '100vw',
 ].join(', ');
 
-// Catalogue photographs use Next's responsive image sizes. Uploaded images already have a public URL.
+// Serve staff uploads directly through the same-origin proxy, including after a host change.
+const directImage = (path: string) => path.startsWith('/images/uploads/') || isRemote(path);
 export function imageProps(path: string) {
-  return { src: media(path), unoptimized: isRemote(path) };
+  return { src: media(path), unoptimized: directImage(path) };
 }
 
 // Small controls use the existing preview as the source for responsive widths.
 export function thumbnailProps(path: string) {
-  return { src: mediaThumb(path), unoptimized: isRemote(path) };
+  return { src: mediaThumb(path), unoptimized: directImage(path) };
 }
 
 export function mediaThumb(path: string) {

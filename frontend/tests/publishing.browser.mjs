@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
-import { chromium } from 'playwright';
+import { launchBrowser } from './oracles/browser.mjs';
 
 const local = port => 'http://127.0.0.1:' + (port + Number(process.env.HT_TEST_PORT_OFFSET || 0));
 const web = local(3200);
@@ -12,7 +12,7 @@ test('publication through the staff forms and the public site', async t => {
   assert.equal(process.env.HT_DISPOSABLE_STACK, '1');
   const inApi = (...args) => execFileSync('docker', ['compose', 'exec', '-T', 'api', ...args], { encoding: 'utf8' });
   inApi('sh', '-c', 'test -z "$GMAIL_ADDRESS" && test -z "$GMAIL_APP_PASSWORD"');
-  const browser = await chromium.launch({ channel: 'chrome' });
+  const browser = await launchBrowser();
   t.after(() => browser.close());
   const editor = await browser.newPage();
   const visitor = await browser.newPage();
@@ -112,14 +112,15 @@ test('publication through the staff forms and the public site', async t => {
     assert.ok(site.isAssociated && site.coverImage === site.images[0]);
     assert.equal(site.countryCode, 'JO');
     assert.ok((await read('/sites?q=Jordan')).items.some(item => item.slug === slug));
-    assert.equal(new URL(site.coverImage).origin, local(9200));
+    assert.match(site.coverImage, /^\/images\/uploads\/[a-f0-9]{32}\.webp$/);
     await editor.goto(api + '/admin/sites/' + site.id + '/edit');
     await field('Location').fill('Petra, Jordan');
     await submit(302);
     await visitor.goto(web + '/sites/' + slug);
     await visitor.getByRole('heading', { name: site.name }).waitFor();
     const cover = visitor.locator('main header img').first();
-    assert.equal(await cover.getAttribute('src'), site.coverImage);
+    // The DOM resolves a relative src against the page origin. Check both the host and the exact key.
+    assert.equal(await cover.evaluate(img => img.src), web + '/backend' + site.coverImage);
     assert.equal(await cover.getAttribute('alt'), 'A carved stone facade in Petra');
     assert.equal(await cover.evaluate(img => getComputedStyle(img).objectPosition), '35% 50%');
     await visitor.getByText(/Test archive/).waitFor();

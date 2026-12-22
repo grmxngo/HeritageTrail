@@ -1,16 +1,14 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { chromium } from 'playwright';
 import domain from '../../shared/contracts/domain.json' with { type: 'json' };
-import { navigate } from './oracles/browser.mjs';
+import { launchBrowser, navigate } from './oracles/browser.mjs';
 
 const origin = process.env.AUDIT_WEB_URL || 'http://127.0.0.1:3200';
 const site = '/sites/machu-picchu';
 const programme = '/events/sunrise-walk-machu-picchu';
 let browser;
 before(async () => {
-  browser = await chromium.launch(process.env.CHROME_PATH
-    ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
+  browser = await launchBrowser();
 });
 after(async () => browser?.close());
 

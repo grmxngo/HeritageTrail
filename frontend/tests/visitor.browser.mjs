@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { randomUUID } from 'node:crypto';
-import { chromium } from 'playwright';
+import { launchBrowser } from './oracles/browser.mjs';
 
 const offset = Number(process.env.HT_TEST_PORT_OFFSET || 0);
 const web = 'http://127.0.0.1:' + (3200 + offset);
@@ -12,7 +12,7 @@ const login = '/login?next=' + encodeURIComponent(destination);
 let browser;
 before(async () => {
   assert.equal(process.env.HT_DISPOSABLE_STACK, '1', 'Use a fresh disposable stack');
-  browser = await chromium.launch({ channel: 'chrome' });
+  browser = await launchBrowser();
 });
 after(async () => browser?.close());
 

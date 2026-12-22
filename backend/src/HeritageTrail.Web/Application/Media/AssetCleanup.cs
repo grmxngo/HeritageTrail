@@ -8,14 +8,11 @@ namespace HeritageTrail.Web.Application.Media;
 /// <summary>Store deletion work in MongoDB. Object storage is never called in a retried transaction.</summary>
 public sealed class AssetCleanup(IHeritageTrailDb db, StorageConfig config, IAssetStore store, ILogger<AssetCleanup> logger)
 {
-    private readonly string _prefix = config.PublicBase.TrimEnd('/') + "/";
-
-    private bool Managed(string url) => url.StartsWith(_prefix, StringComparison.Ordinal) &&
-        AssetRules.IsUploadKey(url[_prefix.Length..]);
+    private bool Managed(string url) => config.UploadKey(url) is not null;
 
     public async Task<string> StageAsync(string key)
     {
-        var url = _prefix + key;
+        var url = StorageConfig.UploadRoot + key;
         if (!Managed(url)) throw new ArgumentException("Invalid generated upload key.", nameof(key));
         // Record before PUT. An abandoned upload is eligible for collection after the grace period.
         await db.AssetDeletions.InsertOneAsync(new AssetDeletion
@@ -41,9 +38,11 @@ public sealed class AssetCleanup(IHeritageTrailDb db, StorageConfig config, IAss
     // A pasted storage URL can share a live upload. It cannot resurrect a retired or staged key.
     public async Task<bool> CanAttachAsync(IClientSessionHandle session, string? url)
     {
-        if (url is null || !Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
-            !new Uri(_prefix).IsBaseOf(uri)) return true;
-        return Managed(url) && await ReferencedAsync(session, url);
+        if (url is null) return true;
+        if (Managed(url)) return await ReferencedAsync(session, url);
+        if (url.StartsWith(StorageConfig.UploadRoot, StringComparison.Ordinal)) return false;
+        return !Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+            !new Uri(config.PublicBase + "/").IsBaseOf(uri);
     }
 
     public async Task RetireAsync(IClientSessionHandle session, string? url)

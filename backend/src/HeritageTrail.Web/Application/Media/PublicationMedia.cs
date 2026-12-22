@@ -13,7 +13,6 @@ public sealed class PublicationMedia(IAssetStore store, StorageConfig config, IL
     private readonly Dictionary<string, Entry> _entries = JsonSerializer.Deserialize<Dictionary<string, Entry>>(
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Content", "media-credits.json")),
         new JsonSerializerOptions(JsonSerializerDefaults.Web)) ?? throw new InvalidDataException("Missing media register.");
-    private readonly string _prefix = config.PublicBase.TrimEnd('/') + "/";
 
     public IEnumerable<string> Photos => _entries.Keys.Where(x => x.StartsWith("/images/")).Order();
     public IEnumerable<string> Films => _entries.Keys.Where(x => x.EndsWith(".webm")).Order();
@@ -22,11 +21,8 @@ public sealed class PublicationMedia(IAssetStore store, StorageConfig config, IL
     {
         try
         {
-            if (use != MediaUse.Film && path.StartsWith(_prefix, StringComparison.Ordinal))
-            {
-                var key = path[_prefix.Length..];
-                return AssetRules.IsUploadKey(key) && await store.VerifyAsync(key, "image/webp", null);
-            }
+            if (use != MediaUse.Film && config.UploadKey(path) is { } key)
+                return await store.VerifyAsync(key, "image/webp", null);
             if (use == MediaUse.Film)
             {
                 if (!path.EndsWith(".webm", StringComparison.Ordinal) || !_entries.TryGetValue(path, out var film) ||

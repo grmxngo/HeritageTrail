@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sitePhotos } from '../src/features/sites/lib/site-photos.ts';
 import catalogue from '../src/features/sites/catalogue-photos.json' with { type: 'json' };
-import { media, mediaThumb } from '../src/lib/media.ts';
+import { imageProps, media, mediaThumb, thumbnailProps } from '../src/lib/media.ts';
 import { filmDetails } from '../src/features/sites/lib/films.ts';
 
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
@@ -31,6 +31,16 @@ test('the homepage and stored covers reference published photographs', () => {
   const slugs = [home.siteSlug, ...home.featured];
   assert.equal(new Set(slugs).size, slugs.length);
   for (const slug of slugs) assert.ok(images.has(slug), slug);
+});
+
+test('uploads keep the same image and preview after a move, including legacy URLs', () => {
+  const key = 'b'.repeat(32) + '.webp';
+  for (const props of [imageProps, thumbnailProps]) {
+    const path = '/images/uploads/' + key;
+    assert.deepEqual(props(path), { src: '/backend' + path, unoptimized: true });
+    const legacy = 'https://storage.example.test/images/' + key;
+    assert.deepEqual(props(legacy), { src: legacy, unoptimized: true });
+  }
 });
 
 test('public previews follow the shared thumbnail rules', () => {

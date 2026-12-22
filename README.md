@@ -37,7 +37,7 @@ docker compose ps -a
 | Mã nguồn đầy đủ, có `frontend` và `backend` | `docker compose up -d --build --wait` |
 | Gói chạy có `images.tar.gz` do CI tạo | `docker load -i images.tar.gz` rồi `docker compose up -d --no-build --wait` |
 
-Lần đầu cần Internet để tải [bộ ảnh và phim](https://github.com/grmxngo/HeritageTrail/releases/tag/media-v2) khoảng 180 MB. Bộ cài kiểm tra 325 tệp theo [danh mục SHA-256](shared/media-credits.json). Dữ liệu mẫu gồm 32 địa điểm, 11 chương trình và 49 mục thư viện. Ngày chương trình được tính lúc nhập lần đầu. Khởi động lại không dời lịch.
+Gói bảo vệ có sẵn `docker/storage/media-v2.zip`. Giữ nguyên tệp này khi giải nén gói ngoài. Bản lấy từ Git thiếu tệp ZIP sẽ tải [bộ ảnh và phim](https://github.com/grmxngo/HeritageTrail/releases/tag/media-v2) khoảng 180 MB khi khởi tạo kho trống. Bộ cài kiểm tra 325 tệp theo [danh mục SHA-256](shared/media-credits.json). Lần build đầu vẫn cần Internet để lấy Docker image và thư viện. Dữ liệu mẫu gồm 32 địa điểm, 11 chương trình và 49 mục thư viện. Ngày chương trình được tính lúc nhập lần đầu. Khởi động lại không dời lịch.
 
 <details>
 <summary>Vì sao vẫn cần sao lưu khi đã tắt nạp dữ liệu mẫu?</summary>
@@ -70,10 +70,10 @@ Bản cài mới dùng `admin@heritagetrail.local` nếu chưa đặt `HT_ADMIN_
 <details>
 <summary>Khi nào thư mời có thể đến người nhận?</summary>
 
-API dùng Gmail SMTP với STARTTLS trên cổng 587. Tạo [mật khẩu ứng dụng](https://support.google.com/accounts/answer/185833) và lưu `GMAIL_ADDRESS` cùng `GMAIL_APP_PASSWORD` trong tệp riêng bên ngoài mã nguồn. Trên Windows, đường dẫn mặc định là `%USERPROFILE%\Desktop\HeritageTrail-Secrets\.env.mail`. Có thể chỉ định đường dẫn bằng `HT_MAIL_FILE`. Sau khi thay đổi cấu hình, tạo lại API bằng `docker compose up -d --no-deps --force-recreate --wait api`.
+API dùng Gmail SMTP với STARTTLS trên cổng 587. Tạo [mật khẩu ứng dụng](https://support.google.com/accounts/answer/185833) và lưu `GMAIL_ADDRESS` cùng `GMAIL_APP_PASSWORD` trong tệp riêng bên ngoài mã nguồn. Đặt `HT_MAIL_FILE` trỏ đến tệp đó trước khi chạy Compose. Nếu không đặt, Compose chỉ tìm `.env.mail` cạnh `compose.yaml`. Không đóng gói tệp chứa thông tin đăng nhập. Sau khi thay đổi cấu hình, tạo lại API bằng `docker compose up -d --no-deps --force-recreate --wait api`.
 
 Thiếu cả hai giá trị thì lời mời trả 503. Cấu hình dở dang có thể chặn API khởi động. Phản hồi của quản trị viên vẫn được lưu trong tài khoản nếu email thông báo thất bại.
 
-Để người ngoài mở được liên kết, cần địa chỉ truy cập công khai. Đặt `HT_PUBLIC_URL` và `HT_S3_PUBLIC` trước khi build, dùng HTTPS và chỉ cho phép đọc các tệp công khai. Giữ MongoDB và bảng điều khiển RustFS trong mạng riêng. Đổi địa chỉ kho sau khi đã tải ảnh lên cần chuyển các URL đã lưu.
+Để người ngoài mở được liên kết, cần địa chỉ truy cập công khai. Đặt `HT_PUBLIC_URL` và `HT_S3_PUBLIC` trước khi build, dùng HTTPS và chỉ cho phép đọc các tệp công khai. Giữ MongoDB và bảng điều khiển RustFS trong mạng riêng. Ảnh tải lên mới dùng `/images/uploads/<khóa>.webp` qua API. Ảnh cũ và tác vụ dọn ảnh cũ có URL tuyệt đối cần giữ đúng `HT_S3_PUBLIC` gốc. Khi đổi tên miền, cấu hình lại `HT_PUBLIC_URL` và build lại web để liên kết mời và sitemap trỏ đúng địa chỉ.
 
 </details>

@@ -1,4 +1,6 @@
 using System.Text.RegularExpressions;
+using HeritageTrail.Web.Application.Media;
+using HeritageTrail.Web.Configuration;
 
 namespace HeritageTrail.Web.Hosting;
 
@@ -9,15 +11,17 @@ internal static class CatalogueMedia
     {
         var request = context.Request;
         var response = context.Response;
-        var key = request.Path.Value!.TrimStart('/');
-        if (!Regex.IsMatch(key, @"\A(images|videos)/([a-z0-9-]+/)*[a-z0-9-]+\.(jpg|webp|webm)\z"))
+        var path = request.Path.Value!;
+        var upload = path.StartsWith(StorageConfig.UploadRoot, StringComparison.Ordinal);
+        var key = upload ? path[StorageConfig.UploadRoot.Length..] : path.TrimStart('/');
+        if (upload ? !AssetRules.IsUploadKey(key) : !Regex.IsMatch(key, @"\A(images|videos)/([a-z0-9-]+/)*[a-z0-9-]+\.(jpg|webp|webm)\z"))
         {
             response.StatusCode = 404;
             return;
         }
 
         using var client = clients.CreateClient("catalogue");
-        using var read = new HttpRequestMessage(new HttpMethod(request.Method), key);
+        using var read = new HttpRequestMessage(new HttpMethod(request.Method), upload ? key : "catalogue/" + key);
         foreach (var name in new[] { "Range", "If-None-Match", "If-Modified-Since" })
             if (request.Headers.TryGetValue(name, out var value))
                 read.Headers.TryAddWithoutValidation(name, value.ToString());
@@ -31,7 +35,7 @@ internal static class CatalogueMedia
             return;
         }
 
-        response.Headers.CacheControl = "public, max-age=86400";
+        response.Headers.CacheControl = upload ? "no-cache" : "public, max-age=86400";
         response.Headers.AcceptRanges = "bytes";
         if (result.Headers.ETag is { } tag) response.Headers.ETag = tag.ToString();
         if (result.Content.Headers.LastModified is { } modified) response.Headers.LastModified = modified.ToString("R");

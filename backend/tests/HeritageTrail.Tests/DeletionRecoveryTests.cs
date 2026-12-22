@@ -86,11 +86,13 @@ public sealed class DeletionRecoveryTests(TestAppFactory factory) : IntegrationT
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task DeleteObject_LostResponse_AllowsRetry(bool lostReply)
+    [InlineData(false, TestAssetStore.BaseUrl)]
+    [InlineData(true, TestAssetStore.BaseUrl)]
+    [InlineData(false, TestAssetStore.UploadRoot)]
+    [InlineData(true, TestAssetStore.UploadRoot)]
+    public async Task DeleteObject_LostResponse_AllowsRetry(bool lostReply, string prefix)
     {
-        var url = TestAssetStore.BaseUrl + Guid.NewGuid().ToString("N") + ".webp";
+        var url = prefix + Guid.NewGuid().ToString("N") + ".webp";
         var ev = new Event { Slug = Guid.NewGuid().ToString("N"), PosterUrl = url };
         var store = _factory.Assets;
         using var scope = _factory.Services.CreateScope();

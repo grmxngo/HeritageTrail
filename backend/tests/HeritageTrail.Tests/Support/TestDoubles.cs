@@ -7,6 +7,7 @@ namespace HeritageTrail.Tests;
 
 internal sealed class TestAssetStore : IAssetStore
 {
+    public const string UploadRoot = "/images/uploads/";
     public const string BaseUrl = "https://storage.example.test/images/";
     public ConcurrentDictionary<string, byte[]> Objects { get; } = new();
 
@@ -15,7 +16,7 @@ internal sealed class TestAssetStore : IAssetStore
     {
         if (key == UnavailableKey) return Task.FromResult(false);
         if (key.StartsWith("catalogue/", StringComparison.Ordinal)) return Task.FromResult(expectedHash?.Length == 64);
-        return Task.FromResult(Objects.TryGetValue(BaseUrl + key, out var bytes) &&
+        return Task.FromResult((Objects.TryGetValue(UploadRoot + key, out var bytes) || Objects.TryGetValue(BaseUrl + key, out bytes)) &&
             (expectedHash is null || Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)) == expectedHash));
     }
 
@@ -27,7 +28,7 @@ internal sealed class TestAssetStore : IAssetStore
     {
         if (WritesBeforeFailure == 0) throw new IOException("Interrupted upload");
         WritesBeforeFailure--;
-        var url = BaseUrl + image.Key;
+        var url = UploadRoot + image.Key;
         Objects[url] = image.Bytes;
         return Task.FromResult(url);
     }

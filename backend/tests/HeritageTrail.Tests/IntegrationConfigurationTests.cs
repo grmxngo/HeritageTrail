@@ -69,6 +69,20 @@ public sealed class IntegrationConfigurationTests
     }
 
     [Fact]
+    public void UploadKey_ChangedStorageOrigin_KeepsRelativePathsAndRejectsForeignKeys()
+    {
+        var key = Guid.NewGuid().ToString("N") + ".webp";
+        var old = Storage();
+        var moved = Storage(("HT_S3_PUBLIC", "https://new.example.test/photos"));
+        Assert.Equal(key, old.UploadKey(old.PublicBase + "/" + key));
+        Assert.Null(moved.UploadKey(old.PublicBase + "/" + key));
+        Assert.Equal(key, moved.UploadKey("/images/uploads/" + key));
+        Assert.Null(moved.UploadKey("/images/uploads/../" + key));
+        Assert.Null(moved.UploadKey("/images/uploads/" + key + "?other"));
+        Assert.Null(moved.UploadKey("/images/uploads/missing.webp"));
+    }
+
+    [Fact]
     public void ConfigureStorage_MountedKey_PreservesExplicitSettings()
     {
         var path = Path.GetTempFileName();

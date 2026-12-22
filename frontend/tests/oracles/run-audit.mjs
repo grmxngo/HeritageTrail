@@ -1,10 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
 import { Ledger, sourceDigest, reviewEvidence } from './results.mjs';
 import { brandSync, tokenParity, paletteParity } from './static.mjs';
-import { navigate, revealContent, accessibility, layout, visualLanguage, renderedFonts, keyboard, reducedMotion, screenshot } from './browser.mjs';
+import { launchBrowser, navigate, revealContent, accessibility, layout, visualLanguage, renderedFonts, keyboard, reducedMotion, screenshot } from './browser.mjs';
 import { contentContract, backendEvidence, frontendEvidence, formParity, allowsAuditRequest } from './contracts.mjs';
 import { motionGeometry } from './motion.mjs';
 import { navigationContract, mobileMenu, contrastStates, refusedContact, emptySearch, performanceSamples } from './states.mjs';
@@ -104,9 +103,7 @@ async function main() {
   });
   for (const review of requirements.reviews) await ledger.run(`review:${review.id}`, () => reviewEvidence(option('--reviews'), review.id, sourceHash));
   await ledger.run('browser', async () => {
-    const executablePath = process.env.CHROME_PATH ?? ['C:/Program Files/Google/Chrome/Application/chrome.exe',
-      'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(p => fs.existsSync(p));
-    browser = await chromium.launch(executablePath ? { executablePath } : {});
+    browser = await launchBrowser();
     ledger.metadata.browser = browser.version();
     return { status: 'PASS', evidence: { version: browser.version() } };
   });

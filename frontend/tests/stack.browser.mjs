@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import credits from '../../shared/media-credits.json' with { type: 'json' };
 import { test } from 'node:test';
-import { chromium } from 'playwright';
+import { launchBrowser } from './oracles/browser.mjs';
 import { contentContract } from './oracles/contracts.mjs';
 
 const offset = Number(process.env.HT_TEST_PORT_OFFSET || 0);
@@ -16,7 +16,7 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
   assert.equal(process.env.HT_DISPOSABLE_STACK, '1', 'An isolated test stack is required');
   const inApi = (...args) => execFileSync('docker', ['compose', 'exec', '-T', 'api', ...args], { encoding: 'utf8' });
   inApi('sh', '-c', 'test -z "$GMAIL_ADDRESS" && test -z "$GMAIL_APP_PASSWORD"');
-  const browser = await chromium.launch({ channel: 'chrome' });
+  const browser = await launchBrowser();
   t.after(() => browser.close());
   const visitor = await browser.newPage();
   const admin = await browser.newPage();
@@ -149,14 +149,15 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
   const gallery = await visitor.request.get(api + '/api/v1/gallery');
   const uploaded = (await gallery.json()).find(item => item.caption === id);
   assert.ok(uploaded);
-  assert.equal(new URL(uploaded.imageUrl).origin, local(9200));
-  assert.match(new URL(uploaded.imageUrl).pathname, /^\/heritagetrail\/[a-f0-9]{32}\.webp$/);
+  assert.match(uploaded.imageUrl, /^\/images\/uploads\/[a-f0-9]{32}\.webp$/);
+  const object = local(9200) + '/heritagetrail/' + uploaded.imageUrl.split('/').at(-1);
   await visitor.goto(web + '/gallery');
   const added = visitor.locator('figure').filter({ hasText: id });
   await added.waitFor();
   assert.equal(await added.locator('a').count(), 0);
-  const image = await visitor.request.get(uploaded.imageUrl);
+  const image = await visitor.request.get(web + '/backend' + uploaded.imageUrl);
   assert.equal(image.status(), 200);
+  assert.deepEqual(await image.body(), await (await visitor.request.get(object)).body());
   assert.equal(image.headers()['content-type'], 'image/webp');
 
   admin.once('dialog', dialog => dialog.accept());
@@ -164,7 +165,8 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
   await row.getByRole('button', { name: 'Remove' }).click();
   await admin.getByRole('status').filter({ hasText: 'Image removed' }).waitFor();
   assert.equal(await row.count(), 0);
-  const removed = await visitor.request.get(uploaded.imageUrl);
+  const removed = await visitor.request.get(web + '/backend' + uploaded.imageUrl);
+  assert.ok([403, 404].includes((await visitor.request.get(object)).status()));
   assert.ok([403, 404].includes(removed.status()), 'Unreferenced image must no longer be publicly readable');
 });
 
@@ -198,7 +200,7 @@ test('two tabs, rejected edits and a reschedule preserve the intended data', asy
   assert.equal(process.env.HT_DISPOSABLE_STACK, '1');
   const inApi = (...args) => execFileSync('docker', ['compose', 'exec', '-T', 'api', ...args], { encoding: 'utf8' });
   inApi('sh', '-c', 'test -z "$GMAIL_ADDRESS" && test -z "$GMAIL_APP_PASSWORD"');
-  const browser = await chromium.launch({ channel: 'chrome' });
+  const browser = await launchBrowser();
   t.after(() => browser.close());
   const members = await browser.newContext();
   const staff = await browser.newContext();

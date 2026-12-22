@@ -1,17 +1,14 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
-import { chromium } from 'playwright';
-import { keyboard, layout, navigate, revealContent } from './oracles/browser.mjs';
+import { launchBrowser, keyboard, layout, navigate, revealContent } from './oracles/browser.mjs';
 import { allSites } from './oracles/contracts.mjs';
 import invariants from './oracles/invariants.json' with { type: 'json' };
 
 const origin = process.env.AUDIT_WEB_URL || 'http://127.0.0.1:3200';
 let browser;
 before(async () => {
-  browser = await chromium.launch(process.env.CHROME_PATH
-    ? { executablePath: process.env.CHROME_PATH }
-    : { channel: 'chrome' });
+  browser = await launchBrowser();
 });
 after(async () => browser?.close());
 

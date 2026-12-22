@@ -71,8 +71,8 @@
 | Mục tiêu | Cách kiểm tra |
 |---|---|
 | Chỉ xem hệ thống đang chạy | Làm theo [README](../README.md). Xem các trang và JSON ở trên. Không cần lưu biểu mẫu. |
-| Kiểm tra quy tắc phía máy chủ | Tại thư mục gốc, chạy `dotnet test HeritageTrail.sln -c Release`. Trên Windows, [bộ kiểm thử](../backend/tests/HeritageTrail.Tests/Support/TestAppFactory.cs) cần .NET SDK theo [global.json](../global.json), MongoDB cài cục bộ và cổng 27020 trống. |
-| Kiểm tra giao diện | Trong `frontend`, dùng Node.js `^22.15.0` hoặc `>=23.5.0` theo [package.json](../frontend/package.json). Chạy `npm ci`, `npm test` rồi `npm run build`. [Bộ điều hướng](../frontend/tests/navigation.browser.mjs) kiểm tra thêm bằng Chrome. |
+| Kiểm tra quy tắc phía máy chủ | Tại thư mục gốc, chạy `dotnet test HeritageTrail.sln -c Release`. Trên Windows, [bộ kiểm thử](../backend/tests/HeritageTrail.Tests/Support/TestAppFactory.cs) cần .NET SDK theo [global.json](../global.json), cổng 27020 trống và `mongod` trong PATH hoặc đường dẫn được đặt qua `HT_TEST_MONGOD`. Khi dùng MongoDB thử nghiệm riêng như CI, đặt `HT_TEST_MONGO_SERVICE=1` với replica set `test` ở cổng 27020. |
+| Kiểm tra giao diện | Trong `frontend`, dùng Node.js `^22.15.0` hoặc `>=23.5.0` theo [package.json](../frontend/package.json). Chạy `npm ci`, `npm test` rồi `npm run build`. [Bộ điều hướng](../frontend/tests/navigation.browser.mjs) dùng `CHROME_PATH` nếu đã đặt, sau đó ưu tiên Chromium cài bằng `npx playwright install chromium` và dùng Chrome nếu thiếu Chromium. |
 | Thử ghi, xóa, hết hạn mức hoặc phục hồi | Dùng môi trường tách biệt như [CI](../.github/workflows/ci.yml). [Bài thử giới hạn](../frontend/tests/rate-limit.stack.mjs) cố ý dùng hết hạn mức. [Bài thử phục hồi](../docker/Recovery.md) dừng dịch vụ thử nghiệm và khôi phục dữ liệu. |
 
 **Cần kiểm tra cách nâng cấp dữ liệu?** [SeedService](../backend/src/HeritageTrail.Web/Infrastructure/Persistence/SeedService.cs) gọi `EnsureIndexesAsync` trước khi xét chế độ nạp mẫu. Xem `RepairCategoryLinksAsync` trong MongoContext để giải thích vì sao địa điểm cũ có thêm `CategoryId`.

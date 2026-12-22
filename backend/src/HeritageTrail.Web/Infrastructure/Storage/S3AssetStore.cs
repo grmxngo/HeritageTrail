@@ -10,8 +10,6 @@ namespace HeritageTrail.Web.Infrastructure.Storage;
 /// <summary>Use authenticated bucket operations. Only a verified absence completes a cleanup job.</summary>
 public sealed class S3AssetStore(IAmazonS3 client, StorageConfig config) : IAssetStore
 {
-    private readonly string _prefix = config.PublicBase.TrimEnd('/') + "/";
-
     public async Task<bool> VerifyAsync(string key, string contentType, string? expectedHash)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
@@ -46,15 +44,13 @@ public sealed class S3AssetStore(IAmazonS3 client, StorageConfig config) : IAsse
         }, timeout.Token);
         if (result.HttpStatusCode != HttpStatusCode.OK)
             throw new IOException("Storage did not confirm the upload.");
-        return _prefix + image.Key;
+        return StorageConfig.UploadRoot + image.Key;
     }
 
     public async Task DeleteAsync(string? url)
     {
-        if (url is null || !url.StartsWith(_prefix, StringComparison.Ordinal) ||
-            !AssetRules.IsUploadKey(url[_prefix.Length..]))
+        if (url is null || config.UploadKey(url) is not { } key)
             throw new InvalidOperationException("Refusing to remove a key outside the managed uploads.");
-        var key = url[_prefix.Length..];
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         var result = await client.DeleteObjectAsync(config.Bucket, key, timeout.Token);
         if (result.HttpStatusCode != HttpStatusCode.NoContent)

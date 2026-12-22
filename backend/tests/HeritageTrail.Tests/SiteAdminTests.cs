@@ -117,7 +117,7 @@ public sealed class SiteAdminTests(TestAppFactory factory) : IntegrationTest(fac
             var note = Assert.Single(site.PhotoNotes);
             Assert.Equal(image, note.Url);
             Assert.Equal("The tower entrance", note.Description);
-            Assert.StartsWith(TestAssetStore.BaseUrl, image);
+            Assert.StartsWith(TestAssetStore.UploadRoot, image);
             Assert.EndsWith(".webp", image);
         }
         finally { await _db.Sites.DeleteManyAsync(s => s.Slug == "photo-tower-test"); }
