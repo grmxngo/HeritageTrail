@@ -14,12 +14,16 @@ export interface Site {
   slug: string;
   category: string;
   location: string;
+  countryCode?: string | null;
+  region?: string | null;
   historicalBackground: string;
   architectureSignificance: string;
   culturalBackground?: string;
   story?: string;
   /** Media-library paths in display order. The first image is the default cover. */
   images: string[];
+  coverImage?: string;
+  photoNotes?: { url: string; description: string; credit: string; source: string; focusX: number; focusY: number }[];
   facts: string[];
   video?: string;
   isAssociated: boolean;
@@ -30,6 +34,10 @@ export interface Site {
   lat?: number;
   lon?: number;
 }
+
+// Only the fields a related card renders cross the wire.
+export type SiteSummary = Pick<Site,
+  'id' | 'slug' | 'name' | 'category' | 'isAssociated' | 'location' | 'images' | 'coverImage'>;
 
 /** A programme (walk, cultural activity, exhibition or awareness talk). Dates are UTC ISO strings. */
 export interface EventItem {
@@ -42,6 +50,9 @@ export interface EventItem {
   siteId?: string;
   site?: Pick<Site, 'name' | 'slug' | 'location'>;
   startDate: string;
+  meetingDate?: string;
+  registrationClosesAt: string;
+  attendanceVersion: number;
   endDate: string;
   /** IANA id of the venue's zone, used to print the venue's local time. */
   timeZone?: string;
@@ -76,7 +87,7 @@ export interface ContactInfo { id: string; address: string; phone: string; email
 
 export interface CurrentUser { id: string; name: string; email: string; role: string; }
 
-export interface AccountQuery {
+export interface MemberQuery {
   id: string;
   subject: string;
   message: string;
@@ -98,7 +109,7 @@ export interface AccountInvitation {
 }
 
 /** Everything the Account page shows, in one response. */
-export interface AccountData { events: EventItem[]; queries: AccountQuery[]; invitations: AccountInvitation[]; }
+export interface AccountData { events: EventItem[]; queries: MemberQuery[]; invitations: AccountInvitation[]; }
 
 export interface RegisterBody {
   name: string;

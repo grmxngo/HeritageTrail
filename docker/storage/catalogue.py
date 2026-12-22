@@ -18,10 +18,13 @@ if f"catalogue/{release}.ready" in present and all("catalogue" + name in present
     print("Using the existing RustFS collection.")
     sys.exit(0)
 
-print("Downloading the media collection...", flush=True)
 url = f"https://github.com/grmxngo/HeritageTrail/releases/download/{release}/heritagetrail-{release}.zip"
-subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", "media.zip", url], check=True)
-with ZipFile("media.zip") as archive:
+bundle = Path("/media-v2.zip")
+if not bundle.is_file():
+    print("Downloading the media collection...", flush=True)
+    bundle = Path("media.zip")
+    subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", str(bundle), url], check=True)
+with ZipFile(bundle) as archive:
     for name, expected in files.items():
         path = Path("files" + name)
         if not name.startswith(("/images/", "/videos/")) or ".." in path.parts:

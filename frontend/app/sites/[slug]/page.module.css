@@ -99,3 +99,27 @@
   .related :global(.site-card):only-child { flex-basis: 100%; }
   .related :global(.card-media) { aspect-ratio: 3 / 2; }
 }
+
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.75rem;
+  padding: .5rem var(--edge);
+  border-bottom: 1px solid currentColor;
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.shortcuts a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-underline-offset: .25em;
+  overflow-wrap: anywhere;
+}
+.shortcuts a:first-child:not(:nth-last-child(2)) { margin-inline-end: auto; }
+@media (max-width: 700px) {
+  .shortcuts { gap: 0 1rem; }
+  .shortcuts a:first-child:nth-last-child(3) { width: 100%; }
+}

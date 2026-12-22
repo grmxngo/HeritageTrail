@@ -2,28 +2,9 @@
 // Every route renders inside PublicShell (navigation, content and footer).
 import type { Metadata, Viewport } from 'next';
 import { PUBLIC_SITE_URL } from '@/lib/seo';
-import localFont from 'next/font/local';
+import '../public/brand/fonts/fonts.css';
 import './globals.css';
 import PublicShell from '@/components/layout/PublicShell';
-
-// Fonts are self-hosted in public/brand/fonts.
-// next/font/local emits a @font-face rule and a CSS variable per family and prevents any layout shift while
-// they load. Newsreader (serif) carries headings, Manrope (sans) carries text and controls.
-const newsreader = localFont({
-  src: [
-    { path: '../public/brand/fonts/newsreader.woff2', style: 'normal', weight: '200 800' },
-    { path: '../public/brand/fonts/newsreader-italic.woff2', style: 'italic', weight: '200 800' },
-  ],
-  variable: '--font-newsreader',
-  display: 'swap',
-});
-
-const manrope = localFont({
-  src: '../public/brand/fonts/manrope.woff2',
-  variable: '--font-manrope',
-  weight: '200 800',
-  display: 'swap',
-});
 
 // Default metadata; each page can narrow the title ("Heritage Sites | HeritageTrail").
 export const metadata: Metadata = {
@@ -49,12 +30,8 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  // The font variables are set on <html>, not <body>, on purpose. The design tokens are declared on :root
-  // (--font-display: var(--font-newsreader), …) and CSS resolves var() where it is declared, so the variables
-  // must exist on the same element or an ancestor of it. On <body> they were invisible to :root and the whole
-  // site silently fell back to Georgia and Segoe UI.
   return (
-    <html lang="en" className={`${newsreader.variable} ${manrope.variable}`}>
+    <html lang="en">
       <body>
         <PublicShell>{children}</PublicShell>
       </body>

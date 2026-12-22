@@ -21,7 +21,7 @@ public sealed class AuditContractTests(TestAppFactory factory) : IntegrationTest
     }
 
     [Fact]
-    public void Staff_previews_follow_the_shared_thumbnail_rules()
+    public void Thumbnail_StaffPreview_FollowsSharedRules()
     {
         using var json = Contract("thumbnails.json");
         foreach (var item in json.RootElement.EnumerateObject())
@@ -38,7 +38,7 @@ public sealed class AuditContractTests(TestAppFactory factory) : IntegrationTest
 
     [Theory]
     [MemberData(nameof(AuditContracts), "/contact")]
-    public async Task Audit_Contact_Length_Boundaries(string field, int max)
+    public async Task SendContact_FieldLength_EnforcesContract(string field, int max)
     {
         foreach (var length in new[] { max - 1, max, max + 1 })
         {
@@ -52,7 +52,7 @@ public sealed class AuditContractTests(TestAppFactory factory) : IntegrationTest
                 // Keep labels valid while preserving the exact boundary under test.
                 email = email.Remove(marker.Length + 1, email.Length - length);
             }
-            var body = new Dictionary<string, string> { ["name"] = marker, ["email"] = email, ["message"] = marker };
+            var body = new Dictionary<string, string> { ["operationId"] = Guid.NewGuid().ToString(), ["name"] = marker, ["email"] = email, ["message"] = marker };
             if (field != "email") body[field] = new string('x', length);
             try
             {
@@ -66,7 +66,7 @@ public sealed class AuditContractTests(TestAppFactory factory) : IntegrationTest
 
     [Theory]
     [MemberData(nameof(AuditContracts), "/account")]
-    public async Task Audit_Query_Length_Boundaries(string field, int max)
+    public async Task CreateQuery_FieldLength_EnforcesContract(string field, int max)
     {
         await HttpApi.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         foreach (var length in new[] { max - 1, max, max + 1 })
@@ -74,10 +74,10 @@ public sealed class AuditContractTests(TestAppFactory factory) : IntegrationTest
             var marker = Guid.NewGuid().ToString("N");
             var subject = field == "subject" ? new string('x', length) : marker;
             var message = field == "message" ? new string('x', length) : marker;
-            var filter = Builders<Query>.Filter.Eq(x => x.Subject, subject) & Builders<Query>.Filter.Eq(x => x.Message, message);
+            var filter = Builders<MemberQuery>.Filter.Eq(x => x.Subject, subject) & Builders<MemberQuery>.Filter.Eq(x => x.Message, message);
             try
             {
-                var response = await _client.PostAsync("/api/v1/account/queries", new StringContent(JsonSerializer.Serialize(new { subject, message }), Encoding.UTF8, "application/json"));
+                var response = await _client.PostAsync("/api/v1/account/queries", new StringContent(JsonSerializer.Serialize(new { subject, message, operationId = Guid.NewGuid() }), Encoding.UTF8, "application/json"));
                 Assert.Equal(length <= max ? HttpStatusCode.OK : HttpStatusCode.BadRequest, response.StatusCode);
                 Assert.Equal(length <= max ? 1 : 0, await _db.Queries.CountDocumentsAsync(filter));
             }
@@ -86,7 +86,7 @@ public sealed class AuditContractTests(TestAppFactory factory) : IntegrationTest
     }
 
     [Fact]
-    public async Task Audit_Delete_Guards_Preserve_References()
+    public async Task Delete_ReferencedRecord_PreservesLinks()
     {
         var category = new Category { Name = "audit-" + Guid.NewGuid().ToString("N")[..12] };
         var site = new HeritageSite { Name = category.Name, Slug = category.Name, Category = category.Name };
@@ -120,13 +120,13 @@ public sealed class AuditContractTests(TestAppFactory factory) : IntegrationTest
     [Theory]
     [InlineData("site")]
     [InlineData("event")]
-    public async Task Audit_Deletion_Does_Not_Orphan_Gallery(string kind)
+    public async Task Delete_LinkedSiteOrEvent_KeepsPhotoAndClearsGalleryLink(string kind)
     {
         var slug = "audit-" + Guid.NewGuid().ToString("N");
         var site = new HeritageSite { Name = slug, Slug = slug };
         var programme = new Event { Title = slug, Slug = slug };
         var id = kind == "site" ? site.Id : programme.Id;
-        var key = slug + ".webp";
+        var key = Guid.NewGuid().ToString("N") + ".webp";
         var image = TestAssetStore.BaseUrl + key;
         site.Images.Add(image);
         programme.PosterUrl = image;
@@ -151,7 +151,7 @@ public sealed class AuditContractTests(TestAppFactory factory) : IntegrationTest
             Assert.Equal(kind, gallery.RefType);
             var route = kind == "site" ? "/admin/sites" : "/admin/events";
             var token = await Http.TokenAsync(_client, route);
-            await _client.PostAsync($"{route}/{id}/delete", new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = token }));
+            await _client.PostAsync($"{route}/{id}/delete", new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = token, ["revision"] = "0" }));
             var exists = kind == "site" ? await _db.Sites.CountDocumentsAsync(x => x.Id == id) > 0 : await _db.Events.CountDocumentsAsync(x => x.Id == id) > 0;
             var retained = await _db.Gallery.Find(x => x.Id == gallery.Id).FirstOrDefaultAsync();
             Assert.False(exists);
@@ -178,7 +178,7 @@ public sealed class AuditContractTests(TestAppFactory factory) : IntegrationTest
     }
 
     [Fact]
-    public async Task Audit_Admin_Validation_Preserves_Input()
+    public async Task Save_InvalidForm_PreservesInput()
     {
         await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var marker = "audit-" + Guid.NewGuid().ToString("N");

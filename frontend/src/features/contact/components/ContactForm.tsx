@@ -1,5 +1,7 @@
 'use client';
 
+import { useSubmission } from '@/lib/useSubmission';
+
 // The message form of the Contact Us page. Client component: it holds the status and sends the message.
 import styles from './ContactForm.module.css';
 
@@ -15,8 +17,9 @@ type ContactField = 'name' | 'email' | 'message';
 export default function ContactForm() {
   // 'sending' disables the button; 'sent' shows the confirmation line.
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const submission = useSubmission();
   const [error, setError] = useState('');
-  const { fieldErrors, clearField, validate } = useFormValidation<ContactField>();
+  const { ready, fieldErrors, clearField, validate } = useFormValidation<ContactField>();
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -38,7 +41,8 @@ export default function ContactForm() {
     setStatus('sending');
     setError('');
     try {
-      await sendContactMessage(name.trim(), email.trim(), message.trim());
+      await sendContactMessage(name.trim(), email.trim(), message.trim(), submission.key(name.trim(), email.trim(), message.trim()));
+      submission.complete();
       form.reset();
       setStatus('sent');
     } catch (err) {
@@ -48,7 +52,8 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className={styles.form}>
+    <form method="post" onSubmit={onSubmit} noValidate className={styles.form}>
+      <noscript>Enable JavaScript to use this form.</noscript>
       {error ? <p className="form-error" role="alert">{error}</p> : null}
       {status === 'sent' ? <p className="form-notice" role="status">Message sent. We reply within two working days.</p> : null}
       <RequiredInput name="name" label="Name"
@@ -72,7 +77,7 @@ export default function ContactForm() {
         ></textarea>
         {fieldErrors.message ? <p id="contact-message-error" className="field-error">{fieldErrors.message}</p> : null}
       </div>
-      <button type="submit" className={`btn ${styles.submit}`} disabled={status === 'sending'}>
+      <button type="submit" className={`btn ${styles.submit}`} disabled={!ready || status === 'sending'}>
         {status === 'sending' ? 'Sending…' : 'Send'}
       </button>
     </form>

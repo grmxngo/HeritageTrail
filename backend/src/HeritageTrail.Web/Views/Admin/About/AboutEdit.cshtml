@@ -15,6 +15,11 @@
 
 <form method="post" action="/admin/about/@aboutPage.Slug" class="stack admin-form">
     @Html.AntiForgeryToken()
+    <input type="hidden" name="revision" value="@aboutPage.Revision" />
+    @if (Context.Response.StatusCode == StatusCodes.Status409Conflict)
+    {
+        <a href="/admin/about/@aboutPage.Slug" target="_blank" rel="noopener">Open latest version in a new tab</a>
+    }
 
     <partial name="_FormErrors" />
 
@@ -30,7 +35,7 @@
     </div>
 
     <div class="action-row">
-        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-primary" type="submit" disabled="@(Context.Response.StatusCode >= 400)">Save</button>
         <a class="btn btn-ghost" href="/admin/about">Cancel</a>
     </div>
 </form>

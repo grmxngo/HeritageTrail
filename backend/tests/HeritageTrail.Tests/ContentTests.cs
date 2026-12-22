@@ -9,7 +9,7 @@ namespace HeritageTrail.Tests;
 public sealed class ContentTests(TestAppFactory factory) : IntegrationTest(factory)
 {
     [Fact]
-    public async Task Public_about_pages_and_category_filters_match_the_collection()
+    public async Task ReadContent_PublicPages_MatchesStoredData()
     {
         using var about = Json(await _client.GetStringAsync("/api/v1/about"));
         var pages = about.RootElement.EnumerateArray().ToArray();
@@ -38,14 +38,14 @@ public sealed class ContentTests(TestAppFactory factory) : IntegrationTest(facto
     [InlineData("refType=site")]
     [InlineData("refType=event&refId=invalid")]
     [InlineData("refType=other&refId=000000000000000000000001")]
-    public async Task Invalid_gallery_references_are_rejected(string query)
+    public async Task SaveGallery_InvalidReference_RejectsRequest(string query)
     {
         using var result = await _client.GetAsync("/api/v1/gallery/related?" + query);
         Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
     }
 
     [Fact]
-    public async Task Gallery_resolves_both_reference_types_and_recognises_library_paths()
+    public async Task ReadGallery_UnassignedPhoto_PreservesMissingLink()
     {
         var site = await _db.Sites.Find(s => s.Slug == "petra").SingleAsync();
         var ev = await _db.Events.Find(_ => true).FirstAsync();
@@ -62,11 +62,9 @@ public sealed class ContentTests(TestAppFactory factory) : IntegrationTest(facto
             await _db.Gallery.InsertManyAsync(photos);
             using var response = Json(await _client.GetStringAsync("/api/v1/gallery"));
             var items = response.RootElement.EnumerateArray().ToDictionary(i => i.GetProperty("id").GetString()!);
-            foreach (var id in new[] { ids[0], ids[2] })
-            {
-                Assert.Equal("/sites/petra", items[id].GetProperty("refUrl").GetString());
-                Assert.Equal(site.Name, items[id].GetProperty("refTitle").GetString());
-            }
+            Assert.Equal("/sites/petra", items[ids[0]].GetProperty("refUrl").GetString());
+            Assert.Equal(site.Name, items[ids[0]].GetProperty("refTitle").GetString());
+            Assert.False(items[ids[2]].TryGetProperty("refUrl", out var inferred) && inferred.GetString() != null);
             Assert.Equal("/events/" + ev.Slug, items[ids[1]].GetProperty("refUrl").GetString());
             Assert.Equal(ev.Title, items[ids[1]].GetProperty("refTitle").GetString());
             Assert.False(items[ids[3]].TryGetProperty("refUrl", out var url) && url.GetString() != null);
@@ -77,22 +75,58 @@ public sealed class ContentTests(TestAppFactory factory) : IntegrationTest(facto
     [Theory]
     [InlineData("", "valid@example.test")]
     [InlineData("Visitor centre", "invalid")]
-    public async Task Invalid_contact_edits_preserve_public_details(string address, string email)
+    public async Task SaveContact_InvalidInput_PreservesPublicDetails(string address, string email)
     {
         await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var before = await _client.GetStringAsync("/api/v1/contact");
         var token = await Http.TokenAsync(_client, "/admin/contact");
         using var response = await _client.PostAsync("/admin/contact", new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["__RequestVerificationToken"] = token, ["address"] = address, ["email"] = email
+            ["__RequestVerificationToken"] = token, ["phone"] = "", ["note"] = "", ["address"] = address, ["email"] = email
         }));
-        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Contains("role=\"alert\"", await _client.GetStringAsync("/admin/contact"));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var rejected = await response.BodyAsync();
+        Assert.Contains("role=\"alert\"", rejected);
+        Assert.Contains(email, rejected);
         Assert.Equal(before, await _client.GetStringAsync("/api/v1/contact"));
     }
 
     [Fact]
-    public async Task AboutEditUpdatesPublicPage()
+    public async Task SaveContact_StaleForm_PreventsOverwriteAndDuplicate()
+    {
+        const string path = "/admin/contact";
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
+        var original = await _db.ContactInfos.Find(_ => true).SingleAsync();
+        var token = await Http.TokenAsync(_client, path);
+        Task<HttpResponseMessage> Save(string address) => _client.PostAsync(path, new FormUrlEncodedContent(
+            new Dictionary<string, string>
+            {
+                ["__RequestVerificationToken"] = token, ["revision"] = "0",
+                ["phone"] = "", ["note"] = "", ["address"] = address, ["email"] = "office@example.test"
+            }));
+        try
+        {
+            using var partial = await _client.PostAsync(path, new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["__RequestVerificationToken"] = token, ["revision"] = "0", ["address"] = "Incomplete office",
+                ["email"] = "office@example.test", ["phone"] = ""
+            }));
+            Assert.Equal(HttpStatusCode.BadRequest, partial.StatusCode);
+            Assert.Equal(original.Note, (await _db.ContactInfos.Find(_ => true).SingleAsync()).Note);
+            Assert.Equal(HttpStatusCode.Redirect, (await Save("New office")).StatusCode);
+            using var stale = await Save("Old draft");
+            Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+            Assert.Contains("Old draft", await stale.BodyAsync());
+            Assert.Equal("New office", (await _db.ContactInfos.Find(_ => true).SingleAsync()).Address);
+        }
+        finally
+        {
+            await _db.ContactInfos.ReplaceOneAsync(x => x.Id == original.Id, original);
+        }
+    }
+
+    [Fact]
+    public async Task SaveAbout_ValidEdit_UpdatesPublicPage()
     {
         const string path = "/admin/about/what-we-do";
         await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
@@ -106,7 +140,7 @@ public sealed class ContentTests(TestAppFactory factory) : IntegrationTest(facto
             var response = await _client.PostAsync(path, new FormUrlEncodedContent(new Dictionary<string, string>
             {
                 ["__RequestVerificationToken"] = await Http.TokenAsync(_client, path),
-                ["Page.Title"] = "Our work " + marker,
+                ["revision"] = "0", ["Page.Title"] = "Our work " + marker,
                 ["Page.Content"] = "Public update " + marker,
             }));
             Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
@@ -114,6 +148,14 @@ public sealed class ContentTests(TestAppFactory factory) : IntegrationTest(facto
             var pages = await visitor.GetStringAsync("/api/v1/about");
             Assert.Contains("Our work " + marker, pages);
             Assert.Contains("Public update " + marker, pages);
+            using var stale = await _client.PostAsync(path, new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["__RequestVerificationToken"] = await Http.TokenAsync(_client, path),
+                ["revision"] = "0", ["Page.Title"] = "Old tab", ["Page.Content"] = "Unsaved draft"
+            }));
+            Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+            Assert.Contains("Unsaved draft", await stale.BodyAsync());
+            Assert.Equal(pages, await visitor.GetStringAsync("/api/v1/about"));
         }
         finally
         {
@@ -122,7 +164,7 @@ public sealed class ContentTests(TestAppFactory factory) : IntegrationTest(facto
     }
 
     [Fact]
-    public async Task Admin_ContactMessage_CanBeDeleted()
+    public async Task DeleteContactMessage_Admin_RemovesMessage()
     {
         var marker = $"msg-{Guid.NewGuid():N}";
         var message = new ContactMessage

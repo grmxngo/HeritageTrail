@@ -1,8 +1,7 @@
-// Card photography stays independent of the full-screen story crop.
 import type { Site } from '@/lib/api';
-import photography from '../photography.json';
 
-export function coverImage(site: Pick<Site, 'slug' | 'images'>): string | undefined {
-  const preferred = (photography.covers as Record<string, string>)[site.slug];
-  return preferred && site.images.includes(preferred) ? preferred : site.images[0];
+// The editor owns this selection. Older records can still use their first photograph.
+export function coverImage(site: Pick<Site, 'coverImage' | 'images'>): string | undefined {
+  const selected = site.coverImage;
+  return selected && site.images.includes(selected) ? selected : site.images[0];
 }

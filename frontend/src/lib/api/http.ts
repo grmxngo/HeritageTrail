@@ -3,12 +3,20 @@
 
 /** An API call that did not succeed. `status` is the HTTP status, or 0 when the server could not be reached. */
 export class ApiError extends Error {
+  readonly digest?: string;
   constructor(
     public readonly status: number,
     message: string,
+    public readonly delivery?: string,
+    retryAfter?: string | null,
   ) {
     super(message);
     this.name = 'ApiError';
+    // Next exposes an error digest to the error boundary. Only expose a delay.
+    if (status === 429) {
+      const seconds = Number(retryAfter);
+      this.digest = 'HT_LIMIT_' + (Number.isInteger(seconds) && seconds > 0 && seconds <= 60 ? seconds : 60);
+    }
   }
 }
 
@@ -45,13 +53,14 @@ export function createApiClient(base: string, fetcher: typeof fetch = fetch) {
 
     // 3. A failed status becomes an ApiError carrying the message the API wrote, if there is one.
     if (!response.ok) {
-      const detail = data as { error?: unknown; title?: unknown } | undefined;
+      const detail = data as { error?: unknown; title?: unknown; delivery?: unknown } | undefined;
       const message = typeof detail?.error === 'string'
         ? detail.error
         : typeof detail?.title === 'string'
           ? detail.title
           : `Request failed (${response.status}).`;
-      throw new ApiError(response.status, message);
+      throw new ApiError(response.status, message, typeof detail?.delivery === 'string' ? detail.delivery : undefined,
+        response.headers.get('Retry-After'));
     }
 
     // 4. A successful status with a body that is not JSON means something is wrong with the server.

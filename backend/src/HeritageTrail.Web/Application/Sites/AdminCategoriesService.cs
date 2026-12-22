@@ -43,16 +43,16 @@ public sealed class AdminCategoriesService(IHeritageTrailDb db)
         return EditResult.Notice("Category added.");
     }
 
-    public async Task<EditResult> DeleteAsync(string id)
+    public Task<EditResult> DeleteAsync(string id) => db.CatalogueWriteAsync(async session =>
     {
-        var category = await db.Categories.Find(c => c.Id == id).FirstOrDefaultAsync();
+        var category = await db.Categories.Find(session, c => c.Id == id).FirstOrDefaultAsync();
         if (category is null) return EditResult.Missing;
 
-        var inUse = await db.Sites.Find(s => s.Category == category.Name).AnyAsync();
+        var inUse = await db.Sites.Find(session, s => s.CategoryId == category.Id || s.Category == category.Name).AnyAsync();
         if (inUse)
             return EditResult.Error($"Cannot delete \"{category.Name}\" — sites still use this category.");
 
-        await db.Categories.DeleteOneAsync(c => c.Id == id);
+        await db.Categories.DeleteOneAsync(session, c => c.Id == id);
         return EditResult.Notice("Category deleted.");
-    }
+    });
 }

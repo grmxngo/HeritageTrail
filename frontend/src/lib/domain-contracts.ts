@@ -8,4 +8,4 @@ export const MEDIA_PREFIXES = {
   thumbs: domain.thumbsPrefix,
   thumbnailRoots: domain.thumbnailFolders.map(folder => domain.imagesPrefix + folder),
 } as const;
-export const PROGRAMME_TYPE_DEFS = domain.programmeTypes;
+export const EVENT_TYPE_DEFS = domain.programmeTypes;

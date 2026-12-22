@@ -4,7 +4,7 @@
 
 // Only known public routes may receive a post-login redirect.
 export function safeReturnPath(value: string | string[] | null | undefined): string {
-  if (typeof value !== 'string' || !/^\/(?:account|sites\/[a-z0-9-]+|events\/[a-z0-9-]+)$/.test(value)) return '/account';
+  if (typeof value !== 'string' || !/^\/(?:account|sites\/[a-z0-9-]+(?:#share)?|events\/[a-z0-9-]+)$/.test(value)) return '/account';
   return value;
 }
 

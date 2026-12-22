@@ -46,10 +46,42 @@ public sealed class MongoContext : IHeritageTrailDb
     public IMongoCollection<EventInterest> Interests => Database.GetCollection<EventInterest>("interests");
     public IMongoCollection<GalleryItem> Gallery => Database.GetCollection<GalleryItem>("gallery");
     public IMongoCollection<AboutPage> AboutPages => Database.GetCollection<AboutPage>("aboutPages");
-    public IMongoCollection<Query> Queries => Database.GetCollection<Query>("queries");
+    public IMongoCollection<MemberQuery> Queries => Database.GetCollection<MemberQuery>("queries");
     public IMongoCollection<Invitation> Invitations => Database.GetCollection<Invitation>("invitations");
     public IMongoCollection<ContactMessage> ContactMessages => Database.GetCollection<ContactMessage>("contactMessages");
     public IMongoCollection<ContactInfo> ContactInfos => Database.GetCollection<ContactInfo>("contactInfos");
+
+    public IMongoCollection<AssetDeletion> AssetDeletions => Database.GetCollection<AssetDeletion>("assetDeletions");
+    private IMongoCollection<BsonDocument> Writes => Database.GetCollection<BsonDocument>("catalogueWrites");
+
+    private IMongoCollection<BsonDocument> Retired => Database.GetCollection<BsonDocument>("retiredAddresses");
+
+    public Task<bool> AddressRetiredAsync(IClientSessionHandle session, string address) =>
+        Retired.Find(session, new BsonDocument("_id", address)).AnyAsync();
+
+    public Task RetireAddressAsync(IClientSessionHandle session, string address) =>
+        Retired.InsertOneAsync(session, new BsonDocument("_id", address));
+
+    // The review screen must see a single version of both parent and dependent rows.
+    public async Task<T> SnapshotAsync<T>(Func<IClientSessionHandle, Task<T>> read)
+    {
+        using var session = await _client.StartSessionAsync(new ClientSessionOptions { Snapshot = true });
+        return await read(session);
+    }
+
+    public async Task<T> CatalogueWriteAsync<T>(Func<IClientSessionHandle, Task<T>> write)
+    {
+        using var session = await _client.StartSessionAsync();
+        return await session.WithTransactionAsync(async (s, token) =>
+        {
+            // Reading a parent and inserting a child alone allows write skew under snapshot isolation.
+            // This small catalogue deliberately serializes related writes across API instances.
+            var gate = await Writes.UpdateOneAsync(s, new BsonDocument("_id", "catalogue"),
+                new BsonDocument("$inc", new BsonDocument("sequence", 1L)), cancellationToken: token);
+            if (gate.MatchedCount != 1) throw new InvalidOperationException("Catalogue not initialized.");
+            return await write(s);
+        }, new TransactionOptions(readConcern: ReadConcern.Snapshot, writeConcern: WriteConcern.WMajority.With(journal: true)));
+    }
 
     /// <inheritdoc />
     public bool Ping()
@@ -74,6 +106,21 @@ public sealed class MongoContext : IHeritageTrailDb
     /// </summary>
     public async Task EnsureIndexesAsync()
     {
+        var hello = await Database.RunCommandAsync<BsonDocument>(new BsonDocument("hello", 1));
+        if (!hello.Contains("setName"))
+            throw new InvalidOperationException("HeritageTrail requires a MongoDB replica set for transactional writes.");
+        await Writes.UpdateOneAsync(new BsonDocument("_id", "catalogue"),
+            new BsonDocument("$setOnInsert", new BsonDocument("sequence", 0L)), new UpdateOptions { IsUpsert = true });
+        await AssetDeletions.Indexes.CreateOneAsync(new CreateIndexModel<AssetDeletion>(
+            Builders<AssetDeletion>.IndexKeys.Ascending(x => x.DueAt)));
+        var once = new CreateIndexOptions { Unique = true, Sparse = true };
+        await Queries.Indexes.CreateOneAsync(new CreateIndexModel<MemberQuery>(
+            Builders<MemberQuery>.IndexKeys.Ascending(x => x.OperationId), once));
+        await ContactMessages.Indexes.CreateOneAsync(new CreateIndexModel<ContactMessage>(
+            Builders<ContactMessage>.IndexKeys.Ascending(x => x.OperationId), once));
+        await Invitations.Indexes.CreateOneAsync(new CreateIndexModel<Invitation>(
+            Builders<Invitation>.IndexKeys.Ascending(x => x.OperationId), once));
+
         // ---- Unique keys: the database itself refuses duplicates, whatever the application does -------------
         // One account per e-mail address.
         await Users.Indexes.CreateOneAsync(new CreateIndexModel<User>(
@@ -90,7 +137,7 @@ public sealed class MongoContext : IHeritageTrailDb
             Builders<Event>.IndexKeys.Ascending(ev => ev.Slug),
             new CreateIndexOptions { Unique = true }));
 
-        // One interest per member and programme: this is what turns "register interest" into a toggle.
+        // Enforce one row per member and programme even if two tabs register together.
         await Interests.Indexes.CreateOneAsync(new CreateIndexModel<EventInterest>(
             Builders<EventInterest>.IndexKeys.Ascending(interest => interest.EventId).Ascending(interest => interest.UserId),
             new CreateIndexOptions { Unique = true }));
@@ -103,7 +150,7 @@ public sealed class MongoContext : IHeritageTrailDb
         // One category per name, compared case-insensitively, so "temples" cannot sit next to "Temples".
         // A database created before this rule existed may already hold duplicates; they are merged first,
         // otherwise creating the unique index would fail.
-        await RemoveDuplicateCategoriesAsync();
+        await RepairCategoryLinksAsync();
         await Categories.Indexes.CreateOneAsync(new CreateIndexModel<Category>(
             Builders<Category>.IndexKeys.Ascending(category => category.Name),
             new CreateIndexOptions
@@ -124,29 +171,44 @@ public sealed class MongoContext : IHeritageTrailDb
         // Account page: a member's interests and queries.
         await Interests.Indexes.CreateOneAsync(new CreateIndexModel<EventInterest>(
             Builders<EventInterest>.IndexKeys.Ascending(interest => interest.UserId)));
-        await Queries.Indexes.CreateOneAsync(new CreateIndexModel<Query>(
-            Builders<Query>.IndexKeys.Ascending(query => query.UserId)));
+        await Queries.Indexes.CreateOneAsync(new CreateIndexModel<MemberQuery>(
+            Builders<MemberQuery>.IndexKeys.Ascending(query => query.UserId)));
     }
 
-    /// <summary>
-    /// Keeps only the oldest category for each name (case-insensitive) so the unique index can be created.
-    /// Sites refer to their category by name, so nothing else has to be re-pointed.
-    /// </summary>
-    private async Task RemoveDuplicateCategoriesAsync()
+    // Resolve every named site before removing redundant categories. One atomic migration
+    // also repairs legacy references whose spelling no longer exists after an earlier boot.
+    private async Task RepairCategoryLinksAsync()
     {
-        var categories = await Categories.Find(FilterDefinition<Category>.Empty)
-            .SortBy(category => category.Id)
-            .ToListAsync();
-
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var duplicates = categories
-            .Where(category => !seen.Add(category.Name.Trim()))
-            .Select(category => category.Id)
-            .ToList();
-
-        if (duplicates.Count > 0)
+        using var session = await _client.StartSessionAsync();
+        await session.WithTransactionAsync(async (tx, token) =>
         {
-            await Categories.DeleteManyAsync(category => duplicates.Contains(category.Id));
-        }
+            var categories = await Categories.Find(tx, FilterDefinition<Category>.Empty)
+                .SortBy(c => c.Id).ToListAsync(token);
+            var groups = categories.GroupBy(c => c.Name.Trim(), StringComparer.OrdinalIgnoreCase).ToArray();
+            var names = groups.ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+            if (names.ContainsKey("")) throw new InvalidOperationException("Blank category. Review the catalogue before upgrading.");
+            var sites = await Sites.Find(tx, FilterDefinition<HeritageSite>.Empty)
+                .Project(s => new { s.Id, s.Category, s.CategoryId }).ToListAsync(token);
+            foreach (var site in sites)
+            {
+                if (string.IsNullOrWhiteSpace(site.Category) && site.CategoryId is null && categories.Count == 0) continue;
+                if (!names.TryGetValue(site.Category?.Trim() ?? "", out var parent) ||
+                    (site.CategoryId != null && !categories.Any(c => c.Id == site.CategoryId &&
+                        string.Equals(c.Name.Trim(), parent.Name.Trim(), StringComparison.OrdinalIgnoreCase))))
+                    throw new InvalidOperationException($"Unresolved category for site {site.Id}. Review before upgrading.");
+                var name = parent.Name.Trim();
+                if (site.Category == name && site.CategoryId == parent.Id) continue;
+                var update = Builders<HeritageSite>.Update.Set(s => s.Category, name).Set(s => s.CategoryId, parent.Id);
+                if (site.Category != name) update = update.Inc(s => s.Revision, 1);
+                await Sites.UpdateOneAsync(tx, s => s.Id == site.Id, update, cancellationToken: token);
+            }
+            var redundant = groups.SelectMany(g => g.Skip(1)).Select(c => c.Id).ToList();
+            if (redundant.Count > 0)
+                await Categories.DeleteManyAsync(tx, c => redundant.Contains(c.Id), cancellationToken: token);
+            foreach (var parent in names.Values.Where(c => c.Name != c.Name.Trim()))
+                await Categories.UpdateOneAsync(tx, c => c.Id == parent.Id,
+                    Builders<Category>.Update.Set(c => c.Name, parent.Name.Trim()), cancellationToken: token);
+            return true;
+        }, new TransactionOptions(readConcern: ReadConcern.Snapshot, writeConcern: WriteConcern.WMajority.With(journal: true)));
     }
 }

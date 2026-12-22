@@ -15,6 +15,9 @@ namespace HeritageTrail.Web.Application.Media;
 /// </remarks>
 public static class AssetRules
 {
+    public static bool IsUploadKey(string key) =>
+        System.Text.RegularExpressions.Regex.IsMatch(key, @"\A[0-9a-f]{32}\.webp\z");
+
     /// <summary>Largest upload accepted: 5 MB.</summary>
     public const int MaxBytes = 5 * 1024 * 1024;
 

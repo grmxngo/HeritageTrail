@@ -18,6 +18,12 @@
         <h2>Contact info</h2>
         <form method="post" action="/admin/contact" class="stack admin-form">
             @Html.AntiForgeryToken()
+            <input type="hidden" name="revision" value="@(info?.Revision ?? 0)" />
+            <partial name="_FormErrors" />
+            @if (Context.Response.StatusCode is 400 or 409)
+            {
+                <a href="/admin/contact" target="_blank" rel="noopener">Open latest version in a new tab</a>
+            }
             <div class="field">
                 <label for="address">Address</label>
                 <input type="text" id="address" name="address" value="@info?.Address" maxlength="200" required />
@@ -36,7 +42,7 @@
                 <small class="hint">For example the office hours.</small>
             </div>
             <div class="action-row">
-                <button class="btn btn-primary" type="submit">Save contact info</button>
+                <button class="btn btn-primary" type="submit" disabled="@(Context.Response.StatusCode >= 400)">Save contact info</button>
             </div>
         </form>
     </section>
@@ -51,7 +57,7 @@
         else
         {
             <div class="table-scroll" role="region" aria-label="Contact messages" tabindex="0">
-                <table class="table">
+                <table class="table records" role="table">
                     <thead>
                         <tr><th>Name</th><th>Email</th><th>Message</th><th>Date</th><th class="actions">Actions</th></tr>
                     </thead>
@@ -59,10 +65,10 @@
                         @foreach (var m in messages)
                         {
                             <tr>
-                                <td>@m.Name</td>
+                                <td class="row-title">@m.Name</td>
                                 <td><a href="mailto:@m.Email">@m.Email</a></td>
                                 <td class="message-cell">@m.Message</td>
-                                <td class="nobr">@m.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                                <td data-label="Received">@m.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
                                 <td class="actions">
                                     <a href="mailto:@m.Email?subject=@Uri.EscapeDataString("HeritageTrail — Reply to your message")">Reply</a>
                                     <form method="post" action="/admin/contact/messages/@m.Id/delete" class="inline-form"

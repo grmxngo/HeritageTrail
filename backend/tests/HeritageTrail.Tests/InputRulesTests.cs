@@ -10,7 +10,7 @@ public sealed class InputRulesTests
     [InlineData("[", "Temple [East]", true)]
     [InlineData(".*", "Temple", false)]
     [InlineData("(west)", "Temple (West)", true)]
-    public void SearchTreatsMetacharactersAsLiteralText(string query, string candidate, bool expected)
+    public void Search_Metacharacters_MatchesLiteralText(string query, string candidate, bool expected)
     {
         Assert.Equal(expected, Regex.IsMatch(candidate, InputRules.LiteralSearch(query), RegexOptions.IgnoreCase));
     }
@@ -19,7 +19,7 @@ public sealed class InputRulesTests
     [InlineData(-1, 0)]
     [InlineData(int.MaxValue, 50)]
     [InlineData(2, 1000)]
-    public void PagingNeverProducesNegativeOrOverflowedOffsets(int page, int size)
+    public void Paginate_ExtremeInputs_PreventsNegativeOffsetsAndOverflow(int page, int size)
     {
         var result = InputRules.Pagination(page, size);
         Assert.InRange(result.Size, 1, 50);
@@ -31,6 +31,6 @@ public sealed class InputRulesTests
     [InlineData("friend@example.com", true)]
     [InlineData("not-an-email", false)]
     [InlineData("friend@example.com\r\nBcc:other@example.com", false)]
-    public void EmailRejectsInvalidAddressesAndHeaderInjection(string email, bool expected) =>
+    public void ValidateEmail_MixedInputs_AcceptsOnlySafeAddresses(string email, bool expected) =>
         Assert.Equal(expected, InputRules.IsEmail(email));
 }

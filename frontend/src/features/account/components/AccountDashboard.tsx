@@ -8,7 +8,7 @@ import MotionMark from '@/components/brand/MotionMark';
 import { useRouter } from 'next/navigation';
 import { fetchMe, fetchAccount, logoutUser } from '@/lib/api';
 import { isUnauthorized } from '@/lib/api/http';
-import { eventDate } from '@/features/events/lib/event-time';
+import { eventDate, eventClock } from '@/features/events/lib/event-time';
 import { MAIL_DELIVERY } from '@/lib/domain-contracts';
 import type { AccountData } from '@/lib/api';
 import QueryForm from './QueryForm';
@@ -94,7 +94,9 @@ export default function AccountDashboard() {
             {data.events.map((event) => (
               <Link key={event.id} href={`/events/${event.slug}`} className="site-card">
                 <div className="card-body">
-                  <p className="card-kicker">{eventDate(event.startDate, event.timeZone)} · {event.venue}</p>
+                  <p className="card-kicker">{eventDate(event.startDate, event.timeZone)} · {event.venue}<br />
+                    {event.meetingDate && <>Meet {eventClock(event.meetingDate, event.timeZone).time} · </>}
+                    Starts {eventClock(event.startDate, event.timeZone).time} local time</p>
                   <p className="card-title">{event.title}</p>
                 </div>
               </Link>
@@ -143,7 +145,7 @@ export default function AccountDashboard() {
                   ) : null}
                 </span>
                 <span>
-                  {formatDate(invite.sentAt)} · {invite.status === MAIL_DELIVERY.accepted ? 'Accepted for sending' : invite.status === MAIL_DELIVERY.failed ? 'Delivery failed' : 'Unsent'}
+                  {formatDate(invite.sentAt)} · {invite.status === MAIL_DELIVERY.accepted ? 'Accepted for sending' : invite.status === MAIL_DELIVERY.failed ? 'Delivery failed' : invite.status === MAIL_DELIVERY.unconfirmed ? 'Delivery unconfirmed — contact staff before resending' : 'Unsent'}
                 </span>
               </li>
             ))}

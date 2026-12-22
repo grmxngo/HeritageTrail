@@ -20,8 +20,17 @@
 <form method="post" action="/admin/events" enctype="multipart/form-data" class="stack admin-form">
     @Html.AntiForgeryToken()
     <input asp-for="Input.Id" type="hidden" />
+    <input asp-for="Input.Revision" type="hidden" />
+    @if (!Model.IsNew && Context.Response.StatusCode is 400 or 409)
+    {
+        <a href="/admin/events/@input.Id/edit" target="_blank" rel="noopener">Open latest version in a new tab</a>
+    }
 
     <partial name="_FormErrors" />
+    @if (!ViewData.ModelState.IsValid && Context.Request.Form.Files.Any(file => file.Length > 0))
+    {
+        <p class="hint">Select your upload again before saving. Browsers clear file selections after a failed submission.</p>
+    }
 
     @* ---- Basics ------------------------------------------------------------------------------------------------ *@
     <div class="form-block">
@@ -34,13 +43,14 @@
             </div>
             <div class="field">
                 <label asp-for="Input.Slug"></label>
-                <input asp-for="Input.Slug" maxlength="160" placeholder="auto from title" />
+                <input asp-for="Input.Slug" readonly="@(!Model.IsNew)" maxlength="160" placeholder="auto from title" />
+                <small class="hint">The public address is permanent after publication. You can still change the title.</small>
                 <span asp-validation-for="Input.Slug" class="field-error"></span>
             </div>
             <div class="field">
                 <label asp-for="Input.Type"></label>
                 @* The four kinds of the brief: code is stored, readable name is shown. *@
-                <select asp-for="Input.Type" asp-items="ProgrammeTypes.All.Select(kind => new SelectListItem { Value = kind.Key, Text = kind.Value })"></select>
+                <select asp-for="Input.Type" asp-items="EventTypes.All.Select(kind => new SelectListItem { Value = kind.Key, Text = kind.Value })"></select>
                 <span asp-validation-for="Input.Type" class="field-error"></span>
             </div>
             <div class="field">
@@ -67,6 +77,12 @@
                 <span asp-validation-for="Input.StartDate" class="field-error"></span>
             </div>
             <div class="field">
+                <label asp-for="Input.MeetingTime"></label>
+                <input asp-for="Input.MeetingTime" type="time" step="60" />
+                <span asp-validation-for="Input.MeetingTime" class="field-error"></span>
+                <small class="hint">Interest closes at this time. Leave blank to close at the start. Keep the itinerary consistent with these times.</small>
+            </div>
+            <div class="field">
                 <label asp-for="Input.EndDate"></label>
                 <input asp-for="Input.EndDate" type="datetime-local" required />
                 <span asp-validation-for="Input.EndDate" class="field-error"></span>
@@ -91,7 +107,8 @@
             </div>
             <div class="field">
                 <label asp-for="Input.Venue"></label>
-                <input asp-for="Input.Venue" maxlength="160" />
+                <input asp-for="Input.Venue" maxlength="160" required />
+                <span asp-validation-for="Input.Venue" class="field-error"></span>
             </div>
             <div class="field">
                 <label asp-for="Input.GuideName"></label>
@@ -106,12 +123,15 @@
         <div class="form-grid">
             <div class="field full">
                 <label asp-for="Input.Description"></label>
-                <textarea asp-for="Input.Description" rows="4"></textarea>
+                <textarea asp-for="Input.Description" rows="4" required></textarea>
+                <span asp-validation-for="Input.Description" class="field-error"></span>
             </div>
             <div class="field full">
                 <label asp-for="Input.ItineraryText"></label>
-                <textarea asp-for="Input.ItineraryText" rows="5" placeholder="06:45 — Meet at the west causeway"></textarea>
-                <small class="hint">One step per line, each starting with its local clock time.</small>
+                <textarea asp-for="Input.ItineraryText" required rows="5" placeholder="06:45 — Meet at the west causeway"></textarea>
+                <small class="hint">One step per line. Start timed steps with HH:mm in the venue’s 24-hour clock. For multi-day programmes use YYYY-MM-DD HH:mm. Set mandatory check-in in the arrival field.</small>
+                <span asp-validation-for="Input.ItineraryText" class="field-error"></span>
+                <small class="hint">One step per line. Set required arrival above. Text here does not set the registration deadline.</small>
             </div>
         </div>
     </div>
@@ -119,14 +139,14 @@
     @* ---- Poster: an uploaded file replaces a typed address; "remove" clears it ----------------------------------- *@
     <div class="form-block">
         <h2>Poster</h2>
-        @if (!string.IsNullOrEmpty(Model.CurrentPoster) && !input.RemovePoster)
+        @if (!string.IsNullOrEmpty(Model.CurrentPoster))
         {
             <div class="poster-preview">
                 <img class="thumb thumb-large" src="@MediaPaths.Thumb(Model.CurrentPoster)" alt="Current poster" width="160" height="120" />
                 <label class="check"><input asp-for="Input.RemovePoster" /> <span>Remove the current poster</span></label>
             </div>
         }
-        @* Carries the stored poster address so the controller knows what to keep or delete. *@
+        @* Used for redisplay only when editing. The checkbox requests removal. *@
         <input asp-for="Input.PosterUrl" type="hidden" />
         <div class="form-grid">
             <div class="field">
@@ -139,7 +159,7 @@
     </div>
 
     <div class="action-row">
-        <button class="btn btn-primary" type="submit">@(Model.IsNew ? "Add programme" : "Save programme")</button>
+        <button class="btn btn-primary" type="submit" disabled="@(Context.Response.StatusCode >= 400)">@(Model.IsNew ? "Add programme" : "Save programme")</button>
         <a class="btn btn-ghost" href="/admin/events">Cancel</a>
     </div>
 </form>

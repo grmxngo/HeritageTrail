@@ -2,7 +2,7 @@
 //   • rewrites: every /backend/… request of the browser is proxied to the ASP.NET Core backend, so the API and the
 //     media live on the site's own origin (one origin: cookies work, no CORS in the browser).
 //   • headers: security headers including CSP and HSTS (in production).
-//   • output standalone: a small self-contained server folder for deployment.
+//   • The production HTTP entry point is server.mjs.
 
 const origin = process.env.HT_API_ORIGIN || 'http://127.0.0.1:5382';
 const assetOrigin = new URL(process.env.HT_S3_PUBLIC || 'http://127.0.0.1:9200/heritagetrail').origin;
@@ -35,7 +35,7 @@ const securityHeaders = [
 ];
 
 const config = {
-  output: 'standalone',
+  // A custom HTTP entry point needs the full Next request handler.
   poweredByHeader: false,
   // Send titles, descriptions and canonical URLs in the initial head on every route.
   htmlLimitedBots: /.*/,

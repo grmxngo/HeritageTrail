@@ -14,7 +14,7 @@ public sealed class GmailEmailSender(EmailSettings? settings) : IEmailSender
     public async Task<string> SendAsync(string to, string subject, string body)
     {
         EmailHeaders.Validate(to, subject);
-        if (settings is null) throw new InvalidOperationException("Gmail delivery is not configured.");
+        if (settings is null) throw new DeliveryRejectedException("Gmail delivery is not configured.");
         var message = new MimeMessage
         {
             Subject = subject,
@@ -29,6 +29,15 @@ public sealed class GmailEmailSender(EmailSettings? settings) : IEmailSender
         {
             await client.ConnectAsync("smtp.gmail.com", 587, SecureSocketOptions.StartTls, timeout.Token);
             await client.AuthenticateAsync(settings.From, settings.GmailAppPassword, timeout.Token);
+        }
+        catch (Exception ex)
+        {
+            // No message has been submitted during connection and authentication.
+            throw new DeliveryRejectedException("Gmail was unavailable before submission.", ex);
+        }
+
+        try
+        {
             await client.SendAsync(message, timeout.Token);
         }
         catch (OperationCanceledException ex)
@@ -38,11 +47,7 @@ public sealed class GmailEmailSender(EmailSettings? settings) : IEmailSender
         catch (SmtpCommandException ex)
         {
             // The SMTP response can contain addresses. Log only the status code.
-            throw new IOException($"Gmail rejected the message ({(int)ex.StatusCode}).");
-        }
-        catch (AuthenticationException)
-        {
-            throw new IOException("Gmail rejected the configured credentials.");
+            throw new DeliveryRejectedException($"Gmail rejected the message ({(int)ex.StatusCode}).");
         }
         // Dispose closes the connection without risking a second delivery on a failed QUIT.
         return DomainContracts.MailAccepted;

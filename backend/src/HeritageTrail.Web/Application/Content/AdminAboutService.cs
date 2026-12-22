@@ -17,7 +17,7 @@ public sealed class AdminAboutService(IHeritageTrailDb db)
     public async Task<AboutPage?> FindAsync(string slug) =>
         await db.AboutPages.Find(p => p.Slug == slug).FirstOrDefaultAsync();
 
-    public async Task<EditResult> SaveAsync(AboutPage page)
+    public async Task<EditResult> SaveAsync(AboutPage page, long? revision)
     {
         var title = page.Title.Trim();
         var content = page.Content.Trim();
@@ -26,8 +26,10 @@ public sealed class AdminAboutService(IHeritageTrailDb db)
         if (title.Length > 80 || content.Length > 20000)
             return EditResult.Error("Title must be 80 characters or fewer and content 20,000 characters or fewer.");
 
-        var result = await db.AboutPages.UpdateOneAsync(p => p.Id == page.Id,
-            Builders<AboutPage>.Update.Set(p => p.Title, title).Set(p => p.Content, content));
-        return result.MatchedCount == 0 ? EditResult.Missing : EditResult.Notice("About page updated.");
+        // Compare with the revision from the original form, even if the controller just read a newer page.
+        var target = Builders<AboutPage>.Filter.Eq(p => p.Id, page.Id) & EditRevision.Matches<AboutPage>(revision);
+        var result = await db.AboutPages.UpdateOneAsync(target, Builders<AboutPage>.Update
+            .Inc(p => p.Revision, 1).Set(p => p.Title, title).Set(p => p.Content, content));
+        return result.MatchedCount == 0 ? EditResult.Conflict : EditResult.Notice("About page updated.");
     }
 }

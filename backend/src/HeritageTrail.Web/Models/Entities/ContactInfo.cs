@@ -8,7 +8,7 @@ namespace HeritageTrail.Web.Models;
 /// The <c>contactInfos</c> collection holds a single document.
 /// </summary>
 [BsonIgnoreExtraElements]
-public sealed class ContactInfo
+public sealed class ContactInfo : RevisionedDocument
 {
     /// <summary>Primary key: a MongoDB ObjectId kept as a 24-character hex string.</summary>
     [BsonId, BsonRepresentation(BsonType.ObjectId)]

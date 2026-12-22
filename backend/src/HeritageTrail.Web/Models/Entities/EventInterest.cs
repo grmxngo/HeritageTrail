@@ -5,7 +5,7 @@ namespace HeritageTrail.Web.Models;
 
 /// <summary>
 /// "Member X wants to take part in programme Y", stored in the <c>interests</c> collection.
-/// A unique index on (EventId, UserId) makes the interest a toggle: save once, remove on the second request.
+/// A unique index on (EventId, UserId) prevents duplicate registrations.
 /// </summary>
 [BsonIgnoreExtraElements]
 public sealed class EventInterest

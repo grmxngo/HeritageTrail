@@ -47,11 +47,25 @@ export async function contentContract(api) {
       if (!detail[field]?.length) issues.push({ resource: item.slug, field, reason: 'Required heritage content missing' });
     }
   }
+  for (const site of sites) {
+    if (!site.coverImage || !site.images?.includes(site.coverImage))
+      issues.push({ resource: site.slug, reason: 'Cover missing from the published photographs' });
+  }
+  for (const event of events) {
+    if (!event.venue?.trim() || !event.description?.trim() || !event.itinerary?.some(step => step.trim()))
+      issues.push({ resource: event.slug, reason: 'Programme missing venue, description or itinerary' });
+    const close = Date.parse(event.registrationClosesAt);
+    const start = Date.parse(event.startDate);
+    if (!(Date.parse(event.endDate) > start) || close !== Date.parse(event.meetingDate ?? event.startDate) ||
+        (event.meetingDate && close >= start))
+      issues.push({ resource: event.slug, reason: 'Inconsistent programme times' });
+  }
   for (const page of about) {
     const detail = await jsonGet(`${api}/api/v1/about/${page.slug}`);
     if (isStackFixture(detail.content)) issues.push({ resource: page.slug, reason: 'Test content in About' });
   }
   for (const photo of gallery) {
+    if (!photo.refId && photo.refUrl) issues.push({ gallery: photo.id, reason: 'Unlinked photo has a destination' });
     if (isStackFixture(photo.caption)) issues.push({ resource: photo.id, reason: 'Test caption in Gallery' });
   }
   for (const g of gallery.filter(g => g.refId)) {

@@ -3,7 +3,7 @@ import RelatedPhotographs from '@/features/gallery/components/RelatedPhotographs
 // takes place at, the facts a visitor needs (start, end, venue, guide), and the button to register interest.
 import styles from './page.module.css';
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import PublicationImage from '@/components/ui/PublicationImage';
 import type { EventItem } from '@/lib/api/contracts';
 import { ApiError } from '@/lib/api/http';
 import { imageProps, media } from '@/lib/media';
@@ -13,27 +13,27 @@ import { notFound } from 'next/navigation';
 import InterestButton from '@/features/events/components/InterestButton';
 import JsonLd from '@/components/seo/JsonLd';
 import { PUBLIC_SITE_URL, summariseText } from '@/lib/seo';
-import { programmeLabel } from '@/features/events/lib/programme-types';
+import { eventTypeLabel } from '@/features/events/lib/event-types';
 import { eventClock, eventDateTime } from '@/features/events/lib/event-time';
 
 // The browser tab and social shares show the programme's title, description and poster.
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const programme: EventItem | null = await getCachedEvent(slug).catch(() => null);
-  if (!programme) return { title: 'Programme' };
+  const event: EventItem | null = await getCachedEvent(slug).catch(() => null);
+  if (!event) return { title: 'Programme' };
 
-  const description = summariseText(programme.description);
-  const canonical = `/events/${programme.slug}`;
+  const description = summariseText(event.description);
+  const canonical = `/events/${event.slug}`;
   return {
-    title: programme.title,
+    title: event.title,
     description,
     alternates: { canonical },
     openGraph: {
-      title: `${programme.title} | HeritageTrail`,
+      title: `${event.title} | HeritageTrail`,
       description,
       type: 'article',
       url: canonical,
-      ...(programme.posterUrl ? { images: [{ url: media(programme.posterUrl), alt: programme.title }] } : {}),
+      ...(event.posterUrl ? { images: [{ url: media(event.posterUrl), alt: event.title }] } : {}),
     },
   };
 }
@@ -44,23 +44,23 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
 
   // 1. Read the programme (deduplicated via React cache), including its optional site.
-  let programme: EventItem;
+  let event: EventItem;
   try {
-    programme = await getCachedEvent(slug);
+    event = await getCachedEvent(slug);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
   }
 
-  const { site } = programme;
+  const { site } = event;
 
   // 2. Times are printed in the clock of the venue, whatever the visitor's own zone is.
-  const starts = eventDateTime(programme.startDate, programme.timeZone);
-  const end = eventClock(programme.endDate, programme.timeZone);
-  const clock = eventClock(programme.startDate, programme.timeZone);
+  const starts = eventDateTime(event.startDate, event.timeZone);
+  const end = eventClock(event.endDate, event.timeZone);
+  const clock = eventClock(event.startDate, event.timeZone);
   const ends = clock.day === end.day && clock.month === end.month && clock.year === end.year
-    ? end.time : eventDateTime(programme.endDate, programme.timeZone);
-  const eventUrl = `${PUBLIC_SITE_URL}/events/${programme.slug}`;
+    ? end.time : eventDateTime(event.endDate, event.timeZone);
+  const eventUrl = `${PUBLIC_SITE_URL}/events/${event.slug}`;
 
   return (
     <div className={`reading ${styles.programme}`}>
@@ -70,15 +70,15 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
           '@graph': [
             {
               '@type': 'Event',
-              name: programme.title,
-              description: summariseText(programme.description, 240),
-              startDate: programme.startDate,
-              endDate: programme.endDate,
+              name: event.title,
+              description: summariseText(event.description, 240),
+              startDate: event.startDate,
+              endDate: event.endDate,
               url: eventUrl,
-              ...(programme.posterUrl ? { image: media(programme.posterUrl) } : {}),
+              ...(event.posterUrl ? { image: media(event.posterUrl) } : {}),
               location: {
                 '@type': 'Place',
-                name: programme.venue,
+                name: event.venue,
                 ...(site ? { address: site.location } : {}),
               },
               organizer: { '@type': 'Organization', name: 'HeritageTrail', url: PUBLIC_SITE_URL },
@@ -88,35 +88,38 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
               itemListElement: [
                 { '@type': 'ListItem', position: 1, name: 'Home', item: `${PUBLIC_SITE_URL}/` },
                 { '@type': 'ListItem', position: 2, name: 'Events', item: `${PUBLIC_SITE_URL}/events` },
-                { '@type': 'ListItem', position: 3, name: programme.title, item: eventUrl },
+                { '@type': 'ListItem', position: 3, name: event.title, item: eventUrl },
               ],
             },
           ],
         }}
       />
 
-      <p className="eyebrow">{programmeLabel(programme.type)}</p>
-      <h1>{programme.title}</h1>
+      <p className="eyebrow">{eventTypeLabel(event.type)}</p>
+      <h1>{event.title}</h1>
 
       <div className={styles.layout}>
         <aside>
           <h2 className={styles.asideTitle}>Time and venue</h2>
           <ul>
-            <li><time dateTime={programme.startDate}>{starts}</time> – <time dateTime={programme.endDate}>{ends}</time></li>
+            {event.meetingDate && (
+              <li><strong>Meet at <time dateTime={event.meetingDate}>{eventClock(event.meetingDate, event.timeZone).time}</time></strong> · Registration closes then</li>
+            )}
+            <li>Starts <time dateTime={event.startDate}>{starts}</time> – <time dateTime={event.endDate}>{ends}</time></li>
             <li>Local time · {clock.zone.replaceAll('_', ' ')} ({clock.offset})</li>
-            {programme.venue !== site?.name && <li>{programme.venue}</li>}
+            {event.venue !== site?.name && <li>{event.venue}</li>}
             {site && <li><Link href={'/sites/' + site.slug}>{site.name}</Link> · {site.location}</li>}
-            {programme.guideName && <li>Guide: {programme.guideName}</li>}
+            {event.guideName && <li>Guide: {event.guideName}</li>}
           </ul>
-          {/* "USER: can send the interest to take part in the upcoming programmes." */}
-          <InterestButton key={programme.slug} slug={programme.slug} startDate={programme.startDate} />
+          <InterestButton attendanceVersion={event.attendanceVersion} key={event.slug} slug={event.slug} startDate={event.startDate}
+            closesAt={event.registrationClosesAt ?? event.startDate} />
         </aside>
         <article>
-          {programme.posterUrl && (
+          {event.posterUrl && (
             <figure className={`${styles.poster} chapter-entry`}>
-              <Image
-                {...imageProps(programme.posterUrl)}
-                alt={programme.title}
+              <PublicationImage
+                {...imageProps(event.posterUrl)}
+                alt={event.title}
                 priority
                 fetchPriority="high"
                 width={1680}
@@ -127,19 +130,19 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
           )}
 
           <h2 className="sr-only">About this programme</h2>
-          <p>{programme.description}</p>
+          <p>{event.description}</p>
 
           {/* The itinerary as a numbered list: one step per line in the admin console. */}
-          {programme.itinerary.length > 0 && (
+          {event.itinerary.length > 0 && (
             <>
               <h2>The itinerary</h2>
               <ol className={styles.itinerary}>
-                {programme.itinerary.map((step: string, at: number) => <li key={at}>{step}</li>)}
+                {event.itinerary.map((step: string, at: number) => <li key={at}>{step}</li>)}
               </ol>
             </>
           )}
 
-          <RelatedPhotographs kind="event" id={programme.id} />
+          <RelatedPhotographs kind="event" id={event.id} />
         </article>
       </div>
     </div>

@@ -1,0 +1,133 @@
+using HeritageTrail.Web.Application.Common;
+using HeritageTrail.Web.Application.Events;
+using HeritageTrail.Web.Models;
+using HeritageTrail.Web.Models.Forms;
+using Microsoft.Extensions.DependencyInjection;
+using MongoDB.Bson;
+using MongoDB.Driver;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace HeritageTrail.Tests;
+
+[Collection(nameof(IntegrationTest))]
+public sealed class EventScheduleTests(TestAppFactory factory, ITestOutputHelper log) : IntegrationTest(factory)
+{
+    private static EventInput Walk() => new()
+    {
+        Title = "Gate walk", Slug = "gate-" + Guid.NewGuid().ToString("N"), Type = "walk",
+        Venue = "West gate", Description = "Explore the city gates",
+        ItineraryText = "06:45 - Gather at the west gate", TimeZone = "Asia/Phnom_Penh",
+        MeetingTime = "06:45", StartDate = "2030-04-10T07:00", EndDate = "2030-04-10T09:00"
+    };
+
+    private async Task<Event> Publish(AdminEventsService staff)
+    {
+        var form = Walk();
+        Assert.Equal(Outcome.Success, (await staff.SaveAsync(form)).Outcome);
+        return await _db.Events.Find(e => e.Slug == form.Slug).SingleAsync();
+    }
+
+    [Fact]
+    public async Task DeleteEvent_NewInterest_RequiresFreshReview()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var staff = scope.ServiceProvider.GetRequiredService<AdminEventsService>();
+        var reader = new EventsService(_db, TimeProvider.System);
+        var ev = await Publish(staff);
+        var viewed = await staff.ListAsync();
+        var reviewedVersion = viewed.Events.Single(e => e.Id == ev.Id).Revision;
+        var displayed = viewed.InterestCounts.GetValueOrDefault(ev.Id);
+        Assert.Equal(0, displayed);
+        var response = await reader.SetInterest(ev.Slug, await TestMemberIdAsync(), true, ev.StartDate, ev.RegistrationClosesAt, ev.AttendanceVersion);
+        Assert.Equal(Outcome.Success, response.Outcome);
+        var before = await _db.Interests.CountDocumentsAsync(i => i.EventId == ev.Id);
+        Assert.Equal(1L, before);
+        var deletion = await staff.DeleteAsync(ev.Id, reviewedVersion);
+        var after = await _db.Interests.CountDocumentsAsync(i => i.EventId == ev.Id);
+        log.WriteLine($"displayed={displayed}, saved={before}, delete={deletion.Outcome}, interestsAfter={after}, eventRemains={await staff.FindAsync(ev.Id) != null}");
+        Assert.Equal(before, after);
+        Assert.NotNull(await staff.FindAsync(ev.Id));
+    }
+
+    [Fact]
+    public async Task SetInterest_ChangedVenue_RequiresFreshReview()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var staff = scope.ServiceProvider.GetRequiredService<AdminEventsService>();
+        var reader = new EventsService(_db, TimeProvider.System);
+        var ev = await Publish(staff);
+        var form = EventInput.FromEvent(ev);
+        form.Venue = "East gate";
+        form.ItineraryText = "06:45 - Gather at the east gate";
+        Assert.Equal(Outcome.Success, (await staff.SaveAsync(form)).Outcome);
+        var user = await TestMemberIdAsync();
+        var result = await reader.SetInterest(ev.Slug, user, true, ev.StartDate, ev.RegistrationClosesAt, ev.AttendanceVersion);
+        var rows = await _db.Interests.CountDocumentsAsync(i => i.UserId == user && i.EventId == ev.Id);
+        log.WriteLine($"reviewed={ev.Venue}, now={(await staff.FindAsync(ev.Id))?.Venue}, write={result.Outcome}, stored={rows}");
+        Assert.Equal(0L, rows);
+    }
+
+    private sealed class Clock : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => DateTimeOffset.Parse("2030-04-10T06:30:00+07:00");
+    }
+
+    [Theory]
+    [InlineData(false, "05:00 - Mandatory check-in on the first morning")]
+    [InlineData(true, "05:00 - Mandatory check-in on the first morning")]
+    [InlineData(false, "05:00 AM - Mandatory check-in on the first morning")]
+    public async Task SetInterest_MandatoryArrival_PreventsLateRegistration(bool overnight, string step)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var staff = scope.ServiceProvider.GetRequiredService<AdminEventsService>();
+        var form = Walk();
+        if (overnight) form.EndDate = "2030-04-11T09:00";
+        form.ItineraryText = step + "\n07:00 - Begin walk";
+        var save = await staff.SaveAsync(form);
+        log.WriteLine($"overnight={overnight}, itinerary={step}, meeting={form.MeetingTime}, publish={save.Outcome}");
+        if (save.Outcome == Outcome.Invalid) { Assert.Equal("ItineraryText",save.Field); return; }
+        var ev = await _db.Events.Find(e => e.Slug == form.Slug).SingleAsync();
+        var result = await new EventsService(_db, new Clock()).SetInterest(ev.Slug, await TestMemberIdAsync(), true, ev.StartDate, ev.RegistrationClosesAt, ev.AttendanceVersion);
+        log.WriteLine($"06:30 local registration={result.Outcome}");
+        Assert.NotEqual(Outcome.Success, result.Outcome);
+    }
+
+    [Fact]
+    public async Task DeleteEvent_ChangedMembersWithSameCount_RequiresFreshReview()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var staff = scope.ServiceProvider.GetRequiredService<AdminEventsService>();
+        var ev = await Publish(staff);
+        var service = new EventsService(_db, TimeProvider.System);
+        Task<OperationResult> Choose(string id, bool value) =>
+            service.SetInterest(ev.Slug, id, value, ev.StartDate, ev.RegistrationClosesAt, ev.AttendanceVersion);
+        var first = await TestMemberIdAsync();
+        Assert.Equal(Outcome.Success, (await Choose(first, true)).Outcome);
+        var reviewed = (await staff.FindAsync(ev.Id))!.Revision;
+        await Choose(first, true);
+        Assert.Equal(reviewed, (await staff.FindAsync(ev.Id))!.Revision);
+        await Choose(first, false);
+        await Choose(ObjectId.GenerateNewId().ToString(), true);
+        Assert.NotEqual(Outcome.Success, (await staff.DeleteAsync(ev.Id, reviewed)).Outcome);
+        Assert.Equal(1L, await _db.Interests.CountDocumentsAsync(x => x.EventId == ev.Id));
+        var current = await staff.FindAsync(ev.Id);
+        Assert.NotNull(current);
+        Assert.Equal(Outcome.Success, (await staff.DeleteAsync(ev.Id, current.Revision)).Outcome);
+    }
+
+    [Theory]
+    [InlineData("2030-04-10 06:45 - Meet\n2030-04-11 07:00 - Return", true)]
+    [InlineData("2030-04-10 05:00 - Early arrival", false)]
+    [InlineData("2030-04-11 08:00 - Finish\n2030-04-10 07:00 - Start", false)]
+    [InlineData("2030-04-11 10:00 - Late", false)]
+    public async Task SaveEvent_OvernightItinerary_EnforcesLocalTimeOrder(string text, bool allowed)
+    {
+        var walk = Walk();
+        walk.EndDate = "2030-04-11T09:00";
+        walk.ItineraryText = text;
+        using var scope = _factory.Services.CreateScope();
+        var staff = scope.ServiceProvider.GetRequiredService<AdminEventsService>();
+        Assert.Equal(allowed ? Outcome.Success : Outcome.Invalid, (await staff.SaveAsync(walk)).Outcome);
+    }
+}

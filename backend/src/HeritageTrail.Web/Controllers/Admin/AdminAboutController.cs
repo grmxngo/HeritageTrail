@@ -21,7 +21,7 @@ public sealed class AdminAboutController(AdminAboutService service) : AdminContr
     [HttpPost("/admin/about/{slug}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AboutSave(
-        string slug,
+        string slug, [FromForm] long? revision,
         [FromForm(Name = "Page.Title")] string? title,
         [FromForm(Name = "Page.Content")] string? content)
     {
@@ -29,7 +29,10 @@ public sealed class AdminAboutController(AdminAboutService service) : AdminContr
         if (page is null) return NotFound();
         page.Title = title ?? "";
         page.Content = content ?? "";
-        var result = await service.SaveAsync(page);
+        // A validation retry must keep the original revision, even when another tab has since saved.
+        page.Revision = revision ?? -1;
+        var result = await service.SaveAsync(page, revision);
+        if (result.Outcome == Outcome.Conflict) Response.StatusCode = StatusCodes.Status409Conflict;
         if (result.Outcome == Outcome.Missing) return NotFound();
         if (result.Outcome == Outcome.Success) return Finish(result, nameof(About));
 

@@ -15,7 +15,7 @@ public sealed class IntegrationConfigurationTests
         new ConfigurationBuilder().AddInMemoryCollection(values.ToDictionary(x => x.Key, x => x.Value)).Build();
 
     [Fact]
-    public void Startup_rejects_destructive_seeding()
+    public void Startup_DestructiveSeedMode_RejectsConfiguration()
     {
         var config = Values(("HT_PUBLIC_URL", "https://heritage.example.org"), ("HT_SEED", "Reset"));
         var error = Assert.Throws<InvalidOperationException>(() => EnvironmentConfig.Load(config));
@@ -23,18 +23,18 @@ public sealed class IntegrationConfigurationTests
     }
 
     [Fact]
-    public async Task Missing_Gmail_credentials_never_report_success()
+    public async Task SendEmail_MissingCredentials_ReportsFailure()
     {
         var services = new ServiceCollection();
         services.AddIntegrations(Values(), Storage());
         using var provider = services.BuildServiceProvider();
         Assert.IsType<S3AssetStore>(provider.GetRequiredService<IAssetStore>());
         var sender = provider.GetRequiredService<IEmailSender>();
-        await Assert.ThrowsAsync<InvalidOperationException>(() => sender.SendAsync("friend@example.test", "Invite", "Hello"));
+        await Assert.ThrowsAsync<DeliveryRejectedException>(() => sender.SendAsync("friend@example.test", "Invite", "Hello"));
     }
 
     [Fact]
-    public void Gmail_uses_the_authenticated_sender_and_accepts_grouped_app_passwords()
+    public void ConfigureGmail_GroupedPassword_UsesAuthenticatedSender()
     {
         var config = Values(("GMAIL_ADDRESS", "sender@gmail.com"), ("GMAIL_APP_PASSWORD", "abcd efgh ijkl mnop"));
         var services = new ServiceCollection();
@@ -53,7 +53,7 @@ public sealed class IntegrationConfigurationTests
     [InlineData("sender@gmail.com", "too short")]
     [InlineData("sender@example.test", "abcdefghijklmnop")]
     [InlineData("sender@gmail.com\nBcc: user@gmail.com", "abcdefghijklmnop")]
-    public void Gmail_rejects_incomplete_or_invalid_settings(string? address, string? password) =>
+    public void ConfigureGmail_IncompleteOrInvalid_RejectsSettings(string? address, string? password) =>
         Assert.Throws<InvalidOperationException>(() => IntegrationConfiguration.Email(Values(
             ("GMAIL_ADDRESS", address), ("GMAIL_APP_PASSWORD", password))));
 
@@ -69,7 +69,7 @@ public sealed class IntegrationConfigurationTests
     }
 
     [Fact]
-    public void Storage_reads_the_mounted_key_without_changing_direct_configuration()
+    public void ConfigureStorage_MountedKey_PreservesExplicitSettings()
     {
         var path = Path.GetTempFileName();
         try
@@ -89,7 +89,7 @@ public sealed class IntegrationConfigurationTests
     [Theory]
     [InlineData("http://storage:9000", "storage:9000", false)]
     [InlineData("https://s3.example.test", "s3.example.test", true)]
-    public void S3_endpoint_scheme_controls_tls(string endpoint, string authority, bool tls)
+    public void ConfigureStorage_EndpointScheme_ControlsTls(string endpoint, string authority, bool tls)
     {
         var settings = Storage(("HT_S3_ENDPOINT", endpoint));
         Assert.Equal(authority, settings.Endpoint);
@@ -104,10 +104,10 @@ public sealed class IntegrationConfigurationTests
     [InlineData("HT_S3_PUBLIC", "javascript:alert(1)")]
     [InlineData("HT_S3_PUBLIC", "https://cdn.example.test/images?token=secret")]
     [InlineData("HT_S3_SECRET", " ")]
-    public void Invalid_storage_configuration_is_rejected(string key, string value) =>
+    public void ConfigureStorage_InvalidValues_RejectsSettings(string key, string value) =>
         Assert.Throws<InvalidOperationException>(() => Storage((key, value)));
 
     [Fact]
-    public void Incomplete_s3_configuration_does_not_fall_back_to_disk() =>
+    public void ConfigureStorage_IncompleteS3_PreventsDiskFallback() =>
         Assert.Throws<InvalidOperationException>(() => IntegrationConfiguration.Storage(Values()));
 }

@@ -9,43 +9,44 @@
 }
 else
 {
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Image</th>
-                <th>Name</th>
-                <th>Category</th>
-                <th>Location</th>
-                <th>Programmes</th>
-                <th class="actions">Actions</th>
+    <table class="table records" role="table">
+        <thead role="rowgroup">
+            <tr role="row">
+                <th role="columnheader" scope="col">Image</th>
+                <th role="columnheader" scope="col">Name</th>
+                <th role="columnheader" scope="col">Category</th>
+                <th role="columnheader" scope="col">Location</th>
+                <th role="columnheader" scope="col">Programmes</th>
+                <th role="columnheader" scope="col" class="actions">Actions</th>
             </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
             @foreach (var s in Model.Sites)
             {
                 var programmes = Model.ProgrammeCounts.GetValueOrDefault(s.Id);
-                <tr>
-                    <td class="thumb-cell">
+                <tr role="row">
+                    <td role="cell" class="thumb-cell">
                         @if (s.Images.Count > 0)
                         {
-                            <img class="thumb" src="@MediaPaths.Thumb(s.Images[0])" alt="@s.Name" width="72" height="54" loading="lazy" />
+                            <img class="thumb" src="@MediaPaths.Thumb(s.CoverImage is { } cover && s.Images.Contains(cover) ? cover : s.Images[0])" alt="@s.Name" width="72" height="54" loading="lazy" />
                         }
                         else
                         {
                             <span class="empty">No image</span>
                         }
                     </td>
-                    <td><a class="row-title" href="/admin/sites/@s.Id/edit">@s.Name</a></td>
-                    <td>@s.Category</td>
-                    <td>@s.Location</td>
-                    <td>@programmes</td>
-                    <td class="actions">
+                    <td role="cell"><a class="row-title" href="/admin/sites/@s.Id/edit">@s.Name</a></td>
+                    <td role="cell" data-label="Category">@s.Category</td>
+                    <td role="cell" data-label="Location">@s.Location <small class="muted">@(s.CountryCode ?? "Country needs review")</small></td>
+                    <td role="cell" data-label="Programmes">@programmes</td>
+                    <td role="cell" class="actions">
                         <a href="/admin/sites/@s.Id/edit">Edit</a>
                         <a href="@(SiteConfig.PublicSiteUrl)/sites/@s.Slug">View</a>
                         <form method="post" action="/admin/sites/@s.Id/delete" class="inline-form"
-                              data-confirm="Delete “@s.Name”? Its uploaded photographs are deleted too. This cannot be undone.">
+                              data-confirm="Delete “@s.Name”? Invitation history for this place and unused uploads will be deleted. Linked gallery photos will lose their site link. This cannot be undone.">
                             @Html.AntiForgeryToken()
-                            <button class="inline-del" type="submit"
+                            <input type="hidden" name="revision" value="@s.Revision" />
+                            <button class="inline-del" type="submit" aria-label="Delete @s.Name"
                                     disabled="@(programmes > 0 ? "disabled" : null)"
                                     title="@(programmes > 0 ? Model.DeleteBlockedReason : null)">Delete</button>
                         </form>

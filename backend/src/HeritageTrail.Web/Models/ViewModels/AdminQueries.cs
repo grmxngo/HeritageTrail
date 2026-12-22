@@ -6,7 +6,7 @@ namespace HeritageTrail.Web.Models.ViewModels;
 public sealed class AdminQueries
 {
     /// <summary>Every query, newest first, with its status ("Open" or "Answered") and reply.</summary>
-    public required List<Query> Queries { get; init; }
+    public required List<MemberQuery> Queries { get; init; }
 
     /// <summary>The members who raised these queries, used to print the name above each question.</summary>
     public required List<User> Users { get; init; }

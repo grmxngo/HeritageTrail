@@ -1,6 +1,7 @@
 [
   {
     "SiteSlug": "angkor-wat",
+    "Meeting": "06:45:00",
     "DayOffset": 7,
     "Start": "07:00:00",
     "End": "09:00:00",
@@ -23,6 +24,7 @@
   },
   {
     "SiteSlug": "petra",
+    "Meeting": "20:15:00",
     "DayOffset": 11,
     "Start": "20:30:00",
     "End": "22:00:00",
@@ -109,6 +111,7 @@
   },
   {
     "SiteSlug": "stonehenge",
+    "Meeting": "04:15:00",
     "DayOffset": 18,
     "Start": "05:00:00",
     "End": "07:00:00",
@@ -193,6 +196,7 @@
   },
   {
     "SiteSlug": "borobudur",
+    "Meeting": "04:30:00",
     "DayOffset": -30,
     "Start": "05:00:00",
     "End": "07:00:00",

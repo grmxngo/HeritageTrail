@@ -10,17 +10,13 @@ namespace HeritageTrail.Web.Controllers.Api;
 /// </summary>
 [ApiController]
 [Route("api/v1/sites")]
-public sealed class SitesApiController : ApiControllerBase
+public sealed class SitesApiController(SitesService sites, InvitationService invitations) : ApiControllerBase
 {
-    private readonly SitesService _service;
-
-    public SitesApiController(SitesService service) => _service = service;
-
     /// <summary>POST /api/v1/sites/{slug}/invite — sends an invitation mail for one site (members only).</summary>
     [HttpPost("{slug}/invite")]
     [Authorize]
-    public async Task<IActionResult> Invite(string slug, [FromBody] SitesService.InviteRequest? body) =>
-        Respond(await _service.Invite(slug, body, MemberId, User.Identity?.Name));
+    public async Task<IActionResult> Invite(string slug, [FromBody] InvitationService.InviteRequest? body) =>
+        Respond(await invitations.Invite(slug, body, MemberId, User.Identity?.Name));
 
     /// <summary>
     /// GET /api/v1/sites — the list, page by page, with optional ?category=, ?q=, ?page=, ?pageSize= and ?associated=.
@@ -31,14 +27,16 @@ public sealed class SitesApiController : ApiControllerBase
         [FromQuery] string? q,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
-        [FromQuery] bool? associated = null) =>
-        Respond(await _service.List(category, q, page, pageSize, associated));
+        [FromQuery] bool? associated = null,
+        [FromQuery] bool directory = false) =>
+        Respond(await sites.List(category, q, page, pageSize, associated, directory));
 
     /// <summary>GET /api/v1/sites/{slug} — one site for the detail page.</summary>
     [HttpGet("{slug}")]
-    public async Task<IActionResult> Get(string slug) => Respond(await _service.Get(slug));
+    public async Task<IActionResult> Get(string slug, [FromQuery] bool guide = false) =>
+        Respond(await sites.Get(slug, guide));
 
     /// <summary>GET /api/v1/sites/{slug}/events — the programmes at one site.</summary>
     [HttpGet("{slug}/events")]
-    public async Task<IActionResult> Events(string slug) => Respond(await _service.Events(slug));
+    public async Task<IActionResult> Events(string slug) => Respond(await sites.Events(slug));
 }

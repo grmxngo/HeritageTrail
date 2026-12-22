@@ -7,14 +7,14 @@ using MongoDB.Driver;
 namespace HeritageTrail.Web.Application.Events;
 
 /// <summary>
-/// Use cases behind the Events pages: listing programmes, reading one, and registering or withdrawing interest
-/// ("USER: can send the interest to take part in the upcoming programmes or heritage events").
+/// Lists programmes and applies member interest changes against the published schedule.
 /// </summary>
 public sealed class EventsService : ApplicationService
 {
     private readonly IHeritageTrailDb _db;
 
-    public EventsService(IHeritageTrailDb db) => _db = db;
+    private readonly TimeProvider _clock;
+    public EventsService(IHeritageTrailDb db, TimeProvider clock) => (_db, _clock) = (db, clock);
 
     /// <summary>
     /// Lists programmes in start order.
@@ -24,11 +24,11 @@ public sealed class EventsService : ApplicationService
     public async Task<OperationResult> List(bool all = false, string? type = null)
     {
         // 1. An unknown kind is a client mistake, not an empty list.
-        if (!string.IsNullOrWhiteSpace(type) && !ProgrammeTypes.IsValid(type))
+        if (!string.IsNullOrWhiteSpace(type) && !EventTypes.IsValid(type))
             return BadRequest(new { error = "Unknown programme type." });
 
         // 2. Build the filter: all programmes, or active ones (upcoming or still in progress).
-        var now = DateTime.UtcNow;
+        var now = _clock.GetUtcNow().UtcDateTime;
         var filter = all
             ? Builders<Event>.Filter.Empty
             : (Builders<Event>.Filter.Gte(e => e.StartDate, now) | Builders<Event>.Filter.Gt(e => e.EndDate, now));
@@ -65,41 +65,47 @@ public sealed class EventsService : ApplicationService
 
         var interested = memberId is not null &&
             await _db.Interests.CountDocumentsAsync(i => i.EventId == ev.Id && i.UserId == memberId) > 0;
-        return Ok(new { interested });
-    }
-
-    /// <summary>
-    /// Switches the signed-in member's interest for one programme: the first request registers it, the next
-    /// withdraws it. Interest is only possible for programmes that have not taken place yet.
-    /// </summary>
-    public async Task<OperationResult> ToggleInterest(string slug, string memberId)
-    {
-        // 1. The programme must exist and still be ahead of us.
-        var ev = await _db.Events.Find(e => e.Slug == slug).FirstOrDefaultAsync();
-        if (ev is null) return NotFound(new { error = $"Event '{slug}' not found" });
-        if (ev.StartDate <= DateTime.UtcNow)
-            return BadRequest(new { error = "This programme has already taken place." });
-
-        // 2. Look for an existing record for this member and programme.
-        var existing = await _db.Interests.Find(i => i.EventId == ev.Id && i.UserId == memberId).FirstOrDefaultAsync();
-        if (existing is null)
+        return Ok(new
         {
-            // 3a. None yet: create it. The unique index on (EventId, UserId) is the backstop for two requests
-            //     arriving at the same moment; the second one fails with a duplicate key, which is the outcome
-            //     we wanted anyway, so it is accepted.
-            try
-            {
-                await _db.Interests.InsertOneAsync(new EventInterest { EventId = ev.Id, UserId = memberId });
-            }
-            catch (MongoWriteException ex) when (ex.WriteError.Category == ServerErrorCategory.DuplicateKey)
-            {
-                // A concurrent request already created the record.
-            }
-            return Ok(new { interested = true });
-        }
-
-        // 3b. It exists: remove it (withdraw).
-        await _db.Interests.DeleteOneAsync(i => i.Id == existing.Id);
-        return Ok(new { interested = false });
+            interested, ev.StartDate, ev.RegistrationClosesAt, ev.AttendanceVersion,
+            registrationClosed = ev.RegistrationClosesAt <= _clock.GetUtcNow().UtcDateTime
+        });
     }
+
+    /// <summary>Set the requested state without reversing a previous request from another tab.</summary>
+    public Task<OperationResult> SetInterest(string slug, string memberId, bool interested, DateTime expectedStart, DateTime expectedClose, long attendanceVersion) =>
+        _db.CatalogueWriteAsync(async session =>
+        {
+            // Use the stored date for eligibility. If staff moved the walk, ask the visitor to review it.
+            var ev = await _db.Events.Find(session, e => e.Slug == slug).FirstOrDefaultAsync();
+            if (ev is null) return NotFound(new { error = $"Event '{slug}' not found" });
+            if (ev.RegistrationClosesAt <= _clock.GetUtcNow().UtcDateTime)
+                return BadRequest(new { error = "Registration has closed for this programme." });
+            if (expectedStart != ev.StartDate || expectedClose != ev.RegistrationClosesAt)
+                return BadRequest(new { error = "The programme time changed. Review the new time before continuing." });
+
+            if (attendanceVersion != ev.AttendanceVersion)
+                return BadRequest(new { error = "The programme changed. Review the venue, times and itinerary before continuing." });
+
+            var pair = Builders<EventInterest>.Filter.Where(i => i.EventId == ev.Id && i.UserId == memberId);
+            bool changed;
+            if (interested)
+            {
+                // Only a new registration gets a timestamp. The unique pair index covers concurrent inserts.
+                var inserted = await _db.Interests.UpdateOneAsync(session, pair,
+                    Builders<EventInterest>.Update.SetOnInsert(i => i.CreatedAt, _clock.GetUtcNow().UtcDateTime),
+                    new UpdateOptions { IsUpsert = true });
+                changed = inserted.UpsertedId is not null;
+            }
+            else
+            {
+                // Withdrawal is complete even if the row was already removed.
+                changed = (await _db.Interests.DeleteOneAsync(session, pair)).DeletedCount != 0;
+            }
+            // A change to the set of people invalidates a staff decision, even for a same-count swap.
+            if (changed)
+                await _db.Events.UpdateOneAsync(session, e => e.Id == ev.Id,
+                    Builders<Event>.Update.Inc(e => e.Revision, 1));
+            return Ok(new { interested });
+        });
 }

@@ -42,7 +42,11 @@ const transport = mock.method(globalThis, 'fetch', async url => {
   const path = new URL(url).pathname.slice('/api/v1'.length);
   const data = routes[path];
   assert.ok(data, 'Unhandled request ' + path);
-  return data instanceof Response ? data : Response.json(data);
+  if (data instanceof Response) return data;
+  const params = new URL(url).searchParams;
+  if (params.get('directory') === 'true') return Response.json({ ...data, categories: routes['/categories'] });
+  if (params.get('guide') === 'true') return Response.json({ site: data, events: routes[path + '/events'], related: [] });
+  return Response.json(data);
 });
 after(() => {
   transport.mock.restore();
@@ -64,7 +68,7 @@ async function markup(content, pathname, searchParams = {}) {
   return html.replaceAll('<!-- -->', '');
 }
 
-test('home keeps a usable directory and drops empty programme links when content is absent', async () => {
+test('home keeps a usable directory and explains an empty calendar without rendering cards', async () => {
   const html = await render('');
   assert.match(html, /href="\/events\/city-walk"/);
   assert.match(html, /href="\/sites\/hill-fort"/);
@@ -72,12 +76,77 @@ test('home keeps a usable directory and drops empty programme links when content
   routes['/events'] = { items: [] };
   const empty = await render('');
   assert.match(empty, /href="\/sites">Explore heritage sites/);
-  assert.doesNotMatch(empty, /id="programmes"/);
+  assert.match(empty, /No upcoming programmes/);
+  assert.doesNotMatch(empty, /href="\/events\//);
+});
+
+test('a removed homepage source retires both crops and falls back to the retained cover', async () => {
+  const photo = 'https://images.example.test/staff.webp';
+  const lead = { ...site, slug: 'alhambra', images: [site.images[0], photo], coverImage: photo };
+  routes['/sites'] = { items: [lead], total: 1, pageSize: 10 };
+  const html = await render('');
+  assert.doesNotMatch(html, /alhambra-arches|collection-heading/);
+  assert.match(html, /src="https:\/\/images.example.test\/staff.webp"/);
+  assert.match(html, /href="\/sites\/alhambra"/);
+});
+
+test('removing a featured site keeps distinct live links even in a small catalogue', async () => {
+  const retained = { ...site, id: 's2', slug: 'petra', name: 'Petra' };
+  routes['/sites'] = { items: [site, retained], total: 2, pageSize: 10 };
+  routes['/events'] = { items: [] };
+  const html = await render('');
+  assert.doesNotMatch(html, /alhambra|colosseum|angkor-wat/);
+  for (const slug of ['hill-fort', 'petra']) {
+    assert.equal(html.split('href="/sites/' + slug + '"').length - 1, 1);
+  }
+});
+
+const archived = { ...walk, id: 'old', slug: 'old', startDate: '2020-01-01T10:00Z', endDate: '2020-01-01T11:00Z' };
+const live = { ...walk, id: 'live', slug: 'live', startDate: archived.startDate };
+
+test('home and events put future dates first and still show a live programme', async () => {
+  routes['/events'] = { items: [archived, live, walk] };
+  for (const path of ['', 'events/']) {
+    const html = await render(path);
+    assert.match(html, /href="\/events\/city-walk"[\s\S]*href="\/events\/live"/);
+    assert.match(html, /Happening now/);
+    assert.doesNotMatch(html, /No upcoming programmes/);
+    if (!path) assert.doesNotMatch(html, /href="\/events\/old"/);
+    else assert.match(html, /href="\/events\/live"[\s\S]*href="\/events\/old"/);
+  }
+});
+
+test('a quiet calendar keeps recent visits and scopes the notice to the active filter', async () => {
+  routes['/events'] = { items: [archived] };
+  assert.match(await render(''), /No upcoming programmes[\s\S]*href="\/events\/old"/);
+  assert.match(await render('events/', { type: 'walk' }), /No upcoming programmes in this selection/);
+  routes['/events'] = { items: [] };
+  assert.match(await render('events/', { type: 'walk' }), /No events in this selection/);
+});
+
+test('a schedule failure is distinct from an empty calendar and leaves search usable', async () => {
+  routes['/events'] = new Response(null, { status: 503 });
+  for (const path of ['', 'events/']) {
+    const html = await render(path);
+    assert.match(html, /schedule is temporarily unavailable/);
+    assert.doesNotMatch(html, /No upcoming programmes|No events in this selection/);
+    if (!path) assert.match(html, /id="home-search"/);
+  }
+});
+
+test('bad dates cannot turn into live activities or hide valid ones', async () => {
+  routes['/events'] = { items: [{ ...live, endDate: 'invalid' }, walk] };
+  const html = await render('');
+  assert.match(html, /Some programme dates are unavailable/);
+  assert.match(html, /href="\/events\/city-walk"/);
+  assert.doesNotMatch(html, /Happening now/);
 });
 
 test('search preserves filters and escapes special characters on both paging links', async () => {
   routes['/sites'].total = 23;
   const html = await render('sites/', { q: 'A & B', category: 'Forts', associated: 'true', page: '2' });
+  assert.equal(transport.mock.calls.length, 1);
+  assert.equal(new URL(transport.mock.calls[0].arguments[0]).searchParams.get('directory'), 'true');
   const prefix = '/sites?q=A+%26+B&amp;category=Forts&amp;associated=true';
   assert.ok(html.includes('href="' + prefix + '"'));
   assert.ok(html.includes('href="' + prefix + '&amp;page=3"'));
@@ -111,6 +180,8 @@ test('a profile links the venue, public gallery and upcoming walks before earlie
   ];
   routes['/gallery/related'] = [{ id: 'first & last', caption: 'The gate' }];
   const html = await render('sites/[slug]/', {}, site.slug);
+  assert.deepEqual(transport.mock.calls.map(call => new URL(call.arguments[0]).pathname),
+    ['/api/v1/sites/hill-fort', '/api/v1/gallery/related']);
   assert.match(html, /mlat=0&amp;mlon=-1/);
   assert.match(html, /gallery\?kind=site&amp;photo=first%20%26%20last/);
   assert.match(html, /href="\/events\/city-walk"[\s\S]*href="\/events\/earlier"[\s\S]*Past event/);

@@ -11,31 +11,24 @@
   color: #fffaf0;
   background: var(--ink);
 }
-.image, .image::after, .frame, .frame picture, .frame img {
+.image, .image::after {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.image { overflow: hidden; touch-action: pan-y pinch-zoom; z-index: -1; }
+.image { overflow: hidden; z-index: -1; }
 .image::after {
   content: '';
   background: linear-gradient(0deg, #100f0dea, #15110c59 40%, transparent 69%),
               linear-gradient(63deg, #15110ca6, #15110c55 45%, transparent 83%);
 }
-.frame img { object-fit: cover; object-position: 54% 40%; }
-.frame picture { opacity: 0; }
-.frame picture[aria-hidden=false] { opacity: 1; }
+.image img { object-fit: cover; object-position: 54% 40%; }
 .caption {
   --focus-ring: currentColor;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
   padding: 2rem var(--gutter) clamp(1.6rem, 5svh, 4rem);
-  gap: 1.5rem;
-  pointer-events: none;
+  overflow-wrap: anywhere;
 }
-.title { min-width: 0; }
 .caption h1 {
   font-size: clamp(2.75rem, min(6.65vw, 14svh), 8rem);
   font-weight: 350;
@@ -44,15 +37,15 @@
   margin: 0 0 .15em -.03em;
   text-wrap: balance;
 }
-.title p {
+.caption p {
   max-width: 46ch;
   font-size: clamp(1rem, 1.32vw, 1.35rem);
   margin-bottom: 1.65rem;
   line-height: 1.55;
   text-wrap: balance;
 }
-.caption a { pointer-events: auto; text-decoration: none; }
-.title p a { text-decoration: underline; text-decoration-color: #fff8; text-underline-offset: .2em; }
+.caption a { text-decoration: none; }
+.caption p a { display: inline-block; text-decoration: underline; text-decoration-color: #fff8; text-underline-offset: .2em; }
 .caption a:is(:hover, :focus-visible) { text-decoration: underline; }
 .credit {
   display: inline-flex;
@@ -62,52 +55,17 @@
   font-weight: 600;
 }
 .credit::before { content: ''; width: 2.3rem; border-top: 1px solid; }
-.credit span { display: inline-block; }
-.choices { display: flex; align-items: center; gap: .7rem; pointer-events: auto; }
-.choices button { padding: 0; color: inherit; background: transparent; touch-action: manipulation; }
-.rotation {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #fff9;
-  border-radius: 50%;
-  margin-right: .5rem;
-}
-.rotation:hover { background: #ffffff28; }
-.thumb {
-  position: relative;
-  width: clamp(3.35rem, 5.5vw, 6.5rem);
-  height: clamp(2.8rem, 3.8vw, 4.5rem);
-  border: 1px solid #fff8;
-  opacity: .77;
-}
-.thumb[aria-pressed=true]:not(:focus-visible), .thumb:hover { opacity: 1; border-color: currentColor; outline: 1px solid currentColor; outline-offset: 2px; }
-.thumb img { width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 800px) {
   .feature { min-height: min(64svh, 135vw); }
-  .caption { flex-direction: column; align-items: flex-start; gap: 1.4rem; }
   .caption h1 { font-size: min(13vw, 10svh); }
-  .title p { margin-bottom: 1.2rem; }
+  .caption p { margin-bottom: 1.2rem; }
   .credit { gap: .45rem; }
   .credit::before { width: 1.25rem; }
-  .frame img { object-position: 57% center; }
-  .choices { gap: min(.55rem, 2.4vw); }
-  .rotation { margin-right: 0; flex-shrink: 0; }
-  .thumb { width: clamp(44px, 14vw, 72px); height: clamp(44px, 11vw, 60px); }
+  .image img { object-position: 57% center; }
 }
 @media (max-height: 540px) and (min-width: 550px) {
   .feature { min-height: 52svh; }
-  .caption { flex-direction: row; align-items: flex-end; gap: 1rem; padding-block: .8rem; }
+  .caption { padding-block: .8rem; }
   .caption h1 { font-size: min(5.8vw, 11svh); }
-  .title p { margin-bottom: .55rem; font-size: .9rem; line-height: 1.35; }
-  .thumb { width: 44px; }
+  .caption p { margin-bottom: .55rem; font-size: .9rem; line-height: 1.35; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .frame picture { transition: opacity .65s ease; }
-  .credit::before { transform-origin: left; animation: progress .7s var(--ease-out) .3s backwards; }
-  .caption a span { transition: transform .45s var(--ease-out); }
-  .thumb { transition: opacity .25s; }
-  .caption a:is(:hover,:focus-visible) span { transform: translate(.14em,-.14em); }
-}
-@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }

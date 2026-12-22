@@ -61,16 +61,18 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
   await visitor.locator('#invite-email').fill(recipient);
   await visitor.context().clearCookies();
   await invite.click();
-  await visitor.waitForURL(web + '/login?next=' + encodeURIComponent(site));
+  await visitor.getByText(/Your session expired/).waitFor();
+  assert.equal(await visitor.locator('#invite-email').count(), 0);
   await visitor.locator('#email').fill(id + '@example.test');
   await visitor.locator('#password').fill('Sample-' + id);
   await visitor.locator('main button[type=submit]').click();
-  await visitor.waitForURL(web + site);
+  await visitor.locator('#invite-email').waitFor();
+  assert.equal(await visitor.locator('#invite-email').inputValue(), recipient);
+  assert.equal(await visitor.evaluate(() => document.activeElement.id), 'invite-email');
   await visitor.locator('header a[href="/account"]').waitFor();
   assert.equal(sends.length, 1);
   assert.equal((await sends[0].response()).status(), 401);
 
-  await visitor.locator('#invite-email').fill(recipient);
   await invite.click();
   await visitor.getByRole('alert').filter({ hasText: 'Could not deliver' }).waitFor();
   assert.equal(sends.length, 2);
@@ -189,4 +191,110 @@ test('the installed catalogue serves every credited file and supports video seek
       assert.deepEqual(Buffer.from(await seek.arrayBuffer()), bytes.subarray(20, 40));
     }
   }
+});
+
+test('two tabs, rejected edits and a reschedule preserve the intended data', async t => {
+  // This case changes seeded records. It belongs at the end of a disposable stack run.
+  assert.equal(process.env.HT_DISPOSABLE_STACK, '1');
+  const inApi = (...args) => execFileSync('docker', ['compose', 'exec', '-T', 'api', ...args], { encoding: 'utf8' });
+  inApi('sh', '-c', 'test -z "$GMAIL_ADDRESS" && test -z "$GMAIL_APP_PASSWORD"');
+  const browser = await chromium.launch({ channel: 'chrome' });
+  t.after(() => browser.close());
+  const members = await browser.newContext();
+  const staff = await browser.newContext();
+  members.setDefaultTimeout(12000);
+  staff.setDefaultTimeout(12000);
+  const visitor = await members.newPage();
+  const other = await members.newPage();
+  const editor = await staff.newPage();
+  const stale = await staff.newPage();
+  const path = '/events/giza-plateau-walk';
+  const read = async url => {
+    const response = await members.request.get(api + '/api/v1' + url);
+    assert.equal(response.status(), 200);
+    return response.json();
+  };
+  const register = tab => tab.getByRole('button', { name: 'Register interest' });
+  const withdraw = tab => tab.getByRole('button', { name: 'Withdraw interest' });
+  const account = await members.request.post(api + '/api/v1/auth/register', { data: {
+    name: 'Two tabs', occupation: 'Student', email: randomUUID() + '@example.test', password: randomUUID(),
+  } });
+  assert.equal(account.status(), 200);
+
+  // Both tabs have the same initial state. Repeating the visible action must be harmless.
+  for (const tab of [visitor, other]) {
+    await tab.goto(web + path);
+    await register(tab).waitFor();
+  }
+  for (const tab of [visitor, other]) {
+    await register(tab).click();
+    await withdraw(tab).waitFor();
+    assert.deepEqual((await read('/account')).events.map(event => event.slug), ['giza-plateau-walk']);
+  }
+  for (const tab of [visitor, other]) {
+    await withdraw(tab).click();
+    await register(tab).waitFor();
+    assert.equal((await read('/account')).events.length, 0);
+  }
+
+  await editor.goto(api + '/auth/login');
+  await editor.locator('[name=email]').fill('admin@heritagetrail.local');
+  await editor.locator('[name=password]').fill(inApi('cat', '/data/keys/initial-admin-password').trim());
+  await editor.locator('button[type=submit]').click();
+  await editor.waitForURL(api + '/admin');
+  const field = (name, tab = editor) => tab.locator('[name="Input.' + name + '"]');
+  const save = async (section, status, tab = editor) => {
+    const result = tab.waitForResponse(r => r.request().method() === 'POST' && r.url() === api + '/admin/' + section);
+    await tab.locator('.admin-form button[type=submit]').click();
+    assert.equal((await result).status(), status);
+    await tab.waitForLoadState('domcontentloaded');
+  };
+
+  // Use actual form submissions so only controls rendered after the rejection are posted again.
+  const site = await read('/sites/petra');
+  const edit = api + '/admin/sites/' + site.id + '/edit';
+  for (const tab of [editor, stale]) await tab.goto(edit);
+  await field('RemoveImages').first().check();
+  await field('TimelineText').fill('1200 | Founded\n1460 - Rebuilt');
+  await field('QuoteText').fill('Missing attribution');
+  await save('sites', 200);
+  assert.match(await editor.getByRole('alert').innerText(), /Timeline line 2/);
+  await field('TimelineText').fill('1200 | Founded\n1460 | Rebuilt');
+  await save('sites', 200);
+  assert.match(await editor.getByRole('alert').innerText(), /quotation/);
+  await field('QuoteText').fill('Example | Guide');
+  await field('Lat').fill('91');
+  await save('sites', 200);
+  assert.ok(await field('RemoveImages').first().isChecked());
+  assert.deepEqual(await read('/sites/petra'), site);
+  await field('Lat').fill('30');
+  await save('sites', 302);
+  const edited = await read('/sites/petra');
+  assert.deepEqual(edited.images, site.images.slice(1));
+  assert.equal(edited.timeline[1].text, 'Rebuilt');
+  assert.equal(edited.quote.source, 'Guide');
+
+  // A stale tab should still contain its draft, with a link to the version that won.
+  await field('Location', stale).fill('My unsaved draft');
+  await save('sites', 409, stale);
+  assert.equal(await field('Location', stale).inputValue(), 'My unsaved draft');
+  await stale.getByRole('link', { name: 'Open latest version in a new tab' }).waitFor();
+  assert.deepEqual(await read('/sites/petra'), edited);
+
+  // A rejected date must preserve a poster removal. The open member page must learn the new date.
+  const event = await read(path);
+  await editor.goto(api + '/admin/events/' + event.id + '/edit');
+  await editor.getByRole('checkbox', { name: 'Remove the current poster' }).check();
+  await field('EndDate').fill('2001-01-01T10:00');
+  await save('events', 200);
+  assert.ok(await editor.getByRole('checkbox', { name: 'Remove the current poster' }).isChecked());
+  assert.equal((await read(path)).posterUrl, event.posterUrl);
+  await field('StartDate').fill('2001-01-01T09:00');
+  await field('ItineraryText').fill('09:00 — Meet at the gate');
+  await save('events', 302);
+  assert.ok(!(await read(path)).posterUrl);
+  await register(visitor).click();
+  await visitor.locator('aside time').first().filter({ hasText: '2001' }).waitFor();
+  await register(visitor).waitFor({ state: 'detached' });
+  assert.equal((await read('/account')).events.length, 0);
 });

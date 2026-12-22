@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using HeritageTrail.Web.Models;
+using HeritageTrail.Web.Application.Sites;
 
 namespace HeritageTrail.Web.Infrastructure.Persistence;
 
@@ -9,7 +10,7 @@ internal sealed record SeedContent(Category[] Categories, HeritageSite[] Sites, 
     GalleryItem[] Gallery, AboutPage[] AboutPages, ContactInfo Contact)
 {
     private sealed record Organisation(string[] Categories, AboutPage[] AboutPages, ContactInfo Contact);
-    private sealed record Schedule(string SiteSlug, int DayOffset, TimeOnly Start, TimeOnly End, Event Programme);
+    private sealed record Schedule(string SiteSlug, int DayOffset, TimeOnly Start, TimeOnly End, Event Programme, TimeOnly? Meeting = null);
     private sealed record Photograph(string RefSlug, GalleryItem Photo);
 
     private static readonly JsonSerializerOptions Json = new()
@@ -27,12 +28,20 @@ internal sealed record SeedContent(Category[] Categories, HeritageSite[] Sites, 
 
     public static AboutPage[] AboutDefaults(IWebHostEnvironment env) => Read<Organisation>(env, "organisation.json").AboutPages;
 
+    public static HeritageSite[] SiteDefaults(IWebHostEnvironment env) => Read<HeritageSite[]>(env, "sites.json");
+
     public static SeedContent Load(IWebHostEnvironment env)
     {
         var organisation = Read<Organisation>(env, "organisation.json");
         var categories = organisation.Categories.Select(name => new Category { Name = name }).ToArray();
-        var sites = Read<HeritageSite[]>(env, "sites.json");
+        var sites = SiteDefaults(env);
 
+        foreach (var site in sites)
+        {
+            if (site.CountryCode is null || !SiteSearch.Countries.ContainsKey(site.CountryCode))
+                throw new InvalidDataException($"Unknown country for {site.Slug}.");
+            site.SearchText = SiteSearch.Text(site.Name, site.Location, site.CountryCode, site.Region);
+        }
         var siteIds = sites.ToDictionary(site => site.Slug, site => site.Id);
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var events = Read<Schedule[]>(env, "programmes.json").Select(schedule =>
@@ -42,6 +51,11 @@ internal sealed record SeedContent(Category[] Categories, HeritageSite[] Sites, 
             var zone = TimeZoneInfo.FindSystemTimeZoneById(programme.TimeZone);
             programme.SiteId = siteIds[schedule.SiteSlug];
             programme.StartDate = VenueTimeZones.ToUtc(date.ToDateTime(schedule.Start), zone);
+            if (schedule.Meeting is { } meeting)
+            {
+                if (meeting >= schedule.Start) throw new InvalidDataException("Arrival must precede the programme.");
+                programme.MeetingDate = VenueTimeZones.ToUtc(date.ToDateTime(meeting), zone);
+            }
             programme.EndDate = VenueTimeZones.ToUtc(date.ToDateTime(schedule.End), zone);
             return programme;
         }).ToArray();

@@ -1,9 +1,9 @@
-import Image from 'next/image';
+import PublicationImage from '@/components/ui/PublicationImage';
 import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
 import { fetchAllSites, fetchCategories } from '@/lib/api';
 import { imageProps } from '@/lib/media';
-import { artDirection } from '@/features/sites/lib/direction';
+import { sitePhotos } from '@/features/sites/lib/site-photos';
 import styles from './page.module.css';
 
 export const metadata = {
@@ -27,20 +27,20 @@ export default async function ExplorePage() {
 
   return <div>
     <PageHeader title="Explore" />
+    <p className="lede">Browse by type of place, or <Link href="/sites">search by name or country</Link>.</p>
     {!chapters.length && <p>No sites available.</p>}
     {chapters.map(({ title, id, sites }, i) => {
       const lead = sites.find(site => site.images.length) || sites[0];
-      const { cover, rest, captions } = artDirection(lead);
-      // The second supporting photograph illustrates the architecture chapter.
-      const photo = captions.has(rest[1]) ? rest[1] : rest.find(src => captions.has(src)) || cover;
-      const detail = photo && captions.get(photo);
+      // Prefer the architecture photograph and fall back to any remaining view.
+      const [cover, history, architecture] = sitePhotos(lead);
+      const photo = architecture ?? history ?? cover;
       return <section key={id} id={id} className={styles.chapter} aria-labelledby={id + '-title'}>
         {photo && <figure className={styles.photo}>
           <Link prefetch={false} href={'/sites/' + lead.slug} tabIndex={-1} aria-hidden="true">
-            <Image {...imageProps(photo)} alt="" fill
+            <PublicationImage {...imageProps(photo.src)} alt="" fill
               sizes="(max-width: 800px) 100vw, 50vw" priority={i === 0} />
           </Link>
-          <figcaption>{lead.name}{detail && <span> · {detail}</span>}</figcaption>
+          <figcaption>{lead.name}{photo.alt && <span> · {photo.alt}</span>}</figcaption>
         </figure>}
         <div className={styles.copy}>
           <h2 id={id + '-title'}>{title}</h2>

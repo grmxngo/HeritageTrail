@@ -1,125 +1,79 @@
 # HeritageTrail
 
-HeritageTrail publishes heritage guides and cultural programmes. Visitors can explore 32 sites, browse photographs and find events. Members can register interest, invite friends and ask the organisation questions. Staff manage the collection and reply to members in the administration console.
+Tra cứu di sản, xem lịch hoạt động và trao đổi với ban tổ chức. Thành viên có thể lưu chương trình quan tâm, đặt câu hỏi và mời bạn bè. Nhân viên quản lý nội dung và trả lời trong trang quản trị.
 
-## Start the application
+[Website](http://127.0.0.1:3200/) · [Quản trị](http://127.0.0.1:5382/admin) · [Kiểm tra API và MongoDB](http://127.0.0.1:5382/healthz)
 
-Use Docker Desktop with Linux containers and Docker Compose with support for optional environment files. The first build downloads images and dependencies.
+## Nên mở tài liệu nào?
+
+| Việc cần làm | Mở ở đâu |
+|---|---|
+| Chạy hoặc kiểm tra bản demo | Làm theo hướng dẫn bên dưới. |
+| Giải thích chức năng, tìm code và kiểm thử | [Hướng dẫn bảo vệ](docs/bao-ve.md) trong bản mã nguồn. |
+| Sao lưu, nâng cấp hoặc khôi phục dữ liệu | [Quy trình phục hồi](docker/Recovery.md). |
+
+## Bản trên máy có chạy được không?
+
+Mở Docker Desktop ở chế độ Linux containers. Chạy lệnh trong thư mục chứa [compose.yaml](compose.yaml).
 
 ~~~sh
-git clone https://github.com/grmxngo/HeritageTrail.git
-cd HeritageTrail
-docker compose up -d --build --wait
 docker compose ps -a
 ~~~
 
-On first start, Docker needs internet access to download the 180 MB media archive from GitHub Releases. It installs 325 verified photographs, previews, films and posters in RustFS. Subsequent starts reuse that collection. The 19 films play on request. Their English tracks ship with the web application.
+- `web`, `api`, `mongo` và `storage` cần ở trạng thái `healthy`. `storage-init` chuẩn bị kho ảnh một lần rồi thoát với mã `0`.
+- Nếu bốn dịch vụ đang chạy, mở [kết quả tìm Việt Nam](http://127.0.0.1:3200/sites?q=VN) và chọn Huế. Kiểm tra tên, ảnh và phần lịch sử. Bước này kiểm tra cả giao diện lẫn dữ liệu.
+- Nếu đã dừng bằng `docker compose stop`, chạy `docker compose start mongo storage api web` rồi kiểm tra lại. Dùng `127.0.0.1` nhất quán để giữ phiên đăng nhập.
 
-Open the [website](http://127.0.0.1:3200/) or the [staff console](http://127.0.0.1:5382/admin). The [health endpoint](http://127.0.0.1:5382/healthz) checks the API and MongoDB. Use `127.0.0.1` consistently for sign-in cookies.
+**Giữ dữ liệu khi dừng máy.** Dùng `docker compose stop`. Lệnh `docker compose down -v` xóa cả các volume của dự án.
 
-Compose binds the ports to loopback. For a public deployment, put the website and staff console behind HTTPS, and expose only public object reads from the bucket. Keep MongoDB and the RustFS console private. Before building, set both public addresses so invitation links, image URLs and browser policy use the same deployment.
+## Cài từ đầu bằng cách nào?
 
-~~~dotenv
-HT_PUBLIC_URL=https://heritage.example.org
-HT_S3_PUBLIC=https://media.example.org/heritagetrail
-~~~
+**Nếu máy đã có dữ liệu**, hãy [sao lưu cả bốn volume và thử khôi phục trên bản riêng](docker/Recovery.md) trước khi nâng cấp. Giữ nguyên tên dự án và địa chỉ kho ảnh. Dừng API cũ và chờ MongoDB sẵn sàng ghi trước khi chạy API mới. Cập nhật web cùng phiên bản rồi tải lại các tab cũ.
 
-Choose the public bucket address before the first upload. Changing it later requires migrating existing image URLs in MongoDB.
+**Nếu cài mới**, chọn một dòng trong bảng. Gói chạy của CI chỉ chứa tài liệu vận hành và phục hồi. Để tra cứu cách triển khai, mở thư mục mã nguồn.
 
-### First sign-in
+| Bạn đang có gì? | Lệnh trong thư mục dự án |
+|---|---|
+| Mã nguồn đầy đủ, có `frontend` và `backend` | `docker compose up -d --build --wait` |
+| Gói chạy có `images.tar.gz` do CI tạo | `docker load -i images.tar.gz` rồi `docker compose up -d --no-build --wait` |
 
-The initial import creates one administrator. Members register on the website. The default administrator email is `admin@heritagetrail.local`. To choose your own credentials, set `HT_ADMIN_EMAIL` and `HT_ADMIN_PASSWORD` before starting an empty database. Passwords must contain at least 12 characters.
+Lần đầu cần Internet để tải [bộ ảnh và phim](https://github.com/grmxngo/HeritageTrail/releases/tag/media-v2) khoảng 180 MB. Bộ cài kiểm tra 325 tệp theo [danh mục SHA-256](shared/media-credits.json). Dữ liệu mẫu gồm 32 địa điểm, 11 chương trình và 49 mục thư viện. Ngày chương trình được tính lúc nhập lần đầu. Khởi động lại không dời lịch.
 
-If you omit the password, the API generates a random one. Read it in a private terminal and store it in a password manager.
+<details>
+<summary>Vì sao vẫn cần sao lưu khi đã tắt nạp dữ liệu mẫu?</summary>
 
-~~~sh
-docker compose exec -T api cat /data/keys/initial-admin-password
-~~~
+Khi API nhận `HT_SEED=None`, hệ thống vẫn kiểm tra chỉ mục, sửa liên kết danh mục (`CategoryId`) và bổ sung trường tìm kiếm còn thiếu. Chế độ mặc định còn có thể bổ sung ảnh bìa và giờ tập trung cho dữ liệu mẫu cũ chưa chỉnh sửa. Sau nâng cấp, kiểm tra lại các mục có nhãn “Country needs review”, ảnh bìa và giờ địa phương.
 
-Changing the initial settings does not change an existing account. Keep secrets out of Git, screenshots and logs.
+</details>
 
-### Data and storage
+<details>
+<summary>Đăng nhập quản trị lần đầu thế nào?</summary>
 
-Four services stay running. The `storage-init` job exits with code 0 after preparing the media bucket.
+Bản cài mới dùng `admin@heritagetrail.local` nếu chưa đặt `HT_ADMIN_EMAIL`. Có thể đặt `HT_ADMIN_PASSWORD` từ 12 ký tự trước lần nhập đầu tiên. Nếu hệ thống tự sinh mật khẩu, chỉ xem ở cửa sổ riêng bằng `docker compose exec -T api cat /data/keys/initial-admin-password`. Không chiếu lệnh này khi bảo vệ.
 
-| Service | Responsibility |
-| --- | --- |
-| `web` | Next.js serves the public site on port 3200 and proxies `/backend` to the API. |
-| `api` | ASP.NET Core serves the API, staff console and catalogue media on port 5382. |
-| `mongo` | MongoDB stores records and image URLs in the `heritagetrail` database. It is reachable only inside the Compose network. |
-| `storage` | RustFS stores the catalogue and staff uploads. The S3 endpoint uses port 9200 and the console uses 9201. |
+Đổi biến môi trường không thay mật khẩu tài khoản hiện có. Thành viên tự tạo tài khoản ở [Register](http://127.0.0.1:3200/register).
 
-[The initial content](backend/src/HeritageTrail.Web/Content/Seed) includes 32 sites, 11 programmes and 49 gallery entries. Programme dates are calculated on first import. Restarts preserve edits and dates. Existing databases keep their saved text and film choices when the archive changes. The updated site profiles and film links are defaults for a new database.
+</details>
 
-[Storage setup](docker/storage/init-storage.sh) checks the `catalogue/` prefix in RustFS. If the collection is incomplete, [the importer](docker/storage/catalogue.py) reads the [media-v2 release](https://github.com/grmxngo/HeritageTrail/releases/tag/media-v2) and verifies each file against the SHA-256 hashes in the [media register](shared/media-credits.json) before uploading. Keep the release asset available for new installations. If the download fails, restore connectivity and rerun the startup command.
+<details>
+<summary>Website không lên hoặc ảnh không hiện thì kiểm tra gì?</summary>
 
-The [API](backend/src/HeritageTrail.Web/Hosting/CatalogueMedia.cs) streams `/images/` and `/videos/` from RustFS, preserving browser caching and video seeking. Staff uploads use separate keys and survive a catalogue import.
+| Dấu hiệu | Kiểm tra trước |
+|---|---|
+| Không mở được trang | `docker compose logs --tail 50 web api`. Mở `/healthz` trên cổng 5382 và kiểm tra `status: ok`. |
+| Có nội dung nhưng mất ảnh | `docker compose logs --tail 50 storage storage-init`. Kiểm tra lần tải đầu và `HT_S3_PUBLIC`. Nếu tải bị ngắt, khôi phục kết nối rồi chạy lại lệnh cài tương ứng. |
+| Gặp HTTP 429 | Đợi theo `Retry-After`. Không tự gửi lại thao tác lưu khi chưa rõ kết quả. |
+| Lưu gặp HTTP 409 | Giữ nội dung vừa nhập, mở lại bản mới nhất rồi đối chiếu trước khi lưu. |
 
-The API converts uploaded photographs to WebP and writes them to RustFS through the Minio client. [The initialisation script](docker/storage/init-storage.sh) uses the AWS CLI against `http://storage:9000` to create the local bucket and allow public reads. No AWS account is required.
+</details>
 
-Use `docker compose stop` to stop the application. Run the startup command again after updating the code. Preserve the volumes for the database, objects, storage credentials and application keys. Back up the database, images and keys together.
+<details>
+<summary>Khi nào thư mời có thể đến người nhận?</summary>
 
-### Invitations and staff replies
+API dùng Gmail SMTP với STARTTLS trên cổng 587. Tạo [mật khẩu ứng dụng](https://support.google.com/accounts/answer/185833) và lưu `GMAIL_ADDRESS` cùng `GMAIL_APP_PASSWORD` trong tệp riêng bên ngoài mã nguồn. Trên Windows, đường dẫn mặc định là `%USERPROFILE%\Desktop\HeritageTrail-Secrets\.env.mail`. Có thể chỉ định đường dẫn bằng `HT_MAIL_FILE`. Sau khi thay đổi cấu hình, tạo lại API bằng `docker compose up -d --no-deps --force-recreate --wait api`.
 
-Gmail is the only mail transport. With both settings absent, invitations return HTTP 503 and appear as failed in the member account. Staff replies remain available in the account even if the email notification fails. No messages are queued for later delivery.
+Thiếu cả hai giá trị thì lời mời trả 503. Cấu hình dở dang có thể chặn API khởi động. Phản hồi của quản trị viên vẫn được lưu trong tài khoản nếu email thông báo thất bại.
 
-For delivery through Gmail, enable two-step verification and create a [Google app password](https://support.google.com/accounts/answer/185833). Place both settings in a private file outside the repository. On Windows the default path is `%USERPROFILE%\Desktop\HeritageTrail-Secrets\.env.mail`. Set `HT_MAIL_FILE` to choose a different file.
+Để người ngoài mở được liên kết, cần địa chỉ truy cập công khai. Đặt `HT_PUBLIC_URL` và `HT_S3_PUBLIC` trước khi build, dùng HTTPS và chỉ cho phép đọc các tệp công khai. Giữ MongoDB và bảng điều khiển RustFS trong mạng riêng. Đổi địa chỉ kho sau khi đã tải ảnh lên cần chuyển các URL đã lưu.
 
-~~~dotenv
-GMAIL_ADDRESS=
-GMAIL_APP_PASSWORD=
-~~~
-
-Run `docker compose up -d --force-recreate api` after changing the file. The API uses Gmail SMTP with STARTTLS on port 587. Partial credentials prevent startup. Delivery errors are reported to the caller. For external recipients, set `HT_PUBLIC_URL` to the publicly reachable website before rebuilding. Links to 127.0.0.1 work only on the host computer.
-
-## Where to change the code
-
-| Change | Start here |
-| --- | --- |
-| Public pages | [Routes](frontend/app) and [feature components](frontend/src/features) |
-| Member actions | [API client](frontend/src/lib/api) → [API controllers](backend/src/HeritageTrail.Web/Controllers/Api) → [application services](backend/src/HeritageTrail.Web/Application) → [infrastructure](backend/src/HeritageTrail.Web/Infrastructure) |
-| Staff tools | [Admin controllers](backend/src/HeritageTrail.Web/Controllers/Admin) and [Razor views](backend/src/HeritageTrail.Web/Views/Admin) |
-| Colours, type, spacing and motion | [tokens.css](shared/brand/tokens.css) is imported by Next.js and served to Razor at `/brand/tokens.css`. Edit [brand assets](shared/brand) at their source. npm copies them to `frontend/public/brand`. |
-| Shared data | [fields.json](shared/contracts/fields.json) defines input limits. [domain.json](shared/contracts/domain.json) defines programme types, image prefixes, the cookie name and mail results. The API owns roles and query states in [DomainContracts.cs](backend/src/HeritageTrail.Web/Application/Common/DomainContracts.cs). |
-| Startup | [Compose](compose.yaml), [Program.cs](backend/src/HeritageTrail.Web/Program.cs) and [integration registration](backend/src/HeritageTrail.Web/Hosting/IntegrationRegistration.cs) |
-
-## Testing
-
-Use the same Compose services during development and deployment. The API requires MongoDB and S3 settings. It imports initial content once and never resets the database. Set HT_SEED to None to skip the import.
-
-The .NET tests use an isolated database and in-memory storage and mail adapters in [TestIntegrations.cs](backend/tests/HeritageTrail.Tests/TestIntegrations.cs). The browser integration suite uses a disposable RustFS bucket with Gmail credentials removed. It checks that delivery errors reach the sender and that saved replies remain readable.
-
-- Run `dotnet test HeritageTrail.sln -c Release` from the root. The Windows tests use their own MongoDB process on port 27020.
-- Use Node.js 22.15+ for the test suite. Run `npm ci`, `npm test` and `npm run build` from `frontend`. The [page tests](frontend/tests/pages.test.mjs) render the routes with controlled API responses. They use Node's module hooks to skip CSS imports. Playwright checks the compiled styles and interactive flows.
-- Run `node --test --test-concurrency=1 tests/navigation.browser.mjs tests/members.browser.mjs` from `frontend` with the website running. The member tests intercept writes in Chrome and simulate failures without sending mail. The [CI workflow](.github/workflows/ci.yml) runs the tests that write data on an isolated installation with external mail disabled.
-
-### Trace a change
-
-| Task | Start here | Follow through |
-| --- | --- | --- |
-| Edit a public page | [Routes](frontend/app) | [Feature components and logic](frontend/src/features) → [HTTP client](frontend/src/lib/api/index.ts) → [API controllers](backend/src/HeritageTrail.Web/Controllers/Api) |
-| Save a site or location | [AdminSitesController](backend/src/HeritageTrail.Web/Controllers/Admin/AdminSitesController.cs) | [AdminSitesService](backend/src/HeritageTrail.Web/Application/Sites/AdminSitesService.cs) → [MongoDB](backend/src/HeritageTrail.Web/Infrastructure/Persistence/MongoContext.cs) and [uploads](backend/src/HeritageTrail.Web/Application/Media/ImageUploadService.cs) |
-| Change programme registration | [InterestButton](frontend/src/features/events/components/InterestButton.tsx) | [Events API](backend/src/HeritageTrail.Web/Controllers/Api/EventsApiController.cs) → [EventsService](backend/src/HeritageTrail.Web/Application/Events/EventsService.cs) |
-| Change a photograph or credit | [Original catalogue](backend/src/HeritageTrail.Web/Content/Seed/sites.json) | [Story order and captions](frontend/src/features/sites/story-art.json), [historical references](frontend/app/credits/references.json) and [media licences](shared/media-credits.json) |
-| Check rules shared across languages | [Contracts](shared/contracts) | [Backend tests](backend/tests/HeritageTrail.Tests) and [frontend tests](frontend/tests) |
-
-### Measure coverage
-
-Run the API suite from the repository root. Coverlet measures C# lines and branches, excluding Razor templates. For the web unit tests, c8 includes every TypeScript file in app and src. Playwright exercises the running product separately.
-
-~~~sh
-dotnet test HeritageTrail.sln -c Release --collect:"XPlat Code Coverage" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Include='[HeritageTrail.Web]*' DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.ExcludeByFile='**/*.cshtml'
-cd frontend
-npm ci
-npm exec --yes --package=c8@10.1.3 -- c8 --all --include 'src/**/*.ts' --include 'src/**/*.tsx' --include 'app/**/*.ts' --include 'app/**/*.tsx' --reporter=text-summary --reporter=html node --import tsx --test tests/*.test.mjs
-~~~
-
-### Check mobile performance
-
-Start Docker and run the following command from the repository root with Chrome installed. Repeat for `/sites`, `/sites/angkor-wat`, `/events/temple-walk-angkor` and `/gallery`. Compare the median of three runs under similar load. The first visit may also populate the image cache.
-
-~~~sh
-npm exec --yes --package=lighthouse@13.9.0 -- lighthouse http://127.0.0.1:3200/ --chrome-flags="--headless=new" --only-categories=performance,accessibility,best-practices,seo --output=html --output-path=../heritage-audit.html
-~~~
-
-A manual **Actions → CI → Run workflow** also packages the two Linux images and configuration for three days. After extracting the package, run `docker load -i images.tar.gz` followed by `docker compose up -d --no-build --wait`.
+</details>

@@ -3,6 +3,7 @@
     and the "add image" form (an uploaded file or an address in the media library).
 *@
 @model AdminGallery
+@inject PublicationMedia Catalogue
 @{
     ViewData["Title"] = "Gallery";
     var items = Model.Items;
@@ -50,8 +51,11 @@ else
     </div>
     <div class="field">
         <label for="imageUrl">… or image address</label>
-        <input type="text" id="imageUrl" name="imageUrl" placeholder="/images/sites/petra/img0.jpg" maxlength="500" />
-        <small class="hint">A photograph from the media library. An uploaded file above takes precedence.</small>
+        <input type="text" id="imageUrl" name="imageUrl" list="catalogue-photos" placeholder="/images/sites/petra/img0.jpg" maxlength="500" />
+        <datalist id="catalogue-photos">
+            @foreach (var path in Catalogue.Photos) { <option value="@path"></option> }
+        </datalist>
+        <small class="hint">Choose a library original or reuse a published upload. A new upload takes precedence. External links are not accepted.</small>
     </div>
     <div class="form-grid">
         <div class="field">

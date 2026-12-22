@@ -8,10 +8,12 @@ x-public-urls: &public-urls
 services:
   mongo:
     image: mongo:8.0
+    command: ["--replSet", "heritage", "--bind_ip_all"]
     volumes:
+      - ./docker/mongo-ready.js:/mongo-ready.js:ro
       - database:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      test: ["CMD", "mongosh", "--quiet", "--file", "/mongo-ready.js"]
       interval: 5s
       timeout: 20s
       retries: 20
@@ -70,7 +72,7 @@ services:
     environment:
       <<: *public-urls
       ASPNETCORE_ENVIRONMENT: Production
-      HT_MONGO_URI: mongodb://mongo:27017
+      HT_MONGO_URI: mongodb://mongo:27017/?replicaSet=heritage
       HT_ADMIN_EMAIL: ${HT_ADMIN_EMAIL:-}
       HT_ADMIN_PASSWORD: ${HT_ADMIN_PASSWORD:-}
       HT_DATA_ROOT: /data

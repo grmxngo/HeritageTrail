@@ -32,14 +32,25 @@ public sealed class AdminEventsController(AdminEventsService service) : AdminCon
 
     [HttpPost("/admin/events")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EventSave(EventInput input)
+    public async Task<IActionResult> EventSave([FromForm] EventInput input)
     {
+        CheckEditForm(input.Id, input.Revision,
+            nameof(input.Slug), nameof(input.SiteId),
+            nameof(input.MeetingTime), nameof(input.Venue), nameof(input.GuideName), nameof(input.Description),
+            nameof(input.ItineraryText));
         if (!ModelState.IsValid) return View("EventEdit", await service.FormAsync(input));
 
         var result = await service.SaveAsync(input);
-        if (result.Outcome == Outcome.Missing) return NotFound();
-        if (result.Outcome == Outcome.Invalid)
+        // Preserve the unsaved text even if another editor deleted the record.
+        if (result.Outcome == Outcome.Missing)
         {
+            Response.StatusCode = StatusCodes.Status404NotFound;
+            ModelState.AddModelError("", "This record no longer exists. Copy your draft before leaving this page.");
+            return View("EventEdit", await service.FormAsync(input));
+        }
+        if (result.Outcome is Outcome.Invalid or Outcome.Conflict)
+        {
+            if (result.Outcome == Outcome.Conflict) Response.StatusCode = StatusCodes.Status409Conflict;
             ModelState.AddModelError(result.Field, result.Message);
             return View("EventEdit", await service.FormAsync(input));
         }
@@ -51,10 +62,9 @@ public sealed class AdminEventsController(AdminEventsService service) : AdminCon
     /// <summary>POST /admin/events/{id}/delete — removes a programme and its interest records.</summary>
     [HttpPost("/admin/events/{id}/delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EventDelete(string id)
+    public async Task<IActionResult> EventDelete(string id, [FromForm] long? revision)
     {
         if (!IsValidId(id)) return RedirectToAction(nameof(Events));
-        if (await service.DeleteAsync(id)) TempData["Notice"] = "Programme deleted.";
-        return RedirectToAction(nameof(Events));
+        return Finish(await service.DeleteAsync(id, revision), nameof(Events));
     }
 }

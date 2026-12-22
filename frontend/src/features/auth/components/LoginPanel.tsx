@@ -1,12 +1,9 @@
 'use client';
-// Log-in: /login. Client component because it holds the form state and sends the request from the browser.
-// `?next=/sites/petra` (added when a visitor was stopped at a sign-in prompt) sends the member back to that
-// page afterwards; only known public routes are accepted for it (auth-return.ts).
 import styles from './AuthPanel.module.css';
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { loginUser } from '@/lib/api';
+import { loginUser, type CurrentUser } from '@/lib/api';
 import { validateEmail, validateRequired } from '@/lib/validation';
 import RequiredInput from '@/components/ui/RequiredInput';
 import { useFormValidation } from '@/components/ui/useFormValidation';
@@ -14,9 +11,11 @@ import { FIELD_LIMITS } from '@/lib/field-limits';
 
 type LoginField = 'email' | 'password';
 
-export default function LoginPanel({ destination }: { destination: string }) {
+type Props = { destination: string; resume?: (user: CurrentUser) => void; cancel?: () => void };
+
+export default function LoginPanel({ destination, resume, cancel }: Props) {
   const [error, setError] = useState('');
-  const { fieldErrors, clearField, validate } = useFormValidation<LoginField>();
+  const { ready, fieldErrors, clearField, validate } = useFormValidation<LoginField>();
   const [busy, setBusy] = useState(false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -37,7 +36,11 @@ export default function LoginPanel({ destination }: { destination: string }) {
     setBusy(true);
     setError('');
     try {
-      await loginUser(email.trim(), password);
+      const user = await loginUser(email.trim(), password);
+      if (resume) {
+        resume(user);
+        return;
+      }
       // safeReturnPath turns an unknown or foreign address into /account.
       // Fetch the destination and navigation together with the new session cookie.
       window.location.replace(destination);
@@ -48,26 +51,32 @@ export default function LoginPanel({ destination }: { destination: string }) {
   }
 
   return (
-    <div className={styles.panel}>
-      <h1 className={styles.title}>Log in</h1>
-      {destination !== '/account' && (
-        <p className={styles.intro}>Continue to {destination.startsWith('/events/') ? 'the programme' : 'the site'} after login.</p>
+    <div className={resume ? styles.inline : styles.panel}>
+      {resume ? <p role="status" className={styles.intro}>Your session expired. Log in again to review your invitation. Nothing was sent.</p>
+        : <h1 className={styles.title}>Log in</h1>}
+      {!resume && destination !== '/account' && (
+        <p className={styles.intro}>Continue to {destination.endsWith('#share') ? 'your invitation' : destination.startsWith('/events/') ? 'the programme' : 'the site'} after login.</p>
       )}
 
-      <form onSubmit={onSubmit} noValidate className={styles.form}>
+      <noscript>Enable JavaScript to use this form.</noscript>
+
+      <form method="post" onSubmit={onSubmit} noValidate className={styles.form}>
         {error ? <p role="alert" className="form-error">{error}</p> : null}
-        <RequiredInput name="email" label="Email"
+        <RequiredInput autoFocus={!!resume} name="email" label="Email"
           type="email" autoComplete="email" maxLength={FIELD_LIMITS.login.email}
           errorId="login-email-error" error={fieldErrors.email} onChange={() => clearField('email')} />
         <RequiredInput name="password" label="Password"
           type="password" autoComplete="current-password" maxLength={FIELD_LIMITS.login.password}
           errorId="login-password-error" error={fieldErrors.password} onChange={() => clearField('password')} />
-        <button type="submit" className="btn" disabled={busy}>
+        <button type="submit" className="btn" disabled={!ready || busy}>
           {busy ? 'Signing in…' : 'Log in'}
         </button>
       </form>
 
-      <p className={styles.alternate}>No account yet? <Link href={destination === '/account' ? '/register' : '/register?next=' + encodeURIComponent(destination)}>Register</Link></p>
+      {resume ? <button type="button" className="text-link" disabled={busy} onClick={cancel}>Cancel and discard invitation</button>
+        : <p className={styles.alternate}>No account yet? <Link href={destination === '/account' ? '/register' : '/register?next=' + encodeURIComponent(destination)}>Register</Link>
+          {destination.endsWith('#share') && <> · <a href={destination}>Cancel</a></>}
+        </p>}
     </div>
   );
 }

@@ -6,11 +6,11 @@ using System.Text.Json.Serialization;
 namespace HeritageTrail.Web.Models;
 
 /// <summary>
-/// A programme ("Our Programmes" in the brief): a heritage walk, cultural activity, exhibition or awareness event.
+/// A scheduled walk, cultural activity, exhibition or awareness event.
 /// Stored in the <c>events</c> collection.
 /// </summary>
 [BsonIgnoreExtraElements]
-public sealed class Event
+public sealed class Event : RevisionedDocument
 {
     /// <summary>Primary key: a MongoDB ObjectId kept as a 24-character hex string.</summary>
     [BsonId, BsonRepresentation(BsonType.ObjectId)]
@@ -22,7 +22,7 @@ public sealed class Event
     /// <summary>URL-friendly identifier; unique, and used by the public route /events/{slug}.</summary>
     public string Slug { get; set; } = "";
 
-    /// <summary>One of the four codes in <see cref="ProgrammeTypes"/> (walk, cultural, exhibition, awareness).</summary>
+    /// <summary>One of the four codes in <see cref="EventTypes"/> (walk, cultural, exhibition, awareness).</summary>
     public string Type { get; set; } = "walk";
 
     /// <summary>What the programme is about.</summary>
@@ -39,6 +39,16 @@ public sealed class Event
     /// Start of the programme as a UTC instant. The admin types the venue's local time; it is converted on save.
     /// </summary>
     public DateTime StartDate { get; set; }
+
+    // Changes on publication, never when another member registers.
+    [BsonIgnoreIfDefault]
+    public long AttendanceVersion { get; set; }
+
+    /// <summary>Mandatory earlier arrival, in UTC. The programme starts at StartDate.</summary>
+    public DateTime? MeetingDate { get; set; }
+
+    [BsonIgnore]
+    public DateTime RegistrationClosesAt => MeetingDate ?? StartDate;
 
     /// <summary>End of the programme as a UTC instant.</summary>
     public DateTime EndDate { get; set; }

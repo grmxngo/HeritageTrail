@@ -6,8 +6,7 @@ using MongoDB.Driver;
 namespace HeritageTrail.Web.Application.Accounts;
 
 /// <summary>
-/// Use cases behind the member's Account page: everything a signed-in member has done, in one response,
-/// plus raising a query ("USER: raise query").
+/// Returns a member's activity and accepts new questions.
 /// </summary>
 public sealed class AccountService : ApplicationService
 {
@@ -16,7 +15,7 @@ public sealed class AccountService : ApplicationService
     public AccountService(IHeritageTrailDb db) => _db = db;
 
     /// <summary>Body of a "raise a query" request.</summary>
-    public sealed record QueryRequest(string Subject, string Message);
+    public sealed record QueryRequest(string Subject, string Message, Guid OperationId);
 
     /// <summary>
     /// Returns the member's programme interests, their queries (with any replies) and their sent invitations.
@@ -73,12 +72,28 @@ public sealed class AccountService : ApplicationService
             return BadRequest(new { error = "Subject or message is too long." });
 
         // 3. The status starts as "Open"; the member id comes from the sign-in cookie, never from the request.
-        await _db.Queries.InsertOneAsync(new Query
+        if (body.OperationId == Guid.Empty) return BadRequest(new { error = "Reload the form before sending." });
+        var entry = new MemberQuery
         {
+            OperationId = body.OperationId.ToString("N"),
             UserId = memberId,
             Subject = body.Subject.Trim(),
             Message = body.Message.Trim()
-        });
+        };
+        // The unique index chooses one winner even when both requests arrive together.
+        try
+        {
+            await _db.Queries.WithWriteConcern(WriteConcern.WMajority.With(journal: true)).InsertOneAsync(entry);
+        }
+        catch (MongoException ex) when (MongoErrors.IsDuplicateKey(ex))
+        {
+            var existing = await _db.Queries.Find(x => x.OperationId == entry.OperationId).FirstOrDefaultAsync();
+            if (existing is null) throw;
+            if (existing.UserId != entry.UserId ||
+                existing.Subject != entry.Subject ||
+                existing.Message != entry.Message)
+                return new OperationResult(Outcome.Conflict, new { error = "Submission changed. Review before sending again." });
+        }
         return Ok(new { ok = true });
     }
 }

@@ -29,8 +29,22 @@ public sealed class EventsApiController : ApiControllerBase
     [HttpGet("{slug}/interest")]
     public async Task<IActionResult> GetInterest(string slug) => Respond(await _service.GetInterest(slug, MemberId));
 
-    /// <summary>POST /api/v1/events/{slug}/interest — register (first call) or withdraw (second call) interest.</summary>
+    // Missing intent (including an old tab posting {}) must never be read as withdrawal.
+    public sealed record InterestRequest(bool? Interested, DateTimeOffset? StartDate, DateTimeOffset? RegistrationClosesAt, long? AttendanceVersion);
+
+    /// <summary>Apply the member's explicit choice. Repeating a choice is safe.</summary>
     [HttpPost("{slug}/interest")]
     [Authorize]
-    public async Task<IActionResult> ToggleInterest(string slug) => Respond(await _service.ToggleInterest(slug, MemberId));
+    public async Task<IActionResult> SetInterest(string slug, [FromBody] InterestRequest? body)
+    {
+        if (body?.Interested is not bool interested)
+            return BadRequest(new { error = "Refresh the programme and choose whether to register interest." });
+
+        if (body.StartDate is not DateTimeOffset start || body.RegistrationClosesAt is not DateTimeOffset close)
+            return BadRequest(new { error = "Refresh the programme to confirm its start and registration deadline." });
+
+        if (body.AttendanceVersion is not long version)
+            return BadRequest(new { error = "Reload the programme to review its current venue and schedule." });
+        return Respond(await _service.SetInterest(slug, MemberId, interested, start.UtcDateTime, close.UtcDateTime, version));
+    }
 }

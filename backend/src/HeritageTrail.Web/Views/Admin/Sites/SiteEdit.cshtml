@@ -5,7 +5,9 @@
     Every input is bound with asp-for to a property of SiteInput ("Input.Name" posts as the field "Input.Name").
     After a refused save the controller returns this same view with the posted values, so nothing typed is lost.
 *@
+@using HeritageTrail.Web.Application.Sites
 @model AdminSiteEdit
+@inject PublicationMedia Catalogue
 @{
     var input = Model.Input;
     // Which list the entry belongs to — and therefore which list the admin returns to.
@@ -29,8 +31,17 @@
     @Html.AntiForgeryToken()
     @* Empty for a new entry: the controller inserts instead of updating. *@
     <input asp-for="Input.Id" type="hidden" />
+    <input asp-for="Input.Revision" type="hidden" />
+    @if (!Model.IsNew && Context.Response.StatusCode is 400 or 409)
+    {
+        <a href="/admin/sites/@input.Id/edit" target="_blank" rel="noopener">Open latest version in a new tab</a>
+    }
 
     <partial name="_FormErrors" />
+    @if (!ViewData.ModelState.IsValid && Context.Request.Form.Files.Any(file => file.Length > 0))
+    {
+        <p class="hint">Select your upload again before saving. Browsers clear file selections after a failed submission.</p>
+    }
 
     @* ---- Basics: the "Heritage Site Link" fields of the brief ----------------------------------------------- *@
     <div class="form-block">
@@ -43,7 +54,8 @@
             </div>
             <div class="field">
                 <label asp-for="Input.Slug"></label>
-                <input asp-for="Input.Slug" maxlength="120" placeholder="auto from name" />
+                <input asp-for="Input.Slug" readonly="@(!Model.IsNew)" maxlength="120" placeholder="auto from name" />
+                <small class="hint">The public address is permanent after publication. You can still change the name.</small>
                 <span asp-validation-for="Input.Slug" class="field-error"></span>
             </div>
             <div class="field">
@@ -56,6 +68,24 @@
                 <label asp-for="Input.Location"></label>
                 <input asp-for="Input.Location" required maxlength="120" />
                 <span asp-validation-for="Input.Location" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.CountryCode"></label>
+                <select asp-for="Input.CountryCode" required>
+                    <option value="">Choose a country</option>
+                    @foreach (var (code, region) in SiteSearch.Countries)
+                    {
+                        <option value="@code">@region.EnglishName (@code)</option>
+                    }
+                </select>
+                <span asp-validation-for="Input.CountryCode" class="field-error"></span>
+                <small class="hint">Used for country searches. Keep the location as you want visitors to see it.</small>
+            </div>
+            <div class="field">
+                <label asp-for="Input.Region"></label>
+                <input asp-for="Input.Region" maxlength="100" />
+                <span asp-validation-for="Input.Region" class="field-error"></span>
+                <small class="hint">Add a regional name for search, for example England within the United Kingdom.</small>
             </div>
             <div class="field">
                 <label asp-for="Input.Lat"></label>
@@ -86,12 +116,13 @@
             </div>
             <div class="field full">
                 <label asp-for="Input.CulturalBackground"></label>
-                <textarea asp-for="Input.CulturalBackground" rows="3"></textarea>
+                <textarea asp-for="Input.CulturalBackground" rows="3" required></textarea>
+                <span asp-validation-for="Input.CulturalBackground" class="field-error"></span>
             </div>
             <div class="field full">
                 <label asp-for="Input.Story"></label>
                 <textarea asp-for="Input.Story" rows="2"></textarea>
-                <small class="hint">A legend or folklore text, shown in the collapsible "The story" block.</small>
+                <small class="hint">A legend or story shown in the cultural section of the guide.</small>
             </div>
             <div class="field full">
                 <label asp-for="Input.TimelineText"></label>
@@ -117,8 +148,10 @@
 
     @* ---- Images: the ones already attached (each can be removed) and new uploads -------------------------- *@
     <div class="form-block">
-        <h2>Images</h2>
-        @* The controller starts from this list, removes the ticked ones and adds the new uploads. *@
+        <h2>Images and cover</h2>
+        <p class="hint">Keep at least one photograph. The cover appears on the site page and directory card. Removing it selects the first remaining photograph unless you choose another.</p>
+        <span asp-validation-for="Input.CoverImage" class="field-error"></span>
+        @* The list restores thumbnails after a validation error. Only checked removals change existing images. *@
         <input asp-for="Input.ImagesCsv" type="hidden" />
         @if (Model.Images.Count > 0)
         {
@@ -128,12 +161,15 @@
                     <li class="image-item">
                         <img class="thumb thumb-large" src="@MediaPaths.Thumb(image)" alt="" width="160" height="120" loading="lazy" />
                         <label class="check">
-                            <input type="checkbox" name="Input.RemoveImages" value="@image" /> Remove
+                            <input type="radio" name="Input.CoverImage" value="@image" checked="@(input.CoverImage == image)" /> Cover
+                        </label>
+                        <label class="check">
+                            <input type="checkbox" name="Input.RemoveImages" value="@image" checked="@input.RemoveImages.Contains(image)" /> Remove
                         </label>
                     </li>
                 }
             </ul>
-            <p class="hint">The first photograph is the cover of the site.</p>
+            <label class="check"><input asp-for="Input.UseNewCover" /> Use the first new upload as the cover</label>
         }
         <div class="field">
             <label asp-for="Input.Photos">Add photographs</label>
@@ -143,19 +179,41 @@
         </div>
     </div>
 
+    <div class="photo-editor">
+        <noscript>Enable JavaScript to describe and preview new files before uploading.</noscript>
+        @for (var i = 0; i < input.Notes.Count; i++)
+        {
+            var note = input.Notes[i];
+            if (note.Url is null || !Model.Images.Contains(note.Url)) continue;
+            <partial name="~/Views/Admin/Sites/_PhotoNote.cshtml" model='@(( $"Input.Notes[{i}]", note, MediaPaths.Thumb(note.Url) ))' />
+        }
+        <template id="photo-template">
+            <partial name="~/Views/Admin/Sites/_PhotoNote.cshtml" model='@(( "Input.NewNotes[INDEX]", new PhotoInput(), "" ))' />
+        </template>
+        <div id="new-photos">
+            @for (var i = 0; i < input.NewNotes.Count; i++)
+            {
+                <partial name="~/Views/Admin/Sites/_PhotoNote.cshtml" model='@(( $"Input.NewNotes[{i}]", input.NewNotes[i], "" ))' />
+            }
+        </div>
+    </div>
+
     @* ---- Films from the media library ------------------------------------------------------------------------ *@
     <div class="form-block">
         <h2>Films</h2>
+        <datalist id="library-films">
+            @foreach (var path in Catalogue.Films) { <option value="@path"></option> }
+        </datalist>
         <div class="form-grid">
             <div class="field full">
                 <label asp-for="Input.Video"></label>
-                <input asp-for="Input.Video" placeholder="https://…" />
+                <input asp-for="Input.Video" list="library-films" placeholder="Choose a catalogue film" />
                 <span asp-validation-for="Input.Video" class="field-error"></span>
                 <small class="hint">Optional film about the site.</small>
             </div>
             <div class="field full">
                 <label asp-for="Input.ExplainerVideo"></label>
-                <input asp-for="Input.ExplainerVideo" placeholder="/videos/explainers/angkor-wat.webm" />
+                <input asp-for="Input.ExplainerVideo" list="library-films" placeholder="/videos/explainers/angkor-wat.webm" />
                 <span asp-validation-for="Input.ExplainerVideo" class="field-error"></span>
                 <small class="hint">An illustrated explainer film (optional).</small>
             </div>
@@ -171,7 +229,7 @@
     </div>
 
     <div class="action-row">
-        <button class="btn btn-primary" type="submit">@saveLabel</button>
+        <button class="btn btn-primary" type="submit" disabled="@(Context.Response.StatusCode >= 400)">@saveLabel</button>
         <a class="btn btn-ghost" href="@listUrl">Cancel</a>
     </div>
 </form>

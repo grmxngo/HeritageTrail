@@ -2,9 +2,10 @@
 // associated locations (?associated=true), and page through the results (?page=). Every filter is a link, so a
 // filtered list can be bookmarked and shared.
 
+import { redirect } from 'next/navigation';
 import styles from './page.module.css';
-import { fetchSites, fetchCategories } from '@/lib/api';
-import Image from 'next/image';
+import { fetchDirectory } from '@/lib/api';
+import PublicationImage from '@/components/ui/PublicationImage';
 import { thumbnailProps } from '@/lib/media';
 import { coverImage } from '@/features/sites/lib/cover-image';
 import PageHeader from '@/components/ui/PageHeader';
@@ -21,27 +22,31 @@ export const metadata = {
 
 export const dynamic = 'force-dynamic';
 
-export default async function SitesPage({ searchParams }: { searchParams: Promise<{ category?: string; q?: string; associated?: string; page?: string }> }) {
+type DirectoryParams = Partial<Record<'category' | 'q' | 'associated' | 'page', string | string[]>>;
+const first = (value?: string | string[]) => Array.isArray(value) ? value[0] : value;
+
+export default async function SitesPage({ searchParams }: { searchParams: Promise<DirectoryParams> }) {
   const sp = await searchParams;
-  const associatedOnly = sp.associated === 'true';
-  const page = Math.max(1, Number.parseInt(sp.page ?? '', 10) || 1);
-  const rawQuery = sp.q ?? '';
+  const associatedOnly = first(sp.associated) === 'true';
+  const requested = Number(first(sp.page));
+  const page = Number.isInteger(requested) && requested > 0 && requested <= 2147483647 ? requested : 1;
+  const rawQuery = (first(sp.q) ?? '').replaceAll('\0', ' ');
+  const active = first(sp.category);
   const queryClipped = rawQuery.length > FIELD_LIMITS.sites.q;
   const cleanQuery = queryClipped ? rawQuery.slice(0, FIELD_LIMITS.sites.q) : rawQuery;
   // The active filters and the page number are passed on to the API unchanged.
   const params = new URLSearchParams();
-  if (sp.category) params.set('category', sp.category);
+  if (active) params.set('category', active);
   if (cleanQuery) params.set('q', cleanQuery);
   if (associatedOnly) params.set('associated', 'true');
   if (page > 1) params.set('page', String(page));
 
-  const [{ total, items, pageSize }, categories] = await Promise.all([
-    fetchSites(params.toString() || undefined),
-    fetchCategories(),
-  ]);
+  const { total, items, pageSize, categories } = await fetchDirectory(params);
   // Kept for building the paging links, which must keep the filters that are active.
-  const active = sp.category;
   const filters = { query: cleanQuery || undefined, category: active, associated: associatedOnly ? 'true' : undefined, page };
+  // A deletion or old bookmark may have removed the requested page, not its matches.
+  const last = Math.max(1, Math.ceil(total / pageSize));
+  if (page > last) redirect(siteSearchUrl({ ...filters, page: last }));
   const lede = associatedOnly
     ? `${total} location${total === 1 ? '' : 's'} associated with the organisation.`
     : `${total} site${total === 1 ? '' : 's'}`;
@@ -73,7 +78,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
         {categories.map(c => (
           <Link
             key={c.id}
-            href={siteSearchUrl({ query: cleanQuery || undefined, category: c.name })}
+            href={siteSearchUrl({ query: filters.query, category: c.name, associated: filters.associated })}
             className="chip"
             aria-current={active === c.name ? 'true' : undefined}
           >
@@ -81,7 +86,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
           </Link>
         ))}
         <Link
-          href={siteSearchUrl({ query: cleanQuery || undefined, associated: 'true' })}
+          href={siteSearchUrl({ query: filters.query, category: active, associated: associatedOnly ? undefined : 'true' })}
           className="chip"
           aria-current={associatedOnly ? 'true' : undefined}
         >
@@ -99,7 +104,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
               const image = coverImage(site);
               return (
                 <a key={site.id} href={'/sites/' + site.slug} className={`site-card ${styles.row}`}>
-                  {image ? <Image {...thumbnailProps(image)} alt="" width={272} height={170} sizes="(max-width: 550px) 29vw, (max-width: 950px) 25vw, (max-width: 1360px) 20vw, 272px" /> : <span className={styles.missing}>No photograph</span>}
+                  {image ? <PublicationImage {...thumbnailProps(image)} alt="" width={272} height={170} sizes="(max-width: 550px) 29vw, (max-width: 950px) 25vw, (max-width: 1360px) 20vw, 272px" /> : <span className={styles.missing}>No photograph</span>}
                   <div>
                     <span className="eyebrow">{site.category}{site.isAssociated ? ' · Associated' : ''}</span>
                     <h3>{site.name}</h3>

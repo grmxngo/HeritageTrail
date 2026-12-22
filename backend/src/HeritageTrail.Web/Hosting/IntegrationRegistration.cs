@@ -3,7 +3,7 @@ using HeritageTrail.Web.Application.Media;
 using HeritageTrail.Web.Configuration;
 using HeritageTrail.Web.Infrastructure.Email;
 using HeritageTrail.Web.Infrastructure.Storage;
-using Minio;
+using Amazon.S3;
 
 namespace HeritageTrail.Web.Hosting;
 
@@ -19,11 +19,19 @@ public static class IntegrationRegistration
             var scheme = storage.ForceSsl ? "https" : "http";
             client.BaseAddress = new Uri($"{scheme}://{storage.Endpoint}/{storage.Bucket}/catalogue/");
         }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
-        services.AddSingleton<IMinioClient>(_ => new MinioClient()
-            .WithEndpoint(storage.Endpoint)
-            .WithCredentials(storage.AccessKey, storage.SecretKey)
-            .WithSSL(storage.ForceSsl).Build());
+        services.AddSingleton<IAmazonS3>(_ => new AmazonS3Client(storage.AccessKey, storage.SecretKey,
+            new AmazonS3Config
+            {
+                ServiceURL = $"{(storage.ForceSsl ? "https" : "http")}://{storage.Endpoint}",
+                AuthenticationRegion = "us-east-1",
+                ForcePathStyle = true,
+                MaxErrorRetry = 1,
+                Timeout = TimeSpan.FromSeconds(10)
+            }));
         services.AddSingleton<IAssetStore, S3AssetStore>();
+        services.AddSingleton<PublicationMedia>();
+        services.AddSingleton<AssetCleanup>();
+        services.AddHostedService<AssetCleanupWorker>();
         services.AddSingleton<ImageUploadService>();
     }
 }

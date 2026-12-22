@@ -7,7 +7,8 @@ export const statusLabels = {
 } as const;
 
 type Status = keyof typeof statusLabels;
-export type ProgrammeHighlight<T> = { event: T; status: Status };
+type Groups<T> = Record<Status, T[]>;
+export type EventHighlight<T> = { event: T; status: Status };
 
 export function untilStart(startDate: string, now = Date.now()) {
   return Date.parse(startDate) - now;
@@ -19,8 +20,8 @@ export function eventStatus(event: Schedule, now = Date.now()): Status {
 }
 
 // Use a single instant for the entire list, even at a programme boundary.
-export function groupProgrammes<T extends Schedule>(items: T[], now = Date.now()) {
-  const groups: Record<Status, T[]> = { ongoing: [], upcoming: [], past: [] };
+export function groupEvents<T extends Schedule>(items: T[], now = Date.now()) {
+  const groups: Groups<T> = { upcoming: [], ongoing: [], past: [] };
   for (const item of items) groups[eventStatus(item, now)].push(item);
 
   const byStart = (a: T, b: T) => Date.parse(a.startDate) - Date.parse(b.startDate);
@@ -30,13 +31,16 @@ export function groupProgrammes<T extends Schedule>(items: T[], now = Date.now()
   return groups;
 }
 
-
-// Keep one current visit and a record of the latest activity when both exist.
-// Carry the status from the grouping pass so cards never sample a second clock.
-export function programmeHighlights<T extends Schedule>(items: T[], now = Date.now()): ProgrammeHighlight<T>[] {
-  const groups = groupProgrammes(items, now);
-  const entries = (status: Status) => groups[status].map(event => ({ event, status }));
-  const ongoing = entries('ongoing');
-  const current = [...ongoing.slice(0, 1), ...entries('upcoming'), ...ongoing.slice(1)];
-  return [...current.slice(0, groups.past.length ? 2 : 3), ...entries('past')].slice(0, 3);
+// Home has one lead and two smaller cards. Reserve a place for a live activity
+// during a busy week, or a recent visit when there are no future dates.
+export function eventHighlights<T>(groups: Groups<T>): EventHighlight<T>[] {
+  const [first, second]: [Status, Status] = groups.upcoming.length
+    ? ['upcoming', 'ongoing']
+    : ['ongoing', 'past'];
+  const lead = groups[first].slice(0, groups[second].length ? 2 : 3);
+  const rest = groups[second].slice(0, 3 - lead.length);
+  return [
+    ...lead.map(event => ({ event, status: first })),
+    ...rest.map(event => ({ event, status: second })),
+  ];
 }

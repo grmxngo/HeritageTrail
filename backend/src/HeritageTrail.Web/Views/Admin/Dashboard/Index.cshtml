@@ -9,6 +9,14 @@
 }
 <h1 class="page-title">Dashboard</h1>
 
+@if (Model.PendingDeletions > 0)
+{
+    <p class="hint" role="status">
+        @Model.PendingDeletions @(Model.PendingDeletions == 1 ? "file is" : "files are") awaiting removal from storage.
+        Direct links may still work. Cleanup retries automatically. If this persists, check storage and the API logs.
+    </p>
+}
+
 @* Each figure links to the page that manages it. *@
 <div class="stat-cards">
     <a class="stat-card" href="/admin/sites"><b>@Model.Sites</b><span>@(Model.Sites == 1 ? "heritage site" : "heritage sites")</span></a>
@@ -34,7 +42,7 @@
 }
 else
 {
-    <table class="table">
+    <table class="table records" role="table">
         <thead>
             <tr><th>Subject</th><th>Status</th><th>Created</th></tr>
         </thead>
@@ -42,9 +50,9 @@ else
             @foreach (var q in recent)
             {
                 <tr>
-                    <td>@q.Subject</td>
+                    <td class="row-title">@q.Subject</td>
                     <td><span class="status status-@q.Status.ToLowerInvariant()">@q.Status</span></td>
-                    <td>@q.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                    <td data-label="Created">@q.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
                 </tr>
             }
         </tbody>

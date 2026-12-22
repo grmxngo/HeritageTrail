@@ -11,6 +11,10 @@ namespace HeritageTrail.Web.Models;
 [BsonIgnoreExtraElements]
 public sealed class Invitation
 {
+    // Older documents have no operation key. A sparse unique index excludes them.
+    [BsonIgnoreIfNull, System.Text.Json.Serialization.JsonIgnore]
+    public string? OperationId { get; set; }
+
     /// <summary>Primary key: a MongoDB ObjectId kept as a 24-character hex string.</summary>
     [BsonId, BsonRepresentation(BsonType.ObjectId)]
     public string Id { get; set; } = ObjectId.GenerateNewId().ToString();

@@ -17,6 +17,9 @@ public sealed class EventInput
     /// <summary>Id of the programme being edited; empty when the form creates a new programme.</summary>
     public string? Id { get; set; }
 
+    // Missing on creation. An edit must prove which version the user actually saw.
+    public long? Revision { get; set; }
+
     [Required(ErrorMessage = "Title is required.")]
     [StringLength(160, ErrorMessage = "Title must be 160 characters or fewer.")]
     [Display(Name = "Title")]
@@ -49,7 +52,10 @@ public sealed class EventInput
     [Display(Name = "Time zone")]
     public string TimeZone { get; set; } = "";
 
-    [Display(Name = "Venue")]
+    [Display(Name = "Required arrival (optional, local time on the start date)")]
+    public string? MeetingTime { get; set; }
+
+    [Display(Name = "Venue or meeting point")]
     public string? Venue { get; set; }
     [Display(Name = "Description")]
     public string? Description { get; set; }
@@ -97,10 +103,12 @@ public sealed class EventInput
     public static EventInput FromEvent(Event ev) => new()
     {
         Id = ev.Id,
+        Revision = ev.Revision,
         Title = ev.Title,
         Slug = ev.Slug,
         Type = ev.Type,
         SiteId = ev.SiteId,
+        MeetingTime = ev.MeetingDate is { } meeting ? VenueTimeZones.Local(meeting, ev.TimeZone).ToString("HH:mm", CultureInfo.InvariantCulture) : null,
         StartDate = FormatLocal(ev.StartDate, ev.TimeZone),
         EndDate = FormatLocal(ev.EndDate, ev.TimeZone),
         TimeZone = ev.TimeZone,

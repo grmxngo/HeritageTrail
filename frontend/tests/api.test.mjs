@@ -7,7 +7,7 @@ import domain from '../../shared/contracts/domain.json' with { type: 'json' };
 const unexpected = () => { throw new Error('Unexpected request'); };
 const transport = mock.method(globalThis, 'fetch', unexpected);
 const {
-  fetchAllSites, inviteToSite, fetchInterest, toggleInterest, sendAccountQuery,
+  fetchAllSites, inviteToSite, fetchInterest, setInterest, sendMemberQuery,
   registerUser, loginUser, logoutUser, sendContactMessage,
 } = await import('../src/lib/api/index.ts');
 afterEach(() => {
@@ -35,18 +35,18 @@ test('an invitation must explicitly confirm mail acceptance', async () => {
   const email = 'friend@example.test';
   for (const payload of [{}, { ok: true, delivery: domain.mailDelivery.failed }, { ok: false, delivery: domain.mailDelivery.accepted }]) {
     transport.mock.mockImplementationOnce(() => Response.json(payload));
-    await assert.rejects(inviteToSite('petra', email), { status: 502 });
+    await assert.rejects(inviteToSite('petra', email, 'member', 'operation'), { status: 502 });
   }
   const accepted = { ok: true, delivery: domain.mailDelivery.accepted };
   transport.mock.mockImplementationOnce(() => Response.json(accepted));
-  assert.deepEqual(await inviteToSite('petra', email), accepted);
+  assert.deepEqual(await inviteToSite('petra', email, 'member', 'operation'), accepted);
   const [url, options] = transport.mock.calls.at(-1).arguments;
   assert.equal(new URL(url).pathname, '/api/v1/sites/petra/invite');
-  assert.deepEqual(JSON.parse(options.body), { email });
+  assert.deepEqual(JSON.parse(options.body), { email, expectedMemberId: 'member', operationId: 'operation' });
 });
 
 test('only a boolean can confirm interest after a read or a change', async () => {
-  for (const action of [fetchInterest, toggleInterest]) {
+  for (const action of [fetchInterest, slug => setInterest(slug, false, '2030-01-01T00:00:00Z', '2030-01-01T00:00:00Z')]) {
     transport.mock.mockImplementationOnce(() => Response.json({ interested: 'false' }));
     await assert.rejects(action('walk'), { status: 502 });
     transport.mock.mockImplementationOnce(() => Response.json({ interested: false }));
@@ -55,11 +55,21 @@ test('only a boolean can confirm interest after a read or a change', async () =>
   assert.deepEqual(transport.mock.calls.map(call => call.arguments[1].method ?? 'GET'), ['GET', 'GET', 'POST', 'POST']);
 });
 
+test('registration and withdrawal send the intended state and displayed time', async () => {
+  const startDate = '2030-01-01T00:00:00Z';
+  const registrationClosesAt = '2029-12-31T23:45:00Z';
+  for (const interested of [true, false]) {
+    transport.mock.mockImplementationOnce(() => Response.json({ interested }));
+    await setInterest('walk', interested, startDate, registrationClosesAt, 12);
+    assert.deepEqual(JSON.parse(transport.mock.calls.at(-1).arguments[1].body), { interested, startDate, registrationClosesAt, attendanceVersion: 12 });
+  }
+});
+
 test('an expired session never retries a member action automatically', async () => {
   const actions = [
-    () => inviteToSite('petra', 'friend@example.test'),
-    () => toggleInterest('walk'),
-    () => sendAccountQuery('Walk', 'Where do we meet?'),
+    () => inviteToSite('petra', 'friend@example.test', 'member'),
+    () => setInterest('walk', true, '2030-01-01T00:00:00Z', '2030-01-01T00:00:00Z'),
+    () => sendMemberQuery('Walk', 'Where do we meet?'),
   ];
   for (const action of actions) {
     transport.mock.mockImplementationOnce(() => new Response(null, { status: 401 }));
@@ -90,7 +100,7 @@ test('registration and login need a confirmed account before leaving the form', 
 test('contact, member questions and logout reject an ambiguous success without replaying it', async () => {
   const actions = [
     () => sendContactMessage('Ava', 'ava@example.test', 'When do you open?'),
-    () => sendAccountQuery('Walk', 'Where do we meet?'),
+    () => sendMemberQuery('Walk', 'Where do we meet?'),
     logoutUser,
   ];
   for (const send of actions) {

@@ -5,6 +5,9 @@ namespace HeritageTrail.Web.Models.ViewModels;
 /// <summary>Numbers and lists shown on the admin dashboard (the first page after signing in).</summary>
 public sealed class AdminDashboard
 {
+    /// <summary>Retired images awaiting confirmation from object storage.</summary>
+    public long PendingDeletions { get; init; }
+
     /// <summary>Total heritage sites, including associated locations.</summary>
     public long Sites { get; init; }
 
@@ -21,5 +24,5 @@ public sealed class AdminDashboard
     public long ContactMessages { get; init; }
 
     /// <summary>The five most recent queries, so the admin sees new questions without leaving the dashboard.</summary>
-    public required List<Query> RecentQueries { get; init; }
+    public required List<MemberQuery> RecentQueries { get; init; }
 }

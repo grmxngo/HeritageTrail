@@ -10,7 +10,7 @@ using MongoDB.Driver;
 
 namespace HeritageTrail.Web.Application.Sites;
 
-public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService uploads)
+public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService uploads, AssetCleanup cleanup, PublicationMedia media)
 {
     private static readonly EditResult DuplicateSlug =
         EditResult.Invalid(nameof(SiteInput.Name), "A site with this name or address already exists. Choose another name or address.");
@@ -33,7 +33,8 @@ public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService up
         {
             Input = input,
             Categories = categories,
-            Images = input.RetainedImages().Where(InputRules.IsSafeMediaUrl).ToList(),
+            // Keep pending removals visible and checked until a save succeeds.
+            Images = SiteInput.SplitList(input.ImagesCsv).Where(InputRules.IsSafeMediaUrl).ToList(),
             IsNew = string.IsNullOrWhiteSpace(input.Id)
         };
     }
@@ -43,6 +44,8 @@ public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService up
         var id = InputRules.CleanOptional(input.Id);
         if (id is not null && !ObjectId.TryParse(id, out _)) return EditResult.Missing;
 
+        if (input.CountryCode is null || !SiteSearch.Countries.ContainsKey(input.CountryCode))
+            return EditResult.Invalid(nameof(input.CountryCode), "Choose a country from the list.");
         var category = input.Category.Trim();
         if (!await db.Categories.Find(c => c.Name == category).AnyAsync())
             return EditResult.Invalid(nameof(input.Category), "Choose a category.");
@@ -51,9 +54,32 @@ public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService up
         if (await db.Sites.Find(s => s.Slug == slug && s.Id != id).AnyAsync())
             return DuplicateSlug;
 
-        var images = input.RetainedImages();
+        var history = input.ParseHistory(out var timeline, out var quote);
+        if (history.Outcome != Outcome.Success) return history;
+
+        var images = SiteInput.SplitList(input.ImagesCsv);
         if (images.Any(image => !InputRules.IsSafeMediaUrl(image)))
             return EditResult.Invalid(nameof(input.ImagesCsv), "One or more image addresses are invalid.");
+
+        // A missing or incomplete hidden field must never remove a photograph. Start with the
+        // saved list, apply only explicit removals, then check the revision again at write time.
+        HeritageSite? savedSite = null;
+        if (id is not null)
+        {
+            savedSite = await FindAsync(id);
+            if (savedSite is null) return EditResult.Missing;
+            if (input.Slug != savedSite.Slug)
+                return EditResult.Invalid(nameof(input.Slug), "The published address is permanent. Edit the display name instead.");
+            if (savedSite.Revision != input.Revision) return EditResult.Conflict;
+            images = savedSite.Images.Where(image => !input.RemoveImages.Contains(image)).ToList();
+        }
+        if (string.IsNullOrWhiteSpace(input.CulturalBackground))
+            return EditResult.Invalid(nameof(input.CulturalBackground), "Cultural background is required before publication.");
+        if (images.Count == 0 && input.Photos?.Any(x => x.Length > 0) != true)
+            return EditResult.Invalid(nameof(input.Photos), "At least one photograph is required. Add a replacement before removing the last one.");
+        if (!input.UseNewCover && input.CoverImage is { Length: > 0 } requested &&
+            !images.Contains(requested) && !input.RemoveImages.Contains(requested))
+            return EditResult.Invalid(nameof(input.CoverImage), "Choose a cover from this place’s photographs.");
 
         if (!TryParseCoordinate(input.Lat, 90, out var latitude))
             return EditResult.Invalid(nameof(input.Lat), "Latitude must be a number between -90 and 90.");
@@ -66,89 +92,144 @@ public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService up
                      (nameof(input.ExplainerVideo), input.ExplainerVideo, "explainer film")
                  })
         {
-            if (!string.IsNullOrWhiteSpace(value) && !InputRules.IsSafeMediaUrl(value))
-                return EditResult.Invalid(field, $"Enter a valid {label} address.");
+            if (!string.IsNullOrWhiteSpace(value) && !await media.AvailableAsync(value.Trim(), MediaUse.Film))
+                return EditResult.Invalid(field, $"Enter a valid {label} address. Choose a verified catalogue film.");
         }
+
+        foreach (var image in images.Distinct())
+            if (!await media.AvailableAsync(image))
+                return EditResult.Invalid(nameof(input.Photos), "A photograph or preview is unavailable. Restore storage or remove the broken image.");
+
+        // Validate the entire batch before writing a single object. The store assigns new URLs.
+        var files = input.Photos?.Where(p => p.Length > 0).ToList() ?? [];
+        if (files.Count != input.NewNotes.Count || input.NewNotes.Any(n => !n.Valid) ||
+            input.Notes.Any(n => !n.Valid || savedSite?.Images.Contains(n.Url ?? "") != true) ||
+            input.Notes.Select(n => n.Url).Distinct().Count() != input.Notes.Count)
+            return EditResult.Invalid(nameof(input.Photos),
+                "Each upload needs a description, credit, source and crop position between 0 and 100. Reselect the files in the same order.");
+        var notes = (savedSite?.PhotoNotes ?? []).Where(n => images.Contains(n.Url)).ToDictionary(n => n.Url);
+        foreach (var note in input.Notes.Where(n => images.Contains(n.Url!)))
+            notes[note.Url!] = note.Attach(note.Url!);
 
         var savedNow = new List<string>();
         async Task CleanupSavedAsync()
         {
-            foreach (var saved in savedNow) await uploads.DeleteAsync(saved);
+            foreach (var saved in savedNow) await cleanup.DiscardAsync(saved);
         }
 
-        foreach (var photo in input.Photos ?? new List<IFormFile>())
+        foreach (var photo in files)
         {
-            if (photo is null || photo.Length == 0) continue;
             var (url, error) = await uploads.SaveAsync(photo);
             if (url is null)
             {
                 await CleanupSavedAsync();
                 return EditResult.Invalid(nameof(input.Photos), $"{photo.FileName}: {error}");
             }
+            notes[url] = input.NewNotes[savedNow.Count].Attach(url);
             savedNow.Add(url);
         }
 
         images.AddRange(savedNow);
-        // Only a new form gets a generated ID. A stale edit must never recreate a deleted record.
+        if (images.Count == 0 || (input.UseNewCover && savedNow.Count == 0))
+        {
+            await CleanupSavedAsync();
+            return EditResult.Invalid(nameof(input.Photos), "Select a photograph to upload.");
+        }
+        var selected = input.UseNewCover ? savedNow[0] : input.CoverImage ?? savedSite?.CoverImage;
+        var cover = selected is not null && images.Contains(selected) ? selected : images[0];
         var key = id ?? ObjectId.GenerateNewId().ToString();
+        // Only creation may upsert. A stale edit must never recreate a deleted document.
+        var target = Builders<HeritageSite>.Filter.Eq(item => item.Id, key);
+        if (id is not null) target &= EditRevision.Matches<HeritageSite>(input.Revision);
         var update = Builders<HeritageSite>.Update
+            .Inc(item => item.Revision, 1)
             .Set(site => site.Name, input.Name.Trim())
-            .Set(site => site.Slug, slug)
+            .SetOnInsert(site => site.Slug, slug)
             .Set(site => site.Category, category)
             .Set(site => site.Location, input.Location.Trim())
+            .Set(site => site.CountryCode, input.CountryCode)
+            .Set(site => site.Region, InputRules.CleanOptional(input.Region))
+            .Set(site => site.SearchText, SiteSearch.Text(input.Name, input.Location, input.CountryCode, input.Region))
             .Set(site => site.HistoricalBackground, input.HistoricalBackground.Trim())
             .Set(site => site.ArchitectureSignificance, input.ArchitectureSignificance.Trim())
             .Set(site => site.CulturalBackground, InputRules.CleanOptional(input.CulturalBackground))
             .Set(site => site.Story, InputRules.CleanOptional(input.Story))
             .Set(site => site.Images, images)
+            .Set(site => site.PhotoNotes, notes.Values.ToList())
+            .Set(site => site.CoverImage, cover)
             .Set(site => site.Facts, SiteInput.SplitLines(input.FactsText))
             .Set(site => site.Video, InputRules.CleanOptional(input.Video))
             .Set(site => site.ExplainerVideo, InputRules.CleanOptional(input.ExplainerVideo))
             .Set(site => site.IsAssociated, input.IsAssociated)
-            .Set(site => site.Timeline, SiteInput.ParseTimeline(input.TimelineText))
-            .Set(site => site.Quote, SiteInput.ParseQuote(input.QuoteText))
+            .Set(site => site.Timeline, timeline)
+            .Set(site => site.Quote, quote)
             .Set(site => site.GuideName, InputRules.CleanOptional(input.GuideName))
             .Set(site => site.Lat, latitude)
             .Set(site => site.Lon, longitude)
             .SetOnInsert(site => site.CreatedAt, DateTime.UtcNow);
 
-        HeritageSite? previous;
+        EditResult result;
         try
         {
-            previous = await db.Sites.FindOneAndUpdateAsync(
-                item => item.Id == key, update, new FindOneAndUpdateOptions<HeritageSite> { IsUpsert = id is null });
-            if (id is not null && previous is null)
+            result = await db.CatalogueWriteAsync(async session =>
             {
-                await CleanupSavedAsync();
-                return EditResult.Missing;
-            }
+                if (id is null && await db.AddressRetiredAsync(session, "/sites/" + slug))
+                    return EditResult.Invalid(nameof(input.Slug), "This address was retired. Choose a new address.");
+                var selectedCategory = await db.Categories.Find(session, c => c.Name == category).FirstOrDefaultAsync();
+                if (selectedCategory is null)
+                    return EditResult.Invalid(nameof(input.Category), "Choose an existing category.");
+                var links = new[] { InputRules.CleanOptional(input.Video), InputRules.CleanOptional(input.ExplainerVideo) };
+                foreach (var link in links.Concat(id is null ? images.Except(savedNow) : []))
+                    if (!await cleanup.CanAttachAsync(session, link))
+                        return EditResult.Error("This upload is no longer available. Choose another file.");
+
+                var previous = await db.Sites.FindOneAndUpdateAsync(session,
+                    target, update.Set(s => s.CategoryId, selectedCategory.Id), new FindOneAndUpdateOptions<HeritageSite> { IsUpsert = id is null });
+                if (id is not null && previous is null)
+                    return await db.Sites.Find(session, item => item.Id == id).AnyAsync()
+                        ? EditResult.Conflict : EditResult.Missing;
+                foreach (var url in savedNow) await cleanup.PublishAsync(session, url);
+                if (previous is not null)
+                    foreach (var url in Assets(previous).Except(images.Cast<string?>().Concat(links)))
+                        await cleanup.RetireAsync(session, url);
+                return EditResult.Saved;
+            });
         }
         catch (MongoException ex) when (MongoErrors.IsDuplicateKey(ex))
         {
-            await CleanupSavedAsync();
-            return DuplicateSlug;
+            result = DuplicateSlug;
         }
-
-        foreach (var image in previous?.Images.Except(images) ?? [])
-        {
-            await uploads.DeleteIfUnusedAsync(db, image);
-        }
-        return EditResult.Saved;
+        if (result.Outcome != Outcome.Success) await CleanupSavedAsync();
+        else await cleanup.DrainAsync();
+        return result;
     }
 
-    public async Task<(HeritageSite? Site, bool InUse)> DeleteAsync(string id)
-    {
-        var site = await FindAsync(id);
-        if (site is null) return (null, false);
-        if (await db.Events.Find(e => e.SiteId == id).AnyAsync()) return (site, true);
+    private static IEnumerable<string?> Assets(HeritageSite site) =>
+        site.Images.Cast<string?>().Append(site.Video).Append(site.ExplainerVideo).Distinct();
 
-        await db.Gallery.UpdateManyAsync(g => g.RefType == "site" && g.RefId == id,
-            Builders<GalleryItem>.Update.Unset(g => g.RefId));
-        await db.Sites.DeleteOneAsync(s => s.Id == id);
-        await db.Invitations.DeleteManyAsync(i => i.SiteId == id);
-        foreach (var image in site.Images)
-            await uploads.DeleteIfUnusedAsync(db, image);
-        return (site, false);
+    public async Task<(bool Associated, EditResult Result)> DeleteAsync(string id, long? revision)
+    {
+        var result = await db.CatalogueWriteAsync(async session =>
+        {
+            var site = await db.Sites.Find(session, s => s.Id == id).FirstOrDefaultAsync();
+            if (site is null) return (false, EditResult.Missing);
+            if (await db.Events.Find(session, e => e.SiteId == id).AnyAsync())
+                return (site.IsAssociated, EditResult.Error($"Cannot delete \"{site.Name}\" — programmes still take place at this site."));
+
+            if (await db.Invitations.Find(session, i => i.SiteId == id && i.Status == DomainContracts.MailUnconfirmed).AnyAsync())
+                return (site.IsAssociated, EditResult.Error("Resolve unconfirmed invitations before deleting this place."));
+            var target = Builders<HeritageSite>.Filter.Eq(s => s.Id, id) & EditRevision.Matches<HeritageSite>(revision);
+            var deleted = await db.Sites.FindOneAndDeleteAsync(session, target);
+            if (deleted is null) return (site.IsAssociated, EditResult.Error("Cannot delete a changed site. Review the latest version."));
+            await db.RetireAddressAsync(session, "/sites/" + deleted.Slug);
+            await db.Gallery.UpdateManyAsync(session, g => g.RefType == "site" && g.RefId == id,
+                Builders<GalleryItem>.Update.Unset(g => g.RefId));
+            await db.Invitations.DeleteManyAsync(session, i => i.SiteId == id);
+            foreach (var url in Assets(deleted)) await cleanup.RetireAsync(session, url);
+            return (deleted.IsAssociated, EditResult.Notice(deleted.IsAssociated ? "Location deleted." : "Site deleted."));
+        });
+        await cleanup.DrainAsync();
+        return result;
     }
 
     /// <summary>Reads an optional coordinate; empty text is accepted as "not given".</summary>

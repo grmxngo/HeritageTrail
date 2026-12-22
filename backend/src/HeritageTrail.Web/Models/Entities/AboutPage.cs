@@ -9,7 +9,7 @@ namespace HeritageTrail.Web.Models;
 /// Our supporters, Read About us); the admin can edit the title and the text of each. Stored in <c>aboutPages</c>.
 /// </summary>
 [BsonIgnoreExtraElements]
-public sealed class AboutPage
+public sealed class AboutPage : RevisionedDocument
 {
     /// <summary>Primary key: a MongoDB ObjectId kept as a 24-character hex string.</summary>
     [BsonId, BsonRepresentation(BsonType.ObjectId)]

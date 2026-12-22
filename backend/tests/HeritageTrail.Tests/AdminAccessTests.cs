@@ -20,7 +20,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
     [InlineData("/admin/members")]
     [InlineData("/admin/queries")]
     [InlineData("/admin/contact")]
-    public async Task Admin_sections_resolve_their_views(string path)
+    public async Task AdminPage_Admin_ResolvesView(string path)
     {
         await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var response = await _client.GetAsync(path);
@@ -39,7 +39,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
     [InlineData("/admin/members")]
     [InlineData("/admin/queries")]
     [InlineData("/admin/contact")]
-    public async Task Every_admin_section_rejects_members(string path)
+    public async Task AdminPage_Member_RejectsEverySection(string path)
     {
         await Http.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         var response = await _client.GetAsync(path);
@@ -48,7 +48,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
     }
 
     [Fact]
-    public async Task Guest_AdminPage_RedirectsToLogin()
+    public async Task AdminPage_Guest_RedirectsToLogin()
     {
         var resp = await _client.GetAsync("/admin");
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
@@ -56,7 +56,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
     }
 
     [Fact]
-    public async Task NonAdminUser_AdminPage_IsDenied()
+    public async Task AdminPage_NonAdmin_DeniesAccess()
     {
         await Http.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         var resp = await _client.GetAsync("/admin");
@@ -65,7 +65,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
     }
 
     [Fact]
-    public async Task FlashMessage_TravelsInACookie_AndOrdinaryPagesSetNone()
+    public async Task FlashMessage_OrdinaryRequest_SetsNoExtraCookie()
     {
         await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var token = await Http.TokenAsync(_client, "/admin/categories");
@@ -93,7 +93,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
         response.Headers.TryGetValues("Set-Cookie", out var values) ? string.Join(" ", values) : "";
 
     [Fact]
-    public async Task MembersPage_DoesNotExposePasswordHashes()
+    public async Task MembersPage_Admin_HidesPasswordHashes()
     {
         await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var html = await _client.GetStringAsync("/admin/members");
@@ -102,7 +102,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
     }
 
     [Fact]
-    public async Task Guest_OtherHeritageLocationsAdmin_RedirectsToLogin()
+    public async Task LocationsPage_Guest_RedirectsToLogin()
     {
         var resp = await _client.GetAsync("/admin/locations");
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
@@ -110,7 +110,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
     }
 
     [Fact]
-    public async Task Admin_InvalidObjectId_Returns404InsteadOf500()
+    public async Task AdminPage_InvalidObjectId_Returns404()
     {
         await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         foreach (var path in new[]
@@ -126,7 +126,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
     }
 
     [Fact]
-    public async Task Admin_MembersPage_DisplaysMemberAddress()
+    public async Task MembersPage_Admin_ShowsAddress()
     {
         var email = UniqueEmail("addr");
         var reg = await _client.PostAsync("/api/v1/auth/register", new StringContent(
@@ -140,7 +140,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
     }
 
     [Fact]
-    public async Task SignIn_loads_the_shared_design_tokens()
+    public async Task SignIn_PageLoad_IncludesDesignTokens()
     {
         var page = await _client.GetStringAsync("/auth/login");
         Assert.Contains("href=\"/brand/tokens.css\"", page);

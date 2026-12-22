@@ -16,6 +16,13 @@ function show(id: string) {
   window.history.replaceState(null, '', url);
 }
 
+function Preview({ src, first }: { src: string; first: boolean }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <span className="image-placeholder">Preview unavailable</span>;
+  return <img src={src} alt="" width={640} height={480} loading={first ? 'eager' : 'lazy'}
+    fetchPriority={first ? 'high' : 'auto'} decoding="async" onError={() => setFailed(true)} />;
+}
+
 // Changing the open photograph leaves the grid of thumbnails intact.
 const PhotoGrid = memo(function PhotoGrid({ photos }: { photos: GalleryItem[] }) {
   return (
@@ -33,15 +40,7 @@ const PhotoGrid = memo(function PhotoGrid({ photos }: { photos: GalleryItem[] })
               aria-describedby={captionId}
             >
               {/* The preview is at most 640 px wide; width and height are stated so the layout does not jump. */}
-              <img
-                src={mediaThumb(item.imageUrl)}
-                alt=""
-                width={640}
-                height={480}
-                loading={index === 0 ? 'eager' : 'lazy'}
-                fetchPriority={index === 0 ? 'high' : 'auto'}
-                decoding="async"
-              />
+              <Preview key={item.imageUrl} src={mediaThumb(item.imageUrl)} first={index === 0} />
               <span className={styles.enlarge} aria-hidden="true">⤢</span>
             </button>
             <figcaption id={captionId} className={styles.meta}>
@@ -114,14 +113,16 @@ export default function GalleryCollection({ items }: { items: GalleryItem[] }) {
 
   return (
     <>
-      <nav className="filter-row" aria-label="Filter photographs">
+      <nav id="photo-filters" className="filter-row" aria-label="Filter photographs">
         <a className="chip" onClick={filter} href="/gallery" aria-current={!['site', 'event'].includes(kind || '') ? 'true' : undefined}>All photographs</a>
         <a className="chip" onClick={filter} href="/gallery?kind=site" aria-current={kind === 'site' ? 'true' : undefined}>Heritage sites</a>
         <a className="chip" onClick={filter} href="/gallery?kind=event" aria-current={kind === 'event' ? 'true' : undefined}>Programmes</a>
         <span aria-live="polite">{photos.length !== items.length && `${photos.length} of ${items.length}`}</span>
       </nav>
       {!photos.length && <p>No photographs in this selection. <a href="/gallery">Show all photographs</a></p>}
+      {kind === 'event' && <p>Programme images illustrate the venues. See each caption for the subject.</p>}
       <PhotoGrid photos={photos} />
+      {photos.length > 6 && <a className="btn btn-ghost" href="#photo-filters">Back to photo filters ↑</a>}
 
       {selected && (
         <dialog
@@ -147,9 +148,11 @@ export default function GalleryCollection({ items }: { items: GalleryItem[] }) {
             {/* A new element per photograph, so the previous one is never shown while the next one loads.
                 It exists only while the viewer is open: the full photograph is not downloaded before that. */}
             <div className={styles.picture} key={selected.id} data-direction={direction} {...swipe}>
-              <img src={mediaThumb(selected.imageUrl)} alt="" />
+              <img src={mediaThumb(selected.imageUrl)} alt="" onError={event => { event.currentTarget.hidden = true; }} />
               <img src={media(selected.imageUrl)} alt={selected.caption} decoding="async"
-                onLoad={event => { event.currentTarget.dataset.ready = 'true'; }} />
+                onLoad={event => { event.currentTarget.dataset.ready = 'true'; }}
+                onError={event => { event.currentTarget.hidden = true; }} />
+              <span role="status" className={styles.unavailable}>Full photograph unavailable</span>
             </div>
             <div className={styles.caption} aria-live="polite">
               <div>

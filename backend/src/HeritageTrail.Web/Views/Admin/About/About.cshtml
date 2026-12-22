@@ -11,17 +11,17 @@
     <span class="eyebrow count">@pages.Count pages</span>
 </div>
 
-<table class="table">
-    <thead>
-        <tr><th>Page</th><th>Address</th><th class="actions">Actions</th></tr>
+<table class="table records" role="table">
+    <thead role="rowgroup">
+        <tr role="row"><th role="columnheader" scope="col">Page</th><th role="columnheader" scope="col">Address</th><th role="columnheader" scope="col" class="actions">Actions</th></tr>
     </thead>
-    <tbody>
+    <tbody role="rowgroup">
         @foreach (var p in pages)
         {
-            <tr>
-                <td class="row-title">@p.Title</td>
-                <td class="muted">/about/@p.Slug</td>
-                <td class="actions"><a href="/admin/about/@p.Slug">Edit</a></td>
+            <tr role="row">
+                <td role="cell" class="row-title">@p.Title</td>
+                <td role="cell" data-label="Address" class="muted">/about/@p.Slug</td>
+                <td role="cell" class="actions"><a href="/admin/about/@p.Slug">Edit</a></td>
             </tr>
         }
     </tbody>

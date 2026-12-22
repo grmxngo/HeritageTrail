@@ -11,7 +11,7 @@ namespace HeritageTrail.Tests;
 public sealed class AuthenticationTests(TestAppFactory factory) : IntegrationTest(factory)
 {
     [Fact]
-    public async Task CrossOrigin_mutation_is_rejected_without_creating_member()
+    public async Task Register_CrossOrigin_RejectsWithoutCreatingMember()
     {
         var email = UniqueEmail();
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/register")
@@ -25,7 +25,7 @@ public sealed class AuthenticationTests(TestAppFactory factory) : IntegrationTes
     }
 
     [Fact]
-    public async Task PreviewLogin_IsUnavailable_AndDoesNotCreateSession()
+    public async Task PreviewLogin_Disabled_CreatesNoSession()
     {
         var response = await _client.GetAsync("/auth/dev-login?asUser=admin");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -35,7 +35,7 @@ public sealed class AuthenticationTests(TestAppFactory factory) : IntegrationTes
     }
 
     [Fact]
-    public async Task Register_ValidUser_SignsInAndMeMatches()
+    public async Task Register_ValidUser_SignsInAndReturnsIdentity()
     {
         var email = UniqueEmail();
         var resp = await RegisterAsync(email);
@@ -48,7 +48,7 @@ public sealed class AuthenticationTests(TestAppFactory factory) : IntegrationTes
     }
 
     [Fact]
-    public async Task Register_DuplicateEmail_IsRejected()
+    public async Task Register_DuplicateEmail_RejectsRequest()
     {
         var email = UniqueEmail();
         await RegisterAsync(email);
@@ -63,7 +63,7 @@ public sealed class AuthenticationTests(TestAppFactory factory) : IntegrationTes
     [InlineData("")]
     [InlineData("    ")]
     [InlineData("too-long")]
-    public async Task Registration_RequiresValidOccupation(string? occupation)
+    public async Task Register_InvalidOccupation_RejectsRequest(string? occupation)
     {
         var email = UniqueEmail();
         if (occupation == "too-long") occupation = new string('a', 201);
@@ -77,7 +77,7 @@ public sealed class AuthenticationTests(TestAppFactory factory) : IntegrationTes
     [Theory]
     [InlineData("Student")]
     [InlineData("Conservation specialist")]
-    public async Task Registration_TrimsOccupation(string occupation)
+    public async Task Register_PaddedOccupation_TrimsValue(string occupation)
     {
         var email = UniqueEmail();
         var payload = JsonSerializer.Serialize(new { name = "Member", email, password = "Password123", occupation = $"  {occupation}  " });
@@ -89,7 +89,7 @@ public sealed class AuthenticationTests(TestAppFactory factory) : IntegrationTes
     }
 
     [Fact]
-    public async Task Registration_RetainsProfessionalDetails()
+    public async Task Register_ProfessionalDetails_RetainsValues()
     {
         var email = UniqueEmail();
         var response = await _client.PostAsync("/api/v1/auth/register", new StringContent(

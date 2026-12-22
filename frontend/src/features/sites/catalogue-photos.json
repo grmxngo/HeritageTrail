@@ -1,0 +1,194 @@
+{
+  "alhambra": [
+    {"index": 1, "alt": "Granada’s hilltop palaces in golden light against the mountains", "focus": "49% 62%", "mobile": "32% 50%"},
+    {"index": 2, "alt": "Outlines of old rooms within the citadel walls"},
+    {"index": 3, "alt": "Carved stucco above a line of columns in the afternoon sun", "focus": "35% center"},
+    {"index": 0, "alt": "Fortress towers rising above the trees on Sabika hill"}
+  ],
+  "angkor-wat": [
+    {"index": 0, "alt": "The towers of Angkor Wat reflected in the water", "focus": "51% 40%"},
+    {"index": 3, "alt": "The temple grounds seen from a shaded opening"},
+    {"index": 2, "alt": "A stone gateway and long gallery around a courtyard"},
+    {"index": 4, "alt": "A naga and guardian lion on the causeway at Angkor Wat"}
+  ],
+  "petra": [
+    {"index": 2, "alt": "Two tiers of columns carved into the sandstone at Petra", "focus": "50% 24%"},
+    {"index": 3, "alt": "Camels beneath the tombs of Petra"},
+    {"index": 1, "alt": "Rock-cut tombs at the base of the cliff"},
+    {"index": 0, "alt": "A broad sweep of pale sandstone hills"}
+  ],
+  "machu-picchu": [
+    {"index": 0, "alt": "Machu Picchu in a shaft of sunlight below the peaks", "focus": "46% 27%", "mobile": "42% 45%"},
+    {"index": 3, "alt": "A stone path descending towards the ruins"},
+    {"index": 2, "alt": "Inca buildings following the crest of the ridge"},
+    {"index": 1, "alt": "Clouds over the mountain and terraces"}
+  ],
+  "taj-mahal": [
+    {"index": 3, "alt": "The Taj Mahal reflected in the long garden pool", "focus": "50% 19%"},
+    {"index": 1, "alt": "A red sandstone building facing a paved courtyard"},
+    {"index": 2, "alt": "Bands of decoration around a pointed arch"},
+    {"index": 0, "alt": "The marble dome between four minarets"}
+  ],
+  "great-wall": [
+    {"index": 0, "alt": "The Great Wall following a bare mountain ridge", "focus": "70% 42%", "mobile": "72% 50%"},
+    {"index": 1, "alt": "Misty hills beyond the outer wall"},
+    {"index": 2, "alt": "A walkway between brick parapets"},
+    {"index": 3, "alt": "A watchtower on the forested ridge"}
+  ],
+  "forbidden-city": [
+    {"index": 4, "alt": "The Hall of Supreme Harmony above its marble terraces", "focus": "50% 48%", "mobile": "50% 50%"},
+    {"index": 0, "alt": "Visitors crossing a broad courtyard towards the palace"},
+    {"index": 3, "alt": "Glazed tiles and a white stone balustrade"},
+    {"index": 1, "alt": "A bronze tortoise in front of a palace roof"}
+  ],
+  "topkapi-palace": [
+    {"index": 3, "alt": "Painted ceiling and striped arches of a palace arcade", "focus": "37% 55%", "mobile": "18% 52%"},
+    {"index": 2, "alt": "Low seats and patterned fabrics beneath a row of windows"},
+    {"index": 4, "alt": "Arcades around the Third Courtyard of Topkapı Palace"},
+    {"index": 0, "alt": "Gilded decoration on a historic pistol", "contain": true}
+  ],
+  "acropolis-museum": [
+    {"index": 2, "alt": "The Acropolis framed by the museum’s glass walls", "focus": "52% 50%", "mobile": "54% 50%"},
+    {"index": 0, "alt": "The museum surrounded by the neighbourhoods of Athens"},
+    {"index": 3, "alt": "The temples on the rock opposite the museum"},
+    {"index": 1, "alt": "Pottery arranged on glass shelves"}
+  ],
+  "colosseum": [
+    {"index": 0, "alt": "Light shining through the arches of the Colosseum at dusk", "focus": "33% 50%"},
+    {"index": 1, "alt": "The curved outer wall seen through trees"},
+    {"index": 3, "alt": "Successive tiers of arches seen from below"},
+    {"index": 2, "alt": "Visitors in the square outside the amphitheatre"}
+  ],
+  "chichen-itza": [
+    {"index": 1, "alt": "The steep stairway of El Castillo", "focus": "46% 24%"},
+    {"index": 2, "alt": "A stone building silhouetted against the evening sky"},
+    {"index": 0, "alt": "Wide steps and carved stone at Chichen Itza"},
+    {"index": 3, "alt": "Visitors looking at ruins among the trees"}
+  ],
+  "giza": [
+    {"index": 0, "alt": "Pyramids rising above the desert plateau", "focus": "57% 52%", "mobile": "54% 50%"},
+    {"index": 3, "alt": "An archival view of excavations among the pyramids"},
+    {"index": 1, "alt": "Masonry courses near the base of a pyramid"},
+    {"index": 2, "alt": "A historical photograph of buildings below the pyramids"}
+  ],
+  "stonehenge": [
+    {"index": 0, "alt": "A line of upright stones and lintels on the plain", "focus": "50% 55%"},
+    {"index": 3, "alt": "The stone circle seen across the grass"},
+    {"index": 2, "alt": "A close view of two uprights supporting a lintel"},
+    {"index": 1, "alt": "The outer stones and the inner ring"}
+  ],
+  "borobudur": [
+    {"index": 1, "alt": "Stupas silhouetted against mountains in the mist", "focus": "49% 45%"},
+    {"index": 2, "alt": "Borobudur above the trees on the Kedu Plain"},
+    {"index": 3, "alt": "Diamond-shaped openings in the stone stupas"},
+    {"index": 0, "alt": "A passage between rows of bell-shaped stupas"}
+  ],
+  "kinkaku-ji": [
+    {"index": 3, "alt": "The Golden Pavilion beside the pond in Kyoto", "focus": "66% 55%", "mobile": "74% 50%"},
+    {"index": 4, "alt": "The remains of the Golden Pavilion after the 1950 fire", "contain": true},
+    {"index": 2, "alt": "A corner of the gold upper floors above the pond"},
+    {"index": 0, "alt": "The golden tiers against a wooded hillside"}
+  ],
+  "rapa-nui": [
+    {"index": 0, "alt": "A row of moai on a raised stone platform", "focus": "49% 47%", "mobile": "65% 50%"},
+    {"index": 1, "alt": "Moai on a grassy slope"},
+    {"index": 2, "alt": "A reclining stone figure in a rock recess"},
+    {"index": 3, "alt": "Restored stone houses at the ceremonial village of Orongo"}
+  ],
+  "sigiriya": [
+    {"index": 0, "alt": "Sigiriya rising out of the forest", "focus": "44% 38%", "mobile": "35% 50%"},
+    {"index": 3, "alt": "The rock under a bank of cloud"},
+    {"index": 2, "alt": "A straight path through the gardens from high above"},
+    {"index": 1, "alt": "The stairway through the Lion Gate at Sigiriya"}
+  ],
+  "ephesus": [
+    {"index": 0, "alt": "The two-storey façade of the Library of Celsus", "focus": "52% 10%", "mobile": "45% 50%"},
+    {"index": 2, "alt": "Rows of seats in the theatre of Ephesus"},
+    {"index": 1, "alt": "A carved relief above an arch"},
+    {"index": 3, "alt": "Brick arches beside the ruins"}
+  ],
+  "hue-imperial-city": [
+    {"index": 0, "alt": "Ngọ Môn and its roofed pavilion at Huế", "focus": "50% 54%", "mobile": "35% 50%"},
+    {"index": 1, "alt": "Bronze vessels in the courtyard of the Nine Dynastic Urns"},
+    {"index": 2, "alt": "The decorated Hiển Nhơn Gate above the moat"},
+    {"index": 3, "alt": "The furnished interior of Diên Thọ Palace"}
+  ],
+  "himeji-castle": [
+    {"index": 0, "alt": "The white keep above Himeji’s stone ramparts", "focus": "50% 25%", "mobile": "34% 50%"},
+    {"index": 1, "alt": "Himeji Castle against a line of wooded hills"},
+    {"index": 2, "alt": "Layered gables above the stone base of the keep", "focus": "70% center"},
+    {"index": 3, "alt": "A view of Himeji through the trees"}
+  ],
+  "itsukushima-shrine": [
+    {"index": 0, "alt": "The great torii framing the shore at Itsukushima", "focus": "50% 8%", "mobile": "50% 50%"},
+    {"index": 1, "alt": "The view out to sea between the shrine corridors"},
+    {"index": 2, "alt": "Vermilion framing beneath the sweeping shrine roof"},
+    {"index": 3, "alt": "Boats decorated for the Kangen-sai ritual"}
+  ],
+  "bagan": [
+    {"index": 0, "alt": "Temples scattered across the Bagan plain", "focus": "50% 74%", "mobile": "35% 60%"},
+    {"index": 1, "alt": "Stepped brick terraces of Mingalazedi"},
+    {"index": 2, "alt": "The gilded dome above Dhammayazika’s brickwork"},
+    {"index": 3, "alt": "Gold bands on the Shwezigon stupa", "focus": "50% 10%"}
+  ],
+  "red-fort": [
+    {"index": 0, "alt": "The red sandstone walls and towers of Delhi’s Red Fort", "focus": "50% 45%"},
+    {"index": 1, "alt": "The arcade of the Diwan-i-Am beyond its lawn"},
+    {"index": 2, "alt": "Marble arches of the private audience hall"},
+    {"index": 3, "alt": "Shops below the vaulted roof of Chhatta Chowk", "focus": "50% 55%"}
+  ],
+  "amber-fort": [
+    {"index": 0, "alt": "The hillside palace above Maota Lake", "focus": "52% 48%"},
+    {"index": 1, "alt": "An arch overlooking the palace courtyard at Amer"},
+    {"index": 2, "alt": "Painted arches and screened upper windows of Ganesh Pol"},
+    {"index": 3, "alt": "Mirror mosaics on the ceiling of the Sheesh Mahal"}
+  ],
+  "palace-of-versailles": [
+    {"index": 0, "alt": "Versailles and its radiating avenues seen from above", "focus": "50% 34%", "mobile": "49% 50%"},
+    {"index": 1, "alt": "Gilded details around the Royal Courtyard"},
+    {"index": 2, "alt": "The vaulted ceiling and upper colonnade of the Royal Chapel"},
+    {"index": 3, "alt": "The curved balconies of the Royal Opera"}
+  ],
+  "mont-saint-michel": [
+    {"index": 0, "alt": "The abbey and village rising above the bay at sunrise", "focus": "50% 48%"},
+    {"index": 1, "alt": "The tidal flats surrounding Mont-Saint-Michel"},
+    {"index": 2, "alt": "Paired ranks of columns in the abbey cloister"},
+    {"index": 3, "alt": "The stone buildings of the mount seen from its approach"}
+  ],
+  "hagia-sophia": [
+    {"index": 0, "alt": "The dome and minarets of Hagia Sophia", "focus": "50% 50%"},
+    {"index": 1, "alt": "Carved capitals below the decorated arches"},
+    {"index": 2, "alt": "Windows around the foot of the central dome"},
+    {"index": 3, "alt": "A monumental calligraphic roundel inside Hagia Sophia", "contain": true}
+  ],
+  "tower-of-london": [
+    {"index": 0, "alt": "The concentric walls of the Tower beside the Thames", "focus": "50% 48%"},
+    {"index": 1, "alt": "Pale stone and turrets of the White Tower"},
+    {"index": 2, "alt": "The arcade of St John’s Chapel"},
+    {"index": 3, "alt": "Timber-framed houses around Tower Green"}
+  ],
+  "teotihuacan": [
+    {"index": 0, "alt": "The pyramids of Teotihuacan against the valley", "focus": "50% 60%", "mobile": "53% 52%"},
+    {"index": 1, "alt": "The Pyramid of the Moon at the end of the avenue"},
+    {"index": 2, "alt": "Reconstruction of the Temple of the Feathered Serpent façade"},
+    {"index": 3, "alt": "Reproduction of a painted mural from Teotihuacan"}
+  ],
+  "abu-simbel": [
+    {"index": 0, "alt": "The two rock-cut temples of Abu Simbel", "focus": "47% 54%", "mobile": "24% 50%"},
+    {"index": 1, "alt": "A crane lifting part of a royal colossus during relocation", "focus": "50% 40%"},
+    {"index": 2, "alt": "Fallen pieces of a colossus at the Great Temple"},
+    {"index": 3, "alt": "The standing figures of Ramesses and Nefertari on the Small Temple"}
+  ],
+  "british-museum": [
+    {"index": 0, "alt": "The colonnaded entrance of the British Museum", "focus": "48% 47%"},
+    {"index": 1, "alt": "An early printed admission ticket", "contain": true},
+    {"index": 2, "alt": "The Reading Room beneath the lattice roof of the Great Court"},
+    {"index": 3, "alt": "The Duveen Gallery in the 1980s"}
+  ],
+  "schonbrunn-palace": [
+    {"index": 0, "alt": "The garden façade of Schönbrunn and the city beyond", "focus": "50% 46%"},
+    {"index": 1, "alt": "Georg Matthäus Vischer’s engraving of the estate in 1672", "contain": true},
+    {"index": 2, "alt": "The Neptune Fountain below the Gloriette"},
+    {"index": 3, "alt": "The deliberately broken arches of the Roman Ruin"}
+  ]
+}

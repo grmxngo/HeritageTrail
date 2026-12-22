@@ -112,14 +112,50 @@ for (const method of ['mouse', 'touch', 'keyboard']) {
   });
 }
 
-test('mobile home opens directly on the field guide with search in view', async t => {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+for (const [width, height] of [[320, 712], [390, 844], [1366, 768]]) {
+  test(`home shows the programme heading below the hero before scrolling at ${width}x${height}`, async t => {
+    const page = await browser.newPage({ viewport: { width, height }, hasTouch: true });
+    t.after(() => page.close());
+    await navigate(page, origin + '/');
+    await page.getByRole('heading', { level: 1, name: 'Explore heritage sites' }).waitFor();
+    assert.equal(await page.locator('dialog[open]').count(), 0);
+    const heading = await page.locator('#events-heading').boundingBox();
+    const hero = await page.locator('section[aria-labelledby="home-title"]').boundingBox();
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    assert.ok(heading.y >= hero.y + hero.height);
+    assert.ok(heading.y + heading.height <= height);
+    const search = page.locator('#home-search');
+    assert.ok((await search.boundingBox()).y > heading.y);
+    await search.tap();
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'home-search');
+  });
+}
+
+test('schedule refresh preserves a visitor’s search and recovers after going offline', async t => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
   t.after(() => page.close());
+  page.setDefaultTimeout(8000);
+  await page.clock.install();
   await navigate(page, origin + '/');
-  await page.getByRole('heading', { level: 1, name: 'Explore heritage sites' }).waitFor();
-  assert.equal(await page.locator('dialog[open]').count(), 0);
-  assert.ok(await page.locator('#home-search').evaluate(el => el.getBoundingClientRect().bottom <= innerHeight));
-  await page.locator('#home-search').tap();
+  const schedule = page.locator('#programmes');
+  assert.equal(await schedule.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+  const search = page.locator('#home-search');
+  await search.fill('Jordan');
+  await page.locator('#discover a[href="/sites/petra"]').waitFor();
+  const refresh = () => page.waitForResponse(response =>
+    response.request().headers().rsc === '1' && new URL(response.url()).pathname === '/');
+  const tick = refresh();
+  await page.clock.fastForward(60_001);
+  assert.ok((await tick).ok());
+  await page.context().setOffline(true);
+  const warning = schedule.getByText(/offline/);
+  await warning.waitFor();
+  const reconnect = refresh();
+  await page.context().setOffline(false);
+  assert.ok((await reconnect).ok());
+  await warning.waitFor({ state: 'hidden' });
+  assert.equal(await schedule.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+  assert.equal(await search.inputValue(), 'Jordan');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'home-search');
 });
 
@@ -187,17 +223,15 @@ test('Contact keeps a visible focus indicator on invalid fields and in forced co
   } finally { await page.close(); }
 });
 
-test('Alhambra changes view by touch and keyboard and the programme time matches the calendar', async t => {
+test('the static home cover links to the guide and programme times agree across pages', async t => {
   const page = await browser.newPage({ hasTouch: true, viewport: { width: 360, height: 800 }, reducedMotion: 'reduce' });
   t.after(() => page.close());
   await navigate(page, origin + '/');
   const hero = page.locator('section[aria-labelledby="home-title"]');
-  await hero.getByRole('button', { name: 'The setting' }).tap();
-  await hero.getByText('Alhambra · Sabika hill').waitFor();
-  assert.match(await hero.getByRole('img').getAttribute('src'), /img0/);
-  await hero.getByRole('button', { name: 'The stone' }).press('Enter');
-  await hero.getByText('Columns, carved surfaces and light').waitFor();
-  assert.match(await hero.getByRole('img').getAttribute('src'), /alhambra-arches/);
+  const image = hero.getByRole('img');
+  assert.match(await image.evaluate(img => img.currentSrc), /alhambra-arches-portrait/);
+  assert.equal(await hero.locator('a[href="/sites/alhambra"]').count(), 1);
+  assert.equal(await hero.getByRole('button').count(), 0);
   assert.equal(await hero.locator('time').count(), 0);
   assert.equal(await hero.locator('a[href="/events"]').count(), 1);
   const next = page.locator('#programmes a:has(time)').first();
@@ -218,14 +252,18 @@ test('a programme closes for interest while the visitor stays on its page', asyn
   t.after(() => page.close());
   await navigate(page, origin + '/events');
   const next = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Upcoming' }) }).locator('a:has(time)').first();
-  const start = Date.parse(await next.locator('time').getAttribute('datetime'));
   const path = await next.getAttribute('href');
-  await page.clock.install({ time: new Date(start - 60000) });
+  const response = await page.request.get(origin + '/backend/api/v1' + path);
+  assert.equal(response.status(), 200);
+  const event = await response.json();
+  assert.equal(Date.parse(event.registrationClosesAt), Date.parse(event.meetingDate ?? event.startDate));
+  await page.clock.install({ time: new Date(Date.parse(event.registrationClosesAt) - 60000) });
   await navigate(page, origin + path);
   const button = page.getByRole('button', { name: 'Register interest' });
   await button.waitFor();
   await page.clock.fastForward(60001);
   await button.waitFor({ state: 'detached' });
+  await page.getByText(/Registration closed/).waitFor();
 });
 
 for (const kind of ['site', 'event']) {
@@ -320,29 +358,15 @@ test('swiping photographs respects direction, vertical scrolling and reduced mot
       }));
     }, { dx, dy });
   }
-  await navigate(page, origin + '/');
-  const hero = page.locator('section[aria-labelledby="home-title"]');
-  const image = hero.getByRole('img');
-  const setting = hero.getByRole('button', { name: 'The setting' });
-  await swipe(image, 60, 150);
-  assert.equal(await setting.getAttribute('aria-pressed'), 'false');
-  await hero.locator('picture').first().evaluate(node => {
-    node.addEventListener('transitionrun', event => {
-      if (event.propertyName === 'opacity') node.dataset.fadeStarted = 'yes';
-    });
-  });
-  await swipe(image, 120);
-  await hero.locator('button[aria-label="The setting"][aria-pressed=true]').waitFor();
-  await hero.locator('picture[data-fade-started=yes]').waitFor({ state: 'attached' });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await swipe(image, -120);
-  await hero.locator('button[aria-label="The stone"][aria-pressed=true]').waitFor();
-  assert.equal(await hero.evaluate(node => node.getAnimations({ subtree: true }).length), 0);
   await navigate(page, origin + '/gallery');
   await page.getByRole('button', { name: 'Enlarge photograph' }).first().tap();
   const viewer = page.getByRole('dialog');
   await viewer.waitFor();
   const first = page.url();
+  await swipe(viewer.getByRole('img'), 60, 150);
+  assert.equal(page.url(), first);
+  assert.equal(await viewer.evaluate(node => node.getAnimations({ subtree: true }).length), 0);
   await swipe(viewer.getByRole('img'), -120);
   await page.waitForURL(url => url.href !== first);
   await swipe(viewer.getByRole('img'), 120);
@@ -378,64 +402,37 @@ test('changing gallery photographs never adds a horizontal scrollbar', async t =
   }
 });
 
-test('home defers hidden slides and distant chapters until needed', async t => {
+test('one desktop cover and three distinct site cards need no playback controls', async t => {
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   t.after(() => page.close());
-  page.setDefaultTimeout(9000);
-  const photos = [];
-  page.on('request', req => {
-    if (req.resourceType() === 'image') photos.push(decodeURIComponent(req.url()));
-  });
   await navigate(page, origin + '/');
   const hero = page.locator('section[aria-labelledby="home-title"]');
-  await hero.locator('figure').hover();
-  await hero.locator('picture img').first().evaluate(img => img.decode());
-  assert.equal(await hero.locator('picture img').count(), 1);
-  const rail = page.locator('section[aria-labelledby="collection-heading"]');
-  assert.equal(await rail.locator('img').count(), 0);
-  assert.ok(!photos.some(url => url.includes('/images/sites/alhambra/') || url.includes('/images/sites/colosseum/')));
-  await hero.getByRole('button', { name: 'The setting' }).click();
-  await hero.locator('button[aria-label="The setting"][aria-pressed=true]').waitFor();
-  assert.equal(await hero.locator('picture img').count(), 2);
-  const captions = page.locator('#discover h3');
-  for (const caption of await captions.all()) {
-    await caption.evaluate(el => el.scrollIntoView({ block: 'center' }));
-    const image = caption.locator('..').locator('xpath=preceding-sibling::a[1]//img');
-    await image.evaluate(img => img.decode());
+  const image = hero.getByRole('img');
+  await image.evaluate(img => img.decode());
+  assert.match(await image.evaluate(img => img.currentSrc), /alhambra-arches-wide/);
+  assert.equal(await hero.getByRole('button').count(), 0);
+  assert.equal(await page.locator('#collection-heading').count(), 0);
+  const cards = page.locator('#discover a.site-card');
+  assert.equal(await cards.count(), 3);
+  const links = await cards.evaluateAll(nodes => nodes.map(node => node.pathname));
+  assert.equal(new Set(links).size, 3);
+  for (const card of await cards.all()) {
+    await card.scrollIntoViewIfNeeded();
+    await card.locator('img').evaluate(img => img.decode());
+    assert.equal(await card.locator('h3').count(), 1);
   }
-  assert.equal(await page.locator('#discover img').count(), await captions.count());
-  await rail.scrollIntoViewIfNeeded();
-  await rail.locator('img').first().evaluate(img => img.decode());
 });
 
-test('the hero advances on its own, yields to the visitor and never changes the destination', async t => {
-  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+test('the cover, search form and featured links work before hydration', async t => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
   t.after(() => page.close());
   await navigate(page, origin + '/');
-  const hero = page.locator('section[aria-labelledby="home-title"]');
-  const first = await hero.getByRole('img').getAttribute('alt');
-  const title = hero.locator('a[href^="/sites/"]');
-  const destination = await title.getAttribute('href');
-  await hero.locator('figure[data-running=true]').waitFor({ timeout: 10000 });
-  await page.waitForFunction(alt => document.querySelector('picture[aria-hidden=false] img')?.alt !== alt,
-    first, { timeout: 9500 });
-  assert.equal(await title.getAttribute('href'), destination);
-  const toggle = hero.locator('.playback-toggle');
-  assert.equal(await toggle.evaluate(el => getComputedStyle(el).pointerEvents), 'none');
-  await hero.locator('figure').hover();
-  await hero.locator('figure[data-running=false]').waitFor();
-  await page.mouse.move(0, 0);
-  await hero.locator('figure[data-running=true]').waitFor();
-  await hero.getByRole('button', { name: 'The setting' }).focus();
-  await page.keyboard.press('Shift+Tab');
-  await hero.locator('figure[data-running=false]').waitFor();
-  assert.ok(await toggle.evaluate(el => el.matches(':focus-visible') && getComputedStyle(el).clipPath === 'none'));
-  await hero.getByRole('button', { name: 'Start slideshow' }).press('Enter');
-  await hero.locator('figure[data-running=true]').waitFor();
-  await page.keyboard.press('Tab');
-  await hero.locator('figure[data-automatic=false]').waitFor();
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await hero.locator('button[aria-label$="slideshow"]').waitFor({ state: 'detached' });
+  await page.locator('main picture img').first().evaluate(img => img.decode());
+  assert.equal(await page.locator('#discover a.site-card').count(), 3);
+  await page.locator('#home-search').fill('Huế');
+  await page.locator('#home-search').press('Enter');
+  await page.waitForURL(url => url.pathname === '/sites' && url.searchParams.get('q') === 'Huế');
+  await page.locator('main a[href="/sites/hue-imperial-city"]').first().waitFor();
 });
 
 test('home search opens a result directly, and clearing restores the selected photographs', async t => {
@@ -459,23 +456,18 @@ test('home search opens a result directly, and clearing restores the selected ph
   }
 });
 
-test('the collection advances without moving the page and pauses for keyboard navigation', async t => {
-  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+test('a missing home photograph leaves the guide and directory reachable', async t => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   t.after(() => page.close());
+  await page.route('**/*', route => decodeURIComponent(route.request().url()).includes('alhambra-arches')
+    ? route.abort() : route.continue());
   await navigate(page, origin + '/');
-  const collection = page.locator('section[aria-labelledby="collection-heading"]');
-  const row = collection.locator('a').first().locator('..');
-  await row.evaluate(node => node.scrollIntoView({ block: 'center' }));
-  const start = await page.evaluate(() => scrollY);
-  await page.waitForFunction(el => el.scrollLeft > 10, await row.elementHandle(), { timeout: 9000 });
-  assert.equal(await page.evaluate(() => scrollY), start);
-  await collection.getByRole('button', { name: 'Next place' }).focus();
-  await page.keyboard.press('Tab');
-  await collection.getByRole('button', { name: 'Play collection' }).waitFor();
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await collection.locator('button[aria-label$=" collection"]').waitFor({ state: 'detached' });
-  await collection.getByRole('button', { name: 'Next place' }).click();
-  assert.ok(await row.evaluate(node => node.scrollLeft > 0));
+  const hero = page.locator('section[aria-labelledby="home-title"]');
+  await hero.getByText('Photograph unavailable').waitFor();
+  assert.ok(await hero.locator('a[href="/sites"]').isVisible());
+  await hero.locator('a[href="/sites/alhambra"]').click();
+  await page.waitForURL(origin + '/sites/alhambra');
+  await page.getByRole('heading', { name: 'Alhambra', level: 1, exact: true }).waitFor();
 });
 
 test('a site film starts on request, keeps its captions and reserves its space', async t => {
@@ -491,7 +483,7 @@ test('a site film starts on request, keeps its captions and reserves its space',
   assert.equal((await page.locator('video').boundingBox()).height, size.height);
 });
 
-test('mobile home and story chapters keep keyboard focus visible across palettes', async () => {
+test('mobile home and guide sections keep keyboard focus visible', async () => {
   for (const path of ['/', '/sites/angkor-wat']) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     try {

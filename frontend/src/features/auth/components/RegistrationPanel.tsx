@@ -1,6 +1,4 @@
 'use client';
-// Registration: /register. "USER: Registering their account (need to enter few personal and professional data)".
-// Client component because it holds the form state and sends the request from the browser.
 import styles from './AuthPanel.module.css';
 
 import { useState } from 'react';
@@ -15,7 +13,7 @@ type RegisterField = 'name' | 'email' | 'password' | 'occupation';
 
 export default function RegistrationPanel({ destination }: { destination: string }) {
   const [error, setError] = useState('');
-  const { fieldErrors, clearField, validate } = useFormValidation<RegisterField>();
+  const { ready, fieldErrors, clearField, validate } = useFormValidation<RegisterField>();
   const [busy, setBusy] = useState(false);
 
   // Sends the form to the API; a successful registration is already signed in and goes to the account page.
@@ -63,10 +61,12 @@ export default function RegistrationPanel({ destination }: { destination: string
     <div className={styles.panel}>
       <h1 className={styles.title}>Register</h1>
       {destination !== '/account' && (
-        <p className={styles.intro}>Continue to {destination.startsWith('/events/') ? 'the programme' : 'the site'} after registration.</p>
+        <p className={styles.intro}>Continue to {destination.endsWith('#share') ? 'your invitation' : destination.startsWith('/events/') ? 'the programme' : 'the site'} after registration.</p>
       )}
 
-      <form onSubmit={onSubmit} noValidate className={styles.form}>
+      <noscript>Enable JavaScript to use this form.</noscript>
+
+      <form method="post" onSubmit={onSubmit} noValidate className={styles.form}>
         {error ? <p role="alert" className="form-error">{error}</p> : null}
 
         <RequiredInput name="name" label="Name"
@@ -106,12 +106,14 @@ export default function RegistrationPanel({ destination }: { destination: string
           </div>
         </details>
 
-        <button type="submit" className="btn" disabled={busy}>
+        <button type="submit" className="btn" disabled={!ready || busy}>
           {busy ? 'Creating account…' : 'Register'}
         </button>
       </form>
 
-      <p className={styles.alternate}>Already a member? <Link href={destination === '/account' ? '/login' : '/login?next=' + encodeURIComponent(destination)}>Log in</Link></p>
+      <p className={styles.alternate}>Already a member? <Link href={destination === '/account' ? '/login' : '/login?next=' + encodeURIComponent(destination)}>Log in</Link>
+        {destination.endsWith('#share') && <> · <a href={destination}>Cancel</a></>}
+      </p>
     </div>
   );
 }

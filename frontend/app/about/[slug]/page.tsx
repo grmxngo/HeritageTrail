@@ -1,5 +1,3 @@
-// One "About us" page: /about/{slug}. The six pages and their names come from the brief (What we do, Our mission,
-// Our team, Our achievements, Our supporters, Read About us); the admin edits the title and text of each.
 import styles from './page.module.css';
 import type { Metadata } from 'next';
 import AboutImage, { isIllustration } from '@/features/about/components/AboutImage';

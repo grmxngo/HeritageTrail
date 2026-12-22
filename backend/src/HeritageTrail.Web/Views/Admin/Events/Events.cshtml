@@ -19,44 +19,49 @@
 }
 else
 {
-    <table class="table">
-        <thead>
-            <tr>
-                <th><span class="sr-only">Image</span></th>
-                <th>Title</th>
-                <th>Type</th>
-                <th>Start</th>
-                <th>Venue</th>
-                <th>Interested</th>
-                <th class="actions">Actions</th>
+    <table class="table records" role="table">
+        <thead role="rowgroup">
+            <tr role="row">
+                <th role="columnheader" scope="col"><span class="sr-only">Image</span></th>
+                <th role="columnheader" scope="col">Title</th>
+                <th role="columnheader" scope="col">Type</th>
+                <th role="columnheader" scope="col">Start</th>
+                <th role="columnheader" scope="col">Venue</th>
+                <th role="columnheader" scope="col">Interested</th>
+                <th role="columnheader" scope="col" class="actions">Actions</th>
             </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
             @foreach (var ev in events)
             {
-                <tr>
-                    <td class="thumb-cell">
+                <tr role="row">
+                    <td role="cell" class="thumb-cell">
                         @if (!string.IsNullOrEmpty(ev.PosterUrl))
                         {
                             <img class="thumb" src="@MediaPaths.Thumb(ev.PosterUrl)" alt="" width="72" height="54" loading="lazy" />
                         }
                     </td>
-                    <td><a class="row-title" href="/admin/events/@ev.Id/edit">@ev.Title</a></td>
-                    <td>@ProgrammeTypes.All.GetValueOrDefault(ev.Type, ev.Type)</td>
-                    <td class="nobr">
+                    <td role="cell"><a class="row-title" href="/admin/events/@ev.Id/edit">@ev.Title</a></td>
+                    <td role="cell" data-label="Type">@EventTypes.All.GetValueOrDefault(ev.Type, ev.Type)</td>
+                    <td role="cell" data-label="Start" class="nobr">
                         @* The stored UTC instant is shown in the venue's clock time, next to its zone. *@
                         @VenueTimeZones.Local(ev.StartDate, ev.TimeZone).ToString("dd MMM yyyy HH:mm")
+                        @if (ev.MeetingDate is { } meeting)
+                        {
+                            <small>Meet @VenueTimeZones.Local(meeting, ev.TimeZone).ToString("HH:mm")</small>
+                        }
                         <small class="muted">@ev.TimeZone</small>
                     </td>
-                    <td>@ev.Venue</td>
-                    <td><a href="/admin/events/@ev.Id/interested">@(counts.TryGetValue(ev.Id, out var c) ? c : 0)</a></td>
-                    <td class="actions">
+                    <td role="cell" data-label="Venue">@ev.Venue</td>
+                    <td role="cell" data-label="Interested"><a href="/admin/events/@ev.Id/interested">@(counts.TryGetValue(ev.Id, out var c) ? c : 0)</a></td>
+                    <td role="cell" class="actions">
                         <a href="/admin/events/@ev.Id/edit">Edit</a>
                         <a href="@(SiteConfig.PublicSiteUrl)/events/@ev.Slug">View</a>
                         <form method="post" action="/admin/events/@ev.Id/delete" class="inline-form"
-                              data-confirm="Delete the programme “@ev.Title”? Members' interest in it is removed too. This cannot be undone.">
+                              data-confirm="Delete the programme “@ev.Title”? This removes @(counts.GetValueOrDefault(ev.Id)) saved interest(s) and detaches linked gallery photos. This cannot be undone.">
                             @Html.AntiForgeryToken()
-                            <button class="inline-del" type="submit">Delete</button>
+                            <input type="hidden" name="revision" value="@ev.Revision" />
+                            <button class="inline-del" type="submit" aria-label="Delete @ev.Title">Delete</button>
                         </form>
                     </td>
                 </tr>

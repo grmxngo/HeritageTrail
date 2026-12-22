@@ -21,18 +21,18 @@
 }
 else
 {
-    <table class="table">
-        <thead>
-            <tr><th>Name</th><th>Email</th><th>Registered</th></tr>
+    <table class="table records" role="table">
+        <thead role="rowgroup">
+            <tr role="row"><th role="columnheader" scope="col">Name</th><th role="columnheader" scope="col">Email</th><th role="columnheader" scope="col">Registered</th></tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
             @foreach (var interest in Model.Interests)
             {
                 var member = Model.Users.FirstOrDefault(u => u.Id == interest.UserId);
-                <tr>
-                    <td>@member?.Name</td>
-                    <td>@member?.Email</td>
-                    <td>@interest.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                <tr role="row">
+                    <td role="cell">@member?.Name</td>
+                    <td role="cell" data-label="Email">@member?.Email</td>
+                    <td role="cell" data-label="Registered">@interest.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
                 </tr>
             }
         </tbody>

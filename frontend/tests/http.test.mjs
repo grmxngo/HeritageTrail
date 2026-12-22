@@ -20,6 +20,21 @@ test('server failure never masquerades as an expired session', async () => {
   const request = createApiClient('', async () => Response.json({ error: 'Unavailable' }, { status: 503 }));
   await assert.rejects(request('/account'), error => error.status === 503 && !isUnauthorized(error));
 });
+test('only a throttle passes a bounded retry delay to the error page, with no automatic replay', async () => {
+  for (const [status, header, digest] of [
+    [429, '23', 'HT_LIMIT_23'], [429, '0', 'HT_LIMIT_60'],
+    [429, 'not a number', 'HT_LIMIT_60'], [500, '12', undefined],
+  ]) {
+    let calls = 0;
+    const request = createApiClient('', async () => {
+      calls++;
+      return Response.json({ error: 'Rejected' }, { status, headers: { 'Retry-After': header } });
+    });
+    await assert.rejects(request('/contact', { method: 'POST' }), error =>
+      error.status === status && error.digest === digest);
+    assert.equal(calls, 1);
+  }
+});
 test('non-JSON errors retain their HTTP status', async () => {
   const request = createApiClient('', async () => new Response('<html>gateway error</html>', { status: 502 }));
   await assert.rejects(request('/sites'), error => error instanceof ApiError && error.status === 502);

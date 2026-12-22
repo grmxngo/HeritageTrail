@@ -1,0 +1,5 @@
+/* The full families in brand/fonts/fonts.css remain available for all other scripts.
+   Last matching face wins. Supply only the small files for common catalogue text. */
+@font-face{font-family:Newsreader;src:url('/brand/fonts/newsreader-latin.woff2') format('woff2');font-style:normal;font-weight:200 800;font-display:swap;unicode-range:U+0000-017F,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122,U+2190-2199}
+@font-face{font-family:Newsreader;src:url('/brand/fonts/newsreader-italic-latin.woff2') format('woff2');font-style:italic;font-weight:200 800;font-display:swap;unicode-range:U+0000-017F,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122,U+2190-2199}
+@font-face{font-family:Manrope;src:url('/brand/fonts/manrope-latin.woff2') format('woff2');font-style:normal;font-weight:200 800;font-display:swap;unicode-range:U+0000-017F,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122,U+2190-2199}

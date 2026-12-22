@@ -1,5 +1,6 @@
 .home > section { margin-bottom: 0; }
-.discover, .programmes { padding-block: clamp(1.6rem, 4.5svh, 4rem); scroll-margin-top: 6.5rem; }
+.discover, .programmes { scroll-margin-top: 6.5rem; }
+.discover { padding-block: clamp(1.6rem, 4.5svh, 4rem); }
 .heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; margin-bottom: 1.7rem; }
 .heading h2 { font-size: clamp(2rem, 3.1vw, 3.2rem); line-height: 1.04; margin: 0; }
 .heading > a { flex-shrink: 0; padding-block: .75rem; }
@@ -7,106 +8,36 @@
 .search input { flex: 1; min-width: 0; border: 0; padding-inline: 0; background: transparent; }
 .search input:focus-visible { box-shadow: 0 2px 0 0 var(--accent); }
 .search button { flex-shrink: 0; width: 48px; border: 0; background: transparent; color: var(--ink); }
-.places {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  gap: var(--space-lg) 6vw;
-  margin-bottom: var(--space-lg);
-}
-.placeImage {
-  display: block;
-  position: relative;
-  background: var(--surface);
-  overflow: hidden;
-  aspect-ratio: 3 / 2;
-  width: 100%;
-}
-.placeImage img { object-fit: cover; }
-.placeCaption {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-block: var(--space-lg);
-  text-decoration: none;
-  grid-column: 2;
-  border-top: 1px solid var(--border);
-}
-.placeCaption h3 {
-  font-size: clamp(2.25rem, 4.6vw, 5.5rem);
-  font-weight: 350;
-  margin: .35em 0 .2em;
-}
-.placeCaption h3 span {
-  display: inline-block;
-  color: var(--accent-alt);
-  font: .45em var(--font-body);
-  vertical-align: .35em;
-  transition: transform var(--motion-base) var(--ease-out);
-}
-.placeCaption:is(:hover,:focus-visible) h3 span { transform: translate(.12em, -.12em); }
-.placeCaption p { max-width: 36ch; margin: 0; color: var(--ink-muted); }
-.placeCaption > span { color: var(--accent-alt); font-size: .75rem; }
-
-/* The following place takes over the photograph as its text reaches the middle. */
-@media (min-width: 801px) and (min-height: 580px) and (prefers-reduced-motion: no-preference) {
-  @supports (timeline-scope: --place-1) and (animation-range: entry 30% entry 90%) and (animation-timeline: view()) {
-    .places[data-sequence="true"] {
-      grid-template-rows: repeat(var(--count), auto);
-      timeline-scope: --place-1, --place-2, --place-3;
-      row-gap: 0;
-    }
-    .places[data-sequence="true"] .placeCaption {
-      min-height: 48svh;
-      view-timeline-name: var(--chapter);
-    }
-    .places[data-sequence="true"] .placeImage {
-      grid-area: 1 / 1 / -1 / 2;
-      position: sticky;
-      top: max(6rem, 17svh);
-      height: 70svh;
-      align-self: start;
-    }
-    .places[data-sequence="true"] .placeImage:not(:first-child) {
-      animation: changePlace linear both;
-      animation-timeline: var(--chapter);
-      animation-range: cover 21% cover 39%;
-    }
-  }
-}
-@keyframes changePlace {
-  from { opacity: 0; pointer-events: none; }
-  to { opacity: 1; pointer-events: auto; }
-}
-@media (max-width: 800px) {
-  .places { display: block; }
-  .placeCaption { padding-block: 1.25rem 2rem; border: none; }
-  .placeCaption:last-child { padding-bottom: 0; }
-  .placeCaption h3 { font-size: clamp(2.35rem, 8vw, 3.5rem); }
-}
+.discover > :global(.cards) { margin-bottom: var(--space-lg); }
 .programmes {
   position: relative;
   isolation: isolate;
+  /* Let the browser anchor the search field below a changing schedule. */
+  overflow-anchor: none;
   margin-inline: calc(-1 * var(--gutter));
-  padding: clamp(2.25rem, 5vw, 5rem) var(--gutter);
-  background: var(--forest);
-  color: var(--parchment);
+  padding: clamp(1.75rem, 3.1vw, 4rem) var(--gutter) clamp(1rem, 1.4vw, 1.5rem);
+  background: var(--bg);
+  color: var(--forest);
 }
 .programmes::before {
   content: '';
   position: absolute;
   inset: 0 0 auto auto;
   width: min(65vw, 62rem);
-  height: min(36%, 13rem);
+  height: clamp(7rem, 9.5vw, 10rem);
   z-index: -1;
-  background: var(--gold);
+  background: var(--accent-alt);
   mask: url('/brand/backgrounds/contours.svg') right center / cover no-repeat;
-  opacity: .33;
+  opacity: .15;
 }
-.programmes .heading { align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
+/* Keep the first card in place when the last upcoming activity starts. */
+.programmes .heading { align-items: center; flex-wrap: wrap; gap: .5rem 1rem; margin-bottom: 2.25rem; }
+.programmes .heading:has(+ p) { margin-bottom: 0; }
+.programmes > p { font-size: .9rem; line-height: 1.5; margin: 0 0 .9rem; }
 .programmes h2 { font-size: clamp(2.35rem, 4.3vw, 5rem); font-weight: 350; }
-.programmes em { color: var(--gold); }
+.programmes em, .programmes .heading a span { color: var(--accent-alt); }
 .programmes .heading a { color: inherit; }
-.programmes .heading a span { margin-left: .45rem; color: var(--gold); }
+.programmes .heading a span { margin-left: .45rem; }
 @media (max-width: 700px) and (min-height: 480px), (max-width: 549px) {
   .heading { align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.4rem; }
   .heading h2 { font-size: 2.1rem; }

@@ -10,6 +10,8 @@ namespace HeritageTrail.Tests;
 public sealed class CatalogueEditTests(TestAppFactory factory) : IntegrationTest(factory)
 {
     [Theory]
+    [InlineData("sites", "timeline")]
+    [InlineData("sites", "quote")]
     [InlineData("sites", "coordinates")]
     [InlineData("sites", "nan")]
     [InlineData("sites", "longitude")]
@@ -24,12 +26,12 @@ public sealed class CatalogueEditTests(TestAppFactory factory) : IntegrationTest
     [InlineData("events", "interrupt")]
     [InlineData("sites", "deleted")]
     [InlineData("events", "deleted")]
-    public async Task FailedEditLeavesPublishedMediaIntact(
+    public async Task Save_FailedEdit_PreservesPublishedMedia(
         string collection, string failure)
     {
         var isSite = collection == "sites";
         var slug = "edit-" + Guid.NewGuid().ToString("N");
-        var old = TestAssetStore.BaseUrl + slug + ".webp";
+        var old = TestAssetStore.BaseUrl + Guid.NewGuid().ToString("N") + ".webp";
         var site = new HeritageSite { CreatedAt = DateTime.UnixEpoch, Slug = slug, Name = "Old site", Category = "Temples", Images = [old] };
         var ev = new Event { Slug = slug, Title = "Old event", PosterUrl = old, SiteId = site.Id };
         var id = isSite ? site.Id : ev.Id;
@@ -47,11 +49,14 @@ public sealed class CatalogueEditTests(TestAppFactory factory) : IntegrationTest
             var fields = isSite ? SiteForm(token, "New site", slug, "Rome") : new Dictionary<string, string>
             {
                 ["__RequestVerificationToken"] = token, ["Input.Slug"] = slug,
+                ["Input.Description"] = "Tour of the gates", ["Input.Venue"] = "Gate", ["Input.GuideName"] = "",
+                ["Input.ItineraryText"] = "Meet at the gate", ["Input.MeetingTime"] = "",
                 ["Input.Title"] = "New event", ["Input.Type"] = "walk", ["Input.SiteId"] = site.Id,
                 ["Input.TimeZone"] = "UTC", ["Input.StartDate"] = "2030-03-02T11:00",
                 ["Input.EndDate"] = "2030-03-02T12:00", ["Input.PosterUrl"] = old
             };
             fields["Input.Id"] = id;
+            fields["Input.Revision"] = "0";
             if (isSite)
             {
                 fields["Input.ImagesCsv"] = old;
@@ -60,17 +65,30 @@ public sealed class CatalogueEditTests(TestAppFactory factory) : IntegrationTest
             async Task<HttpResponseMessage> Edit(bool invalid)
             {
                 var posted = new Dictionary<string, string>(fields);
+                if (invalid && failure == "timeline") posted["Input.TimelineText"] = "1200 | Founded\n\n1460 - Rebuilt";
+                if (invalid && failure == "quote") posted["Input.QuoteText"] = "No source | ";
                 if (invalid && failure == "coordinates") posted["Input.Lat"] = "91";
                 if (invalid && failure == "nan") posted["Input.Lat"] = "NaN";
                 if (invalid && failure == "longitude") posted["Input.Lon"] = "-181";
                 if (invalid && failure == "film") posted["Input.Video"] = "invalid";
                 if (invalid && failure == "category") posted["Input.Category"] = "Unknown category";
                 if (invalid && failure == "poster") posted["Input.PosterUrl"] = "invalid";
-                if (invalid && failure == "dates") posted["Input.EndDate"] = posted["Input.StartDate"];
+                if (invalid && failure == "dates")
+                {
+                    posted["Input.EndDate"] = posted["Input.StartDate"];
+                    posted["Input.RemovePoster"] = "true";
+                }
                 if (invalid && failure == "site") posted["Input.SiteId"] = ObjectId.GenerateNewId().ToString();
                 if (invalid && failure == "interrupt") assets.WritesBeforeFailure = isSite ? 1 : 0;
                 using var body = new MultipartFormDataContent();
                 foreach (var (key, value) in posted) body.Add(new StringContent(value), key);
+                if (isSite)
+                    for (var i = 0; i < (invalid ? 2 : 1); i++)
+                    {
+                        body.Add(new StringContent($"Test tower {i}"), $"Input.NewNotes[{i}].Description");
+                        body.Add(new StringContent("Test archive"), $"Input.NewNotes[{i}].Credit");
+                        body.Add(new StringContent("Original photograph"), $"Input.NewNotes[{i}].Source");
+                    }
                 var field = isSite ? "Input.Photos" : "Input.Poster";
                 if (isSite && invalid) body.Add(new ByteArrayContent(PixelPng), field, "first.png");
                 var bytes = invalid && failure == "bytes" ? "damaged"u8.ToArray() : PixelPng;
@@ -84,6 +102,9 @@ public sealed class CatalogueEditTests(TestAppFactory factory) : IntegrationTest
                 else await _db.Events.DeleteOneAsync(e => e.Id == id);
                 using var stale = await Edit(false);
                 Assert.Equal(HttpStatusCode.NotFound, stale.StatusCode);
+                var draft = await stale.BodyAsync();
+                Assert.Contains("Copy your draft", draft);
+                Assert.Contains(isSite ? "New site" : "New event", draft);
                 Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync(detail)).StatusCode);
                 Assert.Equal(originalKeys, assets.Objects.Keys.Order());
                 return;
@@ -95,12 +116,19 @@ public sealed class CatalogueEditTests(TestAppFactory factory) : IntegrationTest
             var html = await rejected.Content.ReadAsStringAsync();
             Assert.Contains(failure switch
             {
+                "timeline" => "Timeline line 3", "quote" => "quotation | source",
                 "interrupt" => "Image storage is unavailable", "bytes" => "file content does not match",
                 "dates" => "end date must be after", "site" => "Choose a site from the list",
                 "longitude" => "Longitude must be a number", "film" => "Enter a valid film address",
                 "category" => "Choose a category", "poster" => "Enter a valid image address",
                 _ => "Latitude must be a number"
             }, html);
+            // The visibly checked removal must survive a validation round trip.
+            if (failure == "coordinates")
+                Assert.Contains(html.Split('<'), tag => tag.Contains("name=\"Input.RemoveImages\"") && tag.Contains("checked"));
+            if (failure == "dates")
+                Assert.Contains(html.Split('<'), tag => tag.Contains("name=\"Input.RemovePoster\"") && tag.Contains("checked"));
+            if (failure == "timeline") Assert.Contains("1460 - Rebuilt", html);
             Assert.Equal(before, await _client.GetStringAsync(detail));
             Assert.Equal(originalKeys, assets.Objects.Keys.Order());
             assets.WritesBeforeFailure = null;

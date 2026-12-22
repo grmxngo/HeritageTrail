@@ -55,7 +55,6 @@ public sealed class ContentService : ApplicationService
             .Project(e => new { e.Id, e.Slug, e.Title }).ToListAsync();
 
         var siteById = sites.ToDictionary(s => s.Id);
-        var siteBySlug = sites.ToDictionary(s => s.Slug, StringComparer.OrdinalIgnoreCase);
         var eventById = events.ToDictionary(e => e.Id);
 
         var enriched = items.Select(item =>
@@ -76,18 +75,8 @@ public sealed class ContentService : ApplicationService
                     refTitle = site.Name;
                 }
             }
-            else if (item.RefType == "site" && item.ImageUrl.StartsWith("/images/sites/", StringComparison.OrdinalIgnoreCase))
-            {
-                // Resolve media-library site photographs ("/images/sites/{slug}/...") to their site guide automatically.
-                var rest = item.ImageUrl["/images/sites/".Length..];
-                var slash = rest.IndexOf('/');
-                if (slash > 0 && siteBySlug.TryGetValue(rest[..slash], out var site))
-                {
-                    refUrl = $"/sites/{site.Slug}";
-                    refTitle = site.Name;
-                }
-            }
-
+            // An empty reference is intentional. Reusing a deleted site's slug must never
+            // relink its photographs to the new site.
             return new
             {
                 item.Id,

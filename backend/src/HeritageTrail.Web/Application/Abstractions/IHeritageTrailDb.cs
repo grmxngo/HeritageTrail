@@ -34,7 +34,7 @@ public interface IHeritageTrailDb
     IMongoCollection<AboutPage> AboutPages { get; }
 
     /// <summary>Queries raised by members and the admin's replies.</summary>
-    IMongoCollection<Query> Queries { get; }
+    IMongoCollection<MemberQuery> Queries { get; }
 
     /// <summary>"Invite a friend" mails sent by members.</summary>
     IMongoCollection<Invitation> Invitations { get; }
@@ -44,6 +44,16 @@ public interface IHeritageTrailDb
 
     /// <summary>The organisation's office details (one document).</summary>
     IMongoCollection<ContactInfo> ContactInfos { get; }
+
+    Task<bool> AddressRetiredAsync(IClientSessionHandle session, string address);
+    Task RetireAddressAsync(IClientSessionHandle session, string address);
+
+    IMongoCollection<AssetDeletion> AssetDeletions { get; }
+
+    Task<T> SnapshotAsync<T>(Func<IClientSessionHandle, Task<T>> read);
+
+    // MongoDB may retry the callback. It must contain only database operations using that session.
+    Task<T> CatalogueWriteAsync<T>(Func<IClientSessionHandle, Task<T>> write);
 
     /// <summary>True when the database answers a ping command; used by the /healthz endpoint.</summary>
     bool Ping();

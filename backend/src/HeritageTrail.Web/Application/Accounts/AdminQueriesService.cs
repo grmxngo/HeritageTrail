@@ -10,7 +10,7 @@ public sealed class AdminQueriesService(IHeritageTrailDb db, IEmailSender mail, 
 {
     public async Task<AdminQueries> ListAsync()
     {
-        var queries = await db.Queries.Find(FilterDefinition<Query>.Empty).SortByDescending(q => q.CreatedAt).ToListAsync();
+        var queries = await db.Queries.Find(FilterDefinition<MemberQuery>.Empty).SortByDescending(q => q.CreatedAt).ToListAsync();
 
         var userIds = queries.Select(q => q.UserId).Distinct().ToList();
         var users = userIds.Count == 0
@@ -19,7 +19,7 @@ public sealed class AdminQueriesService(IHeritageTrailDb db, IEmailSender mail, 
         return new AdminQueries { Queries = queries, Users = users };
     }
 
-    public async Task<EditResult> ReplyAsync(string id, string? reply)
+    public async Task<EditResult> ReplyAsync(string id, string? reply, long? revision)
     {
         var query = await db.Queries.Find(q => q.Id == id).FirstOrDefaultAsync();
         if (query is null) return EditResult.Missing;
@@ -30,12 +30,16 @@ public sealed class AdminQueriesService(IHeritageTrailDb db, IEmailSender mail, 
         if (answer.Length > InputRules.MaxReplyLength)
             return EditResult.Error($"Reply must be {InputRules.MaxReplyLength} characters or fewer.");
 
-        await db.Queries.UpdateOneAsync(
-            q => q.Id == id,
-            Builders<Query>.Update
+        // Only the winning revision is allowed to send a notification.
+        var target = Builders<MemberQuery>.Filter.Eq(q => q.Id, id) & EditRevision.Matches<MemberQuery>(revision);
+        var saved = await db.Queries.UpdateOneAsync(target,
+            Builders<MemberQuery>.Update
+                .Inc(q => q.Revision, 1)
                 .Set(q => q.Reply, answer)
                 .Set(q => q.Status, DomainContracts.QueryAnswered)
                 .Set(q => q.RepliedAt, DateTime.UtcNow));
+
+        if (saved.MatchedCount == 0) return EditResult.Conflict;
 
         var user = await db.Users.Find(u => u.Id == query.UserId).FirstOrDefaultAsync();
         if (user is not null)

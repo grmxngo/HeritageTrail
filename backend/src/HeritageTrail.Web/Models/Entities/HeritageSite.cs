@@ -10,7 +10,7 @@ namespace HeritageTrail.Web.Models;
 /// significance, cultural background, images, timeline, video, facts, programmes.
 /// </summary>
 [BsonIgnoreExtraElements]
-public sealed class HeritageSite
+public sealed class HeritageSite : RevisionedDocument
 {
     /// <summary>Primary key: a MongoDB ObjectId kept as a 24-character hex string.</summary>
     [BsonId, BsonRepresentation(BsonType.ObjectId)]
@@ -25,8 +25,18 @@ public sealed class HeritageSite
     /// <summary>Name of a <see cref="Category"/>, for example "Temples".</summary>
     public string Category { get; set; } = "";
 
+    // The display name remains available for filtering and older readers.
+    [System.Text.Json.Serialization.JsonIgnore, BsonIgnoreIfNull]
+    public string? CategoryId { get; set; }
+
     /// <summary>"Heritage Site Link → Location", for example "Siem Reap, Cambodia".</summary>
     public string Location { get; set; } = "";
+
+    public string? CountryCode { get; set; }
+    public string? Region { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? SearchText { get; set; }
 
     /// <summary>"Heritage Site Link → Historical Background".</summary>
     public string HistoricalBackground { get; set; } = "";
@@ -40,8 +50,12 @@ public sealed class HeritageSite
     /// <summary>A legend or folklore text shown in a collapsible "The story" block; optional.</summary>
     public string? Story { get; set; }
 
-    /// <summary>Site-relative paths such as "/images/sites/petra/img0.jpg", in display order. The first is the cover.</summary>
+    /// <summary>Site-relative paths such as "/images/sites/petra/img0.jpg", in display order. The first is the default cover.</summary>
     public List<string> Images { get; set; } = new();
+    public List<PhotoNote> PhotoNotes { get; set; } = [];
+
+    /// <summary>The selected photograph must belong to Images.</summary>
+    public string? CoverImage { get; set; }
 
     /// <summary>Short facts listed on the site page ("What to know").</summary>
     public List<string> Facts { get; set; } = new();
@@ -88,3 +102,5 @@ public sealed class Epigraph
     public string Text { get; set; } = "";
     public string Source { get; set; } = "";
 }
+
+public sealed record PhotoNote(string Url, string Description, string Credit, string Source, int FocusX, int FocusY);

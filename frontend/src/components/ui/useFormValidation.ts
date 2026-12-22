@@ -1,9 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { firstErrorKey, validateFields, type FieldErrors, type FieldChecks } from '@/lib/validation';
 
 export function useFormValidation<Field extends string>() {
+  // The public forms submit JSON. A native submission before hydration must not
+  // copy a password, recipient or message into a query string.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<Field>>({});
 
   function clearField(field: Field) {
@@ -21,5 +25,5 @@ export function useFormValidation<Field extends string>() {
     return false;
   }
 
-  return { fieldErrors, clearField, validate };
+  return { ready, fieldErrors, clearField, validate };
 }

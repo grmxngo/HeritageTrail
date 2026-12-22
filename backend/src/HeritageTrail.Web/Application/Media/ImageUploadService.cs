@@ -1,51 +1,29 @@
 using HeritageTrail.Web.Application.Abstractions;
-using MongoDB.Driver;
 
 namespace HeritageTrail.Web.Application.Media;
 
 /// <summary>Applies the upload policy before handing image bytes to storage.</summary>
-public sealed class ImageUploadService(IAssetStore store, ILogger<ImageUploadService> logger)
+public sealed class ImageUploadService(IAssetStore store, AssetCleanup cleanup, ILogger<ImageUploadService> logger)
 {
     /// <summary>Validates, re-encodes to WebP, and stores an uploaded photograph, returning its public URL or a validation error.</summary>
     public async Task<(string? Url, string? Error)> SaveAsync(IFormFile file)
     {
         var (image, error) = await AssetRules.PrepareAsync(file);
         if (image is null) return (null, error);
+        await cleanup.StageAsync(image.Key);
         try
         {
-            return (await store.SaveAsync(image), null);
+            var url = await store.SaveAsync(image);
+            var expected = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(image.Bytes));
+            if (!await store.VerifyAsync(image.Key, "image/webp", expected))
+                throw new IOException("Stored upload failed verification.");
+            return (url, null);
         }
         catch (Exception ex)
         {
+            // A timed-out PUT may still finish. Leave its staged cleanup in place through the grace period.
             logger.LogWarning(ex, "Storage rejected upload {Key}", image.Key);
             return (null, "Image storage is unavailable. Please try again.");
         }
-    }
-
-    /// <summary>Deletes a previously uploaded asset if its URL belongs to the configured store.</summary>
-    public async Task DeleteAsync(string? url)
-    {
-        if (url is null) return;
-        try
-        {
-            await store.DeleteAsync(url);
-        }
-        catch (Exception ex)
-        {
-            // A cleanup failure must not turn a committed edit into an apparent save failure.
-            logger.LogWarning(ex, "Could not remove an unused image. Check the storage service.");
-        }
-    }
-
-    // An uploaded photograph can be reused across the gallery, a site, a programme and About.
-    public async Task DeleteIfUnusedAsync(IHeritageTrailDb db, string? url)
-    {
-        if (string.IsNullOrWhiteSpace(url) || url.StartsWith("/images/", StringComparison.Ordinal)) return;
-        if (await db.Gallery.Find(g => g.ImageUrl == url).AnyAsync() ||
-            await db.Sites.Find(s => s.Images.Contains(url)).AnyAsync() ||
-            await db.Events.Find(e => e.PosterUrl == url).AnyAsync() ||
-            await db.AboutPages.Find(p => p.HeroImage == url).AnyAsync()) return;
-
-        await DeleteAsync(url);
     }
 }

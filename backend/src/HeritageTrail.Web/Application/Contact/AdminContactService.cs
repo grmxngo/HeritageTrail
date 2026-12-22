@@ -18,7 +18,7 @@ public sealed class AdminContactService(IHeritageTrailDb db)
         };
     }
 
-    public async Task<EditResult> SaveAsync(string? address, string? phone, string? email, string? note)
+    public async Task<EditResult> SaveAsync(string? address, string? phone, string? email, string? note, long? revision)
     {
         var cleanAddress = (address ?? "").Trim();
         var cleanPhone = (phone ?? "").Trim();
@@ -32,11 +32,30 @@ public sealed class AdminContactService(IHeritageTrailDb db)
             return EditResult.Error("Enter a valid email address.");
 
         var update = Builders<ContactInfo>.Update
+            .Inc(c => c.Revision, 1)
             .Set(c => c.Address, cleanAddress)
             .Set(c => c.Phone, cleanPhone)
             .Set(c => c.Email, cleanEmail)
             .Set(c => c.Note, cleanNote);
-        await db.ContactInfos.UpdateOneAsync(FilterDefinition<ContactInfo>.Empty, update, new UpdateOptions { IsUpsert = true });
+        // A version mismatch must never upsert a second office. Only an empty installation may insert.
+        var saved = await db.ContactInfos.UpdateOneAsync(EditRevision.Matches<ContactInfo>(revision), update);
+        if (saved.MatchedCount == 0)
+        {
+            if (revision != 0 || await db.ContactInfos.Find(_ => true).AnyAsync()) return EditResult.Conflict;
+            try
+            {
+                // A fixed first ID makes two simultaneous initial saves compete for the same document.
+                await db.ContactInfos.InsertOneAsync(new ContactInfo
+                {
+                    Id = "000000000000000000000001", Revision = 1,
+                    Address = cleanAddress, Phone = cleanPhone, Email = cleanEmail, Note = cleanNote
+                });
+            }
+            catch (MongoException ex) when (MongoErrors.IsDuplicateKey(ex))
+            {
+                return EditResult.Conflict;
+            }
+        }
         return EditResult.Notice("Contact info saved.");
     }
 

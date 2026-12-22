@@ -1,47 +1,40 @@
 'use client';
 
-import { type CSSProperties, type ReactNode, useRef, useState } from 'react';
-import { useNearby } from './useNearby';
+import { type ReactNode, useEffect, useState } from 'react';
 import Link from 'next/link';
 import Icon from '@/components/brand/Icon';
-import Image from 'next/image';
+import PublicationImage from '@/components/ui/PublicationImage';
+import { fetchSites, type Site } from '@/lib/api';
+import { coverImage } from '@/features/sites/lib/cover-image';
 import { thumbnailProps } from '@/lib/media';
 import { FIELD_LIMITS } from '@/lib/field-limits';
 import { siteSearchUrl } from '@/features/sites/lib/site-search';
 import styles from './Home.module.css';
 
-type Suggestion = { slug: string; name: string; location: string; image?: string };
-const normalize = (value: string) => value.trim().toLowerCase();
+type Suggestions = { query: string; items: Site[]; total: number; failed?: boolean };
 
-// Desktop stacks the photographs at one sticky position. Observe the corresponding
-// captions, which remain in document order, so distant chapters don't all load at once.
-export function FeaturedPlace({ index, href, photo, children }: {
-  index: number;
-  href: string;
-  photo: ReactNode;
-  children: ReactNode;
-}) {
-  const caption = useRef<HTMLAnchorElement>(null);
-  const nearby = useNearby(caption, index === 0);
-  const chapter = { '--chapter': '--place-' + index } as CSSProperties;
-
-  return (
-    <>
-      <a href={href} className={styles.placeImage} style={chapter} aria-hidden="true" tabIndex={-1}>
-        {nearby ? photo : <noscript>{photo}</noscript>}
-      </a>
-      <Link ref={caption} href={href} className={styles.placeCaption} style={chapter} prefetch={false}>
-        {children}
-      </Link>
-    </>
-  );
-}
-
-export default function HomeSites({ sites, children }: { sites: Suggestion[]; children: React.ReactNode }) {
+// Keep the featured cards on the server. Only search suggestions need client state.
+export default function HomeSites({ siteCount, children }: { siteCount: number; children: ReactNode }) {
   const [value, setValue] = useState('');
-  const query = normalize(value);
-  const matches = query ? sites.filter(site =>
-    normalize(site.name).includes(query) || normalize(site.location).includes(query)) : [];
+  const [result, setResult] = useState<Suggestions>();
+  const query = value.trim();
+  // Never offer a link from a previous query while another request is pending.
+  const current = query && result?.query === query ? result : undefined;
+  useEffect(() => {
+    setResult(undefined);
+    if (!query) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({ q: query, pageSize: '4' });
+        const response = await fetchSites(params.toString(), AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]));
+        if (!controller.signal.aborted) setResult({ ...response, query });
+      } catch {
+        if (!controller.signal.aborted) setResult({ query, items: [], total: 0, failed: true });
+      }
+    }, 180);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [query]);
 
   return (
     <section id="discover" className={styles.discover} aria-labelledby="discover-title">
@@ -55,23 +48,26 @@ export default function HomeSites({ sites, children }: { sites: Suggestion[]; ch
           <button type="submit" aria-label="Search heritage sites"><Icon name="search" /></button>
         </form>
       </div>
-      <div role="status" className={query && !matches.length ? undefined : 'sr-only'}>
-        {query && (matches.length ? matches.length + ' matching sites' : 'No matching sites. Try another place or country.')}
+      <div role="status" className={query && !current?.total ? undefined : 'sr-only'}>
+        {query && (!current ? 'Searching…' : current.failed ? 'Suggestions unavailable. Press Enter to search the directory.'
+          : current.total ? current.total + (current.total === 1 ? ' matching site' : ' matching sites')
+          : 'No matching sites. Try another place or country.')}
       </div>
       {!query ? children : (
         <div className={styles.matches}>
-          {matches.slice(0, 4).map(site => (
-            <Link prefetch={false} href={'/sites/' + site.slug} key={site.slug}>
-              {site.image && <Image {...thumbnailProps(site.image)} alt="" width={86} height={64} />}
+          {current?.items.map(site => {
+            const image = coverImage(site);
+            return <Link prefetch={false} href={'/sites/' + site.slug} key={site.slug}>
+              {image && <PublicationImage {...thumbnailProps(image)} alt="" width={86} height={64} />}
               <span>{site.name}<small>{site.location}</small></span>
               <span aria-hidden="true">↗</span>
-            </Link>
-          ))}
+            </Link>;
+          })}
         </div>
       )}
-      {matches.length > 4
+      {query && current && (current.total > 4 || current.failed)
         ? <Link prefetch={false} href={siteSearchUrl({ query: value.trim() })} className="text-link">All results →</Link>
-        : <Link prefetch={false} href="/sites" className="text-link">All {sites.length} sites →</Link>}
+        : <Link prefetch={false} href="/sites" className="text-link">All {siteCount} sites →</Link>}
     </section>
   );
 }

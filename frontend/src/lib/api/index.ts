@@ -2,7 +2,7 @@ import { API_BASE } from '../config';
 import { MAIL_DELIVERY } from '../domain-contracts';
 import { ApiError, createApiClient } from './http';
 import type {
-  Site, EventItem, AboutPage, Category, GalleryItem, ContactInfo,
+  Site, SiteSummary, EventItem, AboutPage, Category, GalleryItem, ContactInfo,
   CurrentUser, AccountData, RegisterBody,
 } from './contracts';
 export type * from './contracts';
@@ -15,8 +15,9 @@ const post = <T>(path: string, body: unknown) => request<T>(path, {
 
 // Heritage sites
 /** Paged list; `params` is a ready query string such as "category=Temples&q=petra&page=1". */
-export const fetchSites = (params?: string) =>
-  get<{ total: number; page: number; pageSize: number; items: Site[] }>(`/api/v1/sites${params ? '?' + params : ''}`);
+export const fetchSites = (params?: string, signal?: AbortSignal) =>
+  request<{ total: number; page: number; pageSize: number; items: Site[] }>(
+    '/api/v1/sites' + (params ? '?' + params : ''), { signal });
 
 /** Exhausts all site pages so callers needing the full directory never drop records beyond pageSize 50. */
 export async function fetchAllSites(filterParams?: string): Promise<{ total: number; items: Site[] }> {
@@ -38,11 +39,16 @@ export async function fetchAllSites(filterParams?: string): Promise<{ total: num
   return { total: first.total, items: [first, ...pages].flatMap((p) => p.items) };
 }
 
-export const fetchSite = (slug: string) => get<Site>(`/api/v1/sites/${encodeURIComponent(slug)}`);
-export const fetchSiteEvents = (slug: string) => get<EventItem[]>(`/api/v1/sites/${encodeURIComponent(slug)}/events`);
+// These two reads match the directory and guide. Suggestions still request only sites.
+export const fetchDirectory = (params: URLSearchParams) =>
+  get<{ total: number; pageSize: number; items: Site[]; categories: Category[] }>(
+    '/api/v1/sites?directory=true&' + params);
+export const fetchGuide = (slug: string) =>
+  get<{ site: Site; events: EventItem[]; related: SiteSummary[] }>(
+    `/api/v1/sites/${encodeURIComponent(slug)}?guide=true`);
 /** Sends an invitation mail for one site (members only). */
-export async function inviteToSite(slug: string, email: string) {
-  const result = await post<{ ok: boolean; delivery: string }>(`/api/v1/sites/${encodeURIComponent(slug)}/invite`, { email });
+export async function inviteToSite(slug: string, email: string, expectedMemberId: string, operationId: string) {
+  const result = await post<{ ok: boolean; delivery: string }>(`/api/v1/sites/${encodeURIComponent(slug)}/invite`, { email, expectedMemberId, operationId });
   if (result?.ok !== true || result.delivery !== MAIL_DELIVERY.accepted) {
     throw new ApiError(502, 'Could not confirm the invitation. Check your account before trying again.');
   }
@@ -56,16 +62,16 @@ export const fetchEvents = (all = false, type?: string) =>
     `/api/v1/events?${new URLSearchParams({ ...(all ? { all: 'true' } : {}), ...(type ? { type } : {}) })}`);
 export const fetchEvent = (slug: string) => get<EventItem>(`/api/v1/events/${encodeURIComponent(slug)}`);
 
-function confirmedInterest(result: { interested: boolean }) {
+function confirmedInterest(result: { interested: boolean; startDate?: string; registrationClosesAt?: string; registrationClosed?: boolean; attendanceVersion?: number }) {
   if (typeof result?.interested !== 'boolean') throw new ApiError(502, 'Could not confirm your saved interest.');
   return result;
 }
 
 export const fetchInterest = (slug: string) =>
   get<{ interested: boolean }>(`/api/v1/events/${encodeURIComponent(slug)}/interest`).then(confirmedInterest);
-/** Registers (first call) or withdraws (second call) the member's interest. */
-export const toggleInterest = (slug: string) =>
-  post<{ interested: boolean }>(`/api/v1/events/${encodeURIComponent(slug)}/interest`, {}).then(confirmedInterest);
+/** Send the requested state and the date the visitor saw. */
+export const setInterest = (slug: string, interested: boolean, startDate: string, registrationClosesAt: string, attendanceVersion: number) =>
+  post<{ interested: boolean }>(`/api/v1/events/${encodeURIComponent(slug)}/interest`, { interested, startDate, registrationClosesAt, attendanceVersion }).then(confirmedInterest);
 
 // A completed request must confirm the write before a form discards its contents.
 function confirmedWrite(result: { ok: boolean }) {
@@ -80,8 +86,8 @@ export const fetchGallery = () => get<GalleryItem[]>('/api/v1/gallery');
 export const fetchRelatedPhotographs = (refType: 'site' | 'event', refId: string) =>
   get<Pick<GalleryItem, 'id' | 'caption'>[]>('/api/v1/gallery/related?' + new URLSearchParams({ refType, refId }));
 export const fetchContactInfo = () => get<ContactInfo>('/api/v1/contact');
-export const sendContactMessage = (name: string, email: string, message: string) =>
-  post<{ ok: boolean }>('/api/v1/contact', { name, email, message }).then(confirmedWrite);
+export const sendContactMessage = (name: string, email: string, message: string, operationId: string) =>
+  post<{ ok: boolean }>('/api/v1/contact', { name, email, message, operationId }).then(confirmedWrite);
 
 // Accounts
 function signedInUser(user: CurrentUser) {
@@ -97,5 +103,5 @@ export const fetchMe = () => get<CurrentUser>('/api/v1/auth/me');
 
 // The member's account page
 export const fetchAccount = () => get<AccountData>('/api/v1/account');
-export const sendAccountQuery = (subject: string, message: string) =>
-  post<{ ok: boolean }>('/api/v1/account/queries', { subject, message }).then(confirmedWrite);
+export const sendMemberQuery = (subject: string, message: string, operationId: string) =>
+  post<{ ok: boolean }>('/api/v1/account/queries', { subject, message, operationId }).then(confirmedWrite);

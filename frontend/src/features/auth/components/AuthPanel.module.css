@@ -12,3 +12,5 @@
   .optional { padding-top: .25rem; }
   .title { margin-bottom: .65rem; }
 }
+.inline { max-width: 30rem; }
+.inline button[type="button"] { margin-top: var(--space-md); }

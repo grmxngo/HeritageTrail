@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Threading.RateLimiting;
 using HeritageTrail.Web.Application.Abstractions;
 using HeritageTrail.Web.Application.Accounts;
@@ -27,6 +28,7 @@ public static class ServiceRegistration
     {
         // ---- Configuration and cross-cutting services -----------------------------------------------------------------
         builder.Services.AddSingleton(envConfig);
+        builder.Services.AddSingleton(TimeProvider.System);
 
         // Data Protection encrypts the sign-in cookie and the anti-forgery tokens. Keys are saved to the data root
         // so members stay signed in after a restart (in a container, the folder must be a volume shared by replicas).
@@ -58,6 +60,7 @@ public static class ServiceRegistration
         builder.Services.AddScoped<ContentService>();
         builder.Services.AddScoped<EventsService>();
         builder.Services.AddScoped<SitesService>();
+        builder.Services.AddScoped<InvitationService>();
         builder.Services.AddScoped<AdminAboutService>();
         builder.Services.AddScoped<AdminCategoriesService>();
         builder.Services.AddScoped<AdminContactService>();
@@ -76,21 +79,22 @@ public static class ServiceRegistration
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.OnRejected = async (ctx, cancellationToken) =>
             {
-                ctx.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
-                if (ctx.HttpContext.Request.Path.StartsWithSegments("/api"))
-                {
-                    ctx.HttpContext.Response.ContentType = "application/json";
-                    await ctx.HttpContext.Response.WriteAsJsonAsync(
-                        new { error = "Too many requests. Please try again shortly." },
-                        cancellationToken);
-                }
+                var response = ctx.HttpContext.Response;
+                response.Headers.CacheControl = "no-store";
+                if (ctx.Lease.TryGetMetadata(MetadataName.RetryAfter, out var wait))
+                    response.Headers.RetryAfter = Math.Max(1, Math.Ceiling(wait.TotalSeconds))
+                        .ToString(CultureInfo.InvariantCulture);
+                await response.WriteAsJsonAsync(
+                    new { error = "Too many requests. Please try again shortly." }, cancellationToken);
             };
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
             {
                 if (!context.Request.Path.StartsWithSegments("/api"))
                     return RateLimitPartition.GetNoLimiter("non-api");
 
-                var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                // Count IPv4 and mapped IPv4 as one peer. Never trust a caller-supplied address.
+                var peer = context.Connection.RemoteIpAddress;
+                var ip = peer?.IsIPv4MappedToIPv6 == true ? peer.MapToIPv4().ToString() : peer?.ToString() ?? "unknown";
                 var isRead = HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method);
                 return RateLimitPartition.GetFixedWindowLimiter(
                     isRead ? $"api-read:{ip}" : $"api-write:{ip}",

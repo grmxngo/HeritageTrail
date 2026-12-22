@@ -1,17 +1,18 @@
 import styles from './page.module.css';
-import { fetchAllSites, fetchEvents } from '@/lib/api';
-import Image from 'next/image';
+import PublicationImage from '@/components/ui/PublicationImage';
 import { thumbnailProps } from '@/lib/media';
 import PageHeader from '@/components/ui/PageHeader';
 import Link from 'next/link';
 import {
-  PROGRAMME_TYPES,
-  programmeLabel,
-  isProgrammeType,
-} from '@/features/events/lib/programme-types';
+  EVENT_TYPES,
+  eventTypeLabel,
+  isEventType,
+} from '@/features/events/lib/event-types';
 import { eventClock } from '@/features/events/lib/event-time';
-import { programmeImage } from '@/features/events/lib/programme-image';
-import { groupProgrammes, statusLabels } from '@/features/events/lib/event-status';
+import { eventImage } from '@/features/events/lib/event-image';
+import { statusLabels } from '@/features/events/lib/event-status';
+import { loadSchedule } from '@/features/events/lib/load-schedule';
+import ScheduleNotice from '@/features/events/components/ScheduleNotice';
 
 export const metadata = {
   title: 'Events',
@@ -27,12 +28,8 @@ export default async function EventsPage({
   searchParams: Promise<{ type?: string }>;
 }) {
   const sp = await searchParams;
-  const type = isProgrammeType(sp.type) ? sp.type : undefined;
-  const [{ items }, sites] = await Promise.all([
-    fetchEvents(true, type),
-    fetchAllSites(),
-  ]);
-  const { ongoing, upcoming, past } = groupProgrammes(items);
+  const type = isEventType(sp.type) ? sp.type : undefined;
+  const { sites, groups, notice, nextChange } = await loadSchedule(type);
 
   return (
     <div>
@@ -45,7 +42,7 @@ export default async function EventsPage({
         >
           All programmes
         </Link>
-        {PROGRAMME_TYPES.map(([code, , plural]) => (
+        {EVENT_TYPES.map(([code, , plural]) => (
           <Link
             key={code}
             href={`/events?type=${code}`}
@@ -57,31 +54,32 @@ export default async function EventsPage({
         ))}
       </nav>
 
-      {!items.length && <p>No events in this selection.</p>}
+      <ScheduleNotice notice={notice} nextChange={nextChange} />
       {[
-        { title: statusLabels.ongoing, programmes: ongoing },
-        { title: statusLabels.upcoming, programmes: upcoming },
-        { title: `${statusLabels.past} events`, programmes: past },
+        { title: statusLabels.upcoming, programmes: groups.upcoming },
+        { title: statusLabels.ongoing, programmes: groups.ongoing },
+        { title: `${statusLabels.past} events`, programmes: groups.past },
       ].map(({ title, programmes }) => programmes.length ? (
         <section className={styles.schedule} key={title}>
           <h2>{title} <small className={styles.note}>Local time</small></h2>
           {programmes.map(event => {
             const clock = eventClock(event.startDate, event.timeZone);
-            const image = programmeImage(event, sites.items);
+            const image = eventImage(event, sites.items);
             return <a key={event.id} className={styles.row} href={'/events/' + event.slug}>
               <time dateTime={event.startDate}>
                 <strong>{clock.day}</strong> {clock.month} {clock.year}
               </time>
               <div className={styles.info}>
-                <span className="eyebrow">{programmeLabel(event.type)}</span>
+                <span className="eyebrow">{eventTypeLabel(event.type)}</span>
                 <h3>{event.title}</h3>
                 <span>{event.venue}</span>
               </div>
               <div className={styles.clock}>
+                {event.meetingDate && <strong>Meet {eventClock(event.meetingDate, event.timeZone).time} · </strong>}
                 {clock.weekday} · {clock.time}
                 <small>{clock.zone.replaceAll('_', ' ')} ({clock.offset})</small>
               </div>
-              {image && <Image {...thumbnailProps(image)} alt="" width={240} height={160} sizes="(max-width: 560px) 72px, (max-width: 850px) 24vw, 16vw" />}
+              {image && <PublicationImage {...thumbnailProps(image)} alt="" width={240} height={160} sizes="(max-width: 560px) 72px, (max-width: 850px) 24vw, 16vw" />}
             </a>;
           })}
         </section>

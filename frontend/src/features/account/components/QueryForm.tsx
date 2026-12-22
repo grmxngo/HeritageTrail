@@ -1,8 +1,10 @@
 'use client';
 
+import { useSubmission } from '@/lib/useSubmission';
+
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { sendAccountQuery } from '@/lib/api';
+import { sendMemberQuery } from '@/lib/api';
 import { isUnauthorized } from '@/lib/api/http';
 import { validateRequired } from '@/lib/validation';
 import RequiredInput from '@/components/ui/RequiredInput';
@@ -12,8 +14,9 @@ import styles from './AccountDashboard.module.css';
 
 export default function QueryForm({ onSent }: { onSent: () => Promise<void> }) {
   const router = useRouter();
+  const submission = useSubmission();
   const [error, setError] = useState('');
-  const { fieldErrors, clearField, validate } = useFormValidation<'subject' | 'message'>();
+  const { ready, fieldErrors, clearField, validate } = useFormValidation<'subject' | 'message'>();
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -37,7 +40,8 @@ export default function QueryForm({ onSent }: { onSent: () => Promise<void> }) {
     setError('');
     setNotice('');
     try {
-      await sendAccountQuery(subject.trim(), message.trim());
+      await sendMemberQuery(subject.trim(), message.trim(), submission.key(subject.trim(), message.trim()));
+      submission.complete();
       form.reset();
       setNotice('Your query has been sent. Replies will appear here.');
       await onSent();
@@ -54,7 +58,8 @@ export default function QueryForm({ onSent }: { onSent: () => Promise<void> }) {
       <div className="section-head"><h2>Raise a query</h2></div>
       {error ? <p className="form-error" role="alert">{error}</p> : null}
       {notice ? <p className="form-notice" role="status">{notice}</p> : null}
-      <form onSubmit={onQuery} noValidate className={styles.queryForm}>
+      <form method="post" onSubmit={onQuery} noValidate className={styles.queryForm}>
+        <noscript>Enable JavaScript to use this form.</noscript>
         <RequiredInput name="subject" label="Subject"
           readOnly={busy} maxLength={FIELD_LIMITS.account.subject}
           errorId="query-subject-error" error={fieldErrors.subject} onChange={() => clearField('subject')} />
@@ -74,7 +79,7 @@ export default function QueryForm({ onSent }: { onSent: () => Promise<void> }) {
           ></textarea>
           {fieldErrors.message ? <p id="query-message-error" className="field-error">{fieldErrors.message}</p> : null}
         </div>
-        <button type="submit" className={`btn ${styles.submit}`} disabled={busy}>
+        <button type="submit" className={`btn ${styles.submit}`} disabled={!ready || busy}>
           {busy ? 'Sending…' : 'Send query'}
         </button>
       </form>

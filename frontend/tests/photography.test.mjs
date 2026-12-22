@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { artDirection } from '../src/features/sites/lib/direction.ts';
-import directions from '../src/features/sites/story-art.json' with { type: 'json' };
+import { sitePhotos } from '../src/features/sites/lib/site-photos.ts';
+import catalogue from '../src/features/sites/catalogue-photos.json' with { type: 'json' };
 import { media, mediaThumb } from '../src/lib/media.ts';
 import { filmDetails } from '../src/features/sites/lib/films.ts';
 
@@ -10,30 +10,25 @@ const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'ut
 const sites = read('../../backend/src/HeritageTrail.Web/Content/Seed/sites.json');
 const images = new Map(sites.map(site => [site.Slug, site.Images]));
 
-test('each curated story uses its own seal and accounts for every seed photograph', () => {
-  assert.deepEqual(Object.keys(directions).sort(), [...images.keys()].sort());
-  const seals = new Set();
-  for (const [slug, art] of Object.entries(directions)) {
-    assert.ok(art.mark && !seals.has(art.mark), slug);
-    seals.add(art.mark);
-    assert.equal(art.titles.length, 3, slug);
-    assert.ok(art.titles.every(title => title.trim()), slug);
-    const paths = art.photos.map(({ index: number, alt: caption }) => {
-      assert.ok(caption.trim(), slug);
-      return '/images/sites/' + slug + '/img' + number + '.jpg';
+test('the catalogue describes every seed photo exactly once', () => {
+  assert.deepEqual(Object.keys(catalogue).sort(), [...images.keys()].sort());
+  for (const [slug, entries] of Object.entries(catalogue)) {
+    const paths = entries.map(({ index, alt }) => {
+      assert.ok(alt.trim(), slug);
+      return '/images/sites/' + slug + '/img' + index + '.jpg';
     });
     assert.deepEqual(paths.sort(), [...images.get(slug)].sort(), slug);
   }
 });
 
-test('card overrides, featured views and the collection reference existing sites and photographs', () => {
-  const { covers } = read('../src/features/sites/photography.json');
+test('the homepage and stored covers reference published photographs', () => {
   const home = read('../src/features/home/home-art.json');
-  for (const [slug, cover] of Object.entries(covers)) assert.ok(images.get(slug)?.includes(cover), slug);
-  assert.ok(home.views.some(view => view.image === home.hero.source));
-  for (const { image } of home.views) assert.ok(images.get(home.siteSlug).includes(image), image);
-  for (const { slug, image } of home.places) assert.ok(images.get(slug)?.includes(image), slug);
-  const slugs = [home.siteSlug, ...home.places.map(item => item.slug), ...home.collection];
+  for (const site of sites) assert.ok(site.Images.includes(site.CoverImage), site.Slug);
+  assert.ok(images.get(home.siteSlug).includes(home.hero.source));
+  for (const crop of [home.hero.desktop, home.hero.mobile]) {
+    assert.ok(readFileSync(new URL('../public' + crop, import.meta.url)).length > 0);
+  }
+  const slugs = [home.siteSlug, ...home.featured];
   assert.equal(new Set(slugs).size, slugs.length);
   for (const slug of slugs) assert.ok(images.has(slug), slug);
 });
@@ -80,19 +75,40 @@ test('film details include their credits and caption files', () => {
   assert.equal(filmDetails('/uploads/custom.webm'), undefined);
 });
 
+// Exercise every cover choice. Changing the cover must not transfer its caption or crop.
 for (const [slug, originals] of images) {
-  test(slug + ' preserves photo order and drops removed cover metadata', () => {
-    const ordered = directions[slug].photos.map(({ index }) => '/images/sites/' + slug + '/img' + index + '.jpg');
-    const initial = artDirection({ slug, images: originals });
-    assert.deepEqual([initial.cover, ...initial.rest], ordered);
+  test(slug + ' preserves reading order and photo metadata after cover changes and removals', () => {
+    const order = catalogue[slug].map(({ index }) => '/images/sites/' + slug + '/img' + index + '.jpg');
+    const cover = sites.find(site => site.Slug === slug).CoverImage;
+    assert.equal(order[0], cover);
+    for (const coverImage of originals) {
+      const edited = sitePhotos({ slug, images: originals, coverImage });
+      assert.deepEqual(edited.map(p => p.src), [coverImage, ...order.filter(src => src !== coverImage)]);
+      for (const photo of edited) {
+        const meta = catalogue[slug][order.indexOf(photo.src)];
+        assert.equal(photo.alt, meta.alt);
+        assert.equal(photo.focus, meta.focus);
+        assert.equal(photo.mobile, meta.mobile);
+        assert.equal(photo.contain, meta.contain);
+      }
+    }
+
     const replacement = 'https://media.example.test/new.webp';
-    const updated = artDirection({ slug, images: [replacement, ...ordered.slice(1)] });
-    assert.equal(updated.original, false);
-    assert.ok([replacement, ...ordered.slice(1)].includes(updated.cover));
-    assert.deepEqual(new Set([updated.cover, ...updated.rest]), new Set([replacement, ...ordered.slice(1)]));
-    assert.equal(updated.captions.has(replacement), false);
-    const empty = artDirection({ slug, images: [] });
-    assert.equal(empty.cover, undefined);
-    assert.deepEqual(empty.rest, []);
+    const retained = [replacement, ...order.slice(1)];
+    const updated = sitePhotos({ slug, images: retained, coverImage: cover });
+    assert.deepEqual(updated.map(p => p.src), retained);
+    assert.deepEqual(updated[0], { src: replacement });
+    assert.deepEqual(sitePhotos({ slug, images: [], coverImage: cover }), []);
   });
 }
+
+test('staff metadata follows the file even when the guide has no catalogue entry', () => {
+  const photoNotes = [
+    { url: 'removed.webp', description: 'Old view', focusX: 0, focusY: 0 },
+    { url: 'new.webp', description: 'Stone gateway', focusX: 100, focusY: 35 },
+  ];
+  const site = { slug: 'new-guide', images: ['other.webp', 'new.webp'], photoNotes };
+  const expected = { src: 'new.webp', alt: 'Stone gateway', focus: '100% 35%' };
+  assert.deepEqual(sitePhotos(site), [{ src: 'other.webp' }, expected]);
+  assert.deepEqual(sitePhotos({ ...site, coverImage: 'new.webp' }), [expected, { src: 'other.webp' }]);
+});

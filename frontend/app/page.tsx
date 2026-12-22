@@ -1,39 +1,28 @@
-import type { CSSProperties } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
-import HomeSites, { FeaturedPlace } from '@/features/home/components/HomeSites';
-import { fetchAllSites, fetchEvents } from '@/lib/api';
-import { imageProps } from '@/lib/media';
+import HomeSites from '@/features/home/components/HomeSites';
+import SiteCard from '@/features/sites/components/SiteCard';
 import JsonLd from '@/components/seo/JsonLd';
 import { PUBLIC_SITE_URL } from '@/lib/seo';
 import HomeHero from '@/features/home/components/HomeHero';
-import PlaceRail from '@/features/home/components/PlaceRail';
-import ProgrammeCards from '@/features/events/components/ProgrammeCards';
-import { coverImage } from '@/features/sites/lib/cover-image';
-import { programmeHighlights } from '@/features/events/lib/event-status';
+import EventCards from '@/features/events/components/EventCards';
+import ScheduleNotice from '@/features/events/components/ScheduleNotice';
+import { loadSchedule } from '@/features/events/lib/load-schedule';
+import { eventHighlights } from '@/features/events/lib/event-status';
 import styles from '@/features/home/components/Home.module.css';
 import art from '@/features/home/home-art.json';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [sitesRes, eventsRes] = await Promise.all([
-    fetchAllSites(), fetchEvents(true),
-  ]);
-  const featured = sitesRes.items.find(site => site.slug === art.siteSlug && site.images.length > 0);
-  const selected = art.places.flatMap(({ slug }) => sitesRes.items.filter(site => site.slug === slug && site.images.length));
+  const { sites: sitesRes, groups, notice, nextChange } = await loadSchedule();
+  // Keep the cover and three featured links distinct, even after staff remove a place.
   const photographed = sitesRes.items.filter(site => site.images.length);
-  const lead = featured || selected[0] || photographed[0];
-  const places = [...selected, ...photographed.filter(site => !selected.includes(site))]
-    .filter(site => site.id !== lead?.id).slice(0, art.places.length);
-  const collection = art.collection.flatMap(slug => {
-    const site = photographed.find(item => item.slug === slug);
-    if (!site || site === lead || places.includes(site)) return [];
-    const image = coverImage(site);
-    if (!image) return [];
-    return [{ slug, name: site.name, location: site.location, image }];
-  });
-  const highlights = programmeHighlights(eventsRes.items);
+  const lead = photographed.find(site => site.slug === art.siteSlug) ?? photographed[0];
+  const others = photographed.filter(site => site !== lead);
+  const places = others.sort((a, b) =>
+    Number(art.featured.includes(b.slug)) - Number(art.featured.includes(a.slug))
+  ).slice(0, art.featured.length);
+  const highlights = eventHighlights(groups);
 
   return (
     <div className={styles.home}>
@@ -61,36 +50,20 @@ export default async function Home() {
         }}
       />
       <HomeHero site={lead} />
-      <HomeSites sites={sitesRes.items.map(site => ({
-        slug: site.slug, name: site.name, location: site.location, image: coverImage(site),
-      }))}>
-        <div className={styles.places} data-sequence={places.length > 1} style={{ '--count': places.length } as CSSProperties}>
-          {places.map((site, i) => {
-            const feature = art.places.find(place => place.slug === site.slug);
-            const image = feature && site.images.includes(feature.image) ? feature.image : coverImage(site);
-            if (!image) return null;
-            return (
-              <FeaturedPlace key={site.id} index={i} href={'/sites/' + site.slug}
-                photo={<Image {...imageProps(image)} alt="" fill sizes="(max-width: 800px) 92vw, 51vw" />}>
-                <span className="eyebrow">{site.category} · {site.location}</span>
-                <h3>{site.name} <span aria-hidden="true">↗</span></h3>
-                {feature && <p>{feature.line}</p>}
-              </FeaturedPlace>
-            );
-          })}
+      <section id="programmes" className={styles.programmes} aria-labelledby="events-heading">
+        <div className={styles.heading}>
+          <h2 id="events-heading">Our <em>programmes</em></h2>
+          <Link className="text-link" prefetch={false} href="/events">All programmes <span aria-hidden="true">↗</span></Link>
+        </div>
+        <ScheduleNotice notice={notice} nextChange={nextChange} />
+        {highlights.length > 0 && <EventCards events={highlights} sites={sitesRes.items} />}
+      </section>
+
+      <HomeSites siteCount={sitesRes.items.length}>
+        <div className="cards">
+          {places.map(site => <SiteCard key={site.id} site={site} />)}
         </div>
       </HomeSites>
-
-      {highlights.length > 0 && (
-        <section id="programmes" className={styles.programmes} aria-labelledby="events-heading">
-          <div className={`${styles.heading} chapter-entry`}>
-            <h2 id="events-heading">Our <em>programmes</em></h2>
-            <Link className="text-link" prefetch={false} href="/events">All programmes <span aria-hidden="true">↗</span></Link>
-          </div>
-          <ProgrammeCards events={highlights} sites={sitesRes.items} />
-        </section>
-      )}
-      {collection.length > 0 && <PlaceRail places={collection} />}
     </div>
   );
 }

@@ -13,6 +13,14 @@
     <span class="eyebrow count">@queries.Count total · @queries.Count(q => q.Status == DomainContracts.QueryOpen) open</span>
 </div>
 
+@if (ViewData["DraftReply"] is string draft)
+{
+    <div role="alert" class="notice notice-error">
+        The reply changed. Your draft was not sent. <a href="#query-@ViewData["DraftId"]">Review the saved answer</a>
+        <p>Your draft: @draft</p>
+    </div>
+}
+
 @if (queries.Count == 0)
 {
     <p class="empty">No queries yet.</p>
@@ -38,6 +46,7 @@
         @* The reply field starts with the saved reply, so a correction only needs editing and saving again. *@
         <form method="post" action="/admin/queries/@q.Id/reply" class="inline-form reply-form">
             @Html.AntiForgeryToken()
+            <input type="hidden" name="revision" value="@q.Revision" />
             <label class="sr-only" for="reply-@q.Id">Reply to @member?.Name</label>
             <input type="text" id="reply-@q.Id" name="reply" value="@q.Reply" placeholder="Write the reply" maxlength="@InputRules.MaxReplyLength" />
             <button class="btn btn-primary" type="submit">@(answered ? "Update reply" : "Send reply")</button>

@@ -1,31 +1,30 @@
 'use client';
-// The "register interest" button on a programme page. "USER: can send the interest to take part in the upcoming
-// programmes or heritage events." Client component because it holds the member's state and calls the API.
 import styles from './InterestButton.module.css';
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { fetchInterest, toggleInterest } from '@/lib/api';
-import { isUnauthorized } from '@/lib/api/http';
+import { fetchInterest, setInterest } from '@/lib/api';
+import { ApiError, isUnauthorized } from '@/lib/api/http';
 import { untilStart } from '../lib/event-status';
 import { signInUrl } from '@/features/auth/lib/auth-return';
 
-export default function InterestButton({ slug, startDate }: { slug: string; startDate: string }) {
+export default function InterestButton({ slug, startDate, closesAt, attendanceVersion }: { attendanceVersion: number; slug: string; startDate: string; closesAt: string }) {
   const router = useRouter();
-  // A null state requires a read before the next toggle.
+  // A null state requires a read before the next change.
   const [interested, setInterested] = useState<boolean | null>(null);
   const [check, setCheck] = useState(0);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const [started, setStarted] = useState(false);
+  const [serverClosed, setServerClosed] = useState(false);
+  const [closed, setClosed] = useState(false);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     function checkStart() {
       clearTimeout(timer);
-      const remaining = untilStart(startDate);
-      setStarted(remaining <= 0);
+      const remaining = untilStart(closesAt);
+      setClosed(remaining <= 0);
       if (remaining > 0) timer = setTimeout(checkStart, Math.min(remaining, 2_147_483_647));
     }
     checkStart();
@@ -34,38 +33,61 @@ export default function InterestButton({ slug, startDate }: { slug: string; star
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', checkStart);
     };
-  }, [startDate]);
+  }, [closesAt]);
 
-  // On arrival, ask whether this member already registered interest.
+  // A second tab may have registered or withdrawn while this page was hidden.
+  useEffect(() => {
+    function recheck() {
+      if (!document.hidden && !busy) setCheck(n => n + 1);
+    }
+    document.addEventListener('visibilitychange', recheck);
+    return () => document.removeEventListener('visibilitychange', recheck);
+  }, [busy]);
+
+  // Read the saved choice and confirm that this page still shows the current time.
   useEffect(() => {
     // `active` stops a late response for a previous programme from overwriting the current one.
     let active = true;
     setInterested(null);
     setError('');
     fetchInterest(slug)
-      .then((result) => { if (active) setInterested(result.interested); })
+      .then(result => {
+        if (!active) return;
+        if ((result.attendanceVersion !== undefined && result.attendanceVersion !== attendanceVersion) ||
+            (result.startDate && Date.parse(result.startDate) !== Date.parse(startDate)) ||
+            (result.registrationClosesAt && Date.parse(result.registrationClosesAt) !== Date.parse(closesAt))) {
+          setError('The programme changed. Check the venue and schedule again.');
+          router.refresh();
+          return;
+        }
+        setServerClosed(result.registrationClosed === true);
+        setInterested(result.interested);
+      })
       .catch((err) => {
         if (!active) return;
         if (isUnauthorized(err)) setInterested(false);
         else setError('Could not check your saved interest.');
       });
     return () => { active = false; };
-  }, [slug, check]);
+  }, [slug, startDate, closesAt, attendanceVersion, check, router]);
 
-  // Interest is only possible for programmes that have not taken place yet: hide the control for past ones.
-  if (started) return null;
+  if (closed || serverClosed) return (
+    <p role="status" className={styles.status}>
+      Registration closed.{interested === true && ' Your interest is saved.'}
+    </p>
+  );
 
-  // The first click registers interest; the next one withdraws it (the API is a toggle).
-  async function onToggle() {
+  // Send the action named on this button, even if another tab has already performed it.
+  async function onChangeInterest() {
     if (busy || interested === null) return;
-    if (untilStart(startDate) <= 0) {
-      setStarted(true);
+    if (untilStart(closesAt) <= 0) {
+      setClosed(true);
       return;
     }
     setBusy(true);
     setError('');
     try {
-      const result = await toggleInterest(slug);
+      const result = await setInterest(slug, !interested, startDate, closesAt, attendanceVersion);
       setInterested(result.interested);
     } catch (err) {
       if (isUnauthorized(err)) {
@@ -73,7 +95,8 @@ export default function InterestButton({ slug, startDate }: { slug: string; star
         return;
       }
       // The server may have applied the change before the response was lost.
-      // A second POST could undo it, so offer a fresh GET instead.
+      // Re-read before retrying. A rejected date or removed programme also needs new page data.
+      if (err instanceof ApiError && (err.status === 400 || err.status === 404)) router.refresh();
       setInterested(null);
       setError(err instanceof Error && err.message ? err.message : 'Could not confirm the change.');
     } finally {
@@ -100,7 +123,7 @@ export default function InterestButton({ slug, startDate }: { slug: string; star
       <button
         type="button"
         className={interested ? 'btn btn-ghost' : 'btn'}
-        onClick={onToggle}
+        onClick={onChangeInterest}
         disabled={busy || interested === null}
       >
         {interested === null ? 'Checking…' : interested ? 'Withdraw interest' : 'Register interest'}

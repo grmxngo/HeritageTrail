@@ -21,7 +21,7 @@ public sealed class AssetRulesTests
     [InlineData(".jpg", SKEncodedImageFormat.Jpeg)]
     [InlineData(".png", SKEncodedImageFormat.Png)]
     [InlineData(".webp", SKEncodedImageFormat.Webp)]
-    public async Task Valid_images_are_reencoded_as_webp(string extension, SKEncodedImageFormat format)
+    public async Task NormalizeImage_ValidFile_EncodesWebP(string extension, SKEncodedImageFormat format)
     {
         var (image, error) = await AssetRules.PrepareAsync(File(Image(format), "photo" + extension));
         Assert.Null(error);
@@ -33,7 +33,7 @@ public sealed class AssetRulesTests
     }
 
     [Fact]
-    public async Task Rejects_fake_empty_mismatched_truncated_and_oversized_files()
+    public async Task NormalizeImage_InvalidFile_RejectsUpload()
     {
         var jpeg = Image(SKEncodedImageFormat.Jpeg, 500, 500);
         var invalid = new[] {

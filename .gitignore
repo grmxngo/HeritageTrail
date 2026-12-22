@@ -49,3 +49,6 @@ test-results/
 # Catalogue files live in RustFS.
 /backend/src/HeritageTrail.Web/wwwroot/images/
 /backend/src/HeritageTrail.Web/wwwroot/videos/
+
+# Database, uploaded objects and private key snapshots
+*.tar.gz

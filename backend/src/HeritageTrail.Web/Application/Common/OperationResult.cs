@@ -22,6 +22,9 @@ public enum Outcome
     /// <summary>The addressed document does not exist (HTTP 404).</summary>
     Missing,
 
+    /// <summary>A newer revision has already been saved (HTTP 409).</summary>
+    Conflict,
+
     /// <summary>An upstream dependency such as mail delivery failed (HTTP 503).</summary>
     Unavailable
 }

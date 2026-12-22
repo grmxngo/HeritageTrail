@@ -30,29 +30,29 @@
 else
 {
     <div class="table-scroll" role="region" aria-label="Registered members" tabindex="0">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Address</th>
-                    <th>Occupation</th>
-                    <th>Organisation</th>
-                    <th>Registered</th>
+        <table class="table records" role="table">
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th role="columnheader" scope="col">Name</th>
+                    <th role="columnheader" scope="col">Email</th>
+                    <th role="columnheader" scope="col">Phone</th>
+                    <th role="columnheader" scope="col">Address</th>
+                    <th role="columnheader" scope="col">Occupation</th>
+                    <th role="columnheader" scope="col">Organisation</th>
+                    <th role="columnheader" scope="col">Registered</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
                 @foreach (var m in members)
                 {
-                    <tr>
-                        <td class="row-title">@m.Name</td>
-                        <td>@m.Email</td>
-                        <td>@m.Phone</td>
-                        <td>@m.Address</td>
-                        <td>@m.Occupation</td>
-                        <td>@m.Organization</td>
-                        <td class="nobr">@m.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                    <tr role="row">
+                        <td role="cell" class="row-title">@m.Name</td>
+                        <td role="cell" data-label="Email">@m.Email</td>
+                        <td role="cell" data-label="Phone">@m.Phone</td>
+                        <td role="cell" data-label="Address">@m.Address</td>
+                        <td role="cell" data-label="Occupation">@m.Occupation</td>
+                        <td role="cell" data-label="Organisation">@m.Organization</td>
+                        <td role="cell" data-label="Registered" class="nobr">@m.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
                     </tr>
                 }
             </tbody>

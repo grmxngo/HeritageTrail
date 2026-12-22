@@ -2,7 +2,8 @@
   "authCookieName": "heritagetrail.auth",
   "mailDelivery": {
     "accepted": "accepted-by-mail-server",
-    "failed": "delivery-failed"
+    "failed": "delivery-failed",
+    "unconfirmed": "delivery-unconfirmed"
   },
   "thumbsPrefix": "/images/thumbs/",
   "imagesPrefix": "/images/",

@@ -7,7 +7,7 @@ using MongoDB.Driver;
 
 namespace HeritageTrail.Web.Application.Media;
 
-public sealed class AdminGalleryService(IHeritageTrailDb db, ImageUploadService uploads)
+public sealed class AdminGalleryService(IHeritageTrailDb db, ImageUploadService uploads, AssetCleanup cleanup, PublicationMedia media)
 {
     public async Task<AdminGallery> ListAsync()
     {
@@ -55,28 +55,43 @@ public sealed class AdminGalleryService(IHeritageTrailDb db, ImageUploadService 
         else if (!string.IsNullOrWhiteSpace(imageUrl))
         {
             finalUrl = imageUrl.Trim();
-            if (finalUrl.Length > 500 || !InputRules.IsSafeMediaUrl(finalUrl))
-                return EditResult.Error("Enter a valid image address (for example /images/sites/petra/img0.jpg).");
+            if (finalUrl.Length > 500 || !await media.AvailableAsync(finalUrl))
+                return EditResult.Error("Choose a verified original photograph. The file or its preview is unavailable.");
         }
 
         if (finalUrl is null)
             return EditResult.Error("Choose an image to upload, or enter an image address.");
 
-        await db.Gallery.InsertOneAsync(new GalleryItem
+        var uploaded = photo is { Length: > 0 };
+        var result = await db.CatalogueWriteAsync(async session =>
         {
-            Caption = caption.Trim(),
-            ImageUrl = finalUrl,
-            RefType = kind,
-            RefId = refId
+            if (refId is not null && !(kind == "site"
+                ? await db.Sites.Find(session, s => s.Id == refId).AnyAsync()
+                : await db.Events.Find(session, e => e.Id == refId).AnyAsync()))
+                return EditResult.Error("The selected entry was deleted. Choose another link.");
+            if (uploaded) await cleanup.PublishAsync(session, finalUrl);
+            else if (!await cleanup.CanAttachAsync(session, finalUrl))
+                return EditResult.Error("This upload is no longer available. Choose another file.");
+            await db.Gallery.InsertOneAsync(session, new GalleryItem
+            {
+                Caption = caption.Trim(), ImageUrl = finalUrl, RefType = kind, RefId = refId
+            });
+            return EditResult.Notice("Image added.");
         });
-        return EditResult.Notice("Image added.");
+        if (uploaded && result.Outcome != Outcome.Success) await cleanup.DiscardAsync(finalUrl);
+        return result;
     }
 
     public async Task<EditResult> DeleteAsync(string id)
     {
-        var item = await db.Gallery.FindOneAndDeleteAsync(g => g.Id == id);
-        if (item is null) return EditResult.Missing;
-        await uploads.DeleteIfUnusedAsync(db, item.ImageUrl);
-        return EditResult.Notice("Image removed.");
+        var result = await db.CatalogueWriteAsync(async session =>
+        {
+            var item = await db.Gallery.FindOneAndDeleteAsync(session, g => g.Id == id);
+            if (item is null) return EditResult.Missing;
+            await cleanup.RetireAsync(session, item.ImageUrl);
+            return EditResult.Notice("Image removed.");
+        });
+        await cleanup.DrainAsync();
+        return result;
     }
 }

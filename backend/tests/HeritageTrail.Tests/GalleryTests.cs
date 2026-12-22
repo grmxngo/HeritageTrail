@@ -10,7 +10,7 @@ namespace HeritageTrail.Tests;
 public sealed class GalleryTests(TestAppFactory factory) : IntegrationTest(factory)
 {
     [Fact]
-    public async Task Gallery_missing_caption_preserves_existing_uploaded_image()
+    public async Task SaveGallery_MissingCaption_PreservesUploadedImage()
     {
         var key = Guid.NewGuid().ToString("N") + ".webp";
         var image = TestAssetStore.BaseUrl + key;
@@ -38,7 +38,7 @@ public sealed class GalleryTests(TestAppFactory factory) : IntegrationTest(facto
     }
 
     [Fact]
-    public async Task Upload_Exe_IsRejected()
+    public async Task Upload_Executable_RejectsFile()
     {
         await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var before = await _db.Gallery.CountDocumentsAsync(FilterDefinition<GalleryItem>.Empty);
@@ -60,7 +60,7 @@ public sealed class GalleryTests(TestAppFactory factory) : IntegrationTest(facto
     }
 
     [Fact]
-    public async Task Upload_Png_IsAcceptedAndServed()
+    public async Task Upload_Png_ServesImage()
     {
         await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var token = await Http.TokenAsync(_client, "/admin/gallery");

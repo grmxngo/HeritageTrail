@@ -28,7 +28,7 @@ async function openProgramme(page) {
   const response = await page.request.get(origin + '/backend/api/v1' + programme);
   assert.ok(response.ok());
   const event = await response.json();
-  await page.clock.setFixedTime(new Date(Date.parse(event.startDate) - 60000));
+  await page.clock.setFixedTime(new Date(Date.parse(event.registrationClosesAt) - 60000));
   await navigate(page, origin + programme);
 }
 
@@ -37,6 +37,7 @@ test('an invitation keeps the recipient after failure and clears it after one co
   const requests = [];
   const pending = Promise.withResolvers();
   t.after(() => pending.resolve());
+  await page.route('**/api/v1/auth/me', route => route.fulfill({ json: { id: 'member' } }));
   await page.route('**/api/v1' + site + '/invite', async route => {
     requests.push(route.request().postDataJSON());
     if (requests.length === 1) return route.fulfill({ status: 503, json: { error: 'Mail unavailable' } });
@@ -64,14 +65,16 @@ test('an invitation keeps the recipient after failure and clears it after one co
   await form.evaluate(el => el.requestSubmit());
   pending.resolve();
   await form.getByRole('status').filter({ hasText: 'accepted for sending to ' + email }).waitFor();
-  assert.deepEqual(requests, [{ email }, { email }]);
+  assert.match(requests[0].operationId, /^[0-9a-f-]{36}$/);
+  assert.deepEqual(requests[0], requests[1]);
+  assert.deepEqual(requests[0], { email, expectedMemberId: 'member', operationId: requests[0].operationId });
   assert.equal(await form.getByRole('alert').count(), 0);
   assert.equal(await input.inputValue(), '');
   await input.fill('other@example.test');
   assert.equal(await form.getByRole('status').count(), 0);
 });
 
-test('a lost toggle response is checked with GET even when the change already took effect', async t => {
+test('a lost registration response is checked with GET even when the change already took effect', async t => {
   const page = await memberPage(t);
   const calls = [];
   const pending = Promise.withResolvers();
@@ -127,7 +130,8 @@ test('an expired session sends a member back to login without resubmitting a que
   await page.locator('#message').fill('Where do we meet?');
   await page.getByRole('button', { name: 'Send query' }).click();
   await page.waitForURL(origin + '/login');
-  assert.deepEqual(submissions, [{ subject: 'Walk', message: 'Where do we meet?' }]);
+  assert.match(submissions[0].operationId, /^[0-9a-f-]{36}$/);
+  assert.deepEqual(submissions, [{ operationId: submissions[0].operationId, subject: 'Walk', message: 'Where do we meet?' }]);
 });
 
 test('registration keeps the destination and the entered occupation after a duplicate address', async t => {

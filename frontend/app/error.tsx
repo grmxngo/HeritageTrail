@@ -8,6 +8,15 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
     if (error.digest) console.error('Route error digest:', error.digest);
   }, [error]);
 
+  const limit = /^HT_LIMIT_([1-9][0-9]?)$/.exec(error.digest ?? '');
+  if (limit) return (
+    <section className="error-state" role="alert">
+      <h1>Too many requests</h1>
+      <p>Please wait {limit[1]} seconds before trying again.</p>
+      <button className="btn" onClick={reset}>Try again</button>
+    </section>
+  );
+
   return (
     <section className="error-state" role="alert">
       <p className="eyebrow">Connection interrupted</p>

@@ -114,7 +114,17 @@ html:has(.dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   height: 100%;
   object-fit: contain;
 }
-.picture img:last-child { opacity: 0; transition: opacity .2s; }
+.picture img[hidden], .unavailable { display: none; }
+.picture:has(img:last-of-type[hidden]) .unavailable {
+  display: block;
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--ink);
+  color: white;
+  padding: .5rem;
+  text-align: center;
+}
+.picture img:last-of-type { opacity: 0; transition: opacity .2s; }
 .picture img[data-ready=true] { opacity: 1; }
 .picture:has([data-ready=true]) img:first-child { visibility: hidden; transition: visibility 0s .2s; }
 .toolbar, .controls {

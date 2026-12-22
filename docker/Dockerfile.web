@@ -16,11 +16,15 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV HT_API_ORIGIN=http://api:8080
 ENV NEXT_TELEMETRY_DISABLED=1
-COPY --from=build --chown=node:node /src/frontend/.next/standalone ./
-COPY --from=build --chown=node:node /src/frontend/.next/static ./.next/static
+COPY frontend/package*.json ./
+# Resolve native production packages for the runtime platform and verify the image decoder loads.
+RUN npm ci --omit=dev --include=optional --no-audit && node -e "require('sharp')" && npm cache clean --force
+COPY --from=build --chown=node:node --exclude=cache /src/frontend/.next/ ./.next/
+COPY --from=build /src/frontend/next.config.mjs /src/frontend/server.mjs ./
 COPY --from=build --chown=node:node /src/frontend/public ./public
 USER node
 ENV HOSTNAME=0.0.0.0
 EXPOSE 3000
-HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=10 CMD node -e "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-CMD ["node", "server.js"]
+# Check the web proxy, API and database without loading a visitor's catalogue.
+HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=10 CMD node -e "fetch('http://127.0.0.1:3000/backend/healthz').then(async r=>process.exit(r.ok && (await r.json()).status==='ok'?0:1)).catch(()=>process.exit(1))"
+CMD ["node", "server.mjs"]

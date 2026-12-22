@@ -30,14 +30,27 @@ public sealed class AdminSitesController(AdminSitesService service) : AdminContr
 
     [HttpPost("/admin/sites")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SiteSave(SiteInput input)
+    public async Task<IActionResult> SiteSave([FromForm] SiteInput input)
     {
+        CheckEditForm(input.Id, input.Revision,
+            nameof(input.Slug), nameof(input.Region), nameof(input.CulturalBackground),
+            nameof(input.Story), nameof(input.FactsText), nameof(input.Video),
+            nameof(input.ExplainerVideo), nameof(input.TimelineText), nameof(input.QuoteText),
+            nameof(input.GuideName), nameof(input.Lat), nameof(input.Lon),
+            nameof(input.IsAssociated));
         if (!ModelState.IsValid) return View("SiteEdit", await service.FormAsync(input));
 
         var result = await service.SaveAsync(input);
-        if (result.Outcome == Outcome.Missing) return NotFound();
-        if (result.Outcome == Outcome.Invalid)
+        // Preserve the unsaved text even if another editor deleted the record.
+        if (result.Outcome == Outcome.Missing)
         {
+            Response.StatusCode = StatusCodes.Status404NotFound;
+            ModelState.AddModelError("", "This record no longer exists. Copy your draft before leaving this page.");
+            return View("SiteEdit", await service.FormAsync(input));
+        }
+        if (result.Outcome is Outcome.Invalid or Outcome.Conflict)
+        {
+            if (result.Outcome == Outcome.Conflict) Response.StatusCode = StatusCodes.Status409Conflict;
             ModelState.AddModelError(result.Field, result.Message);
             return View("SiteEdit", await service.FormAsync(input));
         }
@@ -51,15 +64,10 @@ public sealed class AdminSitesController(AdminSitesService service) : AdminContr
     /// <summary>POST /admin/sites/{id}/delete — deletes a site and its uploaded images when no programmes depend on it.</summary>
     [HttpPost("/admin/sites/{id}/delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SiteDelete(string id)
+    public async Task<IActionResult> SiteDelete(string id, [FromForm] long? revision)
     {
         if (!IsValidId(id)) return RedirectToAction(nameof(Sites));
-        var (site, inUse) = await service.DeleteAsync(id);
-        if (site is null) return RedirectToAction(nameof(Sites));
-        if (inUse)
-            TempData["Error"] = $"Cannot delete \"{site.Name}\" — programmes still take place at this site.";
-        else
-            TempData["Notice"] = site.IsAssociated ? "Location deleted." : "Site deleted.";
-        return RedirectToAction(site.IsAssociated ? nameof(Locations) : nameof(Sites));
+        var (associated, result) = await service.DeleteAsync(id, revision);
+        return Finish(result, associated ? nameof(Locations) : nameof(Sites));
     }
 }

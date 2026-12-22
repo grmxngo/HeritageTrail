@@ -18,3 +18,6 @@ frontend/tests
 
 frontend/public/brand/
 .github/
+
+# Database, uploaded objects and private key snapshots
+*.tar.gz

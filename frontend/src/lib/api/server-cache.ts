@@ -4,10 +4,10 @@ import {
   fetchAboutPages,
   fetchContactInfo,
   fetchEvent,
-  fetchSite,
+  fetchGuide,
 } from './index';
 
-export const getCachedSite = cache((slug: string) => fetchSite(slug));
+export const getCachedGuide = cache(fetchGuide);
 export const getCachedEvent = cache((slug: string) => fetchEvent(slug));
 export const getCachedAboutPages = cache(() => fetchAboutPages());
 export const getCachedContactInfo = cache(() => fetchContactInfo());

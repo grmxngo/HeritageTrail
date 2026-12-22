@@ -15,7 +15,7 @@ namespace HeritageTrail.Tests;
 public sealed class CatalogueReadTests(TestAppFactory factory) : IntegrationTest(factory)
 {
     [Fact]
-    public async Task SeedResumesWithoutOverwritingEdits()
+    public async Task Seed_InterruptedImport_ResumesWithoutOverwritingEdits()
     {
         var config = _factory.Services.GetRequiredService<EnvironmentConfig>() with
         {
@@ -70,7 +70,7 @@ public sealed class CatalogueReadTests(TestAppFactory factory) : IntegrationTest
     [Theory]
     [InlineData("site")]
     [InlineData("event")]
-    public async Task Related_photographs_return_only_matching_links(string kind)
+    public async Task RelatedPhotographs_Filter_ReturnsMatchingLinksOnly(string kind)
     {
         var photo = await _db.Gallery.Find(g => g.RefType == kind && g.RefId != null).FirstAsync();
         var expected = await _db.Gallery.Find(g => g.RefType == kind && g.RefId == photo.RefId).ToListAsync();
@@ -82,7 +82,7 @@ public sealed class CatalogueReadTests(TestAppFactory factory) : IntegrationTest
     }
 
     [Fact]
-    public async Task Programme_detail_resolves_the_linked_site()
+    public async Task GetEvent_LinkedSite_ResolvesVenue()
     {
         var item = await _db.Events.Find(e => e.SiteId != null).FirstAsync();
         var site = await _db.Sites.Find(s => s.Id == item.SiteId).SingleAsync();
@@ -104,7 +104,7 @@ public sealed class CatalogueReadTests(TestAppFactory factory) : IntegrationTest
     [Theory]
     [InlineData("[")]
     [InlineData(".*")]
-    public async Task Search_RegexSyntax_IsTreatedAsLiteral(string query)
+    public async Task Search_RegexSyntax_TreatsInputAsLiteral(string query)
     {
         var response = await _client.GetAsync("/api/v1/sites?q=" + Uri.EscapeDataString(query));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -120,7 +120,7 @@ public sealed class CatalogueReadTests(TestAppFactory factory) : IntegrationTest
     }
 
     [Fact]
-    public async Task Programmes_CoverTheFourSpecifiedKinds_AndFilterByKind()
+    public async Task ListEvents_TypeFilter_CoversAllFourTypes()
     {
         var all = Json(await _client.GetStringAsync("/api/v1/events?all=true"));
         var kinds = all.RootElement.GetProperty("items").EnumerateArray()
@@ -137,7 +137,7 @@ public sealed class CatalogueReadTests(TestAppFactory factory) : IntegrationTest
     }
 
     [Fact]
-    public async Task SeededProgrammes_MatchTheirItineraryAtTheVenue()
+    public async Task SeedEvents_VenueTime_MatchesItinerary()
     {
         // Other tests add programmes whose slug starts with "test-"; the seeded ones are everything else.
         var events = await _db.Events.Find(Builders<Event>.Filter.Regex(e => e.Slug, "^(?!test-)")).ToListAsync();
@@ -163,7 +163,7 @@ public sealed class CatalogueReadTests(TestAppFactory factory) : IntegrationTest
     }
 
     [Fact]
-    public async Task AboutUs_HasTheSixSpecifiedSubLinks()
+    public async Task AboutUs_Navigation_ListsSixSections()
     {
         var pages = Json(await _client.GetStringAsync("/api/v1/about")).RootElement.EnumerateArray().ToList();
         Assert.Equal(
@@ -173,7 +173,7 @@ public sealed class CatalogueReadTests(TestAppFactory factory) : IntegrationTest
     }
 
     [Fact]
-    public async Task EverySite_ExposesNameLocationBackgroundSignificanceAndImages()
+    public async Task GetSite_AllSites_IncludesRequiredFieldsAndImages()
     {
         var sites = Json(await _client.GetStringAsync("/api/v1/sites?pageSize=50")).RootElement.GetProperty("items");
         var seeded = sites.EnumerateArray().Where(site => !site.GetProperty("slug").GetString()!.StartsWith("test-")).ToList();
