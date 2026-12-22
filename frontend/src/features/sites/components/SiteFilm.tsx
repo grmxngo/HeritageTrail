@@ -40,7 +40,7 @@ export default function SiteFilm({ path, name, film }: Props) {
         <figcaption>
           {film.title}
           <small>
-            {film.edition} · <a href={film.source}>{film.author}</a> · <a href={film.licenseUrl}>{film.license}</a>
+            {film.edition}
           </small>
         </figcaption>
       )}

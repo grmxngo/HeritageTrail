@@ -60,14 +60,13 @@ export default function HomeSites({ siteCount, children }: { siteCount: number; 
             return <Link prefetch={false} href={'/sites/' + site.slug} key={site.slug}>
               {image && <PublicationImage {...thumbnailProps(image)} alt="" width={86} height={64} />}
               <span>{site.name}<small>{site.location}</small></span>
-              <span aria-hidden="true">↗</span>
             </Link>;
           })}
         </div>
       )}
       {query && current && (current.total > 4 || current.failed)
-        ? <Link prefetch={false} href={siteSearchUrl({ query: value.trim() })} className="text-link">All results →</Link>
-        : <Link prefetch={false} href="/sites" className="text-link">All {siteCount} sites →</Link>}
+        ? <Link prefetch={false} href={siteSearchUrl({ query: value.trim() })} className="text-link">All results</Link>
+        : <Link prefetch={false} href="/sites" className="text-link">All {siteCount} sites</Link>}
     </section>
   );
 }

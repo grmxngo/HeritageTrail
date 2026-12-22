@@ -25,7 +25,7 @@ public sealed class ContentTests(TestAppFactory factory) : IntegrationTest(facto
                 using var image = await _client.GetAsync(path);
                 Assert.Equal(HttpStatusCode.OK, image.StatusCode);
             }
-            else Assert.StartsWith("/images/about/", path);
+            else Assert.Matches("^/images/(about|sites)/", path);
         }
         using var missing = await _client.GetAsync("/api/v1/about/unknown");
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);

@@ -9,9 +9,9 @@
       "Description": "Look for Suryavarman II’s battles and the carved apsaras in the outer gallery. Bring water and cover your shoulders in this active place of worship.",
       "GuideName": "Sophal",
       "Itinerary": [
-        "06:45 — Meet Sophal at the west causeway; torches off as the sky lightens behind the towers.",
-        "07:15 — Start at the south end of the outer gallery and read the Churning of the Sea of Milk panel by panel.",
-        "08:00 — Move through the second gallery and the thousand Buddhas as the light turns gold.",
+        "06:45 — Meet Sophal at the west causeway, just after sunrise.",
+        "07:15 — East side of the outer gallery: read the Churning of the Sea of Milk panel by panel.",
+        "08:00 — Second gallery and the Hall of a Thousand Buddhas.",
         "08:45 — Coffee and questions on the causeway steps; wrap by 09:00."
       ],
       "PosterUrl": "/images/events/temple-walk-angkor.jpg",
@@ -25,17 +25,18 @@
   {
     "SiteSlug": "petra",
     "Meeting": "20:15:00",
-    "DayOffset": 11,
+    "DayOffset": 21,
     "Start": "20:30:00",
     "End": "22:00:00",
     "Programme": {
-      "Description": "Some 1,500 lamps light the Treasury for an evening of music and caravan stories. Wear closed shoes for the uneven 1.2 km walk through the Siq.",
+      "Description": "An evening walk by candlelight through the Siq to the Treasury, with music and stories of the caravan trade. Wear closed shoes: the ground is uneven for 1.2 km.",
       "GuideName": "Nawaf",
       "Itinerary": [
-        "20:15 — Collect a candle at the visitor centre and enter the Siq as the day gates close.",
-        "20:50 — Emerge at the Treasury: the facade by lamplight, then sit for the Bdoul rababa set.",
-        "21:20 — Nawaf tells the story of the incense caravans on the colonnaded street.",
-        "21:45 — Walk back under the stars as the candles are doused behind the group; out by 22:00."
+        "20:15 — Meet at the visitor centre.",
+        "20:30 — Walk down the Siq by candlelight.",
+        "21:00 — Sit in front of the Treasury for rababa music.",
+        "21:20 — Nawaf tells the story of the incense caravans.",
+        "21:45 — Walk back up the Siq and finish by 22:00."
       ],
       "PosterUrl": "/images/events/petra-by-night.jpg",
       "Slug": "petra-by-night",
@@ -43,11 +44,12 @@
       "Title": "Petra by Night",
       "Type": "cultural",
       "Venue": "The Siq, Petra"
-    }
+    },
+    "Weekday": "Monday"
   },
   {
     "SiteSlug": "machu-picchu",
-    "DayOffset": 15,
+    "DayOffset": 42,
     "Start": "05:30:00",
     "End": "08:30:00",
     "Programme": {
@@ -69,16 +71,16 @@
   },
   {
     "SiteSlug": "taj-mahal",
-    "DayOffset": 21,
+    "DayOffset": 66,
     "Start": "15:00:00",
     "End": "16:00:00",
     "Programme": {
-      "Description": "Agra artisans demonstrate how to set carnelian, jade and lapis into marble using the technique seen at the Taj Mahal. Garden admission covers the talk.",
+      "Description": "Agra artisans show how carnelian, jade and lapis are set into marble, the technique used at the Taj Mahal. The talk is in the heritage centre, so no Taj Mahal ticket is needed.",
       "Itinerary": [
-        "15:00 — Watch an Agra inlay artisan cut and fit a pietra dura panel, tool by tool.",
-        "15:15 — The architects' board: who designed what in the 1632–1653 build, as the documents record it.",
-        "15:35 — Charbagh geometry: read the four-part garden as a measured diagram, axes on paper.",
-        "15:50 — Open questions with the researchers; bring your own."
+        "15:00 — Watch an inlay artisan cut and fit a pietra dura panel.",
+        "15:15 — Who designed the Taj Mahal: what the documents of 1632 to 1653 record.",
+        "15:35 — How the four-part garden was measured out.",
+        "15:50 — Questions."
       ],
       "PosterUrl": "/images/events/mughal-marble-talk.jpg",
       "Slug": "mughal-marble-talk",
@@ -86,11 +88,12 @@
       "Title": "Mughal Marble Talk",
       "Type": "awareness",
       "Venue": "Agra heritage centre"
-    }
+    },
+    "Weekday": "Saturday"
   },
   {
     "SiteSlug": "colosseum",
-    "DayOffset": 9,
+    "DayOffset": 14,
     "Start": "19:30:00",
     "End": "21:00:00",
     "Programme": {
@@ -111,38 +114,39 @@
   },
   {
     "SiteSlug": "stonehenge",
-    "Meeting": "04:15:00",
-    "DayOffset": 18,
-    "Start": "05:00:00",
-    "End": "07:00:00",
+    "Meeting": "09:45:00",
+    "DayOffset": 52,
+    "Start": "10:00:00",
+    "End": "12:00:00",
     "Programme": {
-      "Description": "Compare the stones still in their original positions with those re-erected during the twentieth century. Bring warm layers and a hot drink for the early start.",
+      "Description": "Compare the stones still in their first positions with those put back up in the twentieth century, then walk out to the burial mounds. Bring warm, waterproof layers.",
       "Itinerary": [
-        "04:15 — Meet at the visitor centre for the shuttle, or walk the 2 km out to the bank.",
-        "04:50 — Take your place on the roped circuit as the sun clears the heel stone.",
-        "05:40 — Walk the circuit with the guide: the 20th-century restorations and what is original where.",
-        "06:15 — Breakfast debrief on the Cursus and the barrows; done by 07:00."
+        "09:45 — Meet at the visitor centre.",
+        "10:00 — Take the shuttle, or walk the 2 km to the stones.",
+        "10:30 — Walk the circuit: which stones are original and which were re-erected.",
+        "11:15 — Continue to the Cursus and the barrows. Finish by 12:00."
       ],
-      "PosterUrl": "/images/events/stonehenge-solstice-watch.jpg",
-      "Slug": "stonehenge-solstice-watch",
+      "PosterUrl": "/images/sites/stonehenge/img3.jpg",
+      "Slug": "stonehenge-landscape-walk",
       "TimeZone": "Europe/London",
-      "Title": "Stonehenge Solstice Watch",
-      "Type": "cultural",
+      "Title": "Stonehenge Landscape Walk",
+      "Type": "walk",
       "Venue": "Stonehenge visitor centre"
-    }
+    },
+    "Weekday": "Sunday"
   },
   {
     "SiteSlug": "giza",
-    "DayOffset": 24,
-    "Start": "06:30:00",
-    "End": "09:00:00",
+    "DayOffset": 80,
+    "Start": "08:00:00",
+    "End": "10:30:00",
     "Programme": {
       "Description": "The route follows the plateau above ground. Entry to Khufu’s chamber requires a separate ticket. Bring water and a hat for the exposed paths.",
       "Itinerary": [
-        "06:30 — Enter at the plateau gate at opening; see the Great Pyramid from the north-west corner in low light.",
-        "07:15 — Walk Khafre's causeway down to the Sphinx view terrace at the first angle of light.",
-        "08:00 — Stop at the solar-boat pit found sealed in 1954 and see what it held.",
-        "08:30 — End at the workers' town and cemetery: bakeries, barracks, and the crews' own tombs."
+        "08:00 — Meet at the plateau gate and see the Great Pyramid from the north-west corner.",
+        "08:45 — Walk Khafre's causeway down to the Sphinx.",
+        "09:30 — Stop at the pit where Khufu's boat was found in 1954.",
+        "10:00 — End at the workers' cemetery and finish by 10:30."
       ],
       "PosterUrl": "/images/events/giza-plateau-walk.jpg",
       "Slug": "giza-plateau-walk",
@@ -218,7 +222,7 @@
   },
   {
     "SiteSlug": "acropolis-museum",
-    "DayOffset": 13,
+    "DayOffset": 28,
     "Start": "10:00:00",
     "End": "16:00:00",
     "Programme": {
@@ -234,6 +238,7 @@
       "Title": "Parthenon Casts — Exhibition",
       "Type": "exhibition",
       "Venue": "Acropolis Museum, Parthenon Gallery"
-    }
+    },
+    "Weekday": "Saturday"
   }
 ]

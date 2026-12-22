@@ -125,7 +125,7 @@ p { max-width: 70ch; } /* lines never grow longer than a comfortable read */
   background: var(--ink);
   color: var(--bg);
   padding-bottom: var(--space-md);
-  margin-top: var(--space-2xl);
+  margin-top: var(--space-xl);
 }
 .foot-in { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--space-lg); }
 .foot-in a {
@@ -244,8 +244,7 @@ th, td { text-align: left; border-bottom: 1px solid var(--border); padding: var(
 }
 
 .icon { flex-shrink: 0; vertical-align: middle; }
-.chip, .card-category { display: inline-flex; align-items: center; gap: .45rem; }
-.card-category .icon { width: 18px; height: 18px; }
+.chip { display: inline-flex; align-items: center; gap: .45rem; }
 
 /* Narrow screens */
 @media (max-width: 640px) {

@@ -31,6 +31,7 @@ public sealed class SiteSearchTests(TestAppFactory factory) : IntegrationTest(fa
     [InlineData("Hue\u0302\u0301", "hue-imperial-city")]
     [InlineData("China", "forbidden-city,great-wall")]
     [InlineData("US", "")]
+    [InlineData("temple", "abu-simbel,angkor-wat,bagan,borobudur,itsukushima-shrine,kinkaku-ji")]
     [InlineData(".*", "")]
     [InlineData("\u0301", "")]
     public async Task Search_CountryOrText_ReturnsExactMatches(string query, string expected)
@@ -39,6 +40,20 @@ public sealed class SiteSearchTests(TestAppFactory factory) : IntegrationTest(fa
         var slugs = json.RootElement.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("slug").GetString()).Order();
         Assert.Equal(expected, string.Join(",", slugs));
     }
+
+    [Theory]
+    [InlineData("Bosnia and Herzegovina", "BA")]
+    [InlineData("São Tomé and Príncipe", "ST")]
+    [InlineData("Antigua and Barbuda", "AG")]
+    [InlineData("Trinidad and Tobago", "TT")]
+    [InlineData("Saint Lucia", "LC")]
+    [InlineData("Saint Kitts and Nevis", "KN")]
+    [InlineData("Saint Vincent and the Grenadines", "VC")]
+    [InlineData("Republic of the Congo", "CG")]
+    [InlineData("Democratic Republic of the Congo", "CD")]
+    [InlineData("Palestine", "PS")]
+    public void Country_UsualName_IsRecognised(string name, string code) =>
+        Assert.Equal(code, SiteSearch.Country(SiteSearch.Fold(name)));
 
     [Theory]
     [InlineData("q=UK&category=Forts", 1, "tower-of-london")]

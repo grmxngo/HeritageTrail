@@ -6,8 +6,10 @@ using MongoDB.Driver;
 
 namespace HeritageTrail.Web.Application.Sites;
 
+/// <summary>Manages the site categories, such as Forts and Museums.</summary>
 public sealed class AdminCategoriesService(IHeritageTrailDb db)
 {
+    /// <summary>Lists the categories and how many sites use each one.</summary>
     public async Task<AdminCategories> ListAsync()
     {
         var categories = await db.Categories.Find(FilterDefinition<Category>.Empty).ToListAsync();
@@ -19,6 +21,7 @@ public sealed class AdminCategoriesService(IHeritageTrailDb db)
         };
     }
 
+    /// <summary>Adds a category. Names are compared without regard to upper and lower case.</summary>
     public async Task<EditResult> AddAsync(string name)
     {
         var trimmed = (name ?? "").Trim();
@@ -35,6 +38,7 @@ public sealed class AdminCategoriesService(IHeritageTrailDb db)
         {
             await db.Categories.InsertOneAsync(new Category { Name = trimmed });
         }
+        // Two administrators can add the same name together. The unique index stops the second one.
         catch (MongoException ex) when (MongoErrors.IsDuplicateKey(ex))
         {
             return EditResult.Error($"The category \"{trimmed}\" already exists.");
@@ -43,6 +47,7 @@ public sealed class AdminCategoriesService(IHeritageTrailDb db)
         return EditResult.Notice("Category added.");
     }
 
+    /// <summary>Deletes a category only when no site uses it.</summary>
     public Task<EditResult> DeleteAsync(string id) => db.CatalogueWriteAsync(async session =>
     {
         var category = await db.Categories.Find(session, c => c.Id == id).FirstOrDefaultAsync();

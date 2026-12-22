@@ -102,24 +102,26 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
       </SiteStory>
 
       <div className={styles.guide}>
-        {/* Location, facts, and the programmes that take place here. */}
+        {/* Practical advice, the map, and the programmes that take place here. History stays in the story above. */}
         <section id="visit" className={styles.visit} aria-labelledby="visit-title">
           <div className={styles.chapter}>
             <div className={styles.chapterTitle}>
-              <h2 id="visit-title">{site.location}</h2>
+              <h2 id="visit-title">Before you visit</h2>
+              <p>{site.location}</p>
               {site.lat != null && site.lon != null && (
                 <a className="btn" href={locationMapUrl(site.lat, site.lon)}>View on map</a>
               )}
               <RelatedPhotographs kind="site" id={site.id} />
             </div>
             <ul className={styles.facts}>
-              {site.isAssociated && (
-                <li>Associated site</li>
-              )}
               {site.facts.map((fact) => (
                 <li key={fact}>{fact}</li>
               ))}
               {site.guideName && <li>Guide: {site.guideName}</li>}
+            </ul>
+            {orderedEvents.length > 0 && <div className={styles.programmes}>
+              <h3>Programmes here</h3>
+              <ul className={styles.facts}>
               {orderedEvents.map(event => (
                 <li key={event.id}>
                   <a href={'/events/' + event.slug}>{event.title}</a>
@@ -128,13 +130,15 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
                   {eventStatus(event) === 'past' && ' · Past event'}
                 </li>
               ))}
-            </ul>
+              </ul>
+            </div>}
           </div>
         </section>
 
         <section id="share" className={styles.chapter} aria-labelledby="share-title">
           <div className={styles.chapterTitle}>
             <h2 id="share-title">Invite a friend</h2>
+            <p>Send a friend a link to this guide by email.</p>
           </div>
           <InviteForm key={site.id} slug={site.slug} siteName={site.name} />
         </section>
@@ -145,7 +149,7 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
             <h2 id="related-title">More {site.category.toLowerCase()}</h2>
             <div className="cards">
               {related.map((item) => (
-                <SiteCard key={item.id} site={item} />
+                <SiteCard key={item.id} site={item} showCategory={false} />
               ))}
             </div>
           </section>

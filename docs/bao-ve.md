@@ -93,3 +93,15 @@ npm exec --yes --package=c8@10.1.3 -- c8 --all --include 'src/**/*.ts' --include
 ~~~
 
 </details>
+
+## Các quyết định sửa ngày 22/12/2026
+
+- **Vì sao trang chủ không còn hai liên kết trong ảnh bìa?** Chúng dẫn tới đúng hai mục nằm ngay bên dưới. Ảnh bìa giờ chỉ có một nút chính, "Browse all sites".
+- **Vì sao địa điểm nổi bật không trùng chương trình?** Trước đây Angkor và Petra hiện hai lần trên cùng trang chủ. [Trang chủ](../frontend/app/page.tsx) đẩy nơi đã có ảnh ở mục chương trình xuống cuối hàng chờ.
+- **Vì sao bỏ nút "Full history"?** Người đọc vào trang địa điểm để đọc phần đó, nên không giấu nó sau một lần bấm.
+- **Chống dò mật khẩu thế nào?** [LoginThrottle](../backend/src/HeritageTrail.Web/Application/Authentication/LoginThrottle.cs) khóa cặp tài khoản và địa chỉ mạng trong 5 phút sau 10 lần sai. Bộ đếm nằm trong bộ nhớ, nên khởi động lại API sẽ xóa nó.
+- **Mỗi thành viên mời được bao nhiêu người?** Tối đa 20 lời mời trong 24 giờ, để hộp thư gửi đi không bị dùng làm công cụ spam.
+- **"Other heritage locations" khác gì mục Palaces, Museums?** Đó là cung điện và bảo tàng mà khách tới chủ yếu để xem phòng ốc và hiện vật bên trong. Người quản trị đánh dấu bằng ô chọn trong trang sửa địa điểm.
+- **Vì sao mục "Before you visit" không ghi năm UNESCO hay kích thước?** Những thứ đó đã có trong phần lịch sử và dòng thời gian. Mục này chỉ giữ lời khuyên để đi thăm, nên không lặp lại.
+- **Vì sao không dùng mũi tên và nhãn chữ hoa?** Chúng chỉ để trang trí. Liên kết chữ giờ có gạch chân, tên địa điểm gạch chân khi rê chuột, còn mũi tên chỉ dùng cho nút trước và sau.
+- **Tổ chức có thật không?** Không. Trang About và chân trang ghi rõ đây là bài tập, tổ chức và chương trình là ví dụ. [Nguồn tư liệu và ảnh](nguon-tu-lieu.md) ghi phần chữ nào đã được đối chiếu.

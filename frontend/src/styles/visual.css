@@ -13,8 +13,8 @@
   color: var(--on-accent);
 }
 
-/* Labels: the sans face, semi-bold, tracked out. */
-.eyebrow { text-transform: uppercase; font-family: var(--font-body); font-size: var(--fs-micro); font-weight: 650; letter-spacing: .16em; color: var(--accent); }
+/* Labels: small, semi-bold text. */
+.eyebrow { font-family: var(--font-body); font-size: var(--fs-small); font-weight: 600; color: var(--accent); }
 
 /* Buttons and links */
 .btn {
@@ -26,8 +26,8 @@
 .btn-ghost { border-color: var(--ink); }
 .btn-ghost:hover,
 .btn-ghost:focus-visible { background: var(--ink); color: var(--bg); filter: none; }
-.text-link { border: 0; font-weight: 600; color: var(--accent); white-space: normal; }
-.text-link:hover { text-decoration: underline; }
+.text-link { border: 0; font-weight: 600; color: var(--accent); white-space: normal; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.text-link:hover { text-decoration-thickness: 2px; }
 
 /* Visible to screen readers only (labels that would repeat visible text). */
 .sr-only {
@@ -54,17 +54,6 @@
 .card-media img { transition: transform var(--motion-slower) var(--ease-out); }
 .site-card:hover .card-media img { transform: scale(1.045); }
 
-/* The category badge on the photograph (a small limestone label, like a specimen label). */
-.card-category {
-  position: absolute;
-  left: var(--space-sm);
-  top: var(--space-sm);
-  background: var(--bg);
-  color: var(--ink);
-  padding: var(--space-2xs) var(--space-sm);
-  font-size: var(--fs-micro);
-  border-radius: var(--radius-pill);
-}
 .card-kicker { font-family: var(--font-body); text-transform: none; letter-spacing: 0; font-size: var(--fs-small); margin-bottom: var(--space-xs); }
 .card-title { display: flex; justify-content: space-between; gap: var(--space-xs); margin-bottom: var(--space-sm); }
 

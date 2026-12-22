@@ -7,6 +7,7 @@ type Props = InputHTMLAttributes<HTMLInputElement> & {
   errorId: string;
 };
 
+// Required text field with its label. Screen readers announce the error together with the field.
 export default function RequiredInput({ name, label, error, errorId, ...input }: Props) {
   return (
     <div>

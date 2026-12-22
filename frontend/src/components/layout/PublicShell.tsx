@@ -4,6 +4,7 @@ import { AUTH_COOKIE_NAME } from '@/lib/domain-contracts';
 import Nav from '@/components/layout/Nav';
 import Footer from '@/components/layout/Footer';
 
+// Asks the API if the login cookie is still valid. Any failure counts as logged out.
 async function hasSession() {
   const ticket = (await cookies()).get(AUTH_COOKIE_NAME)?.value;
   if (!ticket) return false;
@@ -20,6 +21,7 @@ async function hasSession() {
   }
 }
 
+// Menu, page content and footer, shared by every public page.
 export default async function PublicShell({ children }: { children: React.ReactNode }) {
   const signedIn = await hasSession();
   return <>

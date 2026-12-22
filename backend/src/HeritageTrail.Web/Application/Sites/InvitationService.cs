@@ -11,6 +11,9 @@ public sealed class InvitationService(
     IHeritageTrailDb db, IEmailSender mail, EnvironmentConfig env, ILogger<InvitationService> logger)
     : ApplicationService
 {
+    /// <summary>Invitations one member may send in any 24 hours, so the mailbox cannot be used for spam.</summary>
+    public const int DailyLimit = 20;
+
     /// <summary>Body of the "invite a friend" request: recipient and identity seen when composing.</summary>
     public sealed record InviteRequest(string Email, string ExpectedMemberId, Guid OperationId);
 
@@ -70,6 +73,9 @@ public sealed class InvitationService(
             if (await db.Invitations.Find(session, i => i.SiteId == site.Id && i.FromUserId == memberId &&
                 i.ToEmail == friend && i.Status == DomainContracts.MailUnconfirmed).AnyAsync())
                 return Result(DomainContracts.MailUnconfirmed);
+            var since = DateTime.UtcNow.AddDays(-1);
+            if (await db.Invitations.CountDocumentsAsync(session, i => i.FromUserId == memberId && i.SentAt > since) >= DailyLimit)
+                return BadRequest(new { error = $"You can send {DailyLimit} invitations a day. Try again tomorrow." });
             var claimed = await db.Sites.UpdateOneAsync(session, Builders<HeritageSite>.Filter.Eq(s => s.Id, site.Id) & EditRevision.Matches<HeritageSite>(site.Revision),
                 Builders<HeritageSite>.Update.Inc(s => s.Revision, 1));
             if (claimed.MatchedCount == 0)

@@ -40,7 +40,18 @@ public static class SiteSearch
             ["VN"] = ["Viet Nam", "Vietnam"],
             ["MM"] = ["Burma", "Myanmar"],
             ["CZ"] = ["Czech Republic", "Czechia"],
-            ["AE"] = ["UAE"]
+            ["AE"] = ["UAE"],
+            // The runtime writes these with "&", "St." or a short form, so add the usual names.
+            ["BA"] = ["Bosnia and Herzegovina"],
+            ["ST"] = ["Sao Tome and Principe"],
+            ["AG"] = ["Antigua and Barbuda"],
+            ["TT"] = ["Trinidad and Tobago"],
+            ["LC"] = ["Saint Lucia"],
+            ["KN"] = ["Saint Kitts and Nevis"],
+            ["VC"] = ["Saint Vincent and the Grenadines"],
+            ["CG"] = ["Republic of the Congo"],
+            ["CD"] = ["Democratic Republic of the Congo"],
+            ["PS"] = ["Palestine"]
         })
             foreach (var variant in variants) names[Fold(variant)] = code;
         return names;
@@ -85,6 +96,10 @@ public static class SiteSearch
         var folded = Fold(query);
         if (folded.Length == 0) return filter.Where(_ => false);
         if (Country(folded) is { } code) return filter.Eq(s => s.CountryCode, code);
-        return filter.Regex(s => s.SearchText, new BsonRegularExpression(InputRules.LiteralSearch(folded)));
+        var pattern = InputRules.LiteralSearch(folded);
+        // A category name such as "temple" is a natural search, so it is matched as well.
+        return filter.Or(
+            filter.Regex(s => s.SearchText, new BsonRegularExpression(pattern)),
+            filter.Regex(s => s.Category, new BsonRegularExpression(pattern, "i")));
     }
 }

@@ -16,8 +16,13 @@ namespace HeritageTrail.Web.Controllers.Api;
 public sealed class AuthApiController : ControllerBase
 {
     private readonly AuthService _auth;
+    private readonly LoginThrottle _throttle;
 
-    public AuthApiController(AuthService auth) => _auth = auth;
+    public AuthApiController(AuthService auth, LoginThrottle throttle)
+    {
+        _auth = auth;
+        _throttle = throttle;
+    }
 
     /// <summary>Body of a registration request: personal details and occupation.</summary>
     public sealed record RegisterRequest(
@@ -65,8 +70,15 @@ public sealed class AuthApiController : ControllerBase
     [HttpPost("api/v1/auth/login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest? body)
     {
-        var user = await _auth.ValidateAsync(body?.Email ?? "", body?.Password ?? "");
+        var email = body?.Email ?? "";
+        var address = HttpContext.Connection.RemoteIpAddress?.ToString();
+        if (!_throttle.TryBegin(email, address))
+            return StatusCode(StatusCodes.Status429TooManyRequests,
+                new { error = "Too many failed attempts. Try again in five minutes." });
+
+        var user = await _auth.ValidateAsync(email, body?.Password ?? "");
         if (user is null) return Unauthorized(new { error = "Invalid email or password." });
+        _throttle.Succeeded(email, address);
 
         await SignInAsync(user);
         return Ok(new { user.Id, user.Name, user.Email, user.Role });

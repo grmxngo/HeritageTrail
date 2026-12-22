@@ -57,6 +57,10 @@
   padding-block: 0.75rem;
   border-bottom: 1px solid var(--border);
 }
+/* The gallery links sit under the map button. */
+.chapterTitle > :global(section) { margin-top: 1.25rem; }
+.programmes { grid-column: 2; }
+.programmes h3 { margin: 0 0 .5rem; font-size: 1.3rem; }
 
 .related {
   padding-top: 2rem;
@@ -67,6 +71,7 @@
 
 @media (max-width: 800px) {
   .chapter { grid-template-columns: minmax(0,1fr); gap: 1.5rem; }
+  .programmes { grid-column: 1; }
 }
 
 /* A single recommendation uses the same two-column rhythm as the guide. */

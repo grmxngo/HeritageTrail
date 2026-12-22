@@ -1,0 +1,2047 @@
+[
+{
+"zone": "Africa/Abidjan",
+"january": 0,
+"july": 0
+},
+{
+"zone": "Africa/Accra",
+"january": 0,
+"july": 0
+},
+{
+"zone": "Africa/Addis_Ababa",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Africa/Algiers",
+"january": 60,
+"july": 60
+},
+{
+"zone": "Africa/Asmara",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Africa/Bamako",
+"january": 0,
+"july": 0
+},
+{
+"zone": "Africa/Bangui",
+"january": 60,
+"july": 60
+},
+{
+"zone": "Africa/Banjul",
+"january": 0,
+"july": 0
+},
+{
+"zone": "Africa/Bissau",
+"january": 0,
+"july": 0
+},
+{
+"zone": "Africa/Blantyre",
+"january": 120,
+"july": 120
+},
+{
+"zone": "Africa/Brazzaville",
+"january": 60,
+"july": 60
+},
+{
+"zone": "Africa/Bujumbura",
+"january": 120,
+"july": 120
+},
+{
+"zone": "Africa/Cairo",
+"january": 120,
+"july": 180
+},
+{
+"zone": "Africa/Ceuta",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Africa/Conakry",
+"january": 0,
+"july": 0
+},
+{
+"zone": "Africa/Dakar",
+"january": 0,
+"july": 0
+},
+{
+"zone": "Africa/Dar_es_Salaam",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Africa/Djibouti",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Africa/Douala",
+"january": 60,
+"july": 60
+},
+{
+"zone": "Africa/Freetown",
+"january": 0,
+"july": 0
+},
+{
+"zone": "Africa/Gaborone",
+"january": 120,
+"july": 120
+},
+{
+"zone": "Africa/Harare",
+"january": 120,
+"july": 120
+},
+{
+"zone": "Africa/Johannesburg",
+"january": 120,
+"july": 120
+},
+{
+"zone": "Africa/Juba",
+"january": 120,
+"july": 120
+},
+{
+"zone": "Africa/Kampala",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Africa/Khartoum",
+"january": 120,
+"july": 120
+},
+{
+"zone": "Africa/Kigali",
+"january": 120,
+"july": 120
+},
+{
+"zone": "Africa/Kinshasa",
+"january": 60,
+"july": 60
+},
+{
+"zone": "Africa/Lagos",
+"january": 60,
+"july": 60
+},
+{
+"zone": "Africa/Libreville",
+"january": 60,
+"july": 60
+},
+{
+"zone": "Africa/Lome",
+"january": 0,
+"july": 0
+},
+{
+"zone": "Africa/Luanda",
+"january": 60,
+"july": 60
+},
+{
+"zone": "Africa/Lubumbashi",
+"january": 120,
+"july": 120
+},
+{
+"zone": "Africa/Lusaka",
+"january": 120,
+"july": 120
+},
+{
+"zone": "Africa/Malabo",
+"january": 60,
+"july": 60
+},
+{
+"zone": "Africa/Maputo",
+"january": 120,
+"july": 120
+},
+{
+"zone": "Africa/Maseru",
+"january": 120,
+"july": 120
+},
+{
+"zone": "Africa/Mbabane",
+"january": 120,
+"july": 120
+},
+{
+"zone": "Africa/Mogadishu",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Africa/Monrovia",
+"january": 0,
+"july": 0
+},
+{
+"zone": "Africa/Nairobi",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Africa/Ndjamena",
+"january": 60,
+"july": 60
+},
+{
+"zone": "Africa/Niamey",
+"january": 60,
+"july": 60
+},
+{
+"zone": "Africa/Nouakchott",
+"january": 0,
+"july": 0
+},
+{
+"zone": "Africa/Ouagadougou",
+"january": 0,
+"july": 0
+},
+{
+"zone": "Africa/Porto-Novo",
+"january": 60,
+"july": 60
+},
+{
+"zone": "Africa/Sao_Tome",
+"january": 0,
+"july": 0
+},
+{
+"zone": "Africa/Tripoli",
+"january": 120,
+"july": 120
+},
+{
+"zone": "Africa/Tunis",
+"january": 60,
+"july": 60
+},
+{
+"zone": "Africa/Windhoek",
+"january": 120,
+"july": 120
+},
+{
+"zone": "America/Adak",
+"january": -600,
+"july": -540
+},
+{
+"zone": "America/Anchorage",
+"january": -540,
+"july": -480
+},
+{
+"zone": "America/Anguilla",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Antigua",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Araguaina",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Argentina/Buenos_Aires",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Argentina/Catamarca",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Argentina/Cordoba",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Argentina/Jujuy",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Argentina/La_Rioja",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Argentina/Mendoza",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Argentina/Rio_Gallegos",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Argentina/Salta",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Argentina/San_Juan",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Argentina/San_Luis",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Argentina/Tucuman",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Argentina/Ushuaia",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Aruba",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Atikokan",
+"january": -300,
+"july": -300
+},
+{
+"zone": "America/Bahia",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Bahia_Banderas",
+"january": -360,
+"july": -360
+},
+{
+"zone": "America/Barbados",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Belem",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Belize",
+"january": -360,
+"july": -360
+},
+{
+"zone": "America/Blanc-Sablon",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Boa_Vista",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Bogota",
+"january": -300,
+"july": -300
+},
+{
+"zone": "America/Boise",
+"january": -420,
+"july": -360
+},
+{
+"zone": "America/Cambridge_Bay",
+"january": -420,
+"july": -360
+},
+{
+"zone": "America/Campo_Grande",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Cancun",
+"january": -300,
+"july": -300
+},
+{
+"zone": "America/Caracas",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Cayenne",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Cayman",
+"january": -300,
+"july": -300
+},
+{
+"zone": "America/Chicago",
+"january": -360,
+"july": -300
+},
+{
+"zone": "America/Chihuahua",
+"january": -360,
+"july": -360
+},
+{
+"zone": "America/Ciudad_Juarez",
+"january": -420,
+"july": -360
+},
+{
+"zone": "America/Costa_Rica",
+"january": -360,
+"july": -360
+},
+{
+"zone": "America/Coyhaique",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Creston",
+"january": -420,
+"july": -420
+},
+{
+"zone": "America/Cuiaba",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Curacao",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Danmarkshavn",
+"january": 0,
+"july": 0
+},
+{
+"zone": "America/Dawson",
+"january": -420,
+"july": -420
+},
+{
+"zone": "America/Dawson_Creek",
+"january": -420,
+"july": -420
+},
+{
+"zone": "America/Denver",
+"january": -420,
+"july": -360
+},
+{
+"zone": "America/Detroit",
+"january": -300,
+"july": -240
+},
+{
+"zone": "America/Dominica",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Edmonton",
+"january": -360,
+"july": -360
+},
+{
+"zone": "America/Eirunepe",
+"january": -300,
+"july": -300
+},
+{
+"zone": "America/El_Salvador",
+"january": -360,
+"july": -360
+},
+{
+"zone": "America/Fort_Nelson",
+"january": -420,
+"july": -420
+},
+{
+"zone": "America/Fortaleza",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Glace_Bay",
+"january": -240,
+"july": -180
+},
+{
+"zone": "America/Goose_Bay",
+"january": -240,
+"july": -180
+},
+{
+"zone": "America/Grand_Turk",
+"january": -300,
+"july": -240
+},
+{
+"zone": "America/Grenada",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Guadeloupe",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Guatemala",
+"january": -360,
+"july": -360
+},
+{
+"zone": "America/Guayaquil",
+"january": -300,
+"july": -300
+},
+{
+"zone": "America/Guyana",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Halifax",
+"january": -240,
+"july": -180
+},
+{
+"zone": "America/Havana",
+"january": -300,
+"july": -240
+},
+{
+"zone": "America/Hermosillo",
+"january": -420,
+"july": -420
+},
+{
+"zone": "America/Indiana/Indianapolis",
+"january": -300,
+"july": -240
+},
+{
+"zone": "America/Indiana/Knox",
+"january": -360,
+"july": -300
+},
+{
+"zone": "America/Indiana/Marengo",
+"january": -300,
+"july": -240
+},
+{
+"zone": "America/Indiana/Petersburg",
+"january": -300,
+"july": -240
+},
+{
+"zone": "America/Indiana/Tell_City",
+"january": -360,
+"july": -300
+},
+{
+"zone": "America/Indiana/Vevay",
+"january": -300,
+"july": -240
+},
+{
+"zone": "America/Indiana/Vincennes",
+"january": -300,
+"july": -240
+},
+{
+"zone": "America/Indiana/Winamac",
+"january": -300,
+"july": -240
+},
+{
+"zone": "America/Inuvik",
+"january": -360,
+"july": -360
+},
+{
+"zone": "America/Iqaluit",
+"january": -300,
+"july": -240
+},
+{
+"zone": "America/Jamaica",
+"january": -300,
+"july": -300
+},
+{
+"zone": "America/Juneau",
+"january": -540,
+"july": -480
+},
+{
+"zone": "America/Kentucky/Louisville",
+"january": -300,
+"july": -240
+},
+{
+"zone": "America/Kentucky/Monticello",
+"january": -300,
+"july": -240
+},
+{
+"zone": "America/Kralendijk",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/La_Paz",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Lima",
+"january": -300,
+"july": -300
+},
+{
+"zone": "America/Los_Angeles",
+"january": -480,
+"july": -420
+},
+{
+"zone": "America/Lower_Princes",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Maceio",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Managua",
+"january": -360,
+"july": -360
+},
+{
+"zone": "America/Manaus",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Marigot",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Martinique",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Matamoros",
+"january": -360,
+"july": -300
+},
+{
+"zone": "America/Mazatlan",
+"january": -420,
+"july": -420
+},
+{
+"zone": "America/Menominee",
+"january": -360,
+"july": -300
+},
+{
+"zone": "America/Merida",
+"january": -360,
+"july": -360
+},
+{
+"zone": "America/Metlakatla",
+"january": -540,
+"july": -480
+},
+{
+"zone": "America/Mexico_City",
+"january": -360,
+"july": -360
+},
+{
+"zone": "America/Miquelon",
+"january": -180,
+"july": -120
+},
+{
+"zone": "America/Moncton",
+"january": -240,
+"july": -180
+},
+{
+"zone": "America/Monterrey",
+"january": -360,
+"july": -360
+},
+{
+"zone": "America/Montevideo",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Montserrat",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Nassau",
+"january": -300,
+"july": -240
+},
+{
+"zone": "America/New_York",
+"january": -300,
+"july": -240
+},
+{
+"zone": "America/Nome",
+"january": -540,
+"july": -480
+},
+{
+"zone": "America/Noronha",
+"january": -120,
+"july": -120
+},
+{
+"zone": "America/North_Dakota/Beulah",
+"january": -360,
+"july": -300
+},
+{
+"zone": "America/North_Dakota/Center",
+"january": -360,
+"july": -300
+},
+{
+"zone": "America/North_Dakota/New_Salem",
+"january": -360,
+"july": -300
+},
+{
+"zone": "America/Nuuk",
+"january": -120,
+"july": -60
+},
+{
+"zone": "America/Ojinaga",
+"january": -360,
+"july": -300
+},
+{
+"zone": "America/Panama",
+"january": -300,
+"july": -300
+},
+{
+"zone": "America/Paramaribo",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Phoenix",
+"january": -420,
+"july": -420
+},
+{
+"zone": "America/Port-au-Prince",
+"january": -300,
+"july": -240
+},
+{
+"zone": "America/Port_of_Spain",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Porto_Velho",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Puerto_Rico",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Punta_Arenas",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Rankin_Inlet",
+"january": -360,
+"july": -300
+},
+{
+"zone": "America/Recife",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Regina",
+"january": -360,
+"july": -360
+},
+{
+"zone": "America/Resolute",
+"january": -360,
+"july": -300
+},
+{
+"zone": "America/Rio_Branco",
+"january": -300,
+"july": -300
+},
+{
+"zone": "America/Santarem",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Santiago",
+"january": -180,
+"july": -240
+},
+{
+"zone": "America/Santo_Domingo",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Sao_Paulo",
+"january": -180,
+"july": -180
+},
+{
+"zone": "America/Scoresbysund",
+"january": -120,
+"july": -60
+},
+{
+"zone": "America/Sitka",
+"january": -540,
+"july": -480
+},
+{
+"zone": "America/St_Barthelemy",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/St_Johns",
+"january": -210,
+"july": -150
+},
+{
+"zone": "America/St_Kitts",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/St_Lucia",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/St_Thomas",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/St_Vincent",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Swift_Current",
+"january": -360,
+"july": -360
+},
+{
+"zone": "America/Tegucigalpa",
+"january": -360,
+"july": -360
+},
+{
+"zone": "America/Thule",
+"january": -240,
+"july": -180
+},
+{
+"zone": "America/Tijuana",
+"january": -480,
+"july": -420
+},
+{
+"zone": "America/Toronto",
+"january": -300,
+"july": -240
+},
+{
+"zone": "America/Tortola",
+"january": -240,
+"july": -240
+},
+{
+"zone": "America/Vancouver",
+"january": -420,
+"july": -420
+},
+{
+"zone": "America/Whitehorse",
+"january": -420,
+"july": -420
+},
+{
+"zone": "America/Winnipeg",
+"january": -300,
+"july": -300
+},
+{
+"zone": "America/Yakutat",
+"january": -540,
+"july": -480
+},
+{
+"zone": "Antarctica/Casey",
+"january": 480,
+"july": 480
+},
+{
+"zone": "Antarctica/Davis",
+"january": 420,
+"july": 420
+},
+{
+"zone": "Antarctica/DumontDUrville",
+"january": 600,
+"july": 600
+},
+{
+"zone": "Antarctica/Macquarie",
+"january": 660,
+"july": 600
+},
+{
+"zone": "Antarctica/Mawson",
+"january": 300,
+"july": 300
+},
+{
+"zone": "Antarctica/McMurdo",
+"january": 780,
+"july": 720
+},
+{
+"zone": "Antarctica/Palmer",
+"january": -180,
+"july": -180
+},
+{
+"zone": "Antarctica/Rothera",
+"january": -180,
+"july": -180
+},
+{
+"zone": "Antarctica/Syowa",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Antarctica/Vostok",
+"january": 300,
+"july": 300
+},
+{
+"zone": "Arctic/Longyearbyen",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Asia/Aden",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Asia/Amman",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Asia/Anadyr",
+"january": 720,
+"july": 720
+},
+{
+"zone": "Asia/Aqtau",
+"january": 300,
+"july": 300
+},
+{
+"zone": "Asia/Aqtobe",
+"january": 300,
+"july": 300
+},
+{
+"zone": "Asia/Ashgabat",
+"january": 300,
+"july": 300
+},
+{
+"zone": "Asia/Atyrau",
+"january": 300,
+"july": 300
+},
+{
+"zone": "Asia/Baghdad",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Asia/Bahrain",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Asia/Baku",
+"january": 240,
+"july": 240
+},
+{
+"zone": "Asia/Bangkok",
+"january": 420,
+"july": 420
+},
+{
+"zone": "Asia/Barnaul",
+"january": 420,
+"july": 420
+},
+{
+"zone": "Asia/Beirut",
+"january": 120,
+"july": 180
+},
+{
+"zone": "Asia/Bishkek",
+"january": 360,
+"july": 360
+},
+{
+"zone": "Asia/Brunei",
+"january": 480,
+"july": 480
+},
+{
+"zone": "Asia/Chita",
+"january": 540,
+"july": 540
+},
+{
+"zone": "Asia/Colombo",
+"january": 330,
+"july": 330
+},
+{
+"zone": "Asia/Damascus",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Asia/Dhaka",
+"january": 360,
+"july": 360
+},
+{
+"zone": "Asia/Dili",
+"january": 540,
+"july": 540
+},
+{
+"zone": "Asia/Dubai",
+"january": 240,
+"july": 240
+},
+{
+"zone": "Asia/Dushanbe",
+"january": 300,
+"july": 300
+},
+{
+"zone": "Asia/Famagusta",
+"january": 120,
+"july": 180
+},
+{
+"zone": "Asia/Ho_Chi_Minh",
+"january": 420,
+"july": 420
+},
+{
+"zone": "Asia/Hong_Kong",
+"january": 480,
+"july": 480
+},
+{
+"zone": "Asia/Hovd",
+"january": 420,
+"july": 420
+},
+{
+"zone": "Asia/Irkutsk",
+"january": 480,
+"july": 480
+},
+{
+"zone": "Asia/Jakarta",
+"january": 420,
+"july": 420
+},
+{
+"zone": "Asia/Jayapura",
+"january": 540,
+"july": 540
+},
+{
+"zone": "Asia/Jerusalem",
+"january": 120,
+"july": 180
+},
+{
+"zone": "Asia/Kabul",
+"january": 270,
+"july": 270
+},
+{
+"zone": "Asia/Kamchatka",
+"january": 720,
+"july": 720
+},
+{
+"zone": "Asia/Karachi",
+"january": 300,
+"july": 300
+},
+{
+"zone": "Asia/Kathmandu",
+"january": 345,
+"july": 345
+},
+{
+"zone": "Asia/Khandyga",
+"january": 540,
+"july": 540
+},
+{
+"zone": "Asia/Kolkata",
+"january": 330,
+"july": 330
+},
+{
+"zone": "Asia/Krasnoyarsk",
+"january": 420,
+"july": 420
+},
+{
+"zone": "Asia/Kuala_Lumpur",
+"january": 480,
+"july": 480
+},
+{
+"zone": "Asia/Kuching",
+"january": 480,
+"july": 480
+},
+{
+"zone": "Asia/Kuwait",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Asia/Macau",
+"january": 480,
+"july": 480
+},
+{
+"zone": "Asia/Magadan",
+"january": 660,
+"july": 660
+},
+{
+"zone": "Asia/Makassar",
+"january": 480,
+"july": 480
+},
+{
+"zone": "Asia/Manila",
+"january": 480,
+"july": 480
+},
+{
+"zone": "Asia/Muscat",
+"january": 240,
+"july": 240
+},
+{
+"zone": "Asia/Nicosia",
+"january": 120,
+"july": 180
+},
+{
+"zone": "Asia/Novokuznetsk",
+"january": 420,
+"july": 420
+},
+{
+"zone": "Asia/Novosibirsk",
+"january": 420,
+"july": 420
+},
+{
+"zone": "Asia/Omsk",
+"january": 360,
+"july": 360
+},
+{
+"zone": "Asia/Oral",
+"january": 300,
+"july": 300
+},
+{
+"zone": "Asia/Phnom_Penh",
+"january": 420,
+"july": 420
+},
+{
+"zone": "Asia/Pontianak",
+"january": 420,
+"july": 420
+},
+{
+"zone": "Asia/Pyongyang",
+"january": 540,
+"july": 540
+},
+{
+"zone": "Asia/Qatar",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Asia/Riyadh",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Asia/Sakhalin",
+"january": 660,
+"july": 660
+},
+{
+"zone": "Asia/Samarkand",
+"january": 300,
+"july": 300
+},
+{
+"zone": "Asia/Seoul",
+"january": 540,
+"july": 540
+},
+{
+"zone": "Asia/Shanghai",
+"january": 480,
+"july": 480
+},
+{
+"zone": "Asia/Singapore",
+"january": 480,
+"july": 480
+},
+{
+"zone": "Asia/Srednekolymsk",
+"january": 660,
+"july": 660
+},
+{
+"zone": "Asia/Taipei",
+"january": 480,
+"july": 480
+},
+{
+"zone": "Asia/Tashkent",
+"january": 300,
+"july": 300
+},
+{
+"zone": "Asia/Tbilisi",
+"january": 240,
+"july": 240
+},
+{
+"zone": "Asia/Tehran",
+"january": 210,
+"july": 210
+},
+{
+"zone": "Asia/Thimphu",
+"january": 360,
+"july": 360
+},
+{
+"zone": "Asia/Tokyo",
+"january": 540,
+"july": 540
+},
+{
+"zone": "Asia/Tomsk",
+"january": 420,
+"july": 420
+},
+{
+"zone": "Asia/Ulaanbaatar",
+"january": 480,
+"july": 480
+},
+{
+"zone": "Asia/Urumqi",
+"january": 360,
+"july": 360
+},
+{
+"zone": "Asia/Ust-Nera",
+"january": 600,
+"july": 600
+},
+{
+"zone": "Asia/Vientiane",
+"january": 420,
+"july": 420
+},
+{
+"zone": "Asia/Vladivostok",
+"january": 600,
+"july": 600
+},
+{
+"zone": "Asia/Yakutsk",
+"january": 540,
+"july": 540
+},
+{
+"zone": "Asia/Yangon",
+"january": 390,
+"july": 390
+},
+{
+"zone": "Asia/Yekaterinburg",
+"january": 300,
+"july": 300
+},
+{
+"zone": "Asia/Yerevan",
+"january": 240,
+"july": 240
+},
+{
+"zone": "Atlantic/Azores",
+"january": -60,
+"july": 0
+},
+{
+"zone": "Atlantic/Bermuda",
+"january": -240,
+"july": -180
+},
+{
+"zone": "Atlantic/Canary",
+"january": 0,
+"july": 60
+},
+{
+"zone": "Atlantic/Cape_Verde",
+"january": -60,
+"july": -60
+},
+{
+"zone": "Atlantic/Faroe",
+"january": 0,
+"july": 60
+},
+{
+"zone": "Atlantic/Madeira",
+"january": 0,
+"july": 60
+},
+{
+"zone": "Atlantic/Reykjavik",
+"january": 0,
+"july": 0
+},
+{
+"zone": "Atlantic/South_Georgia",
+"january": -120,
+"july": -120
+},
+{
+"zone": "Atlantic/St_Helena",
+"january": 0,
+"july": 0
+},
+{
+"zone": "Atlantic/Stanley",
+"january": -180,
+"july": -180
+},
+{
+"zone": "Australia/Adelaide",
+"january": 630,
+"july": 570
+},
+{
+"zone": "Australia/Brisbane",
+"january": 600,
+"july": 600
+},
+{
+"zone": "Australia/Broken_Hill",
+"january": 630,
+"july": 570
+},
+{
+"zone": "Australia/Darwin",
+"january": 570,
+"july": 570
+},
+{
+"zone": "Australia/Eucla",
+"january": 525,
+"july": 525
+},
+{
+"zone": "Australia/Hobart",
+"january": 660,
+"july": 600
+},
+{
+"zone": "Australia/Lindeman",
+"january": 600,
+"july": 600
+},
+{
+"zone": "Australia/Lord_Howe",
+"january": 660,
+"july": 630
+},
+{
+"zone": "Australia/Melbourne",
+"january": 660,
+"july": 600
+},
+{
+"zone": "Australia/Perth",
+"january": 480,
+"july": 480
+},
+{
+"zone": "Australia/Sydney",
+"january": 660,
+"july": 600
+},
+{
+"zone": "Europe/Amsterdam",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Andorra",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Astrakhan",
+"january": 240,
+"july": 240
+},
+{
+"zone": "Europe/Athens",
+"january": 120,
+"july": 180
+},
+{
+"zone": "Europe/Belgrade",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Berlin",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Bratislava",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Brussels",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Bucharest",
+"january": 120,
+"july": 180
+},
+{
+"zone": "Europe/Budapest",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Busingen",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Chisinau",
+"january": 120,
+"july": 180
+},
+{
+"zone": "Europe/Copenhagen",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Dublin",
+"january": 0,
+"july": 60
+},
+{
+"zone": "Europe/Gibraltar",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Guernsey",
+"january": 0,
+"july": 60
+},
+{
+"zone": "Europe/Helsinki",
+"january": 120,
+"july": 180
+},
+{
+"zone": "Europe/Isle_of_Man",
+"january": 0,
+"july": 60
+},
+{
+"zone": "Europe/Istanbul",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Europe/Jersey",
+"january": 0,
+"july": 60
+},
+{
+"zone": "Europe/Kaliningrad",
+"january": 120,
+"july": 120
+},
+{
+"zone": "Europe/Kirov",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Europe/Kyiv",
+"january": 120,
+"july": 180
+},
+{
+"zone": "Europe/Lisbon",
+"january": 0,
+"july": 60
+},
+{
+"zone": "Europe/Ljubljana",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/London",
+"january": 0,
+"july": 60
+},
+{
+"zone": "Europe/Luxembourg",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Madrid",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Malta",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Mariehamn",
+"january": 120,
+"july": 180
+},
+{
+"zone": "Europe/Minsk",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Europe/Monaco",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Moscow",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Europe/Oslo",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Paris",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Podgorica",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Prague",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Riga",
+"january": 120,
+"july": 180
+},
+{
+"zone": "Europe/Rome",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Samara",
+"january": 240,
+"july": 240
+},
+{
+"zone": "Europe/San_Marino",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Sarajevo",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Saratov",
+"january": 240,
+"july": 240
+},
+{
+"zone": "Europe/Simferopol",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Europe/Skopje",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Sofia",
+"january": 120,
+"july": 180
+},
+{
+"zone": "Europe/Stockholm",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Tallinn",
+"january": 120,
+"july": 180
+},
+{
+"zone": "Europe/Tirane",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Ulyanovsk",
+"january": 240,
+"july": 240
+},
+{
+"zone": "Europe/Vaduz",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Vatican",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Vienna",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Vilnius",
+"january": 120,
+"july": 180
+},
+{
+"zone": "Europe/Volgograd",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Europe/Warsaw",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Zagreb",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Europe/Zurich",
+"january": 60,
+"july": 120
+},
+{
+"zone": "Indian/Antananarivo",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Indian/Chagos",
+"january": 360,
+"july": 360
+},
+{
+"zone": "Indian/Christmas",
+"january": 420,
+"july": 420
+},
+{
+"zone": "Indian/Cocos",
+"january": 390,
+"july": 390
+},
+{
+"zone": "Indian/Comoro",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Indian/Kerguelen",
+"january": 300,
+"july": 300
+},
+{
+"zone": "Indian/Mahe",
+"january": 240,
+"july": 240
+},
+{
+"zone": "Indian/Maldives",
+"january": 300,
+"july": 300
+},
+{
+"zone": "Indian/Mauritius",
+"january": 240,
+"july": 240
+},
+{
+"zone": "Indian/Mayotte",
+"january": 180,
+"july": 180
+},
+{
+"zone": "Indian/Reunion",
+"january": 240,
+"july": 240
+},
+{
+"zone": "Pacific/Apia",
+"january": 780,
+"july": 780
+},
+{
+"zone": "Pacific/Auckland",
+"january": 780,
+"july": 720
+},
+{
+"zone": "Pacific/Bougainville",
+"january": 660,
+"july": 660
+},
+{
+"zone": "Pacific/Chatham",
+"january": 825,
+"july": 765
+},
+{
+"zone": "Pacific/Chuuk",
+"january": 600,
+"july": 600
+},
+{
+"zone": "Pacific/Easter",
+"january": -300,
+"july": -360
+},
+{
+"zone": "Pacific/Efate",
+"january": 660,
+"july": 660
+},
+{
+"zone": "Pacific/Fakaofo",
+"january": 780,
+"july": 780
+},
+{
+"zone": "Pacific/Fiji",
+"january": 720,
+"july": 720
+},
+{
+"zone": "Pacific/Funafuti",
+"january": 720,
+"july": 720
+},
+{
+"zone": "Pacific/Galapagos",
+"january": -360,
+"july": -360
+},
+{
+"zone": "Pacific/Gambier",
+"january": -540,
+"july": -540
+},
+{
+"zone": "Pacific/Guadalcanal",
+"january": 660,
+"july": 660
+},
+{
+"zone": "Pacific/Guam",
+"january": 600,
+"july": 600
+},
+{
+"zone": "Pacific/Honolulu",
+"january": -600,
+"july": -600
+},
+{
+"zone": "Pacific/Kanton",
+"january": 780,
+"july": 780
+},
+{
+"zone": "Pacific/Kiritimati",
+"january": 840,
+"july": 840
+},
+{
+"zone": "Pacific/Kosrae",
+"january": 660,
+"july": 660
+},
+{
+"zone": "Pacific/Kwajalein",
+"january": 720,
+"july": 720
+},
+{
+"zone": "Pacific/Majuro",
+"january": 720,
+"july": 720
+},
+{
+"zone": "Pacific/Marquesas",
+"january": -570,
+"july": -570
+},
+{
+"zone": "Pacific/Midway",
+"january": -660,
+"july": -660
+},
+{
+"zone": "Pacific/Nauru",
+"january": 720,
+"july": 720
+},
+{
+"zone": "Pacific/Niue",
+"january": -660,
+"july": -660
+},
+{
+"zone": "Pacific/Norfolk",
+"january": 720,
+"july": 660
+},
+{
+"zone": "Pacific/Noumea",
+"january": 660,
+"july": 660
+},
+{
+"zone": "Pacific/Pago_Pago",
+"january": -660,
+"july": -660
+},
+{
+"zone": "Pacific/Palau",
+"january": 540,
+"july": 540
+},
+{
+"zone": "Pacific/Pitcairn",
+"january": -480,
+"july": -480
+},
+{
+"zone": "Pacific/Pohnpei",
+"january": 660,
+"july": 660
+},
+{
+"zone": "Pacific/Port_Moresby",
+"january": 600,
+"july": 600
+},
+{
+"zone": "Pacific/Rarotonga",
+"january": -600,
+"july": -600
+},
+{
+"zone": "Pacific/Saipan",
+"january": 600,
+"july": 600
+},
+{
+"zone": "Pacific/Tahiti",
+"january": -600,
+"july": -600
+},
+{
+"zone": "Pacific/Tarawa",
+"january": 720,
+"july": 720
+},
+{
+"zone": "Pacific/Tongatapu",
+"january": 780,
+"july": 780
+},
+{
+"zone": "Pacific/Wake",
+"january": 720,
+"july": 720
+},
+{
+"zone": "Pacific/Wallis",
+"january": 720,
+"july": 720
+}
+]

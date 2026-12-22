@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 
+// Name, colours and icons used when the site is installed as an app.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'HeritageTrail',

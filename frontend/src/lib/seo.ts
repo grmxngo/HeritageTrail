@@ -10,3 +10,8 @@ export function summariseText(text: string, maxLength = 158): string {
   const lastSpace = cut.lastIndexOf(' ');
   return (lastSpace > maxLength * 0.6 ? cut.slice(0, lastSpace) : cut).trimEnd() + '…';
 }
+
+/** The first sentence of a text, for cards, so that they do not stop in the middle of the second one. */
+export function openingSentence(text: string): string {
+  return summariseText(/^.*?[.!?](?=\s|$)/.exec(text.trim())?.[0] ?? text);
+}

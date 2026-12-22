@@ -4,6 +4,7 @@ import { PUBLIC_SITE_URL as baseUrl } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
+// Lists every public page for search engines.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/`, changeFrequency: 'weekly', priority: 1 },
@@ -13,11 +14,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/gallery`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/about`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/contact`, changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${baseUrl}/credits`, changeFrequency: 'monthly', priority: 0.3 },
     { url: `${baseUrl}/privacy`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/terms`, changeFrequency: 'yearly', priority: 0.3 },
   ];
 
+  // If one list cannot be loaded, the sitemap still contains the others.
   const [sites, events, aboutPages] = await Promise.all([
     fetchAllSites().then((r) => r.items).catch(() => []),
     fetchEvents(true).then((r) => r.items).catch(() => []),

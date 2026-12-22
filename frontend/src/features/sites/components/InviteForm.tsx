@@ -93,7 +93,11 @@ export default function InviteForm({ slug, siteName }: { slug: string; siteName:
     <p role="alert">Could not check your account.</p>
     <button className="btn btn-ghost" onClick={() => { setSession('checking'); setAttempt(n => n + 1); }}>Try again</button>
   </div>;
-  if (session === 'guest') return <a className="btn btn-ghost" href={signInUrl(destination)}>Log in to invite a friend</a>;
+  // Say why there is no form yet, and what logging in gives.
+  if (session === 'guest') return <div>
+    <p>Invitations are sent from a member account, so your friend can see who invited them.</p>
+    <a className="btn btn-ghost" href={signInUrl(destination)}>Log in to invite a friend</a>
+  </div>;
   if (session === 'expired') return <LoginPanel destination={destination} resume={user => {
     focusOnReturn.current = true;
     identify(user);

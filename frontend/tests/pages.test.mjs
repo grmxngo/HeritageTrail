@@ -277,20 +277,11 @@ test('unavailable details propagate a server error instead of reporting a missin
   }
 });
 
-test('credits cover every original site with a historical reference', async () => {
+test('every original site keeps a historical reference in the source list', () => {
   const sites = require('../../backend/src/HeritageTrail.Web/Content/Seed/sites.json');
-  const references = require('../app/credits/references.json');
-  const html = await render('credits/');
+  const references = require('../../shared/site-references.json');
   assert.deepEqual(Object.keys(references).sort(), sites.map(site => site.Slug).sort());
-  for (const { Slug, Name } of sites) {
-    assert.ok(html.includes('href="/sites/' + Slug + '"'), Slug);
-    assert.ok(html.includes(Name), Name);
-  }
-  for (const [slug, url] of Object.entries(references)) {
-    assert.ok(sites.some(site => site.Slug === slug), slug);
-    assert.match(url, /^https?:\/\//);
-    assert.ok(html.includes(url.replaceAll('&', '&amp;')), slug);
-  }
+  for (const [slug, url] of Object.entries(references)) assert.match(url, /^https?:\/\//, slug);
 });
 
 test('member links agree in the header and footer and the active section survives deep links', async () => {

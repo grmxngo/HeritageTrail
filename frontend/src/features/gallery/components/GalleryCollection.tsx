@@ -47,7 +47,7 @@ const PhotoGrid = memo(function PhotoGrid({ photos }: { photos: GalleryItem[] })
               <span>{item.caption}</span>
               {item.refUrl ? (
                 <a href={item.refUrl} className={styles.refLink}>
-                  {item.refType === 'event' ? 'View programme' : 'Explore site'} →
+                  {item.refType === 'event' ? 'View programme' : 'Read the guide'}
                 </a>
               ) : null}
             </figcaption>
@@ -159,7 +159,7 @@ export default function GalleryCollection({ items }: { items: GalleryItem[] }) {
                 <p>{selected.caption}</p>
                 {selected.refUrl ? (
                   <a href={selected.refUrl} className={styles.viewerLink}>
-                    {selected.refType === 'event' ? 'View programme' : 'Explore site'} →
+                    {selected.refType === 'event' ? 'View programme' : 'Read the guide'}
                   </a>
                 ) : null}
               </div>

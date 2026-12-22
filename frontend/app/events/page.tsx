@@ -14,6 +14,7 @@ import { statusLabels } from '@/features/events/lib/event-status';
 import { loadSchedule } from '@/features/events/lib/load-schedule';
 import ScheduleNotice from '@/features/events/components/ScheduleNotice';
 
+// Events page (/events): coming, current and past programmes. ?type= shows one kind only.
 export const metadata = {
   title: 'Events',
   description: 'Upcoming and past heritage walks, exhibitions, talks and cultural activities worldwide.',
@@ -28,6 +29,7 @@ export default async function EventsPage({
   searchParams: Promise<{ type?: string }>;
 }) {
   const sp = await searchParams;
+  // An unknown type in the address is ignored and all programmes are shown.
   const type = isEventType(sp.type) ? sp.type : undefined;
   const { sites, groups, notice, nextChange } = await loadSchedule(type);
 
@@ -55,6 +57,7 @@ export default async function EventsPage({
       </nav>
 
       <ScheduleNotice notice={notice} nextChange={nextChange} />
+      {/* One group for each status. Empty groups are left out. */}
       {[
         { title: statusLabels.upcoming, programmes: groups.upcoming },
         { title: statusLabels.ongoing, programmes: groups.ongoing },
@@ -63,6 +66,7 @@ export default async function EventsPage({
         <section className={styles.schedule} key={title}>
           <h2>{title} <small className={styles.note}>Local time</small></h2>
           {programmes.map(event => {
+            // Dates are shown in the local time of the place, not of the visitor.
             const clock = eventClock(event.startDate, event.timeZone);
             const image = eventImage(event, sites.items);
             return <a key={event.id} className={styles.row} href={'/events/' + event.slug}>

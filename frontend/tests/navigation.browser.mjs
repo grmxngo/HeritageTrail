@@ -230,7 +230,9 @@ test('the static home cover links to the guide and programme times agree across 
   assert.equal(await hero.locator('a[href="/sites/alhambra"]').count(), 1);
   assert.equal(await hero.getByRole('button').count(), 0);
   assert.equal(await hero.locator('time').count(), 0);
-  assert.equal(await hero.locator('a[href="/events"]').count(), 1);
+  // The cover has one action. Programmes have their own section directly below.
+  assert.equal(await hero.locator('a[href="/sites"]').count(), 1);
+  assert.equal(await page.locator('#programmes a[href="/events"]').count(), 1);
   const next = page.locator('#programmes a:has(time)').first();
   const href = await next.getAttribute('href');
   const start = await next.locator('time').getAttribute('datetime');

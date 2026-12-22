@@ -2,6 +2,7 @@ import styles from './layout.module.css';
 import { getCachedAboutPages } from '@/lib/api/server-cache';
 import AboutNav from '@/features/about/components/AboutNav';
 
+// Frame for each About page: the text on the left and links to the other About pages on the right.
 export default async function AboutLayout({ children }: { children: React.ReactNode }) {
   const pages = await getCachedAboutPages();
   return (

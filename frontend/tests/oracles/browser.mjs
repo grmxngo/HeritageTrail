@@ -5,10 +5,12 @@ import AxeBuilder from '@axe-core/playwright';
 import { outcome, AuditFailure } from './results.mjs';
 
 // Honour the selected binary, otherwise use Playwright's own Chromium or the installed Chrome channel.
+// HT_SHOW_BROWSER=1 opens a visible window, for a demonstration or a recording.
 export function launchBrowser() {
-  if (process.env.CHROME_PATH) return chromium.launch({ executablePath: process.env.CHROME_PATH });
-  if (fs.existsSync(chromium.executablePath())) return chromium.launch({ executablePath: chromium.executablePath() });
-  return chromium.launch({ channel: 'chrome' });
+  const headless = process.env.HT_SHOW_BROWSER !== '1';
+  if (process.env.CHROME_PATH) return chromium.launch({ headless, executablePath: process.env.CHROME_PATH });
+  if (fs.existsSync(chromium.executablePath())) return chromium.launch({ headless, executablePath: chromium.executablePath() });
+  return chromium.launch({ headless, channel: 'chrome' });
 }
 
 export async function navigate(page, url, expectedStatus = 200, destination = new URL(url).pathname) {

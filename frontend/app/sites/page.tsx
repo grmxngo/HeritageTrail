@@ -1,5 +1,5 @@
 // Heritage Sites page: /sites. Search by name or country (?q=), filter by category (?category=), show only the
-// associated locations (?associated=true), and page through the results (?page=). Every filter is a link, so a
+// other heritage locations (?associated=true), and page through the results (?page=). Every filter is a link, so a
 // filtered list can be bookmarked and shared.
 
 import { redirect } from 'next/navigation';
@@ -11,12 +11,13 @@ import { coverImage } from '@/features/sites/lib/cover-image';
 import PageHeader from '@/components/ui/PageHeader';
 import Link from 'next/link';
 import { siteSearchUrl } from '@/features/sites/lib/site-search';
+import { OTHER_LOCATIONS_NOTE } from '@/features/sites/lib/other-locations';
 import Icon, { categoryIcon } from '@/components/brand/Icon';
 import { FIELD_LIMITS } from '@/lib/field-limits';
 
 export const metadata = {
   title: 'Heritage Sites',
-  description: 'Browse heritage sites worldwide by category, name, or location, and explore associated cultural places.',
+  description: 'Browse heritage sites worldwide by category, name or country.',
   alternates: { canonical: '/sites' },
 };
 
@@ -48,7 +49,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
   const last = Math.max(1, Math.ceil(total / pageSize));
   if (page > last) redirect(siteSearchUrl({ ...filters, page: last }));
   const lede = associatedOnly
-    ? `${total} location${total === 1 ? '' : 's'} associated with the organisation.`
+    ? `${total} location${total === 1 ? '' : 's'}. ${OTHER_LOCATIONS_NOTE}`
     : `${total} site${total === 1 ? '' : 's'}`;
 
   return (
@@ -106,11 +107,11 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
                 <a key={site.id} href={'/sites/' + site.slug} className={`site-card ${styles.row}`}>
                   {image ? <PublicationImage {...thumbnailProps(image)} alt="" width={272} height={170} sizes="(max-width: 550px) 29vw, (max-width: 950px) 25vw, (max-width: 1360px) 20vw, 272px" /> : <span className={styles.missing}>No photograph</span>}
                   <div>
-                    <span className="eyebrow">{site.category}{site.isAssociated ? ' · Associated' : ''}</span>
+                    {/* The category is already in the active filter, so it is shown only in mixed lists. */}
+                    {!active && <span className="eyebrow">{site.category}</span>}
                     <h3>{site.name}</h3>
                     <span>{site.location}</span>
                   </div>
-                  <span className={styles.arrow} aria-hidden="true">↗</span>
                 </a>
               );
             })}

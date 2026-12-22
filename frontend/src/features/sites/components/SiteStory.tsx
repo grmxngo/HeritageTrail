@@ -14,8 +14,8 @@ export default function SiteStory({ site, children }: { site: Site; children: Re
   const scale = site.name.length <= 9 ? 'large' : site.name.length <= 16 ? 'medium' : 'small';
   const culture = site.culturalBackground || site.story || site.quote || (site.video && site.video !== site.explainerVideo);
   const chapters = [
-    { id: 'history', image: history, name: 'History', text: site.historicalBackground, more: 'Full history' },
-    { id: 'architecture', image: architecture, name: 'Architecture and significance', text: site.architectureSignificance, more: 'Architectural details' },
+    { id: 'history', image: history, name: 'History', text: site.historicalBackground },
+    { id: 'architecture', image: architecture, name: 'Architecture and significance', text: site.architectureSignificance },
   ];
   return (
     <article id="top" className={styles.story}>
@@ -32,20 +32,20 @@ export default function SiteStory({ site, children }: { site: Site; children: Re
       </header>
       {children}
       <div id="origins" className={styles.walk} data-paired={!!architecture}>
-        {chapters.map(({ id, name, text, more, image }) => (
+        {chapters.map(({ id, name, text, image }) => (
           <Fragment key={id}>
             {image && <div className={styles.photo}>
               <GuidePhoto image={image} fallback={site.name + " — " + name} />
             </div>}
             <section className={styles.copy} id={id} aria-labelledby={id + '-title'}>
               <h2 id={id + '-title'}>{name}</h2>
-              <ReadingText text={text} label={more} />
+              <ReadingText text={text} />
               {id === 'architecture' && site.explainerVideo && (
                 <SiteFilm path={site.explainerVideo} film={filmDetails(site.explainerVideo)} name={site.name} />
               )}
               {id === 'history' && site.timeline.length > 0 && (
-                <details id="timeline">
-                  <summary>Timeline</summary>
+                <section id="timeline" className={styles.milestones} aria-labelledby="timeline-title">
+                  <h3 id="timeline-title">Timeline</h3>
                   <ol className={styles.timeline}>
                     {site.timeline.map(point => (
                       <li key={point.year + point.text}>
@@ -53,7 +53,7 @@ export default function SiteStory({ site, children }: { site: Site; children: Re
                       </li>
                     ))}
                   </ol>
-                </details>
+                </section>
               )}
             </section>
           </Fragment>
@@ -64,7 +64,7 @@ export default function SiteStory({ site, children }: { site: Site; children: Re
           aria-label={culture ? 'Culture' : 'Photographs of ' + site.name}>
           {culture && <div className={styles.copy}>
             <h2 id="culture-title">Culture</h2>
-            {site.culturalBackground && <ReadingText text={site.culturalBackground} label="Cultural background" />}
+            {site.culturalBackground && <ReadingText text={site.culturalBackground} />}
             {site.video && site.video !== site.explainerVideo && <SiteFilm path={site.video} film={filmDetails(site.video)} name={site.name} />}
             {site.story && <p className={styles.storyNote}>{site.story}</p>}
             {site.quote && (
@@ -79,14 +79,6 @@ export default function SiteStory({ site, children }: { site: Site; children: Re
               <GuidePhoto image={image} fallback={site.name + ", " + site.location} />
             </div>
           ))}
-        </section>
-      )}
-      {!!site.photoNotes?.length && (
-        <section className={styles.credits} aria-label="Photograph credits">
-          <h2>Photograph credits</h2>
-          {site.photoNotes.map(note => <p key={note.url}>
-            <strong>{note.description}</strong> &middot; {note.credit} &middot; {note.source}
-          </p>)}
         </section>
       )}
     </article>

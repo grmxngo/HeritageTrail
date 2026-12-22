@@ -2,6 +2,7 @@ import { ImageResponse } from 'next/og';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
+// Small PNG icon for browser tabs, drawn from the same logo file as the rest of the site.
 export const size = { width: 32, height: 32 };
 export const contentType = 'image/png';
 

@@ -12,6 +12,7 @@ import { useFormValidation } from '@/components/ui/useFormValidation';
 import { FIELD_LIMITS } from '@/lib/field-limits';
 import styles from './AccountDashboard.module.css';
 
+// Form for a member to send a question to the staff. onSent reloads the list of questions.
 export default function QueryForm({ onSent }: { onSent: () => Promise<void> }) {
   const router = useRouter();
   const submission = useSubmission();
@@ -20,6 +21,7 @@ export default function QueryForm({ onSent }: { onSent: () => Promise<void> }) {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
 
+  // Checks both fields, sends the question, then clears the form.
   async function onQuery(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
@@ -40,12 +42,14 @@ export default function QueryForm({ onSent }: { onSent: () => Promise<void> }) {
     setError('');
     setNotice('');
     try {
+      // The key stops the same question being saved twice if the member tries again after a lost connection.
       await sendMemberQuery(subject.trim(), message.trim(), submission.key(subject.trim(), message.trim()));
       submission.complete();
       form.reset();
       setNotice('Your query has been sent. Replies will appear here.');
       await onSent();
     } catch (err) {
+      // The login has expired.
       if (isUnauthorized(err)) router.replace('/login');
       else setError(err instanceof Error ? err.message : 'Could not send your query.');
     } finally {

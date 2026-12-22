@@ -42,6 +42,7 @@ public static class ServiceRegistration
 
         // ---- Authentication: account creation and sign-in checks ---------------------------------------------------------------
         builder.Services.AddSingleton<AuthService>();
+        builder.Services.AddSingleton(new LoginThrottle(TimeProvider.System));
 
         builder.Services.AddIntegrations(builder.Configuration, envConfig.Storage);
 

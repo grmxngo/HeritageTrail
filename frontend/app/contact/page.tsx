@@ -33,7 +33,7 @@ export default async function ContactPage() {
         <ContactForm />
 
         <div className={styles.details}>
-          <p className="eyebrow">Office</p>
+          <p className="eyebrow">Contact details</p>
           <div className={styles.address}>
             {info ? (
               <>

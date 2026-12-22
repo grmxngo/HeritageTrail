@@ -195,4 +195,28 @@ public sealed class InvitationTests(TestAppFactory factory, ITestOutputHelper lo
         Assert.Equal(Outcome.Success, (await Send(Guid.NewGuid(), email)).Outcome);
         Assert.Equal(2, _factory.Mail.Messages.Count(x => x.To == email));
     }
+
+    [Fact]
+    public async Task Invite_DailyLimitReached_SendsNothing()
+    {
+        var member = "quota-" + Guid.NewGuid().ToString("N");
+        var email = UniqueEmail();
+        var today = Enumerable.Range(0, InvitationService.DailyLimit).Select(_ =>
+            new Invitation { FromUserId = member, ToEmail = UniqueEmail(), OperationId = Guid.NewGuid().ToString("N") }).ToList();
+        await _db.Invitations.InsertManyAsync(today);
+        try
+        {
+            using var scope = _factory.Services.CreateScope();
+            var service = scope.ServiceProvider.GetRequiredService<InvitationService>();
+            Task<OperationResult> Send() => service.Invite("petra", new(email, member, Guid.NewGuid()), member, "Reader");
+            Assert.Equal(Outcome.Invalid, (await Send()).Outcome);
+            Assert.DoesNotContain(_factory.Mail.Messages, x => x.To == email);
+
+            // Yesterday's invitations no longer count.
+            await _db.Invitations.UpdateOneAsync(i => i.Id == today[0].Id,
+                Builders<Invitation>.Update.Set(i => i.SentAt, DateTime.UtcNow.AddHours(-25)));
+            Assert.Equal(Outcome.Success, (await Send()).Outcome);
+        }
+        finally { await _db.Invitations.DeleteManyAsync(i => i.FromUserId == member); }
+    }
 }

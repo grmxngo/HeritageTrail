@@ -20,7 +20,7 @@ export default function TermsPage() {
       <p>Registration is free. Members can register interest in events, raise queries and invite friends by mail. You are responsible for keeping your login details secure.</p>
 
       <h2>Photography and film</h2>
-      <p>Photographs and films on this site are presented for educational purposes as part of the HeritageTrail programme. Check the <Link href="/credits">source and licence for each item</Link> before reuse. Some works are in the public domain. Others require attribution or additional conditions. If you are a rights holder and have a question about material we show, please contact us.</p>
+      <p>Photographs and films are shown for educational use. Some are in the public domain and others carry licence conditions, so <Link href="/contact">ask us</Link> for the source before reusing one.</p>
 
       <h2>Contact</h2>
       <p>Questions about these terms? <Link href="/contact">Contact us</Link>.</p>

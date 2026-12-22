@@ -42,7 +42,6 @@ export default function EventCards({
             <div className={styles.info}>
               <div key={status} className={`${styles.kind} editorial-entry`}>
                 {eventTypeLabel(event.type)} · {statusLabels[status]}
-                <span aria-hidden="true">↗</span>
               </div>
               <time dateTime={event.startDate}>
                 <strong>{clock.day} {clock.month} {clock.year}</strong>

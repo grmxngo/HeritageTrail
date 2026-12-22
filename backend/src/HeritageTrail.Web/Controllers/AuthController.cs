@@ -15,12 +15,14 @@ namespace HeritageTrail.Web.Controllers;
 public sealed class AuthController : Controller
 {
     private readonly AuthService _auth;
+    private readonly LoginThrottle _throttle;
     private readonly EnvironmentConfig _env;
     private string PublicSite => _env.PublicSiteUrl;
 
-    public AuthController(AuthService auth, EnvironmentConfig env)
+    public AuthController(AuthService auth, LoginThrottle throttle, EnvironmentConfig env)
     {
         _auth = auth;
+        _throttle = throttle;
         _env = env;
     }
 
@@ -37,6 +39,16 @@ public sealed class AuthController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(string? email, string? password, string? returnUrl)
     {
+        // The form keeps its destination when it is shown again after a mistake.
+        ViewData["ReturnUrl"] = returnUrl;
+        var address = HttpContext.Connection.RemoteIpAddress?.ToString();
+        if (!_throttle.TryBegin(email ?? "", address))
+        {
+            Response.StatusCode = StatusCodes.Status429TooManyRequests;
+            ViewData["Error"] = "Too many failed attempts. Try again in five minutes.";
+            return View();
+        }
+
         // 1. Check the credentials. One message for "unknown address" and "wrong password".
         var user = await _auth.ValidateAsync(email ?? "", password ?? "");
         if (user is null)
@@ -44,6 +56,7 @@ public sealed class AuthController : Controller
             ViewData["Error"] = "Invalid email or password.";
             return View();
         }
+        _throttle.Succeeded(email ?? "", address);
 
         // 2. Write the cookie.
         await MemberSession.SignInAsync(HttpContext, user);

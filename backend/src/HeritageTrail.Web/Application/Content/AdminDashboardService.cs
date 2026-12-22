@@ -6,12 +6,15 @@ using MongoDB.Driver;
 
 namespace HeritageTrail.Web.Application.Content;
 
+/// <summary>Collects the numbers shown on the first admin page.</summary>
 public sealed class AdminDashboardService(IHeritageTrailDb db)
 {
+    /// <summary>Counts each kind of record and loads the five newest member queries.</summary>
     public async Task<AdminDashboard> LoadAsync()
     {
         return new AdminDashboard
         {
+            // Image files waiting to be removed from storage. A number that stays high means storage is unreachable.
             PendingDeletions = await db.AssetDeletions.CountDocumentsAsync(job => !job.Staged),
             Sites = await db.Sites.CountDocumentsAsync(FilterDefinition<HeritageSite>.Empty),
             Events = await db.Events.CountDocumentsAsync(FilterDefinition<Event>.Empty),

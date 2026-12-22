@@ -10,7 +10,8 @@ internal sealed record SeedContent(Category[] Categories, HeritageSite[] Sites, 
     GalleryItem[] Gallery, AboutPage[] AboutPages, ContactInfo Contact)
 {
     private sealed record Organisation(string[] Categories, AboutPage[] AboutPages, ContactInfo Contact);
-    private sealed record Schedule(string SiteSlug, int DayOffset, TimeOnly Start, TimeOnly End, Event Programme, TimeOnly? Meeting = null);
+    private sealed record Schedule(string SiteSlug, int DayOffset, TimeOnly Start, TimeOnly End, Event Programme, TimeOnly? Meeting = null,
+        string? Weekday = null);
     private sealed record Photograph(string RefSlug, GalleryItem Photo);
 
     private static readonly JsonSerializerOptions Json = new()
@@ -48,6 +49,9 @@ internal sealed record SeedContent(Category[] Categories, HeritageSite[] Sites, 
         {
             var programme = schedule.Programme;
             var date = today.AddDays(schedule.DayOffset);
+            // Some venues only open on certain days, so the date moves on to the next suitable weekday.
+            if (schedule.Weekday is { } weekday)
+                while (date.DayOfWeek != Enum.Parse<DayOfWeek>(weekday)) date = date.AddDays(1);
             var zone = TimeZoneInfo.FindSystemTimeZoneById(programme.TimeZone);
             programme.SiteId = siteIds[schedule.SiteSlug];
             programme.StartDate = VenueTimeZones.ToUtc(date.ToDateTime(schedule.Start), zone);

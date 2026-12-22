@@ -7,8 +7,10 @@ using MongoDB.Driver;
 
 namespace HeritageTrail.Web.Application.Media;
 
+/// <summary>Adds and removes the photographs on the public gallery page.</summary>
 public sealed class AdminGalleryService(IHeritageTrailDb db, ImageUploadService uploads, AssetCleanup cleanup, PublicationMedia media)
 {
+    /// <summary>Loads the photographs, with the sites and programmes a new one can be linked to.</summary>
     public async Task<AdminGallery> ListAsync()
     {
         var items = await db.Gallery.Find(FilterDefinition<GalleryItem>.Empty).ToListAsync();
@@ -17,6 +19,7 @@ public sealed class AdminGalleryService(IHeritageTrailDb db, ImageUploadService 
         return new AdminGallery { Items = items, Sites = sites, Events = events };
     }
 
+    /// <summary>Adds a photograph from an uploaded file or from an image already in storage.</summary>
     public async Task<EditResult> AddAsync(string? caption, string? imageUrl, string? refType, string? refTarget, IFormFile? photo)
     {
         if (string.IsNullOrWhiteSpace(caption))
@@ -26,6 +29,7 @@ public sealed class AdminGalleryService(IHeritageTrailDb db, ImageUploadService 
 
         var kind = refType == "event" ? "event" : "site";
         string? refId = null;
+        // The form sends the linked entry as "site:id" or "event:id". Check that it exists.
         if (!string.IsNullOrWhiteSpace(refTarget))
         {
             var parts = refTarget.Split(':', 2);
@@ -44,6 +48,7 @@ public sealed class AdminGalleryService(IHeritageTrailDb db, ImageUploadService 
                 return EditResult.Error("Choose an existing site or programme, or leave the link empty.");
         }
 
+        // An uploaded file is preferred over a typed address.
         string? finalUrl = null;
         if (photo is { Length: > 0 })
         {
@@ -63,6 +68,7 @@ public sealed class AdminGalleryService(IHeritageTrailDb db, ImageUploadService 
             return EditResult.Error("Choose an image to upload, or enter an image address.");
 
         var uploaded = photo is { Length: > 0 };
+        // Check the link again inside the transaction: another administrator may have just deleted the entry.
         var result = await db.CatalogueWriteAsync(async session =>
         {
             if (refId is not null && !(kind == "site"
@@ -78,10 +84,12 @@ public sealed class AdminGalleryService(IHeritageTrailDb db, ImageUploadService 
             });
             return EditResult.Notice("Image added.");
         });
+        // The record was not saved, so the uploaded file must not be left behind.
         if (uploaded && result.Outcome != Outcome.Success) await cleanup.DiscardAsync(finalUrl);
         return result;
     }
 
+    /// <summary>Removes a photograph, and its file when nothing else uses it.</summary>
     public async Task<EditResult> DeleteAsync(string id)
     {
         var result = await db.CatalogueWriteAsync(async session =>

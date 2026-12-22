@@ -1,8 +1,7 @@
-import credits from '../../../../../shared/media-credits.json';
 import films from '../site-films.json';
 
+// Titles, captions and running notes for the films that ship with the catalogue.
 export function filmDetails(path: string) {
   if (!Object.hasOwn(films, path)) return;
-  const { author, license, licenseUrl, source } = credits[path as keyof typeof films];
-  return { ...films[path as keyof typeof films], author, license, licenseUrl, source };
+  return films[path as keyof typeof films];
 }

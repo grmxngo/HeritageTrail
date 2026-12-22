@@ -2,7 +2,7 @@ import Link from 'next/link';
 import HomeSites from '@/features/home/components/HomeSites';
 import SiteCard from '@/features/sites/components/SiteCard';
 import JsonLd from '@/components/seo/JsonLd';
-import { PUBLIC_SITE_URL } from '@/lib/seo';
+import { PUBLIC_SITE_URL, openingSentence } from '@/lib/seo';
 import HomeHero from '@/features/home/components/HomeHero';
 import EventCards from '@/features/events/components/EventCards';
 import ScheduleNotice from '@/features/events/components/ScheduleNotice';
@@ -19,10 +19,12 @@ export default async function Home() {
   const photographed = sitesRes.items.filter(site => site.images.length);
   const lead = photographed.find(site => site.slug === art.siteSlug) ?? photographed[0];
   const others = photographed.filter(site => site !== lead);
-  const places = others.sort((a, b) =>
-    Number(art.featured.includes(b.slug)) - Number(art.featured.includes(a.slug))
-  ).slice(0, art.featured.length);
   const highlights = eventHighlights(groups);
+  // Do not show a place twice: one already pictured under programmes goes to the back of the queue.
+  const shown = new Set(highlights.map(({ event }) => event.siteId));
+  const rank = (site: (typeof others)[number]) =>
+    (shown.has(site.id) ? 0 : 2) + Number(art.featured.includes(site.slug));
+  const places = others.sort((a, b) => rank(b) - rank(a)).slice(0, 3);
 
   return (
     <div className={styles.home}>
@@ -49,11 +51,11 @@ export default async function Home() {
           ],
         }}
       />
-      <HomeHero site={lead} />
+      <HomeHero site={lead} siteCount={sitesRes.items.length} />
       <section id="programmes" className={styles.programmes} aria-labelledby="events-heading">
         <div className={styles.heading}>
-          <h2 id="events-heading">Our <em>programmes</em></h2>
-          <Link className="text-link" prefetch={false} href="/events">All programmes <span aria-hidden="true">↗</span></Link>
+          <h2 id="events-heading">Our programmes</h2>
+          <Link className="text-link" prefetch={false} href="/events">All programmes</Link>
         </div>
         <ScheduleNotice notice={notice} nextChange={nextChange} />
         {highlights.length > 0 && <EventCards events={highlights} sites={sitesRes.items} />}
@@ -61,7 +63,7 @@ export default async function Home() {
 
       <HomeSites siteCount={sitesRes.items.length}>
         <div className="cards">
-          {places.map(site => <SiteCard key={site.id} site={site} />)}
+          {places.map(site => <SiteCard key={site.id} site={site} text={openingSentence(site.historicalBackground)} />)}
         </div>
       </HomeSites>
     </div>

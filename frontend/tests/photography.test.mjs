@@ -71,7 +71,7 @@ test('the media register covers the original photos, previews and films', () => 
   assert.deepEqual(films.sort(), [...paths].filter(path => path.endsWith('.webm')).sort());
 });
 
-test('film details include their credits and caption files', () => {
+test('films have titles, caption files and a recorded source', () => {
   const films = read('../src/features/sites/site-films.json');
   const credits = read('../../shared/media-credits.json');
   assert.deepEqual(Object.keys(films).sort(), sites.map(site => site.ExplainerVideo).filter(Boolean).sort());
@@ -79,7 +79,7 @@ test('film details include their credits and caption files', () => {
     const film = filmDetails(path);
     const poster = path.replace(/\.webm$/, '.webp');
     assert.ok(Object.hasOwn(credits[path].derivatives, poster), poster);
-    assert.ok(film.title && film.licenseUrl && film.author && film.source);
+    assert.ok(film.title && credits[path].licenseUrl && credits[path].author && credits[path].source);
     assert.match(readFileSync(new URL('../public' + film.track, import.meta.url), 'utf8'), /^WEBVTT/);
   }
   assert.equal(filmDetails('/uploads/custom.webm'), undefined);

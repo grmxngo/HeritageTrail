@@ -11,7 +11,7 @@ export default function Footer({ signedIn }: { signedIn: boolean }) {
         <div>
           <p className={`wordmark ${styles.brand}`}><BrandMark />HeritageTrail</p>
           <p className={styles.description}>
-            A field guide to history, architecture and culture.
+            Guides to heritage sites. A student eProject: the places are real, the organisation and its programmes are examples.
           </p>
         </div>
         <div>
@@ -20,7 +20,6 @@ export default function Footer({ signedIn }: { signedIn: boolean }) {
           <Link prefetch={false} href="/explore">Explore</Link>
           <Link prefetch={false} href="/events">Events</Link>
           <Link prefetch={false} href="/gallery">Gallery</Link>
-          <Link href="/credits" prefetch={false}>Sources &amp; credits</Link>
         </div>
         <div>
           <p className="foot-head">Organisation</p>

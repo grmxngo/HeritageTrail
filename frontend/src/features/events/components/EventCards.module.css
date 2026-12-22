@@ -46,13 +46,10 @@
   align-items: baseline;
   gap: .5rem;
   margin-bottom: .5rem;
-  font-size: .72rem;
-  font-weight: 650;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  font-size: var(--fs-small);
+  font-weight: 600;
   color: var(--gold);
 }
-.kind span { margin-left: auto; font: 1.2rem/1 var(--font-body); }
 .info time strong { font-weight: 600; color: var(--parchment); }
 .info time span { display: inline-block; }
 .info time span::before { content: '·'; margin-inline: .5em; }
@@ -79,7 +76,6 @@
 }
 .lead h3 { font-size: clamp(2.4rem, 3.65vw, 4.5rem); margin: .26em 0 .14em; }
 .lead .kind { margin-bottom: .75rem; }
-.lead .kind span { font-size: 1.5rem; }
 .lead time, .lead p { color: var(--parchment); }
 @media (max-width: 1000px) {
   .grid { --panel-gap: 0; grid-template-columns: 1fr; }
@@ -96,13 +92,12 @@
   /* Wrapped titles lift the status label over the brighter part of the photo. */
   .lead .image::after { background: linear-gradient(0deg, #0a120ffd, #0d1611c2 33%, #0d1611ad 61%, transparent 92%); }
   .lead h3 { font-size: 2rem; }
-  .kind { font-size: .67rem; letter-spacing: .065em; }
   .info time, .info p { font-size: .8125rem; }
   .info time span { display: block; }
   .info time span::before { content: none; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .image img, .kind span { transition: transform .45s var(--ease-out); }
+  .image img { transition: transform .45s var(--ease-out); }
   .card:is(:hover,:focus-visible) img { transform: scale(1.035); }
-  .card:is(:hover,:focus-visible) .kind span { transform: translate(.12em,-.12em); }
+  .card:is(:hover,:focus-visible) h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
 }
