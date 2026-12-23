@@ -132,13 +132,14 @@ public static class ServiceRegistration
 
                 // The public website calls the API with fetch(). For those calls a redirect to an HTML login page
                 // is useless, so /api requests receive JSON status codes instead; pages still get the redirect.
-                // A demoted coordinator must not retain staff access for the cookie lifetime.
+                // Roles and passwords can change while the encrypted cookie is still valid.
                 options.Events.OnValidatePrincipal = async ctx =>
                 {
-                    if (ctx.Principal?.IsInRole(DomainContracts.CoordinatorRole) != true) return;
-                    var id = ctx.Principal.FindFirstValue(ClaimTypes.NameIdentifier);
+                    var id = ctx.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+                    var role = ctx.Principal?.FindFirstValue(ClaimTypes.Role);
+                    var stamp = ctx.Principal?.FindFirstValue(Authentication.MemberSession.StampClaim);
                     var db = ctx.HttpContext.RequestServices.GetRequiredService<IHeritageTrailDb>();
-                    if (!await db.Users.Find(u => u.Id == id && u.Role == DomainContracts.CoordinatorRole).AnyAsync())
+                    if (id is null || !await db.Users.Find(u => u.Id == id && u.Role == role && u.SessionStamp == stamp).AnyAsync())
                         ctx.RejectPrincipal();
                 };
                 options.Events.OnRedirectToLogin = ctx =>

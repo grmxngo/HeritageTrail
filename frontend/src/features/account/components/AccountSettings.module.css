@@ -1,0 +1,36 @@
+.settings > div {
+  border-top: 1px solid var(--border);
+}
+
+.toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-xs);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-sm) 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.toggle span { font-size: 1.35rem; line-height: 1; color: var(--accent-alt); }
+.toggle[aria-disabled=false]:hover { text-decoration: underline; text-underline-offset: .2em; }
+.toggle[aria-disabled=true] { cursor: default; }
+.toggle[aria-disabled=true][aria-expanded=false] { color: var(--ink-muted); }
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+  padding-bottom: var(--space-md);
+}
+
+.hint { font-size: var(--fs-small); color: var(--ink-muted); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.actions button { padding-inline: var(--space-sm); }

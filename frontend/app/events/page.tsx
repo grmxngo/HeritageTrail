@@ -77,6 +77,12 @@ export default async function EventsPage({
                 <span className="eyebrow">{eventTypeLabel(event.type)}</span>
                 <h3>{event.title}</h3>
                 <span>{event.venue}</span>
+                {event.progress && <div className={styles.note}>
+                  {event.progress.registered}{event.progress.capacity != null && ' / ' + event.progress.capacity} registered
+                  {event.progress.finished ? ' · Finished' : event.progress.currentStep > 0
+                    ? ' · Stop ' + event.progress.currentStep + ' of ' + event.itinerary.length
+                    : event.progress.capacity === event.progress.registered ? ' · Full' : ''}
+                </div>}
               </div>
               <div className={styles.clock}>
                 {event.meetingDate && <strong>Meet {eventClock(event.meetingDate, event.timeZone).time} · </strong>}

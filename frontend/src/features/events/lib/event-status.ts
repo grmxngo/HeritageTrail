@@ -1,4 +1,4 @@
-type Schedule = { startDate: string; endDate: string };
+type Schedule = { startDate: string; endDate: string; progress?: { finished: boolean; currentStep: number } };
 
 export const statusLabels = {
   upcoming: 'Upcoming',
@@ -15,7 +15,8 @@ export function untilStart(startDate: string, now = Date.now()) {
 }
 
 export function eventStatus(event: Schedule, now = Date.now()): Status {
-  if (Date.parse(event.endDate) <= now) return 'past';
+  if (event.progress?.finished || Date.parse(event.endDate) <= now) return 'past';
+  if (event.progress?.currentStep) return 'ongoing';
   return untilStart(event.startDate, now) > 0 ? 'upcoming' : 'ongoing';
 }
 

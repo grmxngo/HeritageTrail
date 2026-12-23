@@ -1,18 +1,28 @@
 'use client';
 import styles from './InterestButton.module.css';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { fetchInterest, setInterest } from '@/lib/api';
+import { fetchInterest, setInterest, type InterestStatus } from '@/lib/api';
 import { ApiError, isUnauthorized } from '@/lib/api/http';
 import { untilStart } from '../lib/event-status';
 import { signInUrl } from '@/features/auth/lib/auth-return';
 
-export default function InterestButton({ slug, startDate, closesAt, attendanceVersion }: { attendanceVersion: number; slug: string; startDate: string; closesAt: string }) {
+interface Props {
+  slug: string;
+  startDate: string;
+  closesAt: string;
+  attendanceVersion: number;
+  full: boolean;
+  onUpdate: (result: InterestStatus) => void;
+}
+
+export default function InterestButton({ slug, startDate, closesAt, attendanceVersion, onUpdate, full }: Props) {
   const router = useRouter();
   // A null state requires a read before the next change.
   const [interested, setInterested] = useState<boolean | null>(null);
-  const [check, setCheck] = useState(0);
+  const [checkedIn, setCheckedIn] = useState(false);
+  const writing = useRef(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -35,47 +45,60 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
     };
   }, [closesAt]);
 
-  // A second tab may have registered or withdrawn while this page was hidden.
+  // Retry failed reads when the network comes back. A lost write still needs explicit confirmation.
   useEffect(() => {
-    function recheck() {
-      if (!document.hidden && !busy) setCheck(n => n + 1);
-    }
-    document.addEventListener('visibilitychange', recheck);
-    return () => document.removeEventListener('visibilitychange', recheck);
-  }, [busy]);
+    if (error !== 'Could not check your saved interest.') return;
+    const retry = () => setError('');
+    const timer = setTimeout(retry, 15000);
+    window.addEventListener('online', retry);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('online', retry);
+    };
+  }, [error]);
 
-  // Read the saved choice and confirm that this page still shows the current time.
+  // Poll visible pages only. Keep the current control usable during a background read.
   useEffect(() => {
-    // `active` stops a late response for a previous programme from overwriting the current one.
+    if (busy || error) return;
     let active = true;
-    setInterested(null);
-    setError('');
-    fetchInterest(slug)
-      .then(result => {
-        if (!active) return;
+    let reading = false;
+    let timer: ReturnType<typeof setTimeout>;
+    async function refresh() {
+      if (document.hidden || reading || writing.current) return;
+      clearTimeout(timer);
+      reading = true;
+      try {
+        const result = await fetchInterest(slug);
+        if (!active || writing.current) return;
         if ((result.attendanceVersion !== undefined && result.attendanceVersion !== attendanceVersion) ||
             (result.startDate && Date.parse(result.startDate) !== Date.parse(startDate)) ||
             (result.registrationClosesAt && Date.parse(result.registrationClosesAt) !== Date.parse(closesAt))) {
+          setInterested(null);
           setError('The programme changed. Check the venue and schedule again.');
           router.refresh();
           return;
         }
         setServerClosed(result.registrationClosed === true);
         setInterested(result.interested);
-      })
-      .catch((err) => {
-        if (!active) return;
-        if (isUnauthorized(err)) setInterested(false);
-        else setError('Could not check your saved interest.');
-      });
-    return () => { active = false; };
-  }, [slug, startDate, closesAt, attendanceVersion, check, router]);
-
-  if (closed || serverClosed) return (
-    <p role="status" className={styles.status}>
-      Registration closed.{interested === true && ' Your interest is saved.'}
-    </p>
-  );
+        setCheckedIn(!!result.checkedIn);
+        onUpdate(result);
+        timer = setTimeout(refresh, 8000);
+      } catch {
+        if (!active || writing.current) return;
+        setInterested(null);
+        setError('Could not check your saved interest.');
+      } finally {
+        reading = false;
+      }
+    }
+    void refresh();
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [slug, startDate, closesAt, attendanceVersion, router, busy, error, onUpdate]);
 
   // Send the action named on this button, even if another tab has already performed it.
   async function onChangeInterest() {
@@ -84,11 +107,13 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
       setClosed(true);
       return;
     }
+    writing.current = true;
     setBusy(true);
     setError('');
     try {
       const result = await setInterest(slug, !interested, startDate, closesAt, attendanceVersion);
       setInterested(result.interested);
+      onUpdate(result);
     } catch (err) {
       if (isUnauthorized(err)) {
         router.push(signInUrl('/events/' + slug));
@@ -100,6 +125,7 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
       setInterested(null);
       setError(err instanceof Error && err.message ? err.message : 'Could not confirm the change.');
     } finally {
+      writing.current = false;
       setBusy(false);
     }
   }
@@ -108,12 +134,20 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
     return (
       <div className={styles.control}>
         <span className={styles.error} role="alert">{error}</span>
-        <button type="button" className="btn btn-ghost" onClick={() => setCheck(n => n + 1)}>
+        <button type="button" className="btn btn-ghost" onClick={() => setError('')}>
           Check saved interest
         </button>
       </div>
     );
   }
+
+  if (checkedIn) return <p className={styles.status} role="status">Checked in · Your attendance is confirmed.</p>;
+  if (closed || serverClosed) return (
+    <p role="status" className={styles.status}>
+      Registration closed.{interested === true && ' Your interest is saved.'}
+    </p>
+  );
+  if (full && interested === false) return <p className={styles.status} role="status">Programme full</p>;
 
   return (
     <div className={styles.control}>

@@ -41,3 +41,76 @@ if (picker) {
     });
   });
 }
+
+// Reuse the authorised Razor view, including its anti-forgery tokens and revision checks.
+// Never replace a form someone is editing or a photo they have selected.
+const programme = document.querySelector('[data-programme-watch]');
+if (programme) {
+  const main = document.getElementById('main');
+  const toast = document.createElement('div');
+  toast.className = 'programme-toast';
+  toast.setAttribute('role', 'status');
+  document.body.append(toast);
+  let version = programme.dataset.programmeWatch;
+  let edited = false;
+  let loading = false;
+  let hide;
+  function notify(message) {
+    clearTimeout(hide);
+    toast.textContent = message;
+    hide = setTimeout(() => { toast.textContent = ''; }, 5000);
+  }
+  main.addEventListener('input', () => { edited = true; });
+  main.addEventListener('change', event => {
+    edited = true;
+    if (!event.target.matches('input[name="photo"]')) return;
+    const preview = main.querySelector('.field-preview');
+    const file = event.target.files[0];
+    preview.hidden = true;
+    if (!file || file.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (file !== event.target.files[0]) return;
+      preview.src = reader.result;
+      preview.hidden = false;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  async function refreshProgramme() {
+    if (document.hidden || loading) return;
+    loading = true;
+    try {
+      const response = await fetch(location.href, { cache: 'no-store' });
+      if (response.redirected || [401, 403, 404].includes(response.status)) {
+        location.reload();
+        return;
+      }
+      if (!response.ok) throw new Error();
+      const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const next = page.querySelector('[data-programme-watch]');
+      if (!next || next.dataset.programmeWatch === version) return;
+      if (edited || main.querySelector('form:focus-within')) {
+        if (!main.querySelector('[data-refresh]')) {
+          const link = document.createElement('a');
+          link.dataset.refresh = '';
+          link.className = 'notice';
+          link.href = location.pathname + location.search;
+          link.textContent = 'Programme changed. Reload to see changes and discard unsaved edits.';
+          main.prepend(link);
+          notify('Programme changed. Your edits were kept.');
+        }
+        return;
+      }
+      version = next.dataset.programmeWatch;
+      main.replaceChildren(...page.getElementById('main').childNodes);
+      notify(next.dataset.summary);
+    } catch {
+      notify('Could not refresh programme data. Retrying shortly.');
+    } finally {
+      loading = false;
+    }
+  }
+  setInterval(refreshProgramme, 8000);
+  document.addEventListener('visibilitychange', refreshProgramme);
+}

@@ -246,11 +246,39 @@ test('the static home cover links to the guide and programme times agree across 
   await page.locator('aside li').filter({ hasText: time }).first().waitFor();
 });
 
+test('a route preview follows the coordinator when the walk starts', async t => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  const path = '/events/temple-walk-angkor';
+  const response = await page.request.get(origin + '/backend/api/v1' + path + '/interest');
+  assert.equal(response.status(), 200);
+  const state = await response.json();
+  state.progress.currentStep = 0;
+  state.progress.finished = false;
+  await page.route('**' + path + '/interest', route => route.fulfill({ json: state }));
+  await navigate(page, origin + path);
+  await page.getByRole('button', { name: 'Next stop' }).click();
+  await page.getByRole('button', { name: 'Previous stop' }).click();
+  for (const stop of [1, 2]) {
+    state.progress.currentStep = stop;
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.getByText(new RegExp('Current stop ' + stop + ' /')).waitFor();
+  }
+});
+
 test('a programme closes for interest while the visitor stays on its page', async t => {
   const page = await browser.newPage();
   t.after(() => page.close());
   await navigate(page, origin + '/events');
-  const next = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Upcoming' }) }).locator('a:has(time)').first();
+  // Upcoming walks can already be full or past their earlier meeting deadline.
+  const schedule = await page.request.get(origin + '/backend/api/v1/events');
+  assert.equal(schedule.status(), 200);
+  const open = (await schedule.json()).items.find(item =>
+    Date.parse(item.registrationClosesAt) > Date.now() && !item.progress.currentStep &&
+    (item.progress.capacity == null || item.progress.registered < item.progress.capacity));
+  assert.ok(open, 'The deadline test needs a programme accepting registrations');
+  const next = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Upcoming' }) })
+    .locator('a[href="/events/' + open.slug + '"]');
   const path = await next.getAttribute('href');
   const response = await page.request.get(origin + '/backend/api/v1' + path);
   assert.equal(response.status(), 200);

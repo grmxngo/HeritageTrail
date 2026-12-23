@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 310" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <pattern id="pond" width="24" height="11" patternUnits="userSpaceOnUse">
+   <rect width="24" height="11" fill="#b5c8bf"/><path d="M0 4h8m7 4h6" stroke="#f1f3df" opacity=".6"/>
+  </pattern>
+  <pattern id="land" width="72" height="52" patternUnits="userSpaceOnUse">
+   <rect width="72" height="52" fill="#eee9d9"/><path d="M28 8h2m15 20h1m17 16h4M9 31h3" stroke="#c3bda8" stroke-width="1.4"/>
+  </pattern>
+  <g id="tree" stroke="#6f8468" stroke-width="1.5" fill="#b0bb94">
+   <path d="M0 0v-12"/><circle cy="-18" r="9"/><path d="m-3-14 3 4 4-7M0-10v-10" fill="none"/>
+  </g>
+  <g id="grove">
+   <use href="#tree" x="9" y="3"/><use href="#tree" x="25" y="-2"/><use href="#tree" x="44" y="3"/><use href="#tree" x="3" y="19"/><use href="#tree" x="20" y="22"/><use href="#tree" x="37" y="21"/>
+  </g>
+  <g id="shrine" fill="#f9f3df" stroke="#6c7056" stroke-width="1.8">
+   <path d="M-28 0v-6h9v-16l-3-3 5-3v-10l-3-2 7-5v-9l-2-3 6-3 5-13 4-12 4 12 5 13 6 3-2 3v9l7 5-3 2v10l5 3-3 3v16h9v6Z"/>
+   <path d="M-18-6h36m-36-18h36m-35-15h34M-12-54h24M-9-46h18M-13-31h26M-6-6v-11l6-5 6 5v11m-18-14v10m24-10v10M0-73v16"/>
+  </g>
+  <pattern id="tiles" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#f2ead3" stroke="#af9772" stroke-width=".8"/></pattern>
+ </defs>
+ <rect width="720" height="310" fill="url(#land)"/>
+ <path d="M103 0v310H62V0M640 0v310h47V0" fill="url(#pond)" stroke="#849e98"/>
+ <path d="M111 0v310M54 0v310M632 0v310M696 0v310" stroke="#95a58d" fill="none"/>
+ <path d="M0 140h330v23H0" fill="url(#tiles)" stroke="#9c8760"/>
+ <g fill="url(#pond)" stroke="#91a58c">
+  <rect x="151" y="72" width="88" height="44" rx="8"/>
+  <rect x="151" y="186" width="88" height="44" rx="8"/>
+ </g>
+ <use href="#grove" x="145" y="26"/><use href="#grove" x="201" y="21"/>
+ <use href="#grove" x="115" y="261"/><use href="#grove" x="250" y="78"/>
+ <use href="#grove" x="581" y="31"/><use href="#grove" x="576" y="271"/>
+ <use href="#grove" x="6" y="109"/><use href="#grove" x="1" y="207"/>
+ <g fill="#e3ddc7" stroke="#857e60" stroke-width="1.4">
+  <rect x="302" y="45" width="274" height="185"/>
+  <rect x="314" y="57" width="250" height="161" fill="#eee9d9"/>
+  <path d="M290 137h65v27h-65zM554 137h32v27h-32z"/>
+  <rect x="358" y="84" width="161" height="112"/>
+  <rect x="366" y="92" width="145" height="95" fill="#f5f0df"/>
+  <path d="M302 45h22v22h-22zM554 45h22v22h-22zM302 208h22v22h-22zM554 208h22v22h-22z"/>
+ </g>
+ <g stroke="#a29477" fill="none" stroke-width="1.2"><path d="M331 33h214M331 240h214M592 64v61M592 178v41M288 90v35M288 178v40" stroke-dasharray="3 4"/></g>
+ <use href="#shrine" transform="translate(399 176) scale(.7)"/><use href="#shrine" transform="translate(480 176) scale(.7)"/>
+ <use href="#shrine" transform="translate(440 176) scale(1.15)"/>
+ <g fill="#485541" font-family="Georgia,serif" font-size="14" text-anchor="middle">
+  <text x="191" y="135">West</text><text x="438" y="21">Angkor Wat</text>
+  <text x="610" y="156">East</text><text x="440" y="287" letter-spacing="2">OUTER GALLERY</text>
+  <text x="81" y="43">Moat</text>
+  <text x="28" y="22">N</text><path d="M28 28l-7 28 7-6 7 6Z"/>
+ </g>
+</svg>

@@ -17,6 +17,13 @@ test('the end boundary and completed programmes enter the archive', () => {
     assert.equal(eventStatus(event, Date.parse(time)), 'past');
   }
 });
+test('a coordinator can start at meeting time and finish before the scheduled end', () => {
+  const running = { ...event, progress: { currentStep: 1, finished: false } };
+  assert.equal(eventStatus(running, Date.parse('2026-12-03T08:50:00Z')), 'ongoing');
+  assert.equal(eventStatus(running, Date.parse(event.endDate)), 'past');
+  const done = { ...event, progress: { currentStep: 4, finished: true } };
+  assert.equal(eventStatus(done, Date.parse('2026-12-03T10:00:00Z')), 'past');
+});
 test('offset timestamps describe the same programme state', () => {
   const local = { startDate: '2026-12-03T16:00:00+07:00', endDate: '2026-12-03T18:00:00+07:00' };
   assert.equal(eventStatus(local, Date.parse('2026-12-03T10:00:00Z')), 'ongoing');

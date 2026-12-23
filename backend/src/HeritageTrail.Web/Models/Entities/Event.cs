@@ -74,6 +74,12 @@ public sealed class Event : RevisionedDocument
     public bool CanStart(DateTime now, long present) =>
         CurrentStep == 0 && Itinerary.Count > 0 && now >= RegistrationClosesAt && now < EndDate && present >= Minimum;
 
+    [BsonIgnore, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ProgrammeProgress? Progress { get; set; }
+
+    public ProgrammeProgress ProgressFor(long registered) =>
+        new(registered, Minimum, Capacity, CurrentStep, FinishedAt.HasValue);
+
     // Internal operations are separate from the public guide credit.
     [JsonIgnore, BsonIgnoreIfNull]
     public string? CoordinatorId { get; set; }
@@ -89,5 +95,7 @@ public sealed class Event : RevisionedDocument
     /// <summary>Optional poster image ("/images/events/temple-walk-angkor.jpg" or an S3 URL).</summary>
     public string? PosterUrl { get; set; }
 }
+
+public sealed record ProgrammeProgress(long Registered, int Minimum, int? Capacity, int CurrentStep, bool Finished);
 
 public sealed record SiteSummary(string Name, string Slug, string Location);

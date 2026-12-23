@@ -8,7 +8,8 @@
     var events = Model.Events;
     var counts = Model.InterestCounts;
 }
-<div class="section-head">
+<div class="section-head" data-programme-watch="@string.Join(",", events.Select(e => $"{e.Id}:{e.Revision}:{Model.PendingPhotos.GetValueOrDefault(e.Id)}"))"
+     data-summary="Programmes updated · @counts.Values.Sum() registered · @Model.PendingPhotos.Values.Sum() photos pending">
     <h1>Our Programmes</h1>
     <a class="btn btn-primary" href="/admin/events/new">+ New programme</a>
 </div>

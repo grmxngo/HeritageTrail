@@ -16,19 +16,21 @@ namespace HeritageTrail.Web.Hosting.Authentication;
 /// </remarks>
 public static class MemberSession
 {
+    public const string StampClaim = "session_stamp";
+
     /// <summary>
-    /// Signs <paramref name="user"/> in. Four claims travel in the cookie: the member id (used to own interests,
-    /// queries and invitations), the display name, the e-mail address and the role ("user", "coordinator" or "admin").
+    /// Signs the member in with their identity and the current password session stamp.
     /// </summary>
     public static Task SignInAsync(HttpContext context, User user)
     {
-        var claims = new[]
+        var claims = new List<Claim>
         {
             new Claim(ClaimTypes.NameIdentifier, user.Id),
             new Claim(ClaimTypes.Name, user.Name),
             new Claim(ClaimTypes.Email, user.Email),
             new Claim(ClaimTypes.Role, user.Role)
         };
+        if (user.SessionStamp is not null) claims.Add(new Claim(StampClaim, user.SessionStamp));
 
         // IsPersistent = true makes the cookie survive a closed browser instead of expiring with the session.
         return context.SignInAsync(

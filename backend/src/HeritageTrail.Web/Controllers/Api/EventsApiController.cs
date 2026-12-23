@@ -26,6 +26,7 @@ public sealed class EventsApiController : ApiControllerBase
     public async Task<IActionResult> Get(string slug) => Respond(await _service.Get(slug));
 
     /// <summary>GET /api/v1/events/{slug}/interest — whether the current member already registered interest.</summary>
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     [HttpGet("{slug}/interest")]
     public async Task<IActionResult> GetInterest(string slug) => Respond(await _service.GetInterest(slug, MemberId));
 

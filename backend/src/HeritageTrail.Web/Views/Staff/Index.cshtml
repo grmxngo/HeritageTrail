@@ -1,6 +1,7 @@
 @model List<Event>
 @{ ViewData["Title"] = "My programmes"; }
-<div class="section-head">
+<div class="section-head" data-programme-watch="@string.Join(",", Model.Select(e => $"{e.Id}:{e.Revision}"))"
+     data-summary="My programmes updated · @Model.Count assigned">
     <h1>My programmes</h1>
     <span class="eyebrow count">@Model.Count assigned</span>
 </div>

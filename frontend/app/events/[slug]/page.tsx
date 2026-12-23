@@ -10,7 +10,7 @@ import { imageProps, media } from '@/lib/media';
 import { getCachedEvent } from '@/lib/api/server-cache';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import InterestButton from '@/features/events/components/InterestButton';
+import Programme from './Programme';
 import JsonLd from '@/components/seo/JsonLd';
 import { PUBLIC_SITE_URL, summariseText } from '@/lib/seo';
 import { eventTypeLabel } from '@/features/events/lib/event-types';
@@ -98,8 +98,9 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
       <p className="eyebrow">{eventTypeLabel(event.type)}</p>
       <h1>{event.title}</h1>
 
-      <div className={styles.layout}>
-        <aside>
+      <Programme event={event} key={event.slug + event.attendanceVersion}
+        gallery={<RelatedPhotographs kind="event" id={event.id} />}
+        facts={<>
           <h2 className={styles.asideTitle}>Time and venue</h2>
           <ul>
             {event.meetingDate && (
@@ -111,10 +112,11 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
             {site && <li><Link href={'/sites/' + site.slug}>{site.name}</Link> · {site.location}</li>}
             {event.guideName && <li>Guide: {event.guideName}</li>}
           </ul>
-          <InterestButton attendanceVersion={event.attendanceVersion} key={event.slug} slug={event.slug} startDate={event.startDate}
-            closesAt={event.registrationClosesAt ?? event.startDate} />
-        </aside>
-        <article>
+          <a className="text-link" target="_blank" rel="noopener noreferrer"
+            href={'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent([event.venue, site?.location].filter(Boolean).join(', '))}>
+            Directions to meeting point ↗
+          </a>
+        </>}>
           {event.posterUrl && (
             <figure className={`${styles.poster} chapter-entry`}>
               <PublicationImage
@@ -131,20 +133,7 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
 
           <h2 className="sr-only">About this programme</h2>
           <p>{event.description}</p>
-
-          {/* The itinerary as a numbered list: one step per line in the admin console. */}
-          {event.itinerary.length > 0 && (
-            <>
-              <h2>The itinerary</h2>
-              <ol className={styles.itinerary}>
-                {event.itinerary.map((step: string, at: number) => <li key={at}>{step}</li>)}
-              </ol>
-            </>
-          )}
-
-          <RelatedPhotographs kind="event" id={event.id} />
-        </article>
-      </div>
+      </Programme>
     </div>
   );
 }

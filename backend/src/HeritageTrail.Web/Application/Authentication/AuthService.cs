@@ -21,6 +21,16 @@ public sealed class AuthService
 
     public AuthService(IHeritageTrailDb db) => _db = db;
 
+    // Only the password just verified may be replaced, even if two devices submit together.
+    public Task<User?> ChangePasswordAsync(User verified, string password)
+    {
+        var update = Builders<User>.Update
+            .Set(u => u.PasswordHash, _hasher.HashPassword(verified, password))
+            .Set(u => u.SessionStamp, Guid.NewGuid().ToString("N"));
+        return _db.Users.FindOneAndUpdateAsync(u => u.Id == verified.Id && u.PasswordHash == verified.PasswordHash,
+            update, new FindOneAndUpdateOptions<User> { ReturnDocument = ReturnDocument.After })!;
+    }
+
     /// <summary>
     /// Registers a new member. Returns the created user, or an error text when the e-mail address is already in use.
     /// </summary>

@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Application.Events;
 using HeritageTrail.Web.Models;
@@ -61,6 +62,26 @@ public sealed class ProgrammeOperationsTests(TestAppFactory factory) : Integrati
         Assert.Equal(0, (await State()).CurrentStep);
         await Post(staff, path, path + "/attendance", ("revision","1"), ("registration", registration.Id), ("present","true"));
         Assert.NotNull((await _db.Interests.Find(i => i.Id == registration.Id).SingleAsync()).CheckedInAt);
+        var statusUrl = $"/api/v1/events/{ev.Slug}/interest";
+        var personal = await member.GetAsync(statusUrl);
+        Assert.True(personal.Headers.CacheControl?.NoStore);
+        var mine = JsonDocument.Parse(await personal.Content.ReadAsStringAsync()).RootElement;
+        Assert.True(mine.GetProperty("checkedIn").GetBoolean());
+        var accountRead = await member.GetAsync("/api/v1/account");
+        Assert.True(accountRead.Headers.CacheControl?.NoStore);
+        var dashboard = JsonDocument.Parse(await accountRead.Content.ReadAsStringAsync()).RootElement;
+        Assert.Contains(dashboard.GetProperty("checkedInEventIds").EnumerateArray(), id => id.GetString() == ev.Id);
+        var profile = dashboard.GetProperty("profile");
+        Assert.Equal(TestAppFactory.MemberEmail, profile.GetProperty("email").GetString());
+        Assert.False(profile.TryGetProperty("passwordHash", out _));
+        Assert.Equal(1, mine.GetProperty("progress").GetProperty("registered").GetInt32());
+        Assert.Equal(2, mine.GetProperty("progress").GetProperty("capacity").GetInt32());
+        using var guest = _factory.NewPeer();
+        var visible = await guest.GetStringAsync(statusUrl);
+        Assert.False(JsonDocument.Parse(visible).RootElement.GetProperty("checkedIn").GetBoolean());
+        Assert.DoesNotContain(account.Id, visible);
+        Assert.DoesNotContain(registration.UserId, visible);
+        Assert.DoesNotContain(registration.Id, visible);
         await Task.WhenAll(Advance(2), Advance(2));
         Assert.Equal(1, (await State()).CurrentStep);
 
@@ -78,6 +99,9 @@ public sealed class ProgrammeOperationsTests(TestAppFactory factory) : Integrati
         await Submit(3); // stale form from stop 1
         var pending = await _db.ProgrammePhotos.Find(x => x.EventId == ev.Id).SingleAsync();
         Assert.Equal(1, pending.Step);
+        var running = JsonDocument.Parse(await guest.GetStringAsync(statusUrl)).RootElement;
+        Assert.Equal(2, running.GetProperty("progress").GetProperty("currentStep").GetInt32());
+        Assert.Empty(running.GetProperty("photos").EnumerateArray());
         var review = path + "/photos/" + pending.Id;
         Assert.Equal(HttpStatusCode.Redirect, (await member.GetAsync(review)).StatusCode);
         Assert.Equal(HttpStatusCode.Redirect, (await staff.GetAsync(review)).StatusCode);
@@ -97,6 +121,9 @@ public sealed class ProgrammeOperationsTests(TestAppFactory factory) : Integrati
         await Task.WhenAll(Publish(), Publish());
         var published = await _db.Gallery.Find(g => g.RefId == ev.Id).SingleAsync();
         Assert.True(_factory.Assets.Objects.ContainsKey(published.ImageUrl));
+        var final = JsonDocument.Parse(await guest.GetStringAsync(statusUrl)).RootElement;
+        Assert.True(final.GetProperty("progress").GetProperty("finished").GetBoolean());
+        Assert.Equal(published.Id, Assert.Single(final.GetProperty("photos").EnumerateArray()).GetProperty("id").GetString());
         Assert.Contains(pending.Caption, await member.GetStringAsync("/api/v1/gallery"));
         Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync(review)).StatusCode);
         await Post(admin, "/admin/members", rolePath, ("role", "user"));

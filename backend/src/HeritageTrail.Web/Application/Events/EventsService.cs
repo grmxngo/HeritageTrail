@@ -37,7 +37,20 @@ public sealed class EventsService : ApplicationService
 
         // 3. Read in start order, so the page shows the next programme first.
         var items = await _db.Events.Find(filter).SortBy(e => e.StartDate).ToListAsync();
+        await PopulateProgress(_db, items);
         return Ok(new { upcoming = !all, count = items.Count, items });
+    }
+
+    internal static async Task PopulateProgress(IHeritageTrailDb db, List<Event> items)
+    {
+        if (items.Count == 0) return;
+        var ids = items.Select(e => e.Id).ToArray();
+        var counts = await db.Interests.Aggregate().Match(i => ids.Contains(i.EventId))
+            .Group(i => i.EventId, group => new { Id = group.Key, Count = group.Count() })
+            .ToListAsync();
+        var registered = counts.ToDictionary(c => c.Id, c => c.Count);
+        foreach (var item in items)
+            item.Progress = item.ProgressFor(registered.GetValueOrDefault(item.Id));
     }
 
     /// <summary>Returns one programme by its slug, for the programme detail page.</summary>
@@ -51,26 +64,30 @@ public sealed class EventsService : ApplicationService
                 .Project(s => new SiteSummary(s.Name, s.Slug, s.Location))
                 .FirstOrDefaultAsync();
         }
+        ev.Progress = ev.ProgressFor(await _db.Interests.CountDocumentsAsync(i => i.EventId == ev.Id));
         return Ok(ev);
     }
 
-    /// <summary>
-    /// Tells whether a member already registered interest. A visitor who is not signed in gets a plain "no",
-    /// so the page can show the button without a failed request.
-    /// </summary>
-    public async Task<OperationResult> GetInterest(string slug, string? memberId)
-    {
-        var ev = await _db.Events.Find(e => e.Slug == slug).FirstOrDefaultAsync();
-        if (ev is null) return NotFound(new { error = $"Event '{slug}' not found" });
-
-        var interested = memberId is not null &&
-            await _db.Interests.CountDocumentsAsync(i => i.EventId == ev.Id && i.UserId == memberId) > 0;
-        return Ok(new
+    // Read the public counts and the caller's own status from the same point in time.
+    public Task<OperationResult> GetInterest(string slug, string? memberId) =>
+        _db.SnapshotAsync<OperationResult>(async session =>
         {
-            interested, ev.StartDate, ev.RegistrationClosesAt, ev.AttendanceVersion,
-            registrationClosed = ev.RegistrationClosesAt <= _clock.GetUtcNow().UtcDateTime
+            var ev = await _db.Events.Find(session, e => e.Slug == slug).FirstOrDefaultAsync();
+            if (ev is null) return NotFound(new { error = $"Event '{slug}' not found" });
+
+            var mine = memberId is null ? null : await _db.Interests
+                .Find(session, i => i.EventId == ev.Id && i.UserId == memberId).FirstOrDefaultAsync();
+            var registered = await _db.Interests.CountDocumentsAsync(session, i => i.EventId == ev.Id);
+            var photos = await _db.Gallery.Find(session, g => g.RefType == "event" && g.RefId == ev.Id)
+                .Project(g => new { g.Id, g.Caption, g.ImageUrl }).ToListAsync();
+            return Ok(new
+            {
+                interested = mine != null, checkedIn = mine?.CheckedInAt != null,
+                progress = ev.ProgressFor(registered), photos,
+                ev.StartDate, ev.RegistrationClosesAt, ev.AttendanceVersion,
+                registrationClosed = ev.RegistrationClosesAt <= _clock.GetUtcNow().UtcDateTime
+            });
         });
-    }
 
     /// <summary>Set the requested state without reversing a previous request from another tab.</summary>
     public Task<OperationResult> SetInterest(string slug, string memberId, bool interested, DateTime expectedStart, DateTime expectedClose, long attendanceVersion) =>
@@ -113,6 +130,7 @@ public sealed class EventsService : ApplicationService
             if (changed)
                 await _db.Events.UpdateOneAsync(session, e => e.Id == ev.Id,
                     Builders<Event>.Update.Inc(e => e.Revision, 1));
-            return Ok(new { interested });
+            var registered = await _db.Interests.CountDocumentsAsync(session, i => i.EventId == ev.Id);
+            return Ok(new { interested, progress = ev.ProgressFor(registered) });
         });
 }

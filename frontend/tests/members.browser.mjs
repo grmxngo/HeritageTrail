@@ -118,7 +118,10 @@ test('an expired session sends a member back to login without resubmitting a que
   const page = await memberPage(t);
   const submissions = [];
   await page.route('**/api/v1/auth/me', route => route.fulfill({ json: { name: 'Test member', role: 'user' } }));
-  await page.route('**/api/v1/account', route => route.fulfill({ json: { events: [], queries: [], invitations: [] } }));
+  await page.route('**/api/v1/account', route => route.fulfill({ json: {
+    profile: { name: 'Test member', email: 'test@example.test', createdAt: '2026-02-10T12:00:00Z' },
+    checkedInEventIds: [], events: [], queries: [], invitations: [],
+  } }));
   await page.route('**/api/v1/account/queries', route => {
     submissions.push(route.request().postDataJSON());
     return route.fulfill({ status: 401, json: { error: 'Session expired' } });
@@ -211,7 +214,10 @@ test('account retries a failed read, keeps an unsaved question and refreshes onc
   await page.route('**/api/v1/account', route => {
     if (++reads === 1) return route.fulfill({ status: 503, json: { error: 'Account unavailable' } });
     const queries = writes === 2 ? [{ id: 'q1', ...question, status: 'Open', createdAt: new Date().toISOString() }] : [];
-    return route.fulfill({ json: { events: [], queries, invitations: [] } });
+    return route.fulfill({ json: {
+      profile: { name: 'Ava', email: 'ava@example.test', createdAt: '2026-02-10T12:00:00Z' },
+      checkedInEventIds: [], events: [], queries, invitations: [],
+    } });
   });
   await page.route('**/api/v1/account/queries', route => route.fulfill({ json: { ok: ++writes === 2 } }));
   await navigate(page, origin + '/account');

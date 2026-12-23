@@ -11,12 +11,14 @@
     string Local(DateTime time) => VenueTimeZones.Local(time, ev.TimeZone).ToString("dd MMM yyyy HH:mm");
     var back = admin ? "/admin/events" : "/staff";
 }
-<div class="section-head">
+<div class="section-head" data-programme-watch="@ev.Revision-@Model.Photos.Count-@canCheck-@ev.CanStart(Model.Now, present)"
+     data-summary="@count registered · @present present · @(finished ? "Finished" : waiting ? "Scheduled" : $"Stop {ev.CurrentStep}") · @Model.Photos.Count pending">
     <h1>@ev.Title</h1>
     <a href="@back">← Programmes</a>
 </div>
 <p class="eyebrow">@(finished ? "Finished" : waiting ? "Scheduled" : $"Step {ev.CurrentStep} of {ev.Itinerary.Count}") · @ev.TimeZone</p>
 <p>Meet @Local(ev.RegistrationClosesAt) · @ev.Venue
+    <a href="@(SiteConfig.PublicSiteUrl)/events/@ev.Slug#route" target="_blank" rel="noopener">Public route ↗</a> ·
     <a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;destination=@Uri.EscapeDataString(ev.Venue)">Directions ↗</a>
 </p>
 <div class="stat-cards programme-counts">
@@ -27,7 +29,10 @@
             <progress class="attendance-meter" value="@count" max="@max" aria-label="Registered"></progress>
         }
     </div>
-    <div class="stat-card"><b>@present</b><span>Checked in · Min @ev.Minimum</span></div>
+    <div class="stat-card">
+        <b>@present</b><span>Checked in · Min @ev.Minimum</span>
+        <progress class="attendance-meter" value="@present" max="@Math.Max(count, ev.Minimum)" aria-label="Checked in"></progress>
+    </div>
     <div class="stat-card"><b>@Model.Photos.Count</b><span>Photos pending</span></div>
 </div>
 
@@ -63,28 +68,41 @@
 }
 @if (!admin && waiting)
 {
-    <p role="status">Check-in opens @Local(ev.CheckInOpensAt). Start from @Local(ev.RegistrationClosesAt) with at least @ev.Minimum present. Starting closes attendance. <a href="/staff/@ev.Id">Refresh attendance</a></p>
+    <p role="status">
+        @if (Model.Now >= ev.EndDate) { <strong>Check-in closed. The scheduled end has passed.</strong> }
+        else if (!canCheck) { <strong>Check-in opens @Local(ev.CheckInOpensAt).</strong> }
+        else if (present < ev.Minimum) { <strong>Check in @(ev.Minimum - present) more to reach the minimum.</strong> }
+        else if (ev.CanStart(Model.Now, present)) { <strong>Ready to start.</strong> }
+        else { <strong>Minimum reached.</strong> }
+        @if (Model.Now < ev.EndDate) { <span>Start from @Local(ev.RegistrationClosesAt) with at least @ev.Minimum present. Starting closes attendance.</span> }
+        <a href="/staff/@ev.Id">Refresh attendance</a>
+    </p>
 }
 @if (!finished && !admin && !waiting)
 {
     <h2>Current stop</h2>
     <p class="lede">@ev.Itinerary[ev.CurrentStep - 1]</p>
+    <p class="hint">@(ev.CurrentStep == ev.Itinerary.Count ? "Last stop. Submit any photos before finishing." : "Next · " + ev.Itinerary[ev.CurrentStep])</p>
     <form class="stack admin-form" method="post" enctype="multipart/form-data" action="/staff/@ev.Id/photos">
         @Html.AntiForgeryToken()
         <input type="hidden" name="revision" value="@ev.Revision" />
         <label>Field photo<input type="file" name="photo" required accept="image/jpeg,image/png,image/webp" /></label>
+        <img class="field-preview" hidden alt="Selected field photo" />
         <label>Caption<input name="caption" required maxlength="160" pattern=".*\S.*" /></label>
         <p class="hint">Take or choose a photo on your device. JPEG, PNG or WebP, up to 5 MB. Only submit images cleared for sharing.</p>
         <div><button class="btn btn-primary">Submit for review</button></div>
     </form>
 }
-@if (!waiting || admin)
+@if (ev.Itinerary.Count > 0)
 {
-    <h2>Itinerary</h2>
-    <ol>
+    <div class="section-head">
+        <h2>Itinerary</h2>
+        <progress aria-label="Stops reached" max="@ev.Itinerary.Count" value="@ev.CurrentStep"></progress>
+    </div>
+    <ol class="programme-stops">
         @for (var i = 0; i < ev.Itinerary.Count; i++)
         {
-            <li>@ev.Itinerary[i] @if (!finished && ev.CurrentStep == i + 1) { <strong> · Current</strong> }</li>
+            <li aria-current="@(!finished && ev.CurrentStep == i + 1 ? "step" : null)">@ev.Itinerary[i] @if (!finished && ev.CurrentStep == i + 1) { <strong> · Current</strong> }</li>
         }
     </ol>
 }

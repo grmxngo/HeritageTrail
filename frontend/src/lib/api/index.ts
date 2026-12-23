@@ -3,7 +3,7 @@ import { MAIL_DELIVERY } from '../domain-contracts';
 import { ApiError, createApiClient } from './http';
 import type {
   Site, SiteSummary, EventItem, AboutPage, Category, GalleryItem, ContactInfo,
-  CurrentUser, AccountData, RegisterBody,
+  CurrentUser, AccountData, RegisterBody, InterestStatus,
 } from './contracts';
 export type * from './contracts';
 
@@ -62,16 +62,16 @@ export const fetchEvents = (all = false, type?: string) =>
     `/api/v1/events?${new URLSearchParams({ ...(all ? { all: 'true' } : {}), ...(type ? { type } : {}) })}`);
 export const fetchEvent = (slug: string) => get<EventItem>(`/api/v1/events/${encodeURIComponent(slug)}`);
 
-function confirmedInterest(result: { interested: boolean; startDate?: string; registrationClosesAt?: string; registrationClosed?: boolean; attendanceVersion?: number }) {
+function confirmedInterest(result: InterestStatus) {
   if (typeof result?.interested !== 'boolean') throw new ApiError(502, 'Could not confirm your saved interest.');
   return result;
 }
 
 export const fetchInterest = (slug: string) =>
-  get<{ interested: boolean }>(`/api/v1/events/${encodeURIComponent(slug)}/interest`).then(confirmedInterest);
+  get<InterestStatus>(`/api/v1/events/${encodeURIComponent(slug)}/interest`).then(confirmedInterest);
 /** Send the requested state and the date the visitor saw. */
 export const setInterest = (slug: string, interested: boolean, startDate: string, registrationClosesAt: string, attendanceVersion: number) =>
-  post<{ interested: boolean }>(`/api/v1/events/${encodeURIComponent(slug)}/interest`, { interested, startDate, registrationClosesAt, attendanceVersion }).then(confirmedInterest);
+  post<InterestStatus>(`/api/v1/events/${encodeURIComponent(slug)}/interest`, { interested, startDate, registrationClosesAt, attendanceVersion }).then(confirmedInterest);
 
 // A completed request must confirm the write before a form discards its contents.
 function confirmedWrite(result: { ok: boolean }) {
@@ -103,5 +103,11 @@ export const fetchMe = () => get<CurrentUser>('/api/v1/auth/me');
 
 // The member's account page
 export const fetchAccount = () => get<AccountData>('/api/v1/account');
+export const updateProfile = (body: {
+  expectedEmail: string; profileVersion: number; name: string; occupation: string;
+  phone: string; address: string; organization: string;
+}) => post<{ ok: boolean }>('/api/v1/account/profile', body).then(confirmedWrite);
+export const changePassword = (body: { expectedEmail: string; currentPassword: string; newPassword: string }) =>
+  post<{ ok: boolean }>('/api/v1/account/password', body).then(confirmedWrite);
 export const sendMemberQuery = (subject: string, message: string, operationId: string) =>
   post<{ ok: boolean }>('/api/v1/account/queries', { subject, message, operationId }).then(confirmedWrite);

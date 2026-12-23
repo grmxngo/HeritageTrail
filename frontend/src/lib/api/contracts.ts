@@ -40,7 +40,27 @@ export type SiteSummary = Pick<Site,
   'id' | 'slug' | 'name' | 'category' | 'isAssociated' | 'location' | 'images' | 'coverImage'>;
 
 /** A programme (walk, cultural activity, exhibition or awareness talk). Dates are UTC ISO strings. */
+export interface ProgrammeProgress {
+  registered: number;
+  minimum: number;
+  capacity?: number | null;
+  currentStep: number;
+  finished: boolean;
+}
+
+export interface InterestStatus {
+  interested: boolean;
+  checkedIn?: boolean;
+  progress?: ProgrammeProgress;
+  photos?: Pick<GalleryItem, 'id' | 'caption' | 'imageUrl'>[];
+  startDate?: string;
+  registrationClosesAt?: string;
+  registrationClosed?: boolean;
+  attendanceVersion?: number;
+}
+
 export interface EventItem {
+  progress?: ProgrammeProgress;
   id: string;
   title: string;
   slug: string;
@@ -109,7 +129,22 @@ export interface AccountInvitation {
 }
 
 /** Everything the Account page shows, in one response. */
-export interface AccountData { events: EventItem[]; queries: MemberQuery[]; invitations: AccountInvitation[]; }
+export interface AccountData {
+  profile: {
+    profileVersion: number;
+    name: string;
+    email: string;
+    createdAt: string;
+    occupation?: string | null;
+    organization?: string | null;
+    phone?: string | null;
+    address?: string | null;
+  };
+  checkedInEventIds: string[];
+  events: EventItem[];
+  queries: MemberQuery[];
+  invitations: AccountInvitation[];
+}
 
 export interface RegisterBody {
   name: string;

@@ -550,3 +550,20 @@
     .programme-counts b { margin-bottom: 0; }
     .programme-counts span { letter-spacing: normal; text-transform: none; }
 }
+
+.programme-stops { padding-left: var(--space-lg); }
+.programme-stops li { padding: var(--space-xs); border-bottom: 1px solid var(--border); }
+.programme-stops li::marker { color: var(--accent-alt); font-weight: 700; }
+.programme-stops [aria-current] { background: var(--surface); border-left: 3px solid var(--accent); }
+.field-preview { max-width: min(100%, 26rem); max-height: 18rem; }
+.programme-toast:not(:empty) {
+    position: fixed;
+    right: var(--space-md);
+    bottom: var(--space-md);
+    z-index: 10;
+    max-width: 90%;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--forest);
+    color: var(--on-accent);
+    pointer-events: none;
+}

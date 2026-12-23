@@ -1,5 +1,6 @@
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson;
+using System.Text.Json.Serialization;
 
 namespace HeritageTrail.Web.Models;
 
@@ -24,7 +25,14 @@ public sealed class User
     /// Password hash produced by ASP.NET Core Identity's <c>PasswordHasher</c> (PBKDF2 with a random salt).
     /// The plain password is never stored and never leaves the browser.
     /// </summary>
+    [JsonIgnore]
     public string PasswordHash { get; set; } = "";
+
+    [JsonIgnore, BsonIgnoreIfNull]
+    public string? SessionStamp { get; set; }
+
+    [BsonIgnoreIfDefault]
+    public long ProfileVersion { get; set; }
 
     // Older accounts may have no occupation. New registrations require it.
     public string? Phone { get; set; }
