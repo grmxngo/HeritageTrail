@@ -144,7 +144,7 @@ public sealed class ProgrammeOperations(IHeritageTrailDb db, TimeProvider clock,
                 await cleanup.PublishAsync(session, url);
                 await db.Gallery.InsertOneAsync(session, new GalleryItem
                 {
-                    RefId = id, RefType = "event", ImageUrl = url, Caption = pending.Caption
+                    RefId = id, RefType = "event", ImageUrl = url, Caption = pending.Caption, Step = pending.Step
                 });
             }
             return EditResult.Notice(publish ? "Photo published to Gallery." : "Photo declined and removed.");

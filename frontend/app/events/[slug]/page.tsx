@@ -14,7 +14,8 @@ import Programme from './Programme';
 import JsonLd from '@/components/seo/JsonLd';
 import { PUBLIC_SITE_URL, summariseText } from '@/lib/seo';
 import { eventTypeLabel } from '@/features/events/lib/event-types';
-import { eventClock, eventDateTime } from '@/features/events/lib/event-time';
+import { routePhotos } from '@/features/events/lib/route-photos';
+import { eventClock, eventDate, eventDateTime, programmeTime } from '@/features/events/lib/event-time';
 
 // The browser tab and social shares show the programme's title, description and poster.
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -55,15 +56,19 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
   const { site } = event;
 
   // 2. Times are printed in the clock of the venue, whatever the visitor's own zone is.
-  const starts = eventDateTime(event.startDate, event.timeZone);
-  const end = eventClock(event.endDate, event.timeZone);
+  const walk = event.type === 'walk';
   const clock = eventClock(event.startDate, event.timeZone);
-  const ends = clock.day === end.day && clock.month === end.month && clock.year === end.year
-    ? end.time : eventDateTime(event.endDate, event.timeZone);
+  const starts = walk ? clock.time : eventDateTime(event.startDate, event.timeZone);
+  const localTime = (iso: string) => programmeTime(iso, event.startDate, event.timeZone);
+  const closes = event.registrationClosesAt ?? event.startDate;
+  const minutes = Math.round((Date.parse(event.endDate) - Date.parse(event.startDate)) / 60000);
+  const directions = 'https://www.google.com/maps/dir/?api=1&destination=' +
+    encodeURIComponent([event.venue, site?.location].filter(Boolean).join(', '));
+  const zone = 'Local time · ' + clock.zone.replaceAll('_', ' ');
   const eventUrl = `${PUBLIC_SITE_URL}/events/${event.slug}`;
 
   return (
-    <div className={`reading ${styles.programme}`}>
+    <div className={`reading ${styles.programme} ${walk ? styles.walk : ''}`}>
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -95,27 +100,52 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
         }}
       />
 
-      <p className="eyebrow">{eventTypeLabel(event.type)}</p>
+      {!walk && <p className="eyebrow">{eventTypeLabel(event.type)}</p>}
       <h1>{event.title}</h1>
 
       <Programme event={event} key={event.slug + event.attendanceVersion}
+        views={routePhotos(event)}
+        initialTime={Date.now()}
         gallery={<RelatedPhotographs kind="event" id={event.id} />}
+        deadline={walk && <span>by <time dateTime={closes}>{localTime(closes)}</time></span>}
+        walkDetails={walk && <>
+          <p>{event.description}</p>
+          <p>
+            {site && <><Link href={'/sites/' + site.slug}>{site.name}</Link> · {site.location}<br /></>}
+            {minutes % 60 ? minutes + ' min' : minutes === 60 ? '1 hour' : minutes / 60 + ' hours'}
+            {event.guideName && ' · Led by ' + event.guideName}
+            <br />{zone}
+          </p>
+        </>}
         facts={<>
-          <h2 className={styles.asideTitle}>Time and venue</h2>
+          <h2 className={styles.asideTitle}>
+            {walk ? <>
+              <time dateTime={event.startDate}>{clock.weekday}, {eventDate(event.startDate, event.timeZone)}</time>
+              <small title={zone}>{clock.offset}</small>
+            </> : 'Time and venue'}
+          </h2>
           <ul>
-            {event.meetingDate && (
-              <li><strong>Meet at <time dateTime={event.meetingDate}>{eventClock(event.meetingDate, event.timeZone).time}</time></strong> · Registration closes then</li>
-            )}
-            <li>Starts <time dateTime={event.startDate}>{starts}</time> – <time dateTime={event.endDate}>{ends}</time></li>
-            <li>Local time · {clock.zone.replaceAll('_', ' ')} ({clock.offset})</li>
-            {event.venue !== site?.name && <li>{event.venue}</li>}
-            {site && <li><Link href={'/sites/' + site.slug}>{site.name}</Link> · {site.location}</li>}
-            {event.guideName && <li>Guide: {event.guideName}</li>}
+            <li className={styles.schedule}>
+              {walk && <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></svg>}
+              {event.meetingDate && <strong>Meet at <time dateTime={event.meetingDate}>{localTime(event.meetingDate)}</time>
+                {!walk && closes === event.meetingDate && ' · Registration closes then'}</strong>}
+              <span>{walk ? 'Walk' : 'Starts'} <time dateTime={event.startDate}>{starts}</time> – <time dateTime={event.endDate}>{localTime(event.endDate)}</time></span>
+            </li>
+            {walk ? <li className={styles.venue}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>
+              <a href={directions} target="_blank" rel="noopener noreferrer">
+                <span className="sr-only">Directions to </span>{event.venue} ↗
+              </a>
+            </li> : <>
+              <li>{zone} ({clock.offset})</li>
+              {event.venue !== site?.name && <li>{event.venue}</li>}
+              {site && <li><Link href={'/sites/' + site.slug}>{site.name}</Link> · {site.location}</li>}
+            </>}
+            {!walk && event.guideName && <li>Guide: {event.guideName}</li>}
           </ul>
-          <a className="text-link" target="_blank" rel="noopener noreferrer"
-            href={'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent([event.venue, site?.location].filter(Boolean).join(', '))}>
+          {!walk && <a className="text-link" target="_blank" rel="noopener noreferrer" href={directions}>
             Directions to meeting point ↗
-          </a>
+          </a>}
         </>}>
           {event.posterUrl && (
             <figure className={`${styles.poster} chapter-entry`}>
@@ -130,9 +160,6 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
               />
             </figure>
           )}
-
-          <h2 className="sr-only">About this programme</h2>
-          <p>{event.description}</p>
       </Programme>
     </div>
   );

@@ -91,7 +91,8 @@ public sealed class CatalogueReadTests(TestAppFactory factory) : IntegrationTest
         Assert.Equal(site.Name, summary.GetProperty("name").GetString());
         Assert.Equal(site.Slug, summary.GetProperty("slug").GetString());
         Assert.Equal(site.Location, summary.GetProperty("location").GetString());
-        Assert.Equal(3, summary.EnumerateObject().Count());
+        Assert.Equal(site.Images, summary.GetProperty("images").EnumerateArray().Select(image => image.GetString()));
+        Assert.Equal(4, summary.EnumerateObject().Count());
     }
 
     [Fact]

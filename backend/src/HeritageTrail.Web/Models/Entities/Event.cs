@@ -77,8 +77,8 @@ public sealed class Event : RevisionedDocument
     [BsonIgnore, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ProgrammeProgress? Progress { get; set; }
 
-    public ProgrammeProgress ProgressFor(long registered) =>
-        new(registered, Minimum, Capacity, CurrentStep, FinishedAt.HasValue);
+    public ProgrammeProgress ProgressFor(long registered, long? present = null) =>
+        new(registered, Minimum, Capacity, CurrentStep, FinishedAt.HasValue, present);
 
     // Internal operations are separate from the public guide credit.
     [JsonIgnore, BsonIgnoreIfNull]
@@ -96,6 +96,7 @@ public sealed class Event : RevisionedDocument
     public string? PosterUrl { get; set; }
 }
 
-public sealed record ProgrammeProgress(long Registered, int Minimum, int? Capacity, int CurrentStep, bool Finished);
+public sealed record ProgrammeProgress(long Registered, int Minimum, int? Capacity, int CurrentStep, bool Finished,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? Present);
 
-public sealed record SiteSummary(string Name, string Slug, string Location);
+public sealed record SiteSummary(string Name, string Slug, string Location, List<string> Images);

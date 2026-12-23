@@ -42,6 +42,7 @@ export type SiteSummary = Pick<Site,
 /** A programme (walk, cultural activity, exhibition or awareness talk). Dates are UTC ISO strings. */
 export interface ProgrammeProgress {
   registered: number;
+  present?: number;
   minimum: number;
   capacity?: number | null;
   currentStep: number;
@@ -52,7 +53,7 @@ export interface InterestStatus {
   interested: boolean;
   checkedIn?: boolean;
   progress?: ProgrammeProgress;
-  photos?: Pick<GalleryItem, 'id' | 'caption' | 'imageUrl'>[];
+  photos?: (Pick<GalleryItem, 'id' | 'caption' | 'imageUrl'> & { step?: number | null })[];
   startDate?: string;
   registrationClosesAt?: string;
   registrationClosed?: boolean;
@@ -68,7 +69,7 @@ export interface EventItem {
   type: string;
   description: string;
   siteId?: string;
-  site?: Pick<Site, 'name' | 'slug' | 'location'>;
+  site?: Pick<Site, 'name' | 'slug' | 'location'> & { images?: string[] };
   startDate: string;
   meetingDate?: string;
   registrationClosesAt: string;

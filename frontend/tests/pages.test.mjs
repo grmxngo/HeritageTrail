@@ -189,6 +189,58 @@ test('a profile links the venue, public gallery and upcoming walks before earlie
   assert.doesNotMatch(html, /More forts/);
 });
 
+test('home features just one current or upcoming walk and never promotes an archived one', async () => {
+  routes['/events'] = { items: [archived, live, walk] };
+  assert.equal((await render('')).match(/Featured walk/g)?.length, 1);
+  routes['/events'] = { items: [archived, { ...walk, type: 'cultural' }] };
+  assert.doesNotMatch(await render(''), /Featured walk/);
+});
+
+test('walks date a previous-day meeting in venue time and omit irrelevant controls', async () => {
+  routes['/events/city-walk'] = {
+    ...walk, site, timeZone: 'Asia/Phnom_Penh', meetingDate: '2099-03-01T16:45Z',
+    registrationClosesAt: '2099-03-01T16:45Z',
+    startDate: '2099-03-01T17:00Z', endDate: '2099-03-01T18:00Z',
+    progress: { registered: 0, capacity: null, minimum: 1, currentStep: 0, finished: false },
+  };
+  const html = await render('events/[slug]/', {}, walk.slug);
+  assert.match(html, /1 Mar 2099, 23:45/);
+  assert.match(html, /2 Mar 2099/);
+  assert.match(html, /1 hour/);
+  assert.doesNotMatch(html, /Places taken|places left|No limit set|Next stop|Full itinerary|Map stop/);
+});
+
+test('a walk without a meeting time uses its own stops and finite capacity', async () => {
+  routes['/events/city-walk'] = {
+    ...walk, site, itinerary: ['Gate', 'Tower'],
+    progress: { registered: 2, capacity: 5, minimum: 1, currentStep: 0, finished: false },
+  };
+  const html = await render('events/[slug]/', {}, walk.slug);
+  assert.match(html, /Full itinerary/);
+  assert.match(html, />3<\/strong> available/);
+  assert.doesNotMatch(html, /Map stop|Meet at/);
+});
+
+test('group figures distinguish check-ins, pending registrations and free places, with bounded output', async () => {
+  const progress = { registered: 5, present: 2, capacity: 6, minimum: 2, currentStep: 0, finished: false };
+  routes['/events/city-walk'] = { ...walk, site, progress };
+  const group = async () => (await render('events/[slug]/', {}, walk.slug))
+    .match(/<section[^>]*aria-label="Group size"[^>]*>([\s\S]*?)<\/section>/)[1];
+  const open = await group();
+  assert.match(open, /2 checked in/);
+  assert.match(open, /3 pending/);
+  assert.match(open, />1<\/strong> available/);
+  assert.equal(open.match(/<svg/g).length, 6);
+  progress.capacity = 500;
+  const large = await group();
+  assert.equal(large.match(/<svg/g).length, 12);
+  assert.match(large, />495<\/strong> available/);
+  progress.currentStep = 1;
+  const started = await group();
+  assert.match(started, /3 not checked in/);
+  assert.doesNotMatch(started, /pending|awaiting check-in| available/);
+});
+
 test('an unavailable gallery leaves the programme itinerary and site link intact', async () => {
   routes['/events/city-walk'] = { ...walk, site, posterUrl: 'https://images.example.test/walk.webp' };
   routes['/gallery/related'] = new Response(null, { status: 503 });

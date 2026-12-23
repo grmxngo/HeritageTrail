@@ -71,3 +71,9 @@ export function eventDateTime(iso: string, timeZone?: string): string {
   const clock = eventClock(iso, timeZone);
   return `${clock.weekday}, ${clock.day} ${clock.month} ${clock.year}, ${clock.time}`;
 }
+
+// A meeting or finish on another local day needs its own date.
+export function programmeTime(iso: string, start: string, zone?: string): string {
+  return eventDate(iso, zone) === eventDate(start, zone)
+    ? eventClock(iso, zone).time : eventDateTime(iso, zone);
+}

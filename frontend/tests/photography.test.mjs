@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sitePhotos } from '../src/features/sites/lib/site-photos.ts';
+import { routePhotos } from '../src/features/events/lib/route-photos.ts';
 import catalogue from '../src/features/sites/catalogue-photos.json' with { type: 'json' };
 import { imageProps, media, mediaThumb, thumbnailProps } from '../src/lib/media.ts';
 import { filmDetails } from '../src/features/sites/lib/films.ts';
@@ -9,6 +10,18 @@ import { filmDetails } from '../src/features/sites/lib/films.ts';
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const sites = read('../../backend/src/HeritageTrail.Web/Content/Seed/sites.json');
 const images = new Map(sites.map(site => [site.Slug, site.Images]));
+
+test('the Angkor walk uses four different site views and never brings a removed image back', () => {
+  const site = { slug: 'angkor-wat', images: images.get('angkor-wat') };
+  const event = { slug: 'temple-walk-angkor', site };
+  const photos = routePhotos(event);
+  assert.equal(new Set(photos.map(photo => photo.src)).size, 4);
+  assert.match(photos[0].alt, /causeway/);
+  assert.match(photos[1].alt, /gallery/);
+  site.images = site.images.filter(src => src !== photos[0].src);
+  assert.ok(routePhotos(event).every(photo => site.images.includes(photo.src)));
+  assert.deepEqual(routePhotos({ slug: 'event-without-site' }), []);
+});
 
 test('the catalogue describes every seed photo exactly once', () => {
   assert.deepEqual(Object.keys(catalogue).sort(), [...images.keys()].sort());

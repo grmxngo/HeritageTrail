@@ -7,7 +7,7 @@ type CataloguePhoto = Omit<SitePhoto, 'src'> & { index: number };
 const originals = new Map<string, CataloguePhoto[]>(Object.entries(catalogue));
 
 // The saved site owns membership and cover choice. Metadata never restores a removed file.
-export function sitePhotos(site: Site): SitePhoto[] {
+export function sitePhotos(site: Pick<Site, 'slug' | 'images' | 'coverImage' | 'photoNotes'>): SitePhoto[] {
   const cover = coverImage(site);
   if (!cover) return [];
 

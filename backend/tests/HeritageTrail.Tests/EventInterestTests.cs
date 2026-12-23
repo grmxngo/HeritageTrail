@@ -37,6 +37,9 @@ public sealed class EventInterestTests(TestAppFactory factory) : IntegrationTest
             Assert.Equal(HttpStatusCode.OK, repeat.StatusCode);
             using var state = Json(await repeat.BodyAsync());
             Assert.Equal(interested, state.RootElement.GetProperty("interested").GetBoolean());
+            var progress = state.RootElement.GetProperty("progress");
+            Assert.Equal(rows.Count, progress.GetProperty("registered").GetInt32());
+            Assert.Equal(0, progress.GetProperty("present").GetInt32());
             var after = await _db.Interests.Find(i => i.EventId == ev.Id).ToListAsync();
             Assert.Equal(rows.Select(i => i.Id), after.Select(i => i.Id));
         }

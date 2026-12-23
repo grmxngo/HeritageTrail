@@ -24,4 +24,8 @@ public sealed class GalleryItem
 
     /// <summary>Optional id of the related site or event document.</summary>
     public string? RefId { get; set; }
+
+    /// <summary>Only photos published from a coordinator's submission have a known itinerary stop.</summary>
+    [BsonIgnoreIfNull, System.Text.Json.Serialization.JsonIgnore]
+    public int? Step { get; set; }
 }

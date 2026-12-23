@@ -8,7 +8,7 @@ import {
   eventTypeLabel,
   isEventType,
 } from '@/features/events/lib/event-types';
-import { eventClock } from '@/features/events/lib/event-time';
+import { eventClock, programmeTime } from '@/features/events/lib/event-time';
 import { eventImage } from '@/features/events/lib/event-image';
 import { statusLabels } from '@/features/events/lib/event-status';
 import { loadSchedule } from '@/features/events/lib/load-schedule';
@@ -85,7 +85,7 @@ export default async function EventsPage({
                 </div>}
               </div>
               <div className={styles.clock}>
-                {event.meetingDate && <strong>Meet {eventClock(event.meetingDate, event.timeZone).time} · </strong>}
+                {event.meetingDate && <strong>Meet {programmeTime(event.meetingDate, event.startDate, event.timeZone)} · </strong>}
                 {clock.weekday} · {clock.time}
                 <small>{clock.zone.replaceAll('_', ' ')} ({clock.offset})</small>
               </div>

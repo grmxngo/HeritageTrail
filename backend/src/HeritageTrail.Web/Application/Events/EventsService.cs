@@ -61,11 +61,24 @@ public sealed class EventsService : ApplicationService
         if (ObjectId.TryParse(ev.SiteId, out _))
         {
             ev.Site = await _db.Sites.Find(s => s.Id == ev.SiteId)
-                .Project(s => new SiteSummary(s.Name, s.Slug, s.Location))
+                .Project(s => new SiteSummary(s.Name, s.Slug, s.Location, s.Images))
                 .FirstOrDefaultAsync();
         }
-        ev.Progress = ev.ProgressFor(await _db.Interests.CountDocumentsAsync(i => i.EventId == ev.Id));
+        ev.Progress = await Attendance(ev, _db.Interests.Aggregate());
         return Ok(ev);
+    }
+
+    // Both totals must describe the same set of registrations. Never project participant identities.
+    private static async Task<ProgrammeProgress> Attendance(Event ev, IAggregateFluent<EventInterest> interests)
+    {
+        var counts = await interests.Match(i => i.EventId == ev.Id)
+            .Group(i => i.EventId, group => new
+            {
+                Registered = group.LongCount(),
+                // A new registration omits CheckedInAt. Undoing check-in stores an explicit null.
+                Present = group.Sum(i => (i.CheckedInAt ?? DateTime.MinValue) != DateTime.MinValue ? 1L : 0L)
+            }).FirstOrDefaultAsync();
+        return ev.ProgressFor(counts?.Registered ?? 0, counts?.Present ?? 0);
     }
 
     // Read the public counts and the caller's own status from the same point in time.
@@ -77,13 +90,13 @@ public sealed class EventsService : ApplicationService
 
             var mine = memberId is null ? null : await _db.Interests
                 .Find(session, i => i.EventId == ev.Id && i.UserId == memberId).FirstOrDefaultAsync();
-            var registered = await _db.Interests.CountDocumentsAsync(session, i => i.EventId == ev.Id);
+            var progress = await Attendance(ev, _db.Interests.Aggregate(session));
             var photos = await _db.Gallery.Find(session, g => g.RefType == "event" && g.RefId == ev.Id)
-                .Project(g => new { g.Id, g.Caption, g.ImageUrl }).ToListAsync();
+                .Project(g => new { g.Id, g.Caption, g.ImageUrl, g.Step }).ToListAsync();
             return Ok(new
             {
                 interested = mine != null, checkedIn = mine?.CheckedInAt != null,
-                progress = ev.ProgressFor(registered), photos,
+                progress, photos,
                 ev.StartDate, ev.RegistrationClosesAt, ev.AttendanceVersion,
                 registrationClosed = ev.RegistrationClosesAt <= _clock.GetUtcNow().UtcDateTime
             });
@@ -130,7 +143,7 @@ public sealed class EventsService : ApplicationService
             if (changed)
                 await _db.Events.UpdateOneAsync(session, e => e.Id == ev.Id,
                     Builders<Event>.Update.Inc(e => e.Revision, 1));
-            var registered = await _db.Interests.CountDocumentsAsync(session, i => i.EventId == ev.Id);
-            return Ok(new { interested, progress = ev.ProgressFor(registered) });
+            var progress = await Attendance(ev, _db.Interests.Aggregate(session));
+            return Ok(new { interested, progress });
         });
 }

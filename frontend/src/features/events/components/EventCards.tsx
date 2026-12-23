@@ -4,7 +4,7 @@ import PublicationImage from '@/components/ui/PublicationImage';
 import Link from 'next/link';
 import { imageProps } from '@/lib/media';
 import type { EventItem, Site } from '@/lib/api';
-import { eventClock } from '../lib/event-time';
+import { eventClock, programmeTime } from '../lib/event-time';
 import { eventTypeLabel } from '../lib/event-types';
 import { type EventHighlight, statusLabels } from '../lib/event-status';
 import { eventImage } from '../lib/event-image';
@@ -17,6 +17,7 @@ export default function EventCards({
   events: EventHighlight<EventItem>[];
   sites: Site[];
 }) {
+  const featured = events.findIndex(({ event, status }) => event.type === 'walk' && status !== 'past');
   return (
     <div className={styles.grid}>
       {events.map(({ event, status }, index) => {
@@ -41,11 +42,11 @@ export default function EventCards({
             </div>
             <div className={styles.info}>
               <div key={status} className={`${styles.kind} editorial-entry`}>
-                {eventTypeLabel(event.type)} · {statusLabels[status]}
+                {index === featured ? 'Featured walk' : eventTypeLabel(event.type)} · {statusLabels[status]}
               </div>
               <time dateTime={event.startDate}>
                 <strong>{clock.day} {clock.month} {clock.year}</strong>
-                <span>{event.meetingDate && <><strong>Meet {eventClock(event.meetingDate, event.timeZone).time}</strong> · Start </>}{clock.time} · {clock.offset}</span>
+                <span>{event.meetingDate && <><strong>Meet {programmeTime(event.meetingDate, event.startDate, event.timeZone)}</strong> · Start </>}{clock.time} · {clock.offset}</span>
               </time>
               <h3>{event.title}</h3>
               <p>{event.venue}</p>

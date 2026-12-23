@@ -246,6 +246,122 @@ test('the static home cover links to the guide and programme times agree across 
   await page.locator('aside li').filter({ hasText: time }).first().waitFor();
 });
 
+test('a walk keeps registration visible and puts preparation and tools in one disclosure', async t => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  t.after(() => page.close());
+  page.setDefaultTimeout(6000);
+  const path = '/events/temple-walk-angkor';
+  const event = await (await page.request.get(origin + '/backend/api/v1' + path)).json();
+  const state = await (await page.request.get(origin + '/backend/api/v1' + path + '/interest')).json();
+  Object.assign(state.progress, { currentStep: 0, finished: false, registered: 5, present: 0, capacity: 12 });
+  Object.assign(state, { interested: false, checkedIn: false, registrationClosed: false });
+  await page.clock.setFixedTime(new Date(Date.parse(event.registrationClosesAt) - 60000));
+  await page.route('**' + path + '/interest', route => route.fulfill({ json: state }));
+  await navigate(page, origin + path);
+  const aside = page.getByRole('complementary', { name: 'Walk registration' });
+  const register = aside.getByRole('button', { name: /Register interest by/ });
+  await register.waitFor();
+  const box = await register.boundingBox();
+  assert.ok(box.y + box.height <= 844);
+  assert.equal(await register.locator('time').getAttribute('datetime'), event.registrationClosesAt);
+  const destination = await aside.getByRole('link', { name: /Directions to/ }).getAttribute('href');
+  assert.ok(new URL(destination).searchParams.get('destination').includes(event.venue));
+  const details = page.locator('details').filter({ hasText: 'Before you go' });
+  const calendar = details.getByRole('link', { name: /Google Calendar/ });
+  assert.equal(await calendar.isVisible(), false);
+  await details.locator('summary').click();
+  await calendar.waitFor();
+  assert.ok((await details.innerText()).includes(event.description));
+  await details.locator('summary').click();
+  await page.locator('a[href="#route"]').click();
+  await page.waitForURL(origin + path + '#route');
+});
+
+test('scroll previews stops in either direction and gives control back to the coordinator', async t => {
+  for (const width of [390, 1280]) {
+    const page = await browser.newPage({ viewport: { width, height: 820 }, reducedMotion: 'no-preference' });
+    t.after(() => page.close());
+    page.setDefaultTimeout(6000);
+    const path = '/events/temple-walk-angkor';
+    const state = await (await page.request.get(origin + '/backend/api/v1' + path + '/interest')).json();
+    Object.assign(state.progress, { currentStep: 0, finished: false });
+    const methods = [];
+    await page.route('**' + path + '/interest', route => {
+      methods.push(route.request().method());
+      return route.fulfill({ json: state });
+    });
+    await navigate(page, origin + path);
+    const route = page.locator('#route');
+    const markers = route.getByRole('button', { name: /^Map stop/ });
+    const preview = async step => {
+      await route.getByText('Stop ' + step + ' / 4', { exact: true }).waitFor();
+      assert.equal(await markers.nth(step - 1).getAttribute('aria-pressed'), 'true');
+      assert.equal(await route.locator('li button[aria-pressed=true] span:first-child').textContent(), String(step));
+      return route.locator('figure img').evaluate(async image => { await image.decode(); return image.currentSrc; });
+    };
+    await route.locator('ol').waitFor();
+    await route.evaluate(el => el.scrollIntoView());
+    const first = await preview(1);
+    await page.mouse.wheel(0, 240);
+    await route.getByText(/Stop [23] \/ 4/).waitFor();
+    await page.mouse.wheel(0, 360);
+    assert.notEqual(await preview(4), first);
+    await page.mouse.wheel(0, -600);
+    assert.equal(await preview(1), first);
+    for (const step of [4, 1, 4]) {
+      await markers.nth(step - 1).click();
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await preview(step);
+    }
+    state.progress.currentStep = 1;
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await route.getByText('Current stop 1 / 4').waitFor();
+    const photo = await route.locator('figure').boundingBox();
+    assert.ok(photo.y + photo.height > 80 && photo.y < 820);
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await route.evaluate(el => el.scrollIntoView());
+    await route.getByText('Current stop 1 / 4').waitFor();
+    assert.equal(await route.getByText('Follow the group').count(), 0);
+    assert.ok(methods.length && methods.every(method => method === 'GET'));
+  }
+});
+
+test('an itinerary without a map keeps each photo inside the page on narrow screens', async t => {
+  const page = await browser.newPage({ reducedMotion: 'no-preference' });
+  t.after(() => page.close());
+  page.setDefaultTimeout(6000);
+  for (const width of [375, 901]) {
+    await page.setViewportSize({ width, height: 850 });
+    // A cultural event already renders an ordered list before the controls hydrate.
+    await Promise.all([
+      page.waitForResponse(response => response.url().endsWith('/events/petra-by-night/interest')),
+      navigate(page, origin + '/events/petra-by-night'),
+    ]);
+    const route = page.locator('#route');
+    await route.evaluate(el => el.scrollIntoView());
+    await route.getByRole('button', { name: 'Next stop' }).click();
+    await route.getByText('Stop 2 / 5', { exact: true }).waitFor();
+    const photo = await route.locator('figure').boundingBox();
+    assert.ok(photo.x >= 0 && photo.x + photo.width <= width);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+});
+
+test('reduced motion and short screens keep manual itinerary controls', async t => {
+  const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1100, height: 800 } });
+  t.after(() => page.close());
+  await navigate(page, origin + '/events/temple-walk-angkor');
+  const route = page.locator('#route');
+  await route.getByRole('button', { name: 'Next stop' }).click();
+  await route.getByText('Stop 2 / 4', { exact: true }).waitFor();
+  await page.setViewportSize({ width: 820, height: 390 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await route.evaluate(el => el.scrollIntoView());
+  await route.getByText('Stop 2 / 4', { exact: true }).waitFor();
+  assert.equal(await route.locator('ol').isVisible(), false);
+});
+
 test('a route preview follows the coordinator when the walk starts', async t => {
   const page = await browser.newPage();
   t.after(() => page.close());
@@ -253,17 +369,58 @@ test('a route preview follows the coordinator when the walk starts', async t => 
   const response = await page.request.get(origin + '/backend/api/v1' + path + '/interest');
   assert.equal(response.status(), 200);
   const state = await response.json();
-  state.progress.currentStep = 0;
-  state.progress.finished = false;
+  Object.assign(state.progress, { currentStep: 0, finished: false, registered: 3, present: 1, capacity: 5 });
+  state.registrationClosed = false;
+  state.photos = [];
+  await page.clock.setFixedTime(new Date(Date.parse(state.registrationClosesAt) - 60000));
   await page.route('**' + path + '/interest', route => route.fulfill({ json: state }));
   await navigate(page, origin + path);
+  const group = page.getByRole('region', { name: 'Group size' });
+  await group.locator('summary').click();
+  await group.getByText(/2 pending/).waitFor();
+  assert.equal(await group.locator('svg').count(), 5);
+  assert.equal(await group.locator('svg').evaluateAll(people => new Set(people.map(person =>
+    Math.round(person.getBoundingClientRect().top))).size), 1);
+  await group.locator('summary').click();
+  const scene = page.locator('#route figure img');
+  const photograph = async () => scene.evaluate(async img => {
+    await img.decode();
+    // The wide preview and compact live panel request different widths of the same photograph.
+    return new URL(img.currentSrc).searchParams.get('url') ?? img.currentSrc;
+  });
+  const start = await photograph();
   await page.getByRole('button', { name: 'Next stop' }).click();
+  const second = await photograph();
+  assert.notEqual(start, second);
   await page.getByRole('button', { name: 'Previous stop' }).click();
+  assert.equal(await photograph(), start);
   for (const stop of [1, 2]) {
     state.progress.currentStep = stop;
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     await page.getByText(new RegExp('Current stop ' + stop + ' /')).waitFor();
+    assert.equal(await photograph(), stop === 1 ? start : second);
   }
+  assert.doesNotMatch(await group.innerText(), /pending|awaiting check-in|places left/);
+  const fourth = page.getByRole('button', { name: /^Map stop 4,/ });
+  await fourth.click();
+  assert.equal(await fourth.getAttribute('aria-pressed'), 'true');
+  await page.getByText('Preview 4 / 4').waitFor();
+  assert.notEqual(await photograph(), second);
+  await page.getByRole('button', { name: 'Follow the group' }).click();
+  await page.getByText('Current stop 2 / 4').waitFor();
+  assert.equal(await photograph(), second);
+  assert.equal(await fourth.getAttribute('aria-pressed'), 'false');
+  const itinerary = page.locator('#route details');
+  assert.equal(await itinerary.getByRole('listitem').count(), 0);
+  await itinerary.locator('summary').click();
+  assert.equal(await itinerary.getByRole('listitem').count(), 4);
+  state.progress.finished = true;
+  state.photos = [{ id: 'published', step: 2, imageUrl: '/images/events/temple-walk-angkor.jpg', caption: 'Approved at stop two' }];
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await page.locator('#route').getByAltText('Approved at stop two').waitFor();
+  assert.notEqual(await photograph(), second);
+  await page.getByRole('button', { name: 'Previous stop' }).click();
+  assert.equal(await photograph(), start);
 });
 
 test('a programme closes for interest while the visitor stays on its page', async t => {

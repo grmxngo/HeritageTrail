@@ -1,7 +1,7 @@
 'use client';
 import styles from './InterestButton.module.css';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { fetchInterest, setInterest, type InterestStatus } from '@/lib/api';
 import { ApiError, isUnauthorized } from '@/lib/api/http';
@@ -14,10 +14,11 @@ interface Props {
   closesAt: string;
   attendanceVersion: number;
   full: boolean;
+  deadline?: ReactNode;
   onUpdate: (result: InterestStatus) => void;
 }
 
-export default function InterestButton({ slug, startDate, closesAt, attendanceVersion, onUpdate, full }: Props) {
+export default function InterestButton({ slug, startDate, closesAt, attendanceVersion, onUpdate, full, deadline }: Props) {
   const router = useRouter();
   // A null state requires a read before the next change.
   const [interested, setInterested] = useState<boolean | null>(null);
@@ -141,7 +142,7 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
     );
   }
 
-  if (checkedIn) return <p className={styles.status} role="status">Checked in · Your attendance is confirmed.</p>;
+  if (checkedIn) return <p className={styles.status} role="status">✓ You’re checked in</p>;
   if (closed || serverClosed) return (
     <p role="status" className={styles.status}>
       Registration closed.{interested === true && ' Your interest is saved.'}
@@ -152,7 +153,7 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
   return (
     <div className={styles.control}>
       {interested === true && (
-        <span className={styles.status}>You have registered interest in this programme</span>
+        <span className={styles.status}>You’re registered</span>
       )}
       <button
         type="button"
@@ -161,6 +162,7 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
         disabled={busy || interested === null}
       >
         {interested === null ? 'Checking…' : interested ? 'Withdraw interest' : 'Register interest'}
+        {interested !== null && deadline}
       </button>
     </div>
   );
