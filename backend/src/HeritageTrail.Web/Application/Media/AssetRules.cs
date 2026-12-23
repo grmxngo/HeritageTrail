@@ -27,7 +27,7 @@ public static class AssetRules
     /// <summary>
     /// Checks one upload and returns the prepared image, or the reason it was refused as text for the admin.
     /// </summary>
-    public static async Task<(PreparedImage? Image, string? Error)> PrepareAsync(IFormFile file)
+    public static async Task<(PreparedImage? Image, string? Error)> PrepareAsync(IFormFile file, bool avatar = false)
     {
         // 1. The extension decides which decoder we expect; the actual bytes are checked against it in step 4.
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
@@ -90,6 +90,22 @@ public static class AssetRules
                 case SKEncodedOrigin.LeftBottom: canvas.Translate(0, info.Width); canvas.RotateDegrees(270); break;
             }
             canvas.DrawBitmap(bitmap, 0, 0);
+        }
+
+        // Keep only a small centre crop for private avatars, never the original upload.
+        if (avatar)
+        {
+            const int size = 192;
+            var edge = Math.Min(normalized.Width, normalized.Height);
+            var square = SKRect.Create((normalized.Width - edge) / 2f, (normalized.Height - edge) / 2f, edge, edge);
+            using var thumbnail = new SKBitmap(size, size);
+            using var canvas = new SKCanvas(thumbnail);
+            canvas.Clear(SKColors.Transparent);
+            using var image = SKImage.FromBitmap(normalized);
+            canvas.DrawImage(image, square, SKRect.Create(size, size), new SKSamplingOptions(SKFilterMode.Linear));
+            using var webp = thumbnail.Encode(SKEncodedImageFormat.Webp, 85);
+            if (webp is null) return (null, "Could not prepare the profile photo.");
+            return (new PreparedImage("avatar.webp", webp.ToArray()), null);
         }
 
         // 8. Re-encode as WebP under a new random name. The random name means an upload can never overwrite an

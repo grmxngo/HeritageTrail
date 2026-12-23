@@ -105,7 +105,7 @@ export interface GalleryItem {
 
 export interface ContactInfo { id: string; address: string; phone: string; email: string; note: string; }
 
-export interface CurrentUser { id: string; name: string; email: string; role: string; }
+export interface CurrentUser { id: string; name: string; email: string; role: string; hasAvatar?: boolean; profileVersion?: number; }
 
 export interface MemberQuery {
   id: string;
@@ -131,6 +131,8 @@ export interface AccountInvitation {
 /** Everything the Account page shows, in one response. */
 export interface AccountData {
   profile: {
+    id: string;
+    hasAvatar: boolean;
     profileVersion: number;
     name: string;
     email: string;

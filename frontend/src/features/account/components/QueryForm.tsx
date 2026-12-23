@@ -72,7 +72,7 @@ export default function QueryForm({ onSent }: { onSent: () => Promise<void> }) {
           <textarea
             id="message"
             name="message"
-            rows={4}
+            rows={3}
             required
             readOnly={busy}
             maxLength={FIELD_LIMITS.account.message}

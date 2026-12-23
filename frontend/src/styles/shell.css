@@ -23,6 +23,13 @@
 .nav .nav-register[aria-current=page] { color: var(--on-accent); border-color: transparent; }
 .nav .nav-mobile-only { display: none; }
 .nav-actions { gap: var(--space-sm); }
+.nav .nav-portal { font-weight: 650; }
+@container (max-width: 40rem) {
+  .head-in:has(.member-actions) { column-gap: .3rem; }
+  .member-actions { gap: .25rem; }
+  .member-actions .nav-toggle { width: 44px; padding: 0; font-size: 0; gap: 0; }
+  .member-actions .nav-toggle svg { width: 1.25rem; height: 1.25rem; }
+}
 
 /* Footer line */
 .site-foot { border-radius: 0; padding-top: var(--space-2xl); }

@@ -11,6 +11,46 @@ const local = port => 'http://127.0.0.1:' + (port + offset);
 const web = local(3200);
 const api = local(5382);
 
+test('private avatar survives reload and the account menu works on mobile', async t => {
+  assert.equal(process.env.HT_DISPOSABLE_STACK, '1', 'An isolated test stack is required');
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 360, height: 800 } });
+  page.setDefaultTimeout(12000);
+  const response = await page.request.post(web + '/backend/api/v1/auth/register', {
+    headers: { origin: web },
+    data: { name: 'Test member', email: randomUUID() + '@example.test', password: randomUUID(), occupation: 'Student' },
+  });
+  assert.ok(response.ok());
+  const errors = [];
+  page.on('response', r => { if (r.url().includes('/account/avatar') && !r.ok()) errors.push(r.status()); });
+  await page.goto(web + '/account');
+  const button = name => page.getByRole('button', { name, exact: true });
+  await button('Account menu').click();
+  await page.locator('#member-menu').getByText('Queries').waitFor();
+  await page.keyboard.press('Escape');
+  assert.ok(await button('Account menu').evaluate(el => el === document.activeElement));
+  const avatar = button('Change profile photo');
+  const image = await avatar.screenshot();
+  await avatar.click();
+  await page.locator('#avatar').setInputFiles({ name: 'test.png', mimeType: 'image/png', buffer: image });
+  await button('Save photo').click();
+  await page.getByText('Profile photo updated.').waitFor();
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('header button img')?.naturalWidth === 192);
+  await avatar.click();
+  await button('Remove photo').click();
+  await button('Cancel').click();
+  assert.equal(await avatar.locator('img').count(), 1);
+  await avatar.click();
+  await button('Remove photo').click();
+  await button('Confirm removal').click();
+  await page.getByText('Profile photo removed.').waitFor();
+  await page.locator('header button img').waitFor({ state: 'detached' });
+  assert.equal(await avatar.innerText(), 'TM');
+  assert.deepEqual(errors, []);
+});
+
 test('fresh Compose stack connects members, admins, mail failure handling and S3', async t => {
   // This test writes fixtures. Run only against a disposable Compose project.
   assert.equal(process.env.HT_DISPOSABLE_STACK, '1', 'An isolated test stack is required');

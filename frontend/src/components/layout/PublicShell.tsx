@@ -1,3 +1,4 @@
+import type { CurrentUser } from '@/lib/api';
 import { cookies } from 'next/headers';
 import { API_BASE } from '@/lib/config';
 import { AUTH_COOKIE_NAME } from '@/lib/domain-contracts';
@@ -5,7 +6,7 @@ import Nav from '@/components/layout/Nav';
 import Footer from '@/components/layout/Footer';
 
 // Asks the API if the login cookie is still valid. Any failure counts as logged out.
-async function sessionRole(): Promise<string | null> {
+async function readSession(): Promise<CurrentUser | null> {
   const ticket = (await cookies()).get(AUTH_COOKIE_NAME)?.value;
   if (!ticket) return null;
   try {
@@ -16,8 +17,8 @@ async function sessionRole(): Promise<string | null> {
       signal: AbortSignal.timeout(2000),
     });
     if (!response.ok) return null;
-    const { role } = await response.json();
-    return typeof role === 'string' ? role : null;
+    const user = await response.json();
+    return typeof user?.role === 'string' ? user : null;
   } catch {
     return null;
   }
@@ -25,13 +26,13 @@ async function sessionRole(): Promise<string | null> {
 
 // Menu, page content and footer, shared by every public page.
 export default async function PublicShell({ children }: { children: React.ReactNode }) {
-  const role = await sessionRole();
+  const user = await readSession();
   return <>
     <a className="skip-link" href="#main-content">Skip to content</a>
-    <Nav role={role} />
+    <Nav user={user} />
     <main id="main-content" className="container">
       <div className="route-content">{children}</div>
     </main>
-    <Footer signedIn={!!role} />
+    <Footer signedIn={!!user} />
   </>;
 }

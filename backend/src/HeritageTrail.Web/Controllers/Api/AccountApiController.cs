@@ -1,6 +1,7 @@
 using HeritageTrail.Web.Application.Accounts;
 using HeritageTrail.Web.Application.Authentication;
 using HeritageTrail.Web.Application.Common;
+using HeritageTrail.Web.Application.Media;
 using HeritageTrail.Web.Hosting.Authentication;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
@@ -24,6 +25,40 @@ public sealed class AccountApiController : ApiControllerBase
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     [HttpGet("api/v1/account")]
     public async Task<IActionResult> Index() => Respond(await _service.Index(MemberId));
+
+    [HttpGet("api/v1/account/avatar/{id}")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Avatar(string id)
+    {
+        if (id != MemberId) return NotFound();
+        var bytes = await _service.AvatarAsync(MemberId);
+        return bytes is null ? NotFound() : File(bytes, "image/webp");
+    }
+
+    public sealed record AvatarRequest(string ExpectedEmail, long? ProfileVersion, string ActionType, IFormFile? Photo);
+
+    [HttpPost("api/v1/account/avatar")]
+    [RequestSizeLimit(AssetRules.MaxBytes + 65536)]
+    public async Task<IActionResult> Avatar([FromForm] AvatarRequest body)
+    {
+        var (expectedEmail, profileVersion, actionType, photo) = body;
+        if (profileVersion is null or < 0 || actionType is not ("upload" or "remove")
+            || (actionType == "upload") != (photo is not null))
+            return BadRequest(new { error = "Select a photo or explicitly choose to remove it." });
+        if (expectedEmail != User.FindFirstValue(ClaimTypes.Email))
+            return Conflict(new { error = "Your signed-in account changed. Reload before continuing." });
+        byte[]? bytes = null;
+        if (photo is not null)
+        {
+            var (image, error) = await AssetRules.PrepareAsync(photo, avatar: true);
+            if (image is null) return BadRequest(new { error });
+            bytes = image.Bytes;
+        }
+        var saved = await _service.SaveAvatarAsync(MemberId, User.FindFirstValue(MemberSession.StampClaim),
+            expectedEmail, profileVersion.Value, bytes);
+        if (!saved) return Conflict(new { error = "Your profile changed. Reload before saving this photo." });
+        return Ok(new { ok = true });
+    }
 
     [HttpPost("api/v1/account/profile")]
     public async Task<IActionResult> UpdateProfile([FromBody] AccountService.ProfileRequest? body)

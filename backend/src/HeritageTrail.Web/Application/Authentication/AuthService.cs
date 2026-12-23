@@ -3,6 +3,7 @@ using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Models;
 using Microsoft.AspNetCore.Identity;
 using MongoDB.Driver;
+using MongoDB.Driver.Linq;
 
 namespace HeritageTrail.Web.Application.Authentication;
 
@@ -20,6 +21,13 @@ public sealed class AuthService
     private readonly PasswordHasher<User> _hasher = new();
 
     public AuthService(IHeritageTrailDb db) => _db = db;
+
+    public sealed record SessionInfo(string Id, string Name, string Email, string Role, bool HasAvatar, long ProfileVersion);
+
+    public Task<SessionInfo?> SessionAsync(string id) =>
+        _db.Users.Find(u => u.Id == id)
+            .Project(u => new SessionInfo(u.Id, u.Name, u.Email, u.Role, !Mql.IsNullOrMissing(u.AvatarWebP), u.ProfileVersion))
+            .FirstOrDefaultAsync()!;
 
     // Only the password just verified may be replaced, even if two devices submit together.
     public Task<User?> ChangePasswordAsync(User verified, string password)

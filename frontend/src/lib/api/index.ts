@@ -103,6 +103,14 @@ export const fetchMe = () => get<CurrentUser>('/api/v1/auth/me');
 
 // The member's account page
 export const fetchAccount = () => get<AccountData>('/api/v1/account');
+export const saveAvatar = (profile: AccountData['profile'], photo: File | null) => {
+  const body = new FormData();
+  body.set('expectedEmail', profile.email);
+  body.set('profileVersion', String(profile.profileVersion));
+  body.set('actionType', photo ? 'upload' : 'remove');
+  if (photo) body.set('photo', photo);
+  return request<{ ok: boolean }>('/api/v1/account/avatar', { method: 'POST', body }).then(confirmedWrite);
+};
 export const updateProfile = (body: {
   expectedEmail: string; profileVersion: number; name: string; occupation: string;
   phone: string; address: string; organization: string;

@@ -36,6 +36,44 @@ public sealed class AccountSettingsTests(TestAppFactory factory) : IntegrationTe
     }
 
     [Fact]
+    public async Task Avatar_IsPrivateResizedVersionedAndRemovable()
+    {
+        var email = UniqueEmail();
+        using var owner = _factory.NewPeer();
+        using var other = _factory.NewPeer();
+        await CreateMember(owner, email);
+        await CreateMember(other, UniqueEmail());
+        var me = await owner.GetFromJsonAsync<JsonElement>(Me);
+        Assert.False(me.GetProperty("hasAvatar").GetBoolean());
+        var path = Account + "/avatar";
+        var url = path + "/" + me.GetProperty("id").GetString();
+        async Task<HttpStatusCode> Save(int version, string action, byte[]? bytes = null)
+        {
+            using var form = new MultipartFormDataContent();
+            form.Add(new StringContent(email), "expectedEmail");
+            form.Add(new StringContent(version.ToString()), "profileVersion");
+            form.Add(new StringContent(action), "actionType");
+            if (bytes != null) form.Add(new ByteArrayContent(bytes), "photo", "profile.png");
+            return (await owner.PostAsync(path, form)).StatusCode;
+        }
+        Assert.Equal(HttpStatusCode.BadRequest, await Save(0, "upload", [1, 2]));
+        Assert.Equal(HttpStatusCode.BadRequest, await Save(0, "upload"));
+        Assert.Equal(HttpStatusCode.OK, await Save(0, "upload", PixelPng));
+        Assert.Equal(HttpStatusCode.Conflict, await Save(0, "remove"));
+        Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync(url)).StatusCode);
+        using var response = await owner.GetAsync(url);
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        Assert.Equal("image/webp", response.Content.Headers.ContentType?.MediaType);
+        using var bitmap = SkiaSharp.SKBitmap.Decode(await response.Content.ReadAsByteArrayAsync());
+        Assert.Equal((192, 192), (bitmap.Width, bitmap.Height));
+        Assert.True((await owner.GetFromJsonAsync<JsonElement>(Me)).GetProperty("hasAvatar").GetBoolean());
+        Assert.Equal(HttpStatusCode.OK, await Save(1, "remove"));
+        var profile = (await owner.GetFromJsonAsync<JsonElement>(Account)).GetProperty("profile");
+        Assert.False(profile.GetProperty("hasAvatar").GetBoolean());
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync(url)).StatusCode);
+    }
+
+    [Fact]
     public async Task Settings_RequireAuthenticationAndRejectFormsForAnotherAccount()
     {
         var email = UniqueEmail();

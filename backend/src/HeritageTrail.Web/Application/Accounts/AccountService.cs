@@ -3,6 +3,7 @@ using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Application.Events;
 using HeritageTrail.Web.Models;
 using MongoDB.Driver;
+using MongoDB.Driver.Linq;
 
 namespace HeritageTrail.Web.Application.Accounts;
 
@@ -25,7 +26,8 @@ public sealed class AccountService : ApplicationService
     {
         // Keep contact details on the private account endpoint only.
         var profile = await _db.Users.Find(u => u.Id == memberId)
-            .Project(u => new { u.Name, u.Email, u.Occupation, u.Organization, u.Phone, u.Address, u.CreatedAt, u.ProfileVersion })
+            .Project(u => new { u.Id, u.Name, u.Email, u.Occupation, u.Organization, u.Phone, u.Address, u.CreatedAt,
+                u.ProfileVersion, hasAvatar = !Mql.IsNullOrMissing(u.AvatarWebP) })
             .FirstOrDefaultAsync();
         // 1. Interests first; they hold the ids of the programmes.
         var interests = await _db.Interests.Find(i => i.UserId == memberId).ToListAsync();
@@ -69,19 +71,36 @@ public sealed class AccountService : ApplicationService
     public sealed record ProfileRequest(string Name, string Occupation, string? Organization, string? Phone,
         string? Address, long? ProfileVersion, string ExpectedEmail);
 
-    public Task<User?> UpdateProfileAsync(string id, string? stamp, ProfileRequest body)
+    private static FilterDefinition<User> ProfileMatch(string id, string? stamp, string email, long version)
     {
         var match = Builders<User>.Filter;
-        var revision = match.Eq(u => u.ProfileVersion, body.ProfileVersion!.Value);
+        var revision = match.Eq(u => u.ProfileVersion, version);
         // A member created before versioning has no stored field until the first write.
-        if (body.ProfileVersion == 0) revision |= match.Exists(u => u.ProfileVersion, false);
-        var owner = match.Where(u => u.Id == id && u.Email == body.ExpectedEmail && u.SessionStamp == stamp);
+        if (version == 0) revision |= match.Exists(u => u.ProfileVersion, false);
+        return match.Where(u => u.Id == id && u.Email == email && u.SessionStamp == stamp) & revision;
+    }
+
+    public Task<byte[]?> AvatarAsync(string id) =>
+        _db.Users.Find(u => u.Id == id).Project(u => u.AvatarWebP).FirstOrDefaultAsync();
+
+    public async Task<bool> SaveAvatarAsync(string id, string? stamp, string email, long version, byte[]? bytes)
+    {
+        var update = bytes is null ? Builders<User>.Update.Unset(u => u.AvatarWebP)
+            : Builders<User>.Update.Set(u => u.AvatarWebP, bytes);
+        var result = await _db.Users.UpdateOneAsync(ProfileMatch(id, stamp, email, version),
+            update.Inc(u => u.ProfileVersion, 1));
+        return result.ModifiedCount == 1;
+    }
+
+    public Task<User?> UpdateProfileAsync(string id, string? stamp, ProfileRequest body)
+    {
+        var match = ProfileMatch(id, stamp, body.ExpectedEmail, body.ProfileVersion!.Value);
         var update = Builders<User>.Update.Set(u => u.Name, body.Name.Trim())
             .Set(u => u.Occupation, body.Occupation.Trim())
             .Set(u => u.Organization, body.Organization?.Trim())
             .Set(u => u.Phone, body.Phone?.Trim()).Set(u => u.Address, body.Address?.Trim())
             .Inc(u => u.ProfileVersion, 1);
-        return _db.Users.FindOneAndUpdateAsync(owner & revision, update,
+        return _db.Users.FindOneAndUpdateAsync(match, update,
             new FindOneAndUpdateOptions<User> { ReturnDocument = ReturnDocument.After })!;
     }
 

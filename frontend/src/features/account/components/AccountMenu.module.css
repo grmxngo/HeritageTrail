@@ -1,0 +1,47 @@
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--forest);
+  color: var(--on-accent);
+  font-family: var(--font-body);
+  font-weight: 650;
+  line-height: 1;
+  flex: none;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.root { position: relative; }
+.root button { background: none; border: 0; cursor: pointer; font: inherit; color: var(--ink); }
+.trigger { display: flex; align-items: center; gap: .3rem; padding: .25rem; min-height: 44px; }
+.trigger[aria-expanded=true] svg { transform: rotate(180deg); }
+.trigger:hover .avatar, .trigger[aria-expanded=true] .avatar { outline: 2px solid var(--accent-alt); outline-offset: 2px; }
+.panel {
+  position: absolute;
+  top: calc(100% + .5rem);
+  right: 0;
+  width: min(18rem, 85vw);
+  max-height: calc(100dvh - 6rem);
+  overflow: auto;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: .65rem;
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--forest) 16%, transparent);
+  padding: .4rem;
+}
+.who, .root .panel a, .root .panel button {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .65rem .75rem;
+  min-height: 44px;
+  width: 100%;
+  color: var(--ink);
+}
+.who { border-bottom: 1px solid var(--border); margin-bottom: .25rem; overflow-wrap: anywhere; }
+.who > div { min-width: 0; }
+.who small { display: block; color: var(--ink-muted); font-size: .8rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.root .panel button { border-top: 1px solid var(--border); margin-top: .25rem; color: var(--accent-alt); }
+.root .panel :is(a,button):hover { background: var(--surface); }
+@container (max-width:60rem) { .panel { right: -3rem; width: min(18rem, 80vw); } }
+@container (max-width:35rem) { .trigger svg { display: none; } }

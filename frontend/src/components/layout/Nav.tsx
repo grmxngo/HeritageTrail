@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from '@/components/brand/Icon';
 import MotionMark from '@/components/brand/MotionMark';
 import BrandMark from '@/components/brand/BrandMark';
+import type { CurrentUser } from '@/lib/api';
+import AccountMenu from '@/features/account/components/AccountMenu';
 import { workspace } from '@/features/auth/lib/auth-return';
 
 const menus = [
@@ -17,7 +19,8 @@ const menus = [
   ['/gallery', 'Gallery'],
 ] as const;
 
-export default function Nav({ role }: { role: string | null }) {
+export default function Nav({ user }: { user: CurrentUser | null }) {
+  const role = user?.role;
   const signedIn = !!role;
   const portal = role ? workspace(role) : { href: '/register', label: 'REGISTER' };
   const pathname = usePathname();
@@ -84,7 +87,7 @@ export default function Nav({ role }: { role: string | null }) {
           ))}
           <a
             href={portal.href}
-            className="nav-register"
+            className={signedIn ? "nav-portal" : "nav-register"}
             onClick={close}
             aria-current={pathname === portal.href ? 'page' : undefined}
           >
@@ -96,7 +99,8 @@ export default function Nav({ role }: { role: string | null }) {
           )}
         </nav>
 
-        <div className="nav-actions">
+        <div className={user ? 'nav-actions member-actions' : 'nav-actions'}>
+          {user && <AccountMenu user={user} onOpen={close} />}
           {!signedIn && (
             <Link prefetch={false} href="/login" aria-current={pathname === '/login' ? 'page' : undefined} onClick={close}>Log in</Link>
           )}

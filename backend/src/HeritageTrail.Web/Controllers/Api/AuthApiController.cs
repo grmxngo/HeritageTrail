@@ -94,17 +94,12 @@ public sealed class AuthApiController : ControllerBase
 
     /// <summary>GET /api/v1/auth/me — the signed-in member, or 401 when nobody is signed in.</summary>
     [HttpGet("api/v1/auth/me")]
-    public IActionResult Me()
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Me()
     {
-        // The cookie middleware has already decrypted the cookie; the claims are simply read from it.
-        if (User.Identity?.IsAuthenticated != true) return Unauthorized(new { error = "Not signed in." });
-        return Ok(new
-        {
-            Id = User.FindFirstValue(ClaimTypes.NameIdentifier),
-            Name = User.FindFirstValue(ClaimTypes.Name),
-            Email = User.FindFirstValue(ClaimTypes.Email),
-            Role = User.FindFirstValue(ClaimTypes.Role)
-        });
+        var id = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var session = id is null ? null : await _auth.SessionAsync(id);
+        return session is null ? Unauthorized(new { error = "Not signed in." }) : Ok(session);
     }
 
     /// <summary>Writes the sign-in cookie for <paramref name="user"/> (see MemberSession).</summary>

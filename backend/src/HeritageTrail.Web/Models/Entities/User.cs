@@ -34,6 +34,9 @@ public sealed class User
     [BsonIgnoreIfDefault]
     public long ProfileVersion { get; set; }
 
+    [JsonIgnore, BsonIgnoreIfNull]
+    public byte[]? AvatarWebP { get; set; }
+
     // Older accounts may have no occupation. New registrations require it.
     public string? Phone { get; set; }
     public string? Address { get; set; }
