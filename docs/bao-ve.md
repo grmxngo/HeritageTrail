@@ -4,7 +4,7 @@
 
 1. Mở [Heritage Sites](http://127.0.0.1:3200/sites), nhập `VN`, chọn Huế và chỉ ra vị trí, lịch sử, kiến trúc, văn hóa.
 2. Mở [Angkor Wat](http://127.0.0.1:3200/sites/angkor-wat), đi theo liên kết đến chương trình rồi đối chiếu giờ tập trung và giờ bắt đầu.
-3. Đăng nhập bằng tài khoản quản trị và mở [danh sách địa điểm của quản trị viên](http://127.0.0.1:5382/admin/sites) để chỉ ra nơi cập nhật nội dung.
+3. Đăng nhập bằng tài khoản quản trị và mở [danh sách địa điểm của quản trị viên](http://127.0.0.1:3200/admin/sites) để chỉ ra nơi cập nhật nội dung.
 
 ## 1. Ai được làm gì?
 
@@ -12,7 +12,10 @@
 |---|---|---|
 | Khách | Xem nội dung, tìm kiếm, gửi liên hệ và tạo tài khoản. | Mở [Contact](http://127.0.0.1:3200/contact) trong cửa sổ riêng tư. API [tài khoản](http://127.0.0.1:3200/backend/api/v1/account) trả 401 khi chưa đăng nhập. |
 | Thành viên | Lưu hoặc rút quan tâm, gửi lời mời, đặt câu hỏi và đọc phản hồi. | [Account](http://127.0.0.1:3200/account) lấy dữ liệu theo ID trong phiên. [AccountApiController](../backend/src/HeritageTrail.Web/Controllers/Api/AccountApiController.cs) yêu cầu đăng nhập. |
-| Quản trị viên | Quản lý địa điểm, chương trình, ảnh, thông tin tổ chức, thành viên và câu hỏi. | Mở [Admin](http://127.0.0.1:5382/admin) khi chưa đăng nhập. [AdminControllerBase](../backend/src/HeritageTrail.Web/Controllers/Admin/AdminControllerBase.cs) kiểm tra vai trò `admin` ở máy chủ. |
+| Điều phối viên | Điểm danh, dẫn đoàn và gửi ảnh trong chương trình được giao. | [Staff](http://127.0.0.1:3200/staff) kiểm tra vai trò. [ProgrammeOperations](../backend/src/HeritageTrail.Web/Application/Events/ProgrammeOperations.cs) kiểm tra người phụ trách mỗi lần ghi. |
+| Quản trị viên | Quản lý nội dung và thành viên, phân công điều phối viên và duyệt ảnh. | Mở [Admin](http://127.0.0.1:3200/admin) khi chưa đăng nhập. [AdminControllerBase](../backend/src/HeritageTrail.Web/Controllers/Admin/AdminControllerBase.cs) kiểm tra vai trò `admin` ở máy chủ. |
+
+**Vì sao tách điều phối viên?** Đây là phần mở rộng cho nghiệp vụ tại hiện trường. Điều phối viên chỉ cần danh sách điểm danh của đoàn mình. Quyền xuất bản vẫn thuộc quản trị viên. Ảnh chờ duyệt nằm trong `programmePhotos` của MongoDB. Khi duyệt, ứng dụng lưu và kiểm tra ảnh trong kho tệp rồi chuyển bản ghi sang Gallery trong một giao dịch. [Kiểm thử nghiệp vụ](../backend/tests/HeritageTrail.Tests/ProgrammeOperationsTests.cs) có cả trường hợp kho tệp ngừng hoạt động giữa chừng.
 
 **Liên hệ và câu hỏi khác nhau ở đâu?** [Contact](../backend/src/HeritageTrail.Web/Application/Contact/ContactService.cs) lưu thư vào `contactMessages`. [Account](../backend/src/HeritageTrail.Web/Application/Accounts/AccountService.cs) lưu câu hỏi vào `queries` theo tài khoản. Thành viên đọc câu trả lời trong Account. Xem [kiểm thử câu hỏi và phản hồi](../backend/tests/HeritageTrail.Tests/MemberQueryTests.cs).
 

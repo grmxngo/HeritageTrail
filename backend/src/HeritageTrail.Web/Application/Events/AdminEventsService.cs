@@ -18,7 +18,13 @@ public sealed class AdminEventsService(IHeritageTrailDb db, ImageUploadService u
     {
         var events = await db.Events.Find(session, FilterDefinition<Event>.Empty).SortByDescending(e => e.StartDate).ToListAsync();
         var ids = await db.Interests.Find(session, FilterDefinition<EventInterest>.Empty).Project(i => i.EventId).ToListAsync();
-        return new AdminEvents { Events = events, InterestCounts = ids.CountBy(id => id).ToDictionary() };
+        var photos = await db.ProgrammePhotos.Find(session, FilterDefinition<ProgrammePhoto>.Empty)
+            .Project(p => p.EventId).ToListAsync();
+        return new AdminEvents
+        {
+            Events = events, InterestCounts = ids.CountBy(id => id).ToDictionary(),
+            PendingPhotos = photos.CountBy(id => id).ToDictionary()
+        };
     });
 
     public async Task<Event?> FindAsync(string id) =>
@@ -84,6 +90,8 @@ public sealed class AdminEventsService(IHeritageTrailDb db, ImageUploadService u
             if (input.Slug != saved.Slug)
                 return EditResult.Invalid(nameof(input.Slug), "The published address is permanent. Edit the display title instead.");
             if (saved.Revision != input.Revision) return EditResult.Conflict;
+            if (saved.CurrentStep > 0 || await db.Interests.Find(i => i.EventId == id && i.CheckedInAt != null).AnyAsync())
+                return EditResult.Error("The programme is locked after check-in. Attendance and photos are in Operations.");
         }
         if (string.IsNullOrWhiteSpace(input.Description))
             return EditResult.Invalid(nameof(input.Description), "Describe the programme before publishing.");
@@ -229,6 +237,10 @@ public sealed class AdminEventsService(IHeritageTrailDb db, ImageUploadService u
         var result = await db.CatalogueWriteAsync(async session =>
         {
             var target = Builders<Event>.Filter.Eq(e => e.Id, id) & EditRevision.Matches<Event>(revision);
+            if (await db.Events.Find(session, e => e.Id == id && e.CurrentStep > 0 && e.FinishedAt == null).AnyAsync() ||
+                await db.ProgrammePhotos.Find(session, p => p.EventId == id).AnyAsync() ||
+                await db.Interests.Find(session, i => i.EventId == id && i.CheckedInAt != null).AnyAsync())
+                return EditResult.Error("Cannot delete a programme with attendance, an active session or photos awaiting review.");
             var ev = await db.Events.FindOneAndDeleteAsync(session, target);
             if (ev is null) return EditResult.Error("Cannot delete a changed programme. Review the latest version.");
             await db.RetireAddressAsync(session, "/events/" + ev.Slug);

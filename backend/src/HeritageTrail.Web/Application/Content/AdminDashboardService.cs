@@ -18,7 +18,7 @@ public sealed class AdminDashboardService(IHeritageTrailDb db)
             PendingDeletions = await db.AssetDeletions.CountDocumentsAsync(job => !job.Staged),
             Sites = await db.Sites.CountDocumentsAsync(FilterDefinition<HeritageSite>.Empty),
             Events = await db.Events.CountDocumentsAsync(FilterDefinition<Event>.Empty),
-            Members = await db.Users.CountDocumentsAsync(user => user.Role == DomainContracts.MemberRole),
+            Members = await db.Users.CountDocumentsAsync(user => user.Role == DomainContracts.MemberRole || user.Role == DomainContracts.CoordinatorRole),
             OpenQueries = await db.Queries.CountDocumentsAsync(query => query.Status == DomainContracts.QueryOpen),
             ContactMessages = await db.ContactMessages.CountDocumentsAsync(FilterDefinition<ContactMessage>.Empty),
             RecentQueries = await db.Queries

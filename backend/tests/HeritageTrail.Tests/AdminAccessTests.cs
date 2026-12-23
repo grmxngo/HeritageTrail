@@ -11,6 +11,22 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
 {
     [Theory]
     [InlineData("/admin")]
+    [InlineData("/staff")]
+    public async Task WebPortal_UsesLocalDestinationsWithoutExposingTheApiHost(string path)
+    {
+        _client.DefaultRequestHeaders.Add("X-Forwarded-Host", "web.example.test");
+        var guest = await _client.GetAsync(path);
+        Assert.Equal(HttpStatusCode.Redirect, guest.StatusCode);
+        Assert.Equal("/login", guest.Headers.Location?.OriginalString);
+
+        await HttpApi.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
+        var member = await _client.GetAsync(path);
+        Assert.Equal(HttpStatusCode.Redirect, member.StatusCode);
+        Assert.Equal("/account", member.Headers.Location?.OriginalString);
+    }
+
+    [Theory]
+    [InlineData("/admin")]
     [InlineData("/admin/sites")]
     [InlineData("/admin/locations")]
     [InlineData("/admin/categories")]

@@ -10,10 +10,27 @@ namespace HeritageTrail.Web.Application.Accounts;
 /// <summary>Lists registered members for staff.</summary>
 public sealed class AdminMembersService(IHeritageTrailDb db)
 {
+    public Task<EditResult> ChangeRoleAsync(string id, string role) => db.CatalogueWriteAsync(async session =>
+    {
+        if (role is not (DomainContracts.MemberRole or DomainContracts.CoordinatorRole)) return EditResult.Missing;
+        var previous = role == DomainContracts.CoordinatorRole ? DomainContracts.MemberRole : DomainContracts.CoordinatorRole;
+        var result = await db.Users.UpdateOneAsync(session, u => u.Id == id && u.Role == previous,
+            Builders<User>.Update.Set(u => u.Role, role));
+        if (result.ModifiedCount != 1) return EditResult.Conflict;
+        if (role == DomainContracts.MemberRole)
+        {
+            await db.Events.UpdateManyAsync(session, e => e.CoordinatorId == id && e.FinishedAt == null,
+                Builders<Event>.Update.Unset(e => e.CoordinatorId).Inc(e => e.Revision, 1));
+            return EditResult.Notice("Staff access removed. Reassign any unfinished programmes.");
+        }
+        return EditResult.Notice("Coordinator access granted. Sign in again at /auth/login to use it.");
+    });
+
     /// <summary>Finds members whose name or email contains the search text. Administrators are never listed.</summary>
     public async Task<AdminMembers> ListAsync(string? q)
     {
-        var filter = Builders<User>.Filter.Eq(user => user.Role, DomainContracts.MemberRole);
+        var filter = Builders<User>.Filter.In(user => user.Role,
+            new[] { DomainContracts.MemberRole, DomainContracts.CoordinatorRole });
 
         var search = (q ?? "").Trim();
         if (search.Length > 0)

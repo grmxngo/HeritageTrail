@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from '@/components/brand/Icon';
 import MotionMark from '@/components/brand/MotionMark';
 import BrandMark from '@/components/brand/BrandMark';
+import { workspace } from '@/features/auth/lib/auth-return';
 
 const menus = [
   ['/', 'Home'],
@@ -16,7 +17,9 @@ const menus = [
   ['/gallery', 'Gallery'],
 ] as const;
 
-export default function Nav({ signedIn }: { signedIn: boolean }) {
+export default function Nav({ role }: { role: string | null }) {
+  const signedIn = !!role;
+  const portal = role ? workspace(role) : { href: '/register', label: 'REGISTER' };
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -79,14 +82,14 @@ export default function Nav({ signedIn }: { signedIn: boolean }) {
               {label}
             </Link>
           ))}
-          <Link prefetch={false}
-            href={signedIn ? '/account' : '/register'}
+          <a
+            href={portal.href}
             className="nav-register"
             onClick={close}
-            aria-current={pathname === (signedIn ? '/account' : '/register') ? 'page' : undefined}
+            aria-current={pathname === portal.href ? 'page' : undefined}
           >
-            {signedIn ? 'Account' : 'REGISTER'}
-          </Link>
+            {portal.label}
+          </a>
           {!signedIn && (
             <Link prefetch={false} href="/login" className="nav-mobile-only" onClick={close}
               aria-current={pathname === '/login' ? 'page' : undefined}>Log in</Link>

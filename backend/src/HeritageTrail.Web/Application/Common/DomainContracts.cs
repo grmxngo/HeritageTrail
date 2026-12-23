@@ -7,6 +7,7 @@ public static class DomainContracts
 {
     // The API owns access control and transitions between query states.
     public const string AdminRole = "admin";
+    public const string CoordinatorRole = "coordinator";
     public const string MemberRole = "user";
     public const string QueryOpen = "Open";
     public const string QueryAnswered = "Answered";

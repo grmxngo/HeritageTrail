@@ -18,7 +18,7 @@ public static class MemberSession
 {
     /// <summary>
     /// Signs <paramref name="user"/> in. Four claims travel in the cookie: the member id (used to own interests,
-    /// queries and invitations), the display name, the e-mail address and the role ("user" or "admin").
+    /// queries and invitations), the display name, the e-mail address and the role ("user", "coordinator" or "admin").
     /// </summary>
     public static Task SignInAsync(HttpContext context, User user)
     {

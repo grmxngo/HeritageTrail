@@ -44,6 +44,7 @@ public sealed class MongoContext : IHeritageTrailDb
     public IMongoCollection<HeritageSite> Sites => Database.GetCollection<HeritageSite>("sites");
     public IMongoCollection<Event> Events => Database.GetCollection<Event>("events");
     public IMongoCollection<EventInterest> Interests => Database.GetCollection<EventInterest>("interests");
+    public IMongoCollection<ProgrammePhoto> ProgrammePhotos => Database.GetCollection<ProgrammePhoto>("programmePhotos");
     public IMongoCollection<GalleryItem> Gallery => Database.GetCollection<GalleryItem>("gallery");
     public IMongoCollection<AboutPage> AboutPages => Database.GetCollection<AboutPage>("aboutPages");
     public IMongoCollection<MemberQuery> Queries => Database.GetCollection<MemberQuery>("queries");
@@ -113,6 +114,8 @@ public sealed class MongoContext : IHeritageTrailDb
             new BsonDocument("$setOnInsert", new BsonDocument("sequence", 0L)), new UpdateOptions { IsUpsert = true });
         await AssetDeletions.Indexes.CreateOneAsync(new CreateIndexModel<AssetDeletion>(
             Builders<AssetDeletion>.IndexKeys.Ascending(x => x.DueAt)));
+        await ProgrammePhotos.Indexes.CreateOneAsync(new CreateIndexModel<ProgrammePhoto>(
+            Builders<ProgrammePhoto>.IndexKeys.Ascending(x => x.EventId)));
         var once = new CreateIndexOptions { Unique = true, Sparse = true };
         await Queries.Indexes.CreateOneAsync(new CreateIndexModel<MemberQuery>(
             Builders<MemberQuery>.IndexKeys.Ascending(x => x.OperationId), once));

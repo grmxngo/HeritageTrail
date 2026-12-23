@@ -10,6 +10,11 @@ public sealed class ImageUploadService(IAssetStore store, AssetCleanup cleanup, 
     {
         var (image, error) = await AssetRules.PrepareAsync(file);
         if (image is null) return (null, error);
+        return await SavePreparedAsync(image);
+    }
+
+    internal async Task<(string? Url, string? Error)> SavePreparedAsync(PreparedImage image)
+    {
         await cleanup.StageAsync(image.Key);
         try
         {

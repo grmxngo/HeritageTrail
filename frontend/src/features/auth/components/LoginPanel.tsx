@@ -8,6 +8,7 @@ import { validateEmail, validateRequired } from '@/lib/validation';
 import RequiredInput from '@/components/ui/RequiredInput';
 import { useFormValidation } from '@/components/ui/useFormValidation';
 import { FIELD_LIMITS } from '@/lib/field-limits';
+import { workspace } from '../lib/auth-return';
 
 type LoginField = 'email' | 'password';
 
@@ -41,9 +42,8 @@ export default function LoginPanel({ destination, resume, cancel }: Props) {
         resume(user);
         return;
       }
-      // safeReturnPath turns an unknown or foreign address into /account.
-      // Fetch the destination and navigation together with the new session cookie.
-      window.location.replace(destination);
+      // Keep an invitation or a programme in progress. A normal login opens the user's workspace.
+      window.location.replace(destination === '/account' ? workspace(user.role).href : destination);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not log in.');
       setBusy(false);
@@ -54,6 +54,9 @@ export default function LoginPanel({ destination, resume, cancel }: Props) {
     <div className={resume ? styles.inline : styles.panel}>
       {resume ? <p role="status" className={styles.intro}>Your session expired. Log in again to review your invitation. Nothing was sent.</p>
         : <h1 className={styles.title}>Log in</h1>}
+      {!resume && destination === '/account' && (
+        <p className={styles.intro}>One login for members, coordinators and admins.</p>
+      )}
       {!resume && destination !== '/account' && (
         <p className={styles.intro}>Continue to {destination.endsWith('#share') ? 'your invitation' : destination.startsWith('/events/') ? 'the programme' : 'the site'} after login.</p>
       )}

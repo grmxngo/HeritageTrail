@@ -1,0 +1,19 @@
+@model List<Event>
+@{ ViewData["Title"] = "My programmes"; }
+<div class="section-head">
+    <h1>My programmes</h1>
+    <span class="eyebrow count">@Model.Count assigned</span>
+</div>
+@if (Model.Count == 0)
+{
+    <p class="empty">No programmes assigned. An administrator can assign you in Programmes.</p>
+}
+@foreach (var ev in Model.OrderBy(e => e.FinishedAt != null))
+{
+    <article class="query-card">
+        <p class="eyebrow">@(ev.FinishedAt != null ? "Finished" : ev.CurrentStep == 0 ? "Scheduled" : $"Step {ev.CurrentStep} of {ev.Itinerary.Count}")</p>
+        <h2><a href="/staff/@ev.Id">@ev.Title</a></h2>
+        <p>Meet @VenueTimeZones.Local(ev.RegistrationClosesAt, ev.TimeZone).ToString("dd MMM yyyy HH:mm") (@ev.TimeZone) · @ev.Venue</p>
+        <a href="/staff/@ev.Id">Open programme →</a>
+    </article>
+}

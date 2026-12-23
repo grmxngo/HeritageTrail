@@ -14,7 +14,7 @@ public sealed class AdminDashboard
     /// <summary>Total programmes, upcoming and past.</summary>
     public long Events { get; init; }
 
-    /// <summary>Accounts with the "user" role.</summary>
+    /// <summary>Member and coordinator accounts.</summary>
     public long Members { get; init; }
 
     /// <summary>Queries still waiting for a reply.</summary>

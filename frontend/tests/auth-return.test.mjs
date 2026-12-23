@@ -2,7 +2,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { safeReturnPath, signInUrl } from '../src/features/auth/lib/auth-return.ts';
+import { safeReturnPath, signInUrl, workspace } from '../src/features/auth/lib/auth-return.ts';
+
+test('the login workspace follows the session role, never a supplied route', () => {
+  assert.equal(workspace('admin').href, '/admin');
+  assert.equal(workspace('coordinator').href, '/staff');
+  assert.equal(workspace('user').href, '/account');
+  assert.equal(workspace('/admin').href, '/account');
+});
 
 test('sign-in returns to the heritage site or programme that required membership', () => {
   assert.equal(signInUrl('/sites/petra#share'), '/login?next=%2Fsites%2Fpetra%23share');

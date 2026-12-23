@@ -35,6 +35,7 @@ else
                 <tr role="row">
                     <th role="columnheader" scope="col">Name</th>
                     <th role="columnheader" scope="col">Email</th>
+                    <th scope="col">Access</th>
                     <th role="columnheader" scope="col">Phone</th>
                     <th role="columnheader" scope="col">Address</th>
                     <th role="columnheader" scope="col">Occupation</th>
@@ -48,6 +49,15 @@ else
                     <tr role="row">
                         <td role="cell" class="row-title">@m.Name</td>
                         <td role="cell" data-label="Email">@m.Email</td>
+                        <td role="cell" data-label="Access">
+                            @{ var staff = m.Role == DomainContracts.CoordinatorRole; }
+                            <strong>@(staff ? "Coordinator" : "User")</strong>
+                            <form method="post" action="/admin/members/@m.Id/role"
+                                  data-confirm="@(staff ? $"Revoke access for {m.Email} and unassign all unfinished programmes?" : $"Grant coordinator access to {m.Email}? Confirm this is a trusted staff account.")">
+                                @Html.AntiForgeryToken()
+                                <button class="linkbtn" name="role" value="@(staff ? DomainContracts.MemberRole : DomainContracts.CoordinatorRole)">@(staff ? "Remove access" : "Make coordinator")</button>
+                            </form>
+                        </td>
                         <td role="cell" data-label="Phone">@m.Phone</td>
                         <td role="cell" data-label="Address">@m.Address</td>
                         <td role="cell" data-label="Occupation">@m.Occupation</td>

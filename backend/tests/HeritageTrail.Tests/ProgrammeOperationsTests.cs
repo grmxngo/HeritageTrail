@@ -1,0 +1,141 @@
+using System.Net;
+using HeritageTrail.Web.Application.Common;
+using HeritageTrail.Web.Application.Events;
+using HeritageTrail.Web.Models;
+using MongoDB.Driver;
+using Xunit;
+
+namespace HeritageTrail.Tests;
+
+[Collection(nameof(IntegrationTest))]
+public sealed class ProgrammeOperationsTests(TestAppFactory factory) : IntegrationTest(factory)
+{
+    private static async Task<HttpResponseMessage> Post(HttpClient client, string from, string to,
+        params (string Name, string Value)[] fields)
+    {
+        var form = fields.ToDictionary(x => x.Name, x => x.Value);
+        form["__RequestVerificationToken"] = await Http.TokenAsync(client, from);
+        return await client.PostAsync(to, new FormUrlEncodedContent(form));
+    }
+
+    [Fact]
+    public async Task StaffWorkflow_ScopesAttendanceAndKeepsPhotosPrivateUntilApproved()
+    {
+        var admin = await _factory.AdminAsync();
+        var member = await _factory.MemberAsync();
+        var email = UniqueEmail("coordinator");
+        (await RegisterAsync(email)).EnsureSuccessStatusCode();
+        var account = await _db.Users.Find(u => u.Email == email).SingleAsync();
+        var rolePath = $"/admin/members/{account.Id}/role";
+        Assert.Equal(HttpStatusCode.BadRequest, (await Post(admin, "/admin/members", rolePath, ("role", "admin"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(admin, "/admin/members", rolePath, ("role", "coordinator"))).StatusCode);
+        using var staff = _factory.NewPeer();
+        var login = await Http.LoginAsync(staff, email, "Password123");
+        Assert.Equal("/staff", login.Headers.Location?.OriginalString);
+        Assert.Equal(HttpStatusCode.Redirect, (await staff.GetAsync("/admin/members")).StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, (await member.GetAsync("/staff")).StatusCode);
+
+        var ev = new Event
+        {
+            Title = "Staff practice", Slug = Guid.NewGuid().ToString("N"), Venue = "West gate",
+            StartDate = DateTime.UtcNow.AddMinutes(-1), EndDate = DateTime.UtcNow.AddHours(1),
+            Itinerary = ["Entrance", "Courtyard"]
+        };
+        await _db.Events.InsertOneAsync(ev);
+        var registration = new EventInterest { EventId = ev.Id, UserId = await TestMemberIdAsync() };
+        await _db.Interests.InsertOneAsync(registration);
+        var path = "/staff/" + ev.Id;
+        Assert.Equal(HttpStatusCode.NotFound, (await staff.GetAsync(path)).StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(admin, path, path + "/assign", ("revision","0"),
+            ("coordinator", account.Id), ("minimum","1"), ("capacity","2"))).StatusCode);
+        Assert.Contains(ev.Title, await staff.GetStringAsync("/staff"));
+        Assert.DoesNotContain(TestAppFactory.MemberEmail, await staff.GetStringAsync(path));
+        Assert.DoesNotContain(account.Id, await member.GetStringAsync("/api/v1/events/" + ev.Slug));
+        Assert.Equal(HttpStatusCode.BadRequest, (await staff.PostAsync(path + "/advance", null)).StatusCode);
+        Task<Event> State() => _db.Events.Find(x => x.Id == ev.Id).SingleAsync();
+        Task<HttpResponseMessage> Advance(int rev) => Post(staff, path, path + "/advance", ("revision", rev.ToString()));
+        await Advance(1);
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(staff, path, path + "/assign", ("revision","1"),
+            ("coordinator", account.Id), ("minimum","1"), ("capacity","8"))).StatusCode);
+        Assert.Equal(2, (await State()).Capacity);
+        Assert.Equal(0, (await State()).CurrentStep);
+        await Post(staff, path, path + "/attendance", ("revision","1"), ("registration", registration.Id), ("present","true"));
+        Assert.NotNull((await _db.Interests.Find(i => i.Id == registration.Id).SingleAsync()).CheckedInAt);
+        await Task.WhenAll(Advance(2), Advance(2));
+        Assert.Equal(1, (await State()).CurrentStep);
+
+        async Task Submit(int revision)
+        {
+            using var form = new MultipartFormDataContent();
+            form.Add(new StringContent(await Http.TokenAsync(staff, path)), "__RequestVerificationToken");
+            form.Add(new StringContent(revision.ToString()), "revision");
+            form.Add(new StringContent("Walk photo " + ev.Slug), "caption");
+            form.Add(new ByteArrayContent(PixelPng), "photo", "walk.png");
+            Assert.Equal(HttpStatusCode.Redirect, (await staff.PostAsync(path + "/photos", form)).StatusCode);
+        }
+        await Submit(3);
+        await Advance(4);
+        await Submit(3); // stale form from stop 1
+        var pending = await _db.ProgrammePhotos.Find(x => x.EventId == ev.Id).SingleAsync();
+        Assert.Equal(1, pending.Step);
+        var review = path + "/photos/" + pending.Id;
+        Assert.Equal(HttpStatusCode.Redirect, (await member.GetAsync(review)).StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, (await staff.GetAsync(review)).StatusCode);
+        Assert.Equal("image/webp", (await admin.GetAsync(review)).Content.Headers.ContentType?.MediaType);
+        Task<HttpResponseMessage> Publish() => Post(admin, path, review, ("decision","publish"));
+        await Publish();
+        Assert.DoesNotContain(pending.Caption, await member.GetStringAsync("/api/v1/gallery"));
+        await Advance(5);
+        Assert.NotNull((await State()).FinishedAt);
+        Assert.Contains("1 to review", await admin.GetStringAsync("/admin/events"));
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(staff, path, review, ("decision","publish"))).StatusCode);
+        Assert.False(await _db.Gallery.Find(g => g.RefId == ev.Id).AnyAsync());
+        _factory.Assets.WritesBeforeFailure = 0;
+        try { await Publish(); }
+        finally { _factory.Assets.WritesBeforeFailure = null; }
+        Assert.True(await _db.ProgrammePhotos.Find(x => x.Id == pending.Id).AnyAsync());
+        await Task.WhenAll(Publish(), Publish());
+        var published = await _db.Gallery.Find(g => g.RefId == ev.Id).SingleAsync();
+        Assert.True(_factory.Assets.Objects.ContainsKey(published.ImageUrl));
+        Assert.Contains(pending.Caption, await member.GetStringAsync("/api/v1/gallery"));
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync(review)).StatusCode);
+        await Post(admin, "/admin/members", rolePath, ("role", "user"));
+        Assert.Equal(HttpStatusCode.Redirect, (await staff.GetAsync(path)).StatusCode);
+    }
+
+    [Fact]
+    public void AttendanceWindow_UsesMeetingAndMinimum_WithoutEarlyOrLateDeparture()
+    {
+        var start = DateTime.UtcNow.Date.AddHours(8);
+        var meeting = start.AddMinutes(-15);
+        var ev = new Event { StartDate = start, MeetingDate = meeting, EndDate = start.AddHours(1),
+            Minimum = 2, Itinerary = ["Gate"] };
+        Assert.False(ev.CanCheckIn(meeting.AddMinutes(-31)));
+        Assert.True(ev.CanCheckIn(meeting.AddMinutes(-30)));
+        Assert.False(ev.CanStart(meeting.AddSeconds(-1), 2));
+        Assert.False(ev.CanStart(meeting, 1));
+        Assert.True(ev.CanStart(meeting, 2));
+        Assert.False(ev.CanStart(ev.EndDate, 3));
+        ev.CurrentStep = 1;
+        Assert.False(ev.CanCheckIn(start));
+        Assert.False(ev.CanStart(start, 2));
+    }
+
+    [Fact]
+    public async Task Capacity_ConcurrentRegistrationsRespectLastPlaceAndAllowWithdrawal()
+    {
+        var ev = new Event { Title = "Small group", Slug = Guid.NewGuid().ToString("N"),
+            StartDate = DateTime.UtcNow.Date.AddDays(1), EndDate = DateTime.UtcNow.AddDays(2), Capacity = 1 };
+        await _db.Events.InsertOneAsync(ev);
+        var service = new EventsService(_db, TimeProvider.System);
+        Task<OperationResult> Set(string id, bool join) =>
+            service.SetInterest(ev.Slug, id, join, ev.StartDate, ev.StartDate, ev.AttendanceVersion);
+        var people = Enumerable.Range(0, 6).Select(_ => new User().Id).ToArray();
+        var results = await Task.WhenAll(people.Select(person => Set(person, true)));
+        Assert.Single(results, x => x.Outcome == Outcome.Success);
+        var winner = await _db.Interests.Find(i => i.EventId == ev.Id).SingleAsync();
+        Assert.Equal(Outcome.Success, (await Set(winner.UserId, true)).Outcome);
+        Assert.Equal(Outcome.Success, (await Set(winner.UserId, false)).Outcome);
+        Assert.Equal(Outcome.Success, (await Set(await TestMemberIdAsync(), true)).Outcome);
+    }
+}

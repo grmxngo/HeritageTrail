@@ -8,6 +8,8 @@ public sealed class AdminEvents
     /// <summary>Every programme, newest start first.</summary>
     public required List<Event> Events { get; init; }
 
+    public Dictionary<string, int> PendingPhotos { get; init; } = [];
+
     /// <summary>Programme id → number of members who registered interest; shown as a link to the name list.</summary>
     public required Dictionary<string, int> InterestCounts { get; init; }
 }

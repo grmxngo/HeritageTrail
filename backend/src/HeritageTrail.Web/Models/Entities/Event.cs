@@ -67,6 +67,25 @@ public sealed class Event : RevisionedDocument
     /// <summary>Optional name of the guide leading the programme.</summary>
     public string? GuideName { get; set; }
 
+    [JsonIgnore, BsonIgnore]
+    public DateTime CheckInOpensAt => RegistrationClosesAt.AddMinutes(-30);
+
+    public bool CanCheckIn(DateTime now) => CurrentStep == 0 && now >= CheckInOpensAt && now < EndDate;
+    public bool CanStart(DateTime now, long present) =>
+        CurrentStep == 0 && Itinerary.Count > 0 && now >= RegistrationClosesAt && now < EndDate && present >= Minimum;
+
+    // Internal operations are separate from the public guide credit.
+    [JsonIgnore, BsonIgnoreIfNull]
+    public string? CoordinatorId { get; set; }
+    [JsonIgnore]
+    public int Minimum { get; set; } = 1;
+    [JsonIgnore, BsonIgnoreIfNull]
+    public int? Capacity { get; set; }
+    [JsonIgnore, BsonIgnoreIfDefault]
+    public int CurrentStep { get; set; }
+    [JsonIgnore, BsonIgnoreIfNull]
+    public DateTime? FinishedAt { get; set; }
+
     /// <summary>Optional poster image ("/images/events/temple-walk-angkor.jpg" or an S3 URL).</summary>
     public string? PosterUrl { get; set; }
 }

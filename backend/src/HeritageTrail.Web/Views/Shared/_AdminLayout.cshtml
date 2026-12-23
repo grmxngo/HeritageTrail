@@ -7,6 +7,8 @@
     var title = ViewData["Title"] as string ?? "Admin";
     var path = Context.Request.Path.Value ?? "/admin";
     var activePath = ViewData["AdminSection"] as string ?? path;
+    var staff = User.IsInRole(DomainContracts.CoordinatorRole);
+    var workspace = staff ? "Coordinator" : "Admin";
     var publicSite = SiteConfig.PublicSiteUrl;
 
     // Returns "on" for the navigation entry that matches the current address, so that entry is highlighted.
@@ -19,16 +21,16 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@title — HeritageTrail Admin</title>
+    <title>@title — HeritageTrail @workspace</title>
     <partial name="_Styles" />
     <script src="/js/admin.js" defer></script>
 </head>
 <body class="admin-root">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="admin-top">
-    <a class="admin-brand" href="/admin">
+    <a class="admin-brand" href="@(staff ? "/staff" : "/admin")">
         <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><use href="/brand/generated/sprite.svg#mark" /></svg>
-        HeritageTrail <span>admin</span>
+        HeritageTrail <span>@workspace.ToLowerInvariant()</span>
     </a>
     <div class="admin-top-right">
         <a href="@publicSite">View site ↗</a>
@@ -44,17 +46,24 @@
 </header>
 <div class="admin-shell">
     <div class="admin-side">
-        <nav aria-label="Admin sections">
-            <a class="@On("/admin")" href="/admin">Dashboard</a>
-            <a class="@On("/admin/sites")" href="/admin/sites">Sites</a>
-            <a class="@On("/admin/locations")" href="/admin/locations">Other heritage locations</a>
-            <a class="@On("/admin/categories")" href="/admin/categories">Categories</a>
-            <a class="@On("/admin/events")" href="/admin/events">Programmes</a>
-            <a class="@On("/admin/about")" href="/admin/about">About pages</a>
-            <a class="@On("/admin/gallery")" href="/admin/gallery">Gallery</a>
-            <a class="@On("/admin/members")" href="/admin/members">Members</a>
-            <a class="@On("/admin/queries")" href="/admin/queries">Queries</a>
-            <a class="@On("/admin/contact")" href="/admin/contact">Contact</a>
+        <nav aria-label="@workspace sections">
+            @if (staff)
+            {
+                <a class="on" href="/staff">My programmes</a>
+            }
+            else
+            {
+                <a class="@On("/admin")" href="/admin">Dashboard</a>
+                <a class="@On("/admin/sites")" href="/admin/sites">Sites</a>
+                <a class="@On("/admin/locations")" href="/admin/locations">Other heritage locations</a>
+                <a class="@On("/admin/categories")" href="/admin/categories">Categories</a>
+                <a class="@On("/admin/events")" href="/admin/events">Programmes</a>
+                <a class="@On("/admin/about")" href="/admin/about">About pages</a>
+                <a class="@On("/admin/gallery")" href="/admin/gallery">Gallery</a>
+                <a class="@On("/admin/members")" href="/admin/members">Members</a>
+                <a class="@On("/admin/queries")" href="/admin/queries">Queries</a>
+                <a class="@On("/admin/contact")" href="/admin/contact">Contact</a>
+            }
         </nav>
     </div>
     <main class="admin-main" id="main">

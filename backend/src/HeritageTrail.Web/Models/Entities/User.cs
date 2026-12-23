@@ -32,7 +32,7 @@ public sealed class User
     public string? Occupation { get; set; }
     public string? Organization { get; set; }
 
-    /// <summary>"user" or "admin". The admin controller is protected with [Authorize(Roles = "admin")].</summary>
+    /// <summary>"user", "coordinator" or "admin". The admin controller is protected with [Authorize(Roles = "admin")].</summary>
     public string Role { get; set; } = "user";
 
     /// <summary>UTC moment of registration.</summary>

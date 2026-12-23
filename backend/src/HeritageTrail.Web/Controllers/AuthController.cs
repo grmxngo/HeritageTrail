@@ -62,13 +62,13 @@ public sealed class AuthController : Controller
         await MemberSession.SignInAsync(HttpContext, user);
 
         // 3. An admin goes to the page that was asked for (only when it is a local address, so the redirect
-        //    cannot be abused to send people to another site), otherwise to the dashboard. Everyone else goes
-        //    to their public account page.
+        //    cannot be abused to send people to another site), otherwise to the dashboard. Coordinators have their own queue.
         if (user.Role == DomainContracts.AdminRole)
         {
             if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)) return Redirect(returnUrl);
             return Redirect("/admin");
         }
+        if (user.Role == DomainContracts.CoordinatorRole) return Redirect("/staff");
         return Redirect($"{PublicSite}/account");
     }
 

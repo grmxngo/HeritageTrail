@@ -27,6 +27,8 @@ public interface IHeritageTrailDb
     /// <summary>"Member wants to take part in programme" records.</summary>
     IMongoCollection<EventInterest> Interests { get; }
 
+    IMongoCollection<ProgrammePhoto> ProgrammePhotos { get; }
+
     /// <summary>Images added to the public gallery by the admin.</summary>
     IMongoCollection<GalleryItem> Gallery { get; }
 

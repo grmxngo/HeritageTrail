@@ -20,6 +20,9 @@ public sealed class EventInterest
     /// <summary>Id of the <see cref="User"/> who expressed interest.</summary>
     public string UserId { get; set; } = "";
 
+    [System.Text.Json.Serialization.JsonIgnore, BsonIgnoreIfNull]
+    public DateTime? CheckedInAt { get; set; }
+
     /// <summary>UTC moment the interest was recorded.</summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

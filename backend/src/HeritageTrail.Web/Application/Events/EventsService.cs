@@ -88,6 +88,13 @@ public sealed class EventsService : ApplicationService
                 return BadRequest(new { error = "The programme changed. Review the venue, times and itinerary before continuing." });
 
             var pair = Builders<EventInterest>.Filter.Where(i => i.EventId == ev.Id && i.UserId == memberId);
+            if (ev.CurrentStep != 0)
+                return BadRequest(new { error = "This programme has already started." });
+            if (!interested && await _db.Interests.Find(session, pair & Builders<EventInterest>.Filter.Ne(i => i.CheckedInAt, null)).AnyAsync())
+                return BadRequest(new { error = "You have checked in. Ask the coordinator to undo check-in first." });
+            if (interested && ev.Capacity is int limit && !await _db.Interests.Find(session, pair).AnyAsync()
+                && await _db.Interests.Find(session, i => i.EventId == ev.Id).CountDocumentsAsync() >= limit)
+                return BadRequest(new { error = "This programme is full." });
             bool changed;
             if (interested)
             {

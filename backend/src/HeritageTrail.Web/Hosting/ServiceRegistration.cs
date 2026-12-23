@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Security.Claims;
+using MongoDB.Driver;
 using System.Threading.RateLimiting;
 using HeritageTrail.Web.Application.Abstractions;
 using HeritageTrail.Web.Application.Accounts;
@@ -60,6 +62,7 @@ public static class ServiceRegistration
         builder.Services.AddScoped<ContactService>();
         builder.Services.AddScoped<ContentService>();
         builder.Services.AddScoped<EventsService>();
+        builder.Services.AddScoped<ProgrammeOperations>();
         builder.Services.AddScoped<SitesService>();
         builder.Services.AddScoped<InvitationService>();
         builder.Services.AddScoped<AdminAboutService>();
@@ -129,6 +132,15 @@ public static class ServiceRegistration
 
                 // The public website calls the API with fetch(). For those calls a redirect to an HTML login page
                 // is useless, so /api requests receive JSON status codes instead; pages still get the redirect.
+                // A demoted coordinator must not retain staff access for the cookie lifetime.
+                options.Events.OnValidatePrincipal = async ctx =>
+                {
+                    if (ctx.Principal?.IsInRole(DomainContracts.CoordinatorRole) != true) return;
+                    var id = ctx.Principal.FindFirstValue(ClaimTypes.NameIdentifier);
+                    var db = ctx.HttpContext.RequestServices.GetRequiredService<IHeritageTrailDb>();
+                    if (!await db.Users.Find(u => u.Id == id && u.Role == DomainContracts.CoordinatorRole).AnyAsync())
+                        ctx.RejectPrincipal();
+                };
                 options.Events.OnRedirectToLogin = ctx =>
                 {
                     if (ctx.Request.Path.StartsWithSegments("/api"))
@@ -137,7 +149,8 @@ public static class ServiceRegistration
                         ctx.Response.ContentType = "application/json";
                         return ctx.Response.WriteAsJsonAsync(new { error = "Sign in required." });
                     }
-                    ctx.Response.Redirect(ctx.RedirectUri);
+                    // Never send a browser on the web proxy to the internal Docker hostname.
+                    ctx.Response.Redirect(ctx.Request.Headers.ContainsKey("X-Forwarded-Host") ? "/login" : ctx.RedirectUri);
                     return Task.CompletedTask;
                 };
                 options.Events.OnRedirectToAccessDenied = ctx =>
@@ -148,7 +161,8 @@ public static class ServiceRegistration
                         ctx.Response.ContentType = "application/json";
                         return ctx.Response.WriteAsJsonAsync(new { error = "You do not have permission to do this." });
                     }
-                    ctx.Response.Redirect(ctx.RedirectUri);
+                    var home = ctx.HttpContext.User.IsInRole(DomainContracts.CoordinatorRole) ? "/staff" : "/account";
+                    ctx.Response.Redirect(ctx.Request.Headers.ContainsKey("X-Forwarded-Host") ? home : ctx.RedirectUri);
                     return Task.CompletedTask;
                 };
             });

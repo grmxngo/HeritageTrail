@@ -2,7 +2,16 @@
 
 Tra cứu di sản, xem lịch hoạt động và trao đổi với ban tổ chức. Thành viên có thể lưu chương trình quan tâm, đặt câu hỏi và mời bạn bè. Nhân viên quản lý nội dung và trả lời trong trang quản trị.
 
-[Website](http://127.0.0.1:3200/) · [Quản trị](http://127.0.0.1:5382/admin) · [Kiểm tra API và MongoDB](http://127.0.0.1:5382/healthz)
+[Website](http://127.0.0.1:3200/) · [Đăng nhập](http://127.0.0.1:3200/login) · [Kiểm tra API và MongoDB](http://127.0.0.1:3200/backend/healthz)
+
+Ba vai trò dùng chung trang đăng nhập. Thành viên vào **Account**, quản trị viên vào **Admin**, điều phối viên vào **My programmes**. Nếu đăng nhập từ một lời mời hoặc chương trình, bạn quay lại trang đang xem.
+
+## Điều phối chương trình
+
+1. Nhân viên tạo tài khoản ở [Register](http://127.0.0.1:3200/register). Quản trị viên xác nhận đúng người trong [Members](http://127.0.0.1:3200/admin/members) và chọn **Make coordinator**.
+2. Trong [Programmes](http://127.0.0.1:3200/admin/events), chọn **Operations**, giao chương trình và đặt số người tối thiểu cùng sức chứa. Tên hướng dẫn viên trên trang công khai chỉ là thông tin giới thiệu.
+3. Nhân viên đăng nhập lại ở [Staff](http://127.0.0.1:3200/staff). Điểm danh mở 30 phút trước giờ tập trung. Từ giờ tập trung đến trước giờ kết thúc, người phụ trách có thể bắt đầu khi đủ người đã điểm danh. Nếu không có giờ tập trung riêng, hệ thống dùng giờ bắt đầu.
+4. Người phụ trách chuyển từng điểm theo lịch trình, gửi ảnh và kết thúc chương trình. Quản trị viên duyệt hoặc từ chối ảnh trong **Operations**. Ảnh đã duyệt xuất hiện ở [Gallery](http://127.0.0.1:3200/gallery).
 
 ## Nên mở tài liệu nào?
 

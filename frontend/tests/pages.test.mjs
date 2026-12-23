@@ -289,7 +289,8 @@ test('member links agree in the header and footer and the active section survive
   const footer = require('../src/components/layout/Footer.tsx').default;
   for (const signedIn of [true, false]) {
     for (const component of [nav, footer]) {
-      const html = await markup(React.createElement(component, { signedIn }), '/sites/angkor-wat');
+      const props = component === nav ? { role: signedIn ? 'user' : null } : { signedIn };
+      const html = await markup(React.createElement(component, props), '/sites/angkor-wat');
       assert.equal(html.includes('href="/account"'), signedIn);
       assert.equal(html.includes('href="/register"'), !signedIn);
       assert.equal(html.includes('href="/login"'), !signedIn);

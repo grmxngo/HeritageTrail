@@ -1,7 +1,6 @@
 @*
     Layout of the few pages that live on the backend host itself: the admin sign-in page and the error page.
 *@
-@using HeritageTrail.Web.Application.Common
 @{
     var title = ViewData["Title"] as string ?? "HeritageTrail";
     var desc = ViewData["Description"] as string ?? "Heritage walks, talks and exhibitions at heritage sites worldwide.";
@@ -32,6 +31,10 @@
                 @if (User.IsInRole(DomainContracts.AdminRole))
                 {
                     <a class="nav-register" href="/admin">Admin</a>
+                }
+                else if (User.IsInRole(DomainContracts.CoordinatorRole))
+                {
+                    <a class="nav-register" href="/staff">My programmes</a>
                 }
                 <form method="post" action="/auth/logout" class="inline-form">
                     @Html.AntiForgeryToken()

@@ -46,10 +46,18 @@ const config = {
     formats: ['image/webp'],
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // The admin photo editor previews a local file before uploading it.
+      { source: '/admin/:path*', headers: [{ key: 'Content-Security-Policy', value: csp.replace("img-src 'self'", "img-src 'self' blob:") }] },
+    ];
   },
   async rewrites() {
-    return [{ source: '/backend/:path*', destination: `${origin}/:path*` }];
+    const consoleRoutes = ['/admin/:path*', '/staff/:path*', '/auth/logout', '/css/:path*', '/js/admin.js', '/images/:path*', '/error/:code'];
+    return [
+      { source: '/backend/:path*', destination: `${origin}/:path*` },
+      ...consoleRoutes.map(source => ({ source, destination: origin + source })),
+    ];
   },
 };
 export default config;

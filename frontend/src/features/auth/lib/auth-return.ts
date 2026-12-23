@@ -12,4 +12,11 @@ export function signInUrl(path: string): string {
   return '/login?next=' + encodeURIComponent(safeReturnPath(path));
 }
 
+// Only the authenticated role can select a staff destination. The API authorizes every request.
+export function workspace(role: string) {
+  if (role === 'admin') return { href: '/admin', label: 'Admin' };
+  if (role === 'coordinator') return { href: '/staff', label: 'My programmes' };
+  return { href: '/account', label: 'Account' };
+}
+
 export type AuthPageProps = { searchParams: Promise<{ next?: string | string[] }> };

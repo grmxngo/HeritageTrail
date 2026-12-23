@@ -29,7 +29,7 @@ test('a visitor without a cookie gets the public menu and no session request', a
 
 test('a valid session shows the account and sends the cookie to the API only', async () => {
   ticket = 'a b;c';
-  const fetched = mock.method(globalThis, 'fetch', async () => new Response('{}'));
+  const fetched = mock.method(globalThis, 'fetch', async () => Response.json({ role: 'user' }));
   const html = await shell();
   assert.match(html, /href="\/account"/);
   assert.doesNotMatch(html, /href="\/login"/);
@@ -39,7 +39,18 @@ test('a valid session shows the account and sends the cookie to the API only', a
   assert.equal(init.redirect, 'error');
 });
 
+for (const [role, path] of [['admin', '/admin'], ['coordinator', '/staff']]) {
+  test(`the ${role} can return to their workspace from the public menu`, async () => {
+    ticket = 'staff-session';
+    mock.method(globalThis, 'fetch', async () => Response.json({ role }));
+    const html = await shell();
+    assert.ok(html.includes(`href="${path}"`));
+    assert.doesNotMatch(html, /href="\/login"/);
+  });
+}
+
 for (const [reason, answer] of [
+  ['a response without a role', async () => Response.json({})],
   ['an expired session', async () => new Response(null, { status: 401 })],
   ['a broken API', async () => new Response(null, { status: 500 })],
   ['an unreachable API', async () => { throw new TypeError('fetch failed'); }],
