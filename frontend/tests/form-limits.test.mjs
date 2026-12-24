@@ -37,7 +37,7 @@ for (const path of [...sites.map(site => '/sites/' + site.slug), ...programmes.m
 }
 for (const path of ['http://other.test', 'https://other.test/sites/petra', '//other.test', '///other.test', '/\\other.test',
   'javascript:alert(1)', 'data:text/html,x', '/sites/petra/../../admin', '/sites/petra?next=//other.test', '/sites/Petra',
-  '/sites/', '/events/', '/account/', '/login', '/register', '/admin/sites', '/backend/api/v1/account', ' /account',
+  '/sites/', '/events/', '/account/', '/login', '/register', '/backend/api/v1/account', ' /account',
   '/account ', '/account\n', '/sites/petra\n//other.test', '/events/walk#share', '/sites/petra#', '/sites/%70etra']) {
   test(`sign-in never returns to ${JSON.stringify(path)}`, () => assert.equal(safeReturnPath(path), '/account'));
 }

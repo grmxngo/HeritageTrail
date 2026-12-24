@@ -336,4 +336,22 @@ public sealed class StaffFormTests(TestAppFactory factory) : IntegrationTest(fac
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal("http://127.0.0.1:3200" + page, response.Headers.Location!.OriginalString);
     }
+
+    [Theory]
+    [InlineData("tran quan", true)]
+    [InlineData("TRẦN MINH", true)]
+    [InlineData("dang", true)]
+    [InlineData("tran hoa", false)]
+    [InlineData(".*", false)]
+    public async Task MemberSearch_ReadsEveryWordWithoutAccents(string query, bool found)
+    {
+        var user = new User { Name = "Trần Minh Quân Đặng", Email = UniqueEmail("accent"), PasswordHash = "x", Occupation = "Student" };
+        await _db.Users.InsertOneAsync(user);
+        try
+        {
+            var page = await (await _factory.AdminAsync()).GetStringAsync("/admin/members?q=" + Uri.EscapeDataString(query));
+            Assert.Equal(found, page.Contains("/admin/members/" + user.Id));
+        }
+        finally { await _db.Users.DeleteOneAsync(u => u.Id == user.Id); }
+    }
 }

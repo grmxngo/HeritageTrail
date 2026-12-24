@@ -10,26 +10,21 @@ namespace HeritageTrail.Tests;
 public sealed class SignInTests(TestAppFactory factory) : IntegrationTest(factory)
 {
     [Theory]
-    [InlineData("/admin/sites", "/admin/sites")]
-    [InlineData("/admin/events?x=1", "/admin/events?x=1")]
-    [InlineData("", "/admin")]
-    [InlineData("https://evil.example", "/admin")]
-    [InlineData("//evil.example", "/admin")]
-    [InlineData("/\\evil.example", "/admin")]
-    [InlineData("http:evil.example", "/admin")]
-    [InlineData("javascript:alert(1)", "/admin")]
-    [InlineData("evil.example", "/admin")]
-    [InlineData("\t//evil.example", "/admin")]
-    public async Task StaffLogin_ReturnAddress_NeverLeavesTheConsole(string returnUrl, string destination)
+    [InlineData("GET", "/admin/sites", "/admin/sites")]
+    [InlineData("GET", "/admin/events?x=1&y=a%20b", "/admin/events?x=1&y=a%20b")]
+    [InlineData("GET", "/coordinator", "/coordinator")]
+    [InlineData("POST", "/admin/sites", "/admin")]
+    [InlineData("POST", "/coordinator/65f000000000000000000001/finish", "/coordinator")]
+    public async Task Guest_GoesToTheOneLoginPage_WithTheWayBack(string method, string path, string next)
     {
         using var client = _factory.NewPeer();
-        using var response = await client.PostAsync("/auth/login", new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["__RequestVerificationToken"] = await Http.TokenAsync(client, "/auth/login"),
-            ["email"] = TestAppFactory.AdminEmail, ["password"] = TestAppFactory.AdminPassword, ["returnUrl"] = returnUrl
-        }));
-        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal(destination, response.Headers.Location!.OriginalString);
+        using var direct = await client.SendAsync(new HttpRequestMessage(new HttpMethod(method), path));
+        Assert.Equal("http://127.0.0.1:3200/login?next=" + Uri.EscapeDataString(next), direct.Headers.Location!.OriginalString);
+        var proxied = new HttpRequestMessage(new HttpMethod(method), path);
+        proxied.Headers.Add("X-Forwarded-Host", "127.0.0.1:3200");
+        Assert.Equal("/login?next=" + Uri.EscapeDataString(next), (await client.SendAsync(proxied)).Headers.Location!.OriginalString);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/auth/login")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/staff")).StatusCode);
     }
 
     [Theory]
@@ -47,10 +42,6 @@ public sealed class SignInTests(TestAppFactory factory) : IntegrationTest(factor
         Assert.Equal(HttpStatusCode.Unauthorized, api.StatusCode);
         Assert.Equal("{\"error\":\"Invalid email or password.\"}", await api.BodyAsync());
         Assert.False(api.Headers.Contains("Set-Cookie"));
-
-        using var form = await Http.LoginAsync(client, email, password);
-        Assert.Equal(HttpStatusCode.OK, form.StatusCode);
-        Assert.Contains("Invalid email or password.", await form.BodyAsync());
     }
 
     [Theory]

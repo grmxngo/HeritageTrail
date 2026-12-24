@@ -1,18 +1,22 @@
 @* The programmes assigned to the coordinator who is logged in: the next one first, finished and cancelled ones last. *@
-@model List<AssignedProgramme>
+@model (List<AssignedProgramme> Programmes, bool Welcome)
 @{ ViewData["Title"] = "My programmes"; }
-<div class="section-head" data-programme-watch="@string.Join(",", Model.Select(e => $"{e.Programme.Id}:{e.Programme.Revision}:{e.News}"))"
+<div class="section-head" data-programme-watch="@string.Join(",", Model.Programmes.Select(e => $"{e.Programme.Id}:{e.Programme.Revision}:{e.News}"))"
      data-summary="Your programmes were updated.">
     <h1>My programmes</h1>
 </div>
-@if (Model.Count == 0)
+@if (Model.Welcome)
+{
+    <p class="notice" role="status">You are now a coordinator. The programmes an admin assigns to you appear here.</p>
+}
+@if (Model.Programmes.Count == 0)
 {
     <p class="empty">No programme is assigned to you yet.</p>
 }
 else
 {
     <ul class="programme-list">
-        @foreach (var item in Model.Where(p => !p.Programme.Finished && !p.Programme.Cancelled).Concat(Model.Where(p => p.Programme.Finished || p.Programme.Cancelled).Reverse()))
+        @foreach (var item in Model.Programmes.Where(p => !p.Programme.Finished && !p.Programme.Cancelled).Concat(Model.Programmes.Where(p => p.Programme.Finished || p.Programme.Cancelled).Reverse()))
         {
             var ev = item.Programme;
             <li data-key="@ev.Id">

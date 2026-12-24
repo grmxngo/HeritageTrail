@@ -19,12 +19,7 @@ public sealed class CoordinatorController(ProgrammeOperations service) : Control
 
     [HttpGet("")]
     public async Task<IActionResult> Index() =>
-        Admin ? Redirect("/admin/events") : View(await service.AssignedAsync(Actor));
-
-    /// <summary>The pages used to live under /staff. Old bookmarks still arrive.</summary>
-    [HttpGet("/staff/{id?}")]
-    public IActionResult OldAddress(string? id) =>
-        ObjectId.TryParse(id, out _) ? RedirectToAction(nameof(Programme), new { id }) : RedirectToAction(nameof(Index));
+        Admin ? Redirect("/admin/events") : View((await service.AssignedAsync(Actor), await service.WelcomeAsync(Actor)));
 
     [HttpGet("{id}")]
     public async Task<IActionResult> Programme(string id)

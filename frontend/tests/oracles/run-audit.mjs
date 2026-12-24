@@ -27,7 +27,6 @@ const routes = [
   ...config.publicRoutes.map(route => ({ role: 'public', route })),
   { role: 'public', route: '/__audit_missing_page__', expectedStatus: 404 },
   { role: 'member', route: '/account' },
-  { role: 'auth', route: '/auth/login' },
   ...config.adminRoutes.map(route => ({ role: 'admin', route }))
 ];
 const pageId = (r, vp) => `${r.role}:${r.route}@${vp.name}`;
@@ -80,10 +79,10 @@ async function signIn(role) {
       await navigate(page, `${web}/account`);
       await page.locator('[name="subject"]').waitFor();
     } else {
-      await navigate(page, `${api}/auth/login`);
+      await navigate(page, `${web}/login`);
       await page.locator('[name="email"]').fill(email);
       await page.locator('[name="password"]').fill(password);
-      await Promise.all([page.waitForURL(url => url.pathname === '/admin'), page.locator('button[type="submit"]').click()]);
+      await Promise.all([page.waitForURL(url => url.pathname === '/admin'), page.locator('main button[type="submit"]').click()]);
       await page.locator('h1').waitFor();
     }
     return { status: 'PASS', evidence: { role, path: new URL(page.url()).pathname } };
@@ -108,7 +107,7 @@ async function main() {
     return { status: 'PASS', evidence: { version: browser.version() } };
   });
   if (!browser) return;
-  await contextFor('public'); await contextFor('auth');
+  await contextFor('public');
   for (const role of ['member', 'admin']) await ledger.run(`login:${role}`, () => signIn(role));
   const jobs = routes.flatMap(r => config.viewports.map(vp => ({ r, vp })));
   let completedPages = 0;
@@ -130,7 +129,7 @@ async function main() {
       try {
         await ledger.run(`${id}:load`, async () => {
           await page.setViewportSize({ width: vp.width, height: vp.height });
-          const url = `${['admin', 'auth'].includes(r.role) ? api : web}${resolveRoute(r.route)}`;
+          const url = `${r.role === 'admin' ? api : web}${resolveRoute(r.route)}`;
           const destination = r.route === '/about' && sample?.aboutSlug ? '/about/' + sample.aboutSlug : undefined;
           await navigate(page, url, r.expectedStatus ?? 200, destination);
           if (r.route === '/account') await page.locator('[name="subject"]').waitFor();

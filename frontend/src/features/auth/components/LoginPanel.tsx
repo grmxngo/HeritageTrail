@@ -7,7 +7,7 @@ import { validateEmail, validateRequired } from '@/lib/validation';
 import RequiredInput from '@/components/ui/RequiredInput';
 import { useFormValidation } from '@/components/ui/useFormValidation';
 import { FIELD_LIMITS } from '@/lib/field-limits';
-import { workspace } from '../lib/auth-return';
+import { isConsole, workspace } from '../lib/auth-return';
 
 type LoginField = 'email' | 'password';
 
@@ -52,7 +52,7 @@ export default function LoginPanel({ destination, draft = 'invitation', resume, 
     <div className={resume ? styles.inline : styles.panel}>
       {resume ? <p role="status" className={styles.intro}>Your session expired. Log in again to review your {draft}. Nothing was sent.</p>
         : <h1 className={styles.title}>Log in</h1>}
-      {!resume && destination !== '/account' && (
+      {!resume && destination !== '/account' && !isConsole(destination) && (
         <p className={styles.intro}>Continue to {destination.endsWith('#share') ? 'your invitation' : destination.startsWith('/events/') ? 'the programme' : 'the site'} after login.</p>
       )}
 
@@ -73,7 +73,7 @@ export default function LoginPanel({ destination, draft = 'invitation', resume, 
 
       {!resume && <p className={styles.alternate}><a href="/forgot-password">Forgot your password?</a></p>}
       {resume ? <button type="button" className="text-link" disabled={busy} onClick={cancel}>Cancel and discard {draft}</button>
-        : <p className={styles.register}>No account yet? <a href={destination === '/account' ? '/register' : '/register?next=' + encodeURIComponent(destination)}>Register</a>
+        : <p className={styles.register}>No account yet? <a href={destination === '/account' || isConsole(destination) ? '/register' : '/register?next=' + encodeURIComponent(destination)}>Register</a>
           {destination.endsWith('#share') && <> · <a href={destination}>Cancel</a></>}
         </p>}
     </div>

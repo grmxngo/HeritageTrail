@@ -78,13 +78,16 @@ public sealed class AccountService : ApplicationService
         var coordinators = coming.Where(e => names.ContainsKey(e.CoordinatorId!)).ToDictionary(e => e.Id, e => names[e.CoordinatorId!]);
 
         // 4. What staff did since the member last looked.
-        var stored = await _db.Users.Find(u => u.Id == memberId).Project(u => u.AccountSeenAt).FirstOrDefaultAsync();
+        var account = await _db.Users.Find(u => u.Id == memberId).Project(u => new { u.AccountSeenAt, u.RoleChangedAt, u.Role }).FirstOrDefaultAsync();
+        var stored = account?.AccountSeenAt;
         var seenAt = since ?? stored ?? profile?.CreatedAt ?? now;
         var fresh = Fresh(seenAt, events, interests, queries);
-        if (stored is null || Fresh(stored.Value, events, interests, queries).Count > 0)
+        if (stored is null || account?.RoleChangedAt > stored || Fresh(stored.Value, events, interests, queries).Count > 0)
             await _db.Users.UpdateOneAsync(u => u.Id == memberId, Builders<User>.Update.Set(u => u.AccountSeenAt, now));
 
-        return Ok(new { profile, events, checkedInEventIds, changes, coordinators, queries, invitations, seenAt, fresh });
+        return Ok(new { profile, events, checkedInEventIds, changes, coordinators, queries, invitations, seenAt, fresh,
+            // A new coordinator reads it on the page with their programmes.
+            coordinatorEnded = account?.Role == DomainContracts.MemberRole && account.RoleChangedAt > seenAt });
     }
 
     private static bool Changed(Event ev, List<EventInterest> interests) =>

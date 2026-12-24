@@ -22,7 +22,7 @@ export default async function ExplorePage() {
       id: 'kind-' + id, title: name, short: name, thumbs: false,
       sites: items.filter(site => !site.isAssociated && site.category === name),
     })),
-    { id: 'associated', title: 'Other heritage locations', short: 'Other locations', thumbs: true, sites: items.filter(site => site.isAssociated) },
+    { id: 'associated', title: 'Other heritage locations', short: 'Other heritage locations', thumbs: true, sites: items.filter(site => site.isAssociated) },
   ].filter(group => group.sites.length);
   const photos = Object.assign({}, ...groups.flatMap(group => group.sites.map(site => stagePhotos(site, 1))));
 

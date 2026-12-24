@@ -49,6 +49,10 @@ public sealed class User
     [JsonIgnore, BsonIgnoreIfNull]
     public DateTime? AccountSeenAt { get; set; }
 
+    /// <summary>When an admin gave or removed the coordinator role. The next page of that person says so.</summary>
+    [JsonIgnore, BsonIgnoreIfNull]
+    public DateTime? RoleChangedAt { get; set; }
+
     [BsonIgnoreIfDefault]
     public long ProfileVersion { get; set; }
 

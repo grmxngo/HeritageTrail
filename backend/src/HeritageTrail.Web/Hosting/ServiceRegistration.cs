@@ -128,10 +128,6 @@ public static class ServiceRegistration
                 options.ExpireTimeSpan = TimeSpan.FromDays(14);
                 options.SlidingExpiration = true;
 
-                // Where to send a browser that asks for a protected page without being signed in.
-                options.LoginPath = "/auth/login";
-                options.AccessDeniedPath = "/auth/login";
-
                 // A new password, a changed role or a lock ends the sessions that are open elsewhere.
                 options.Events.OnValidatePrincipal = MemberSession.ValidateAsync;
 
@@ -145,8 +141,11 @@ public static class ServiceRegistration
                         ctx.Response.ContentType = "application/json";
                         return ctx.Response.WriteAsJsonAsync(new { error = "Sign in required." });
                     }
-                    // Never send a browser on the web proxy to the internal Docker hostname.
-                    ctx.Response.Redirect(ctx.Request.Headers.ContainsKey("X-Forwarded-Host") ? "/login" : ctx.RedirectUri);
+                    // After login the browser returns to the page it asked for. A form that was sent too late cannot be sent
+                    // again, so that leads to the start of its section.
+                    var asked = HttpMethods.IsGet(ctx.Request.Method) ? ctx.Request.Path + ctx.Request.QueryString
+                        : ctx.Request.Path.StartsWithSegments("/coordinator") ? "/coordinator" : "/admin";
+                    ctx.Response.Redirect(OnWebsite(ctx.Request, "/login?next=" + Uri.EscapeDataString(asked)));
                     return Task.CompletedTask;
                 };
                 options.Events.OnRedirectToAccessDenied = ctx =>
@@ -158,10 +157,14 @@ public static class ServiceRegistration
                         return ctx.Response.WriteAsJsonAsync(new { error = "You do not have permission to do this." });
                     }
                     var home = ctx.HttpContext.User.IsInRole(DomainContracts.CoordinatorRole) ? "/coordinator" : "/account";
-                    ctx.Response.Redirect(ctx.Request.Headers.ContainsKey("X-Forwarded-Host") ? home : ctx.RedirectUri);
+                    ctx.Response.Redirect(OnWebsite(ctx.Request, home));
                     return Task.CompletedTask;
                 };
             });
         builder.Services.AddAuthorization();
+
+        // Behind the web proxy an address on this site is enough. It also keeps the internal Docker hostname private.
+        string OnWebsite(HttpRequest request, string path) =>
+            request.Headers.ContainsKey("X-Forwarded-Host") ? path : envConfig.PublicSiteUrl + path;
     }
 }

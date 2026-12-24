@@ -345,7 +345,7 @@ public sealed class StaffEditTests(TestAppFactory factory) : IntegrationTest(fac
         using var visitor = _factory.NewPeer();
         using var guest = await visitor.GetAsync(path + "/edit");
         Assert.Equal(HttpStatusCode.Redirect, guest.StatusCode);
-        Assert.Contains("/auth/login", guest.Headers.Location!.OriginalString);
+        Assert.Contains("/login?next=", guest.Headers.Location!.OriginalString);
         using var forged = await (await _factory.AdminAsync()).PostAsync(path, new FormUrlEncodedContent([new("name", "A")]));
         Assert.Equal(HttpStatusCode.BadRequest, forged.StatusCode);
     }

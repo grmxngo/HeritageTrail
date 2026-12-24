@@ -41,7 +41,7 @@ export async function fetchAllSites(filterParams?: string): Promise<{ total: num
 
 // These two reads match the directory and guide. Suggestions still request only sites.
 export const fetchDirectory = (params: URLSearchParams) =>
-  get<{ total: number; pageSize: number; items: Site[]; categories: Category[]; category?: string; suggestions: Pick<Site, 'name' | 'slug'>[] }>(
+  get<{ total: number; pageSize: number; items: Site[]; categories: Category[]; category?: string; suggestions: Pick<Site, 'name' | 'slug'>[]; programmes?: Pick<EventItem, 'title' | 'slug'>[] }>(
     '/api/v1/sites?directory=true&' + params);
 export const fetchGuide = (slug: string) =>
   get<{ site: Site; events: EventItem[]; related: SiteSummary[] }>(

@@ -1,8 +1,8 @@
 using HeritageTrail.Web.Application.Abstractions;
 using HeritageTrail.Web.Application.Common;
+using HeritageTrail.Web.Application.Sites;
 using HeritageTrail.Web.Models;
 using HeritageTrail.Web.Models.ViewModels;
-using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace HeritageTrail.Web.Application.Accounts;
@@ -16,7 +16,7 @@ public sealed class AdminMembersService(IHeritageTrailDb db)
         if (role is not (DomainContracts.MemberRole or DomainContracts.CoordinatorRole)) return EditResult.Missing;
         var previous = role == DomainContracts.CoordinatorRole ? DomainContracts.MemberRole : DomainContracts.CoordinatorRole;
         var result = await db.Users.UpdateOneAsync(session, u => u.Id == id && u.Role == previous,
-            Builders<User>.Update.Set(u => u.Role, role));
+            Builders<User>.Update.Set(u => u.Role, role).Set(u => u.RoleChangedAt, DateTime.UtcNow));
         if (result.ModifiedCount != 1) return EditResult.Conflict;
         if (role == DomainContracts.MemberRole)
         {
@@ -45,14 +45,12 @@ public sealed class AdminMembersService(IHeritageTrailDb db)
         if (search.Length > 0)
         {
             if (search.Length > InputRules.SearchLength) search = search[..InputRules.SearchLength];
-            // The text is escaped, so characters such as "." or "*" are matched literally.
-            var pattern = new BsonRegularExpression(InputRules.LiteralSearch(search), "i");
-            filter &= Builders<User>.Filter.Or(
-                Builders<User>.Filter.Regex(user => user.Name, pattern),
-                Builders<User>.Filter.Regex(user => user.Email, pattern));
         }
 
         var members = await db.Users.Find(filter).SortBy(user => user.Name).ToListAsync();
+        // "tran quan" finds Trần Minh Quân: every word counts, accents and capitals do not.
+        var words = SiteSearch.Fold(search).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        members.RemoveAll(user => !words.All((SiteSearch.Fold(user.Name) + '\n' + user.Email).Contains));
         return new AdminMembers { Members = members, Query = search.Length > 0 ? search : null, Status = status };
     }
 

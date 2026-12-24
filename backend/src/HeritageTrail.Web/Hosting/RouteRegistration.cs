@@ -42,7 +42,7 @@ public static class RouteRegistration
         app.MapGet("/account", () => Results.Redirect($"{publicSite}/account"));
         app.MapGet("/auth/register", () => Results.Redirect($"{publicSite}/register"));
 
-        // Conventional MVC route: /{controller}/{action}/{id} → for example /auth/login and /error/404.
+        // Conventional MVC route: /{controller}/{action}/{id} → for example /error/404.
         app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
     }
 }

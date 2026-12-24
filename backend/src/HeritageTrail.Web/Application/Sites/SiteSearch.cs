@@ -162,11 +162,23 @@ public static class SiteSearch
         if (called == asked) return 0;
         if (called.StartsWith(asked, StringComparison.Ordinal)) return 1;
         if (words.All(called.Contains)) return 2;
-        var place = Fold(location);
-        if (words.All(word => called.Contains(word) || place.Contains(word))) return 3;
+        var place = Fold(location).Split(Breaks, StringSplitOptions.RemoveEmptyEntries);
+        if (words.All(word => called.Contains(word) || place.Any(other => Begins(other, word)))) return 3;
         // What remains was found by its country or its category.
         return words.Any(Fold(category).Contains) ? 5 : 4;
     }
+
+    /// <summary>Whether the title of a programme holds every word of the search.</summary>
+    public static bool InTitle(string query, string title)
+    {
+        var words = Words(Fold(query));
+        var known = Fold(title).Split(Breaks, StringSplitOptions.RemoveEmptyEntries);
+        return words.Count > 0 && words.All(word => known.Any(other => Begins(other, word)));
+    }
+
+    // A kingdom stands in the address of a place and says nothing about its kings.
+    private static bool Begins(string known, string word) =>
+        known.StartsWith(word, StringComparison.Ordinal) && !(word == "king" && known == "kingdom");
 
     /// <summary>How far a search without a result is from this site: 0 is the same, null is not a likely typing mistake.</summary>
     public static int? Distance(string query, string searchText)
@@ -213,7 +225,9 @@ public static class SiteSearch
         var code = word.Length <= 3 ? Country(word) : Adjectives.GetValueOrDefault(word);
         // A search finds the words that begin with it, so "king" does not find the United Kingdom.
         // "ma" is the code of Morocco and also the start of "Machu Picchu": it finds both.
-        var pattern = (char.IsAsciiLetterOrDigit(word[0]) ? @"\b" : "") + InputRules.LiteralSearch(word);
+        var pattern = (char.IsAsciiLetterOrDigit(word[0]) ? @"\b" : "") + InputRules.LiteralSearch(word)
+            // As in Begins.
+            + (word == "king" ? "(?!dom)" : "");
         // A category name such as "temple" is a natural search, so it is matched as well.
         var text = filter.Regex(s => s.SearchText, new BsonRegularExpression(pattern))
             | filter.Regex(s => s.Category, new BsonRegularExpression(pattern, "i"));

@@ -53,7 +53,13 @@ public sealed class RouteAccessTests(TestAppFactory factory) : IntegrationTest(f
     private static void AssertSentToLogin(HttpResponseMessage response)
     {
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal("/auth/login", response.Headers.Location!.AbsolutePath);
+        Assert.Equal("/login", response.Headers.Location!.AbsolutePath);
+    }
+
+    private static void AssertSentHome(HttpResponseMessage response)
+    {
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/account", response.Headers.Location!.AbsolutePath);
     }
 
     [Theory]
@@ -66,8 +72,8 @@ public sealed class RouteAccessTests(TestAppFactory factory) : IntegrationTest(f
 
     [Theory]
     [MemberData(nameof(AdminRoutes))]
-    public async Task AdminRoute_SignedInMember_IsSentToLogin(string method, string path) =>
-        AssertSentToLogin(await (await _factory.MemberAsync()).SendAsync(Request(method, path)));
+    public async Task AdminRoute_SignedInMember_IsSentHome(string method, string path) =>
+        AssertSentHome(await (await _factory.MemberAsync()).SendAsync(Request(method, path)));
 
     [Theory]
     [MemberData(nameof(AdminRoutes))]

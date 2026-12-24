@@ -30,6 +30,10 @@ public sealed class ProgrammeOperations(IHeritageTrailDb db, TimeProvider clock)
             : new AssignedProgramme(e, null, names.GetValueOrDefault(e.CoordinatorId!)))];
     }
 
+    /// <summary>True once, on the first visit of somebody who has just become a coordinator.</summary>
+    public async Task<bool> WelcomeAsync(string actor) => (await db.Users.UpdateOneAsync(
+        u => u.Id == actor && u.RoleChangedAt != null, Builders<User>.Update.Unset(u => u.RoleChangedAt))).ModifiedCount == 1;
+
     /// <summary>Whether the coordinator's list has something they have not seen.</summary>
     public async Task<bool> HasNewsAsync(string actor) => (await AssignedAsync(actor)).Exists(p => p.News is not null);
 

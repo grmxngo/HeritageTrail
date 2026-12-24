@@ -188,6 +188,11 @@ test('a search with a typing mistake offers the closest names', async () => {
   assert.match(await render('sites/', { q: 'pertra' }), /Petra<\/a>, <a[^>]*>Giza<\/a> or <a[^>]*>Bagan<\/a>\?/);
 });
 
+test('a search for the name of a programme leads to it', async () => {
+  routes['/sites'] = { total: 0, items: [], suggestions: [], programmes: [{ title: 'Temple Walk', slug: 'temple-walk' }] };
+  assert.match(await render('sites/', { q: 'temple walk' }), /Programme: <a href="\/events\/temple-walk">Temple Walk<\/a>/);
+});
+
 test('other heritage locations say how they belong to the organisation', async () => {
   routes['/sites'].total = 1;
   assert.match(await render('sites/', { associated: 'true' }), /1 place linked with HeritageTrail/);

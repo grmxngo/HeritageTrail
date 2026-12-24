@@ -153,6 +153,8 @@ export interface AccountData {
   /** When the member last looked, and the ids of the programmes and queries that changed since. */
   seenAt: string;
   fresh: string[];
+  /** An admin has removed the coordinator role since then. */
+  coordinatorEnded?: boolean;
   events: EventItem[];
   queries: MemberQuery[];
   invitations: AccountInvitation[];

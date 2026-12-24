@@ -46,7 +46,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
   if (associatedOnly) params.set('associated', 'true');
   if (page > 1) params.set('page', String(page));
 
-  const { total, items, pageSize, categories, category, suggestions } = await fetchDirectory(params);
+  const { total, items, pageSize, categories, category, suggestions, programmes = [] } = await fetchDirectory(params);
   // Kept for building the paging links, which must keep the filters that are active.
   const filters = { query: cleanQuery || undefined, category: active, associated: associatedOnly ? 'true' : undefined, page };
   // The category has been renamed since this address was saved.
@@ -113,6 +113,9 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
       ) : null}
 
       <FadeOnChange of={params.toString()}>
+        {programmes.length > 0 && <p role="status">{programmes.length === 1 ? 'Programme' : 'Programmes'}: {programmes.map((item, at) => (
+          <Fragment key={item.slug}>{at > 0 && ', '}<a href={'/events/' + item.slug}>{item.title}</a></Fragment>
+        ))}</p>}
         {items.length === 0 ? (
           <div className={styles.none} role="status">
             <p>No sites match {asked || 'these filters'}.</p>

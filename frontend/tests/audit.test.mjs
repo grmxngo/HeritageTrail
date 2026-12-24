@@ -52,9 +52,9 @@ test('a check without explicit result is a harness error', async t => {
 test('audit blocks destructive requests and authentication on foreign origins', () => {
   const origins = ['http://127.0.0.1:5182'];
   for (const method of ['POST', 'DELETE', 'PUT', 'PATCH']) assert.equal(allowsAuditRequest(method, origins[0] + '/admin/sites/abc/delete', origins), false);
-  assert.equal(allowsAuditRequest('POST', origins[0] + '/auth/login', origins), true);
-  assert.equal(allowsAuditRequest('DELETE', origins[0] + '/auth/login', origins), false);
-  assert.equal(allowsAuditRequest('POST', 'https://foreign.test/auth/login', origins), false);
+  assert.equal(allowsAuditRequest('POST', origins[0] + '/api/v1/auth/login', origins), true);
+  assert.equal(allowsAuditRequest('DELETE', origins[0] + '/api/v1/auth/login', origins), false);
+  assert.equal(allowsAuditRequest('POST', 'https://foreign.test/api/v1/auth/login', origins), false);
 });
 
 test('brand mirror detects extra files as well as missing files', t => {

@@ -6,7 +6,7 @@ export function allowsAuditRequest(method, url, origins) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(method)) return true;
   const target = new URL(url);
   return method === 'POST' && origins.includes(target.origin) &&
-    ['/auth/login', '/api/v1/auth/login', '/api/v1/auth/logout', '/backend/api/v1/auth/login', '/backend/api/v1/auth/logout'].includes(target.pathname);
+    ['/api/v1/auth/login', '/api/v1/auth/logout', '/backend/api/v1/auth/login', '/backend/api/v1/auth/logout'].includes(target.pathname);
 }
 
 async function jsonGet(url) {

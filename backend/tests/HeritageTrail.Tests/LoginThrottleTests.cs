@@ -36,7 +36,7 @@ public sealed class LoginThrottleTests(TestAppFactory factory) : IntegrationTest
     }
 
     [Fact]
-    public async Task Login_TooManyFailures_RefusesEvenTheCorrectPasswordOnBothForms()
+    public async Task Login_TooManyFailures_RefusesEvenTheCorrectPassword()
     {
         var email = UniqueEmail();
         await RegisterAsync(email);
@@ -44,8 +44,5 @@ public sealed class LoginThrottleTests(TestAppFactory factory) : IntegrationTest
         using var client = _factory.NewClient();
         for (var i = 0; i < LoginThrottle.MaxFailures; i++) await Http.LoginAsync(client, email, "Wrong-password");
         Assert.Equal(HttpStatusCode.TooManyRequests, (await Http.LoginAsync(client, email, "Password123")).StatusCode);
-        var api = await client.PostAsync("/api/v1/auth/login", new StringContent(
-            $"{{\"email\":\"{email}\",\"password\":\"Password123\"}}", System.Text.Encoding.UTF8, "application/json"));
-        Assert.Equal(HttpStatusCode.TooManyRequests, api.StatusCode);
     }
 }

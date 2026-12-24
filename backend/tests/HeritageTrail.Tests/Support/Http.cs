@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using System.Text;
+using System.Text.Json;
 
 namespace HeritageTrail.Tests;
 
@@ -17,16 +18,9 @@ public static class Http
         return m.Groups[1].Value;
     }
 
-    public static async Task<HttpResponseMessage> LoginAsync(HttpClient client, string email, string password)
-    {
-        var token = await TokenAsync(client, "/auth/login");
-        return await client.PostAsync("/auth/login", new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["__RequestVerificationToken"] = token,
-            ["email"] = email,
-            ["password"] = password
-        }));
-    }
+    /// <summary>Everybody logs in through the one login page, which calls this API.</summary>
+    public static Task<HttpResponseMessage> LoginAsync(HttpClient client, string email, string password) =>
+        HttpApi.LoginAsync(client, email, password);
 
     public static async Task<string> BodyAsync(this HttpResponseMessage response) =>
         await response.Content.ReadAsStringAsync();
@@ -39,5 +33,5 @@ public static class HttpApi
         await client.PostAsync("/api/v1/auth/login", Json(email, password));
 
     public static StringContent Json(string email, string password) =>
-        new($"{{\"email\":\"{email}\",\"password\":\"{password}\"}}", Encoding.UTF8, "application/json");
+        new(JsonSerializer.Serialize(new { email, password }), Encoding.UTF8, "application/json");
 }

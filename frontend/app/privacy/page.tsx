@@ -13,7 +13,7 @@ export default function PrivacyPage() {
       <PageHeader title="Privacy policy" lede="Updated December 2026" />
 
       <h2>What we collect</h2>
-      <p>Registration requires your name, email address, occupation and password. Phone, address and organisation are optional. We keep your saved programme interests, questions and staff replies. We also store contact messages with the name and email you provide.</p>
+      <p>Registration requires your name, email address, occupation and password. Phone, address and organisation are optional. We keep your saved programme interests, questions and our replies. We also store contact messages with the name and email you provide.</p>
 
       <h2>Invitations and email</h2>
       <p>When you invite a friend, the message carries your name and a link to the guide. We keep a record of it in your account, with the friend’s address, the place and the date, so please invite only people who would like to hear from you. Our email provider delivers these invitations, our replies to your questions and the links for choosing a new password.</p>

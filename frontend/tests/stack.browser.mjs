@@ -134,12 +134,12 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
   await visitor.getByRole('button', { name: 'Send query' }).click();
   await visitor.getByText(id, { exact: true }).waitFor();
 
-  await admin.goto(api + '/auth/login');
+  await admin.goto(web + '/login');
   await admin.locator('[name=email]').fill('admin@heritagetrail.local');
   const password = inApi('cat', '/data/keys/initial-admin-password').trim();
   await admin.locator('[name=password]').fill(password);
-  await admin.locator('button[type=submit]').click();
-  await admin.waitForURL(api + '/admin');
+  await admin.locator('main button[type=submit]').click();
+  await admin.waitForURL(web + '/admin');
   await admin.goto(api + '/admin/queries');
   const query = admin.locator('article').filter({ hasText: id });
   await query.locator('[name=reply]').fill('At the visitor centre.');
@@ -280,11 +280,11 @@ test('two tabs, rejected edits and a reschedule preserve the intended data', asy
     assert.equal((await read('/account')).events.length, 0);
   }
 
-  await editor.goto(api + '/auth/login');
+  await editor.goto(web + '/login');
   await editor.locator('[name=email]').fill('admin@heritagetrail.local');
   await editor.locator('[name=password]').fill(inApi('cat', '/data/keys/initial-admin-password').trim());
-  await editor.locator('button[type=submit]').click();
-  await editor.waitForURL(api + '/admin');
+  await editor.locator('main button[type=submit]').click();
+  await editor.waitForURL(web + '/admin');
   const field = (name, tab = editor) => tab.locator('[name="Input.' + name + '"]');
   const save = async (section, status, tab = editor) => {
     const result = tab.waitForResponse(r => r.request().method() === 'POST' && r.url() === api + '/admin/' + section);

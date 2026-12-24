@@ -18,7 +18,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
         _client.DefaultRequestHeaders.Add("X-Forwarded-Host", "web.example.test");
         var guest = await _client.GetAsync(path);
         Assert.Equal(HttpStatusCode.Redirect, guest.StatusCode);
-        Assert.Equal("/login", guest.Headers.Location?.OriginalString);
+        Assert.Equal("/login?next=" + Uri.EscapeDataString(path), guest.Headers.Location?.OriginalString);
 
         await HttpApi.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         var member = await _client.GetAsync(path);
@@ -63,7 +63,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
         await Http.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         var response = await _client.GetAsync(path);
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.StartsWith("http://localhost/auth/login", response.Headers.Location?.ToString());
+        Assert.Equal("http://127.0.0.1:3200/account", response.Headers.Location?.ToString());
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
     {
         var resp = await _client.GetAsync("/admin");
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Contains("/auth/login", resp.Headers.Location?.ToString());
+        Assert.Contains("/login?next=", resp.Headers.Location?.ToString());
     }
 
     [Fact]
@@ -80,7 +80,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
         await Http.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         var resp = await _client.GetAsync("/admin");
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Contains("/auth/login", resp.Headers.Location?.ToString());
+        Assert.Contains("/account", resp.Headers.Location?.ToString());
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
     {
         var resp = await _client.GetAsync("/admin/locations");
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Contains("/auth/login", resp.Headers.Location?.ToString());
+        Assert.Contains("/login?next=", resp.Headers.Location?.ToString());
     }
 
     [Fact]
@@ -160,9 +160,10 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
     }
 
     [Fact]
-    public async Task SignIn_PageLoad_IncludesDesignTokens()
+    public async Task ConsolePage_IncludesDesignTokens()
     {
-        var page = await _client.GetStringAsync("/auth/login");
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
+        var page = await _client.GetStringAsync("/admin");
         Assert.Contains("href=\"/brand/tokens.css\"", page);
         var css = await _client.GetStringAsync("/brand/tokens.css");
         Assert.Contains("--bg:", css);

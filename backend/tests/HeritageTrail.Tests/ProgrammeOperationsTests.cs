@@ -32,8 +32,7 @@ public sealed class ProgrammeOperationsTests(TestAppFactory factory) : Integrati
         Assert.Equal(HttpStatusCode.BadRequest, (await Post(admin, "/admin/members/" + account.Id, rolePath, ("role", "admin"))).StatusCode);
         Assert.Equal(HttpStatusCode.Redirect, (await Post(admin, "/admin/members/" + account.Id, rolePath, ("role", "coordinator"))).StatusCode);
         using var staff = _factory.NewPeer();
-        var login = await Http.LoginAsync(staff, email, "Password123");
-        Assert.Equal("/coordinator", login.Headers.Location?.OriginalString);
+        (await Http.LoginAsync(staff, email, "Password123")).EnsureSuccessStatusCode();
         Assert.Equal(HttpStatusCode.Redirect, (await staff.GetAsync("/admin/members")).StatusCode);
         Assert.Equal(HttpStatusCode.Redirect, (await member.GetAsync("/coordinator")).StatusCode);
 
@@ -50,8 +49,6 @@ public sealed class ProgrammeOperationsTests(TestAppFactory factory) : Integrati
         Assert.Equal(HttpStatusCode.NotFound, (await staff.GetAsync(path)).StatusCode);
         Assert.Equal(HttpStatusCode.Redirect, (await Post(admin, path, path + "/assign", ("coordinator", account.Id))).StatusCode);
         Assert.Contains(ev.Title, await staff.GetStringAsync("/coordinator"));
-        Assert.Equal(path, (await staff.GetAsync("/staff/" + ev.Id)).Headers.Location?.OriginalString);
-        Assert.Equal("/coordinator", (await staff.GetAsync("/staff")).Headers.Location?.OriginalString);
         Assert.DoesNotContain(TestAppFactory.MemberEmail, await staff.GetStringAsync(path));
         Assert.DoesNotContain(account.Id, await member.GetStringAsync("/api/v1/events/" + ev.Slug));
         Assert.Equal(HttpStatusCode.BadRequest, (await staff.PostAsync(path + "/finish", null)).StatusCode);
@@ -413,6 +410,36 @@ public sealed class ProgrammeOperationsTests(TestAppFactory factory) : Integrati
             Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode);
         }
         Assert.Equal(1, await _db.Interests.CountDocumentsAsync(i => i.EventId == ev.Id));
+    }
+
+    [Fact]
+    public async Task ChangedRole_IsSaidOnce_OnTheFirstPage()
+    {
+        var admin = await _factory.AdminAsync();
+        var email = UniqueEmail("role");
+        (await RegisterAsync(email)).EnsureSuccessStatusCode();
+        var id = (await _db.Users.Find(u => u.Email == email).SingleAsync()).Id;
+        async Task<HttpClient> As(string role)
+        {
+            Assert.Equal(HttpStatusCode.Redirect, (await Post(admin, "/admin/members/" + id, $"/admin/members/{id}/role", ("role", role))).StatusCode);
+            var client = _factory.NewPeer();
+            (await Http.LoginAsync(client, email, "Password123")).EnsureSuccessStatusCode();
+            return client;
+        }
+        async Task<bool> Ended(HttpClient client, string query = "") =>
+            JsonDocument.Parse(await client.GetStringAsync("/api/v1/account" + query)).RootElement.GetProperty("coordinatorEnded").GetBoolean();
+
+        Assert.False(await Ended(_client));
+        using var coordinator = await As("coordinator");
+        Assert.False(await Ended(coordinator));
+        Assert.Contains("You are now a coordinator.", await coordinator.GetStringAsync("/coordinator"));
+        Assert.DoesNotContain("You are now a coordinator.", await coordinator.GetStringAsync("/coordinator"));
+
+        using var member = await As("user");
+        var visit = DateTime.UtcNow.AddMinutes(-1).ToString("O");
+        Assert.True(await Ended(member));
+        Assert.True(await Ended(member, "?since=" + Uri.EscapeDataString(visit))); // the page stays open
+        Assert.False(await Ended(member));
     }
 
     [Fact]

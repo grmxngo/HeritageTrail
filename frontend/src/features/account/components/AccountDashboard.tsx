@@ -100,6 +100,7 @@ export default function AccountDashboard() {
     <div className={styles.account}>
       <AccountSettings key={profile.email} profile={profile} onSaved={load} />
       <div>
+        {data.coordinatorEnded && <p role="status">You are no longer a coordinator. Programmes that were still to come go to somebody else.</p>}
         {error && <p className="form-error" role="alert">{error} <button type="button" className="text-link" onClick={load}>Retry</button></p>}
         <section>
           <div className="section-head"><h2>Programmes</h2><a className="text-link" href="/events">Browse programmes</a></div>

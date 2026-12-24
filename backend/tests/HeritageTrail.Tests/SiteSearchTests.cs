@@ -107,6 +107,38 @@ public sealed class SiteSearchTests(TestAppFactory factory) : IntegrationTest(fa
         if (expected is not null) Assert.Contains(expected, slugs);
     }
 
+    [Fact]
+    public async Task Search_King_LeavesOutTheUnitedKingdom()
+    {
+        foreach (var place in new[] { "london, united kingdom", "kingdom of kings" })
+        {
+            var site = new HeritageSite { Name = "King test", Slug = "test-" + Guid.NewGuid().ToString("N"), SearchText = place };
+            await _db.Sites.InsertOneAsync(site);
+            try
+            {
+                var found = await _db.Sites.CountDocumentsAsync(Builders<HeritageSite>.Filter.Eq(s => s.Id, site.Id) & SiteSearch.Filter("king"));
+                Assert.Equal(place.Contains("kings") ? 1 : 0, found);
+            }
+            finally { await _db.Sites.DeleteOneAsync(s => s.Id == site.Id); }
+        }
+    }
+
+    [Fact]
+    public void Rank_King_IgnoresTheKingdomInAnAddress() =>
+        Assert.Equal(4, SiteSearch.Rank("king", "Tower", "London, United Kingdom", "Forts"));
+
+    [Theory]
+    [InlineData("temple walk", "temple-walk-angkor", "angkor-wat")]
+    [InlineData("petra by night", "petra-by-night", "petra")]
+    [InlineData("petra", null, "petra")]
+    [InlineData("temple", null, null)]
+    public async Task Search_NameOfAProgramme_LeadsToItAndItsPlace(string query, string? programme, string? place)
+    {
+        var page = Json(await _client.GetStringAsync("/api/v1/sites?directory=true&q=" + Uri.EscapeDataString(query))).RootElement;
+        Assert.Equal(programme, page.GetProperty("programmes").EnumerateArray().Select(e => e.GetProperty("slug").GetString()).SingleOrDefault());
+        if (place is not null) Assert.Equal(place, page.GetProperty("items").EnumerateArray().Select(s => s.GetProperty("slug").GetString()).Single());
+    }
+
     [Theory]
     [InlineData("ingdom")] // "king" must not find the United Kingdom either, but guides do speak of kings.
     [InlineData("ondon")]

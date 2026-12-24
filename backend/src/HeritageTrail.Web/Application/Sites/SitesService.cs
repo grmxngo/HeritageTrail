@@ -44,9 +44,13 @@ public sealed class SitesService(IHeritageTrailDb db) : ApplicationService
         page = paging.Page;
         pageSize = paging.Size;
         var total = await db.Sites.CountDocumentsAsync(filter);
+        // "Temple walk" is the name of a programme. Name it, and show the place where it is held.
+        var programmes = directory && total == 0 && !string.IsNullOrWhiteSpace(q) ? await Programmes(q) : [];
         if (total == 0 && !string.IsNullOrWhiteSpace(q))
         {
-            filter = chosen & SiteSearch.Filter(q, categories, guide: true);
+            var places = programmes.Select(e => e.SiteId).ToList();
+            filter = chosen & (places.Count > 0 ? Builders<HeritageSite>.Filter.In(s => s.Id, places)
+                : SiteSearch.Filter(q, categories, guide: true));
             total = await db.Sites.CountDocumentsAsync(filter);
         }
         var items = string.IsNullOrWhiteSpace(q)
@@ -55,7 +59,16 @@ public sealed class SitesService(IHeritageTrailDb db) : ApplicationService
 
         if (!directory) return Ok(new { total, page, pageSize, items });
 
-        return Ok(new { total, page, pageSize, items, categories, category, suggestions = total == 0 ? await Closest(q) : [] });
+        return Ok(new { total, page, pageSize, items, categories, category, suggestions = total == 0 && programmes.Count == 0 ? await Closest(q) : [],
+            programmes = programmes.Select(e => new { e.Title, e.Slug }) });
+    }
+
+    // At most three programmes with the searched words in their title, the coming ones first.
+    private async Task<List<Event>> Programmes(string q)
+    {
+        var now = DateTime.UtcNow;
+        var open = await db.Events.Find(e => e.CancelledAt == null).SortBy(e => e.StartDate).ToListAsync();
+        return [.. open.Where(e => SiteSearch.InTitle(q, e.Title)).OrderBy(e => e.HasEnded(now)).Take(3)];
     }
 
     // Orders the names first and then reads only the page that is shown.

@@ -85,11 +85,11 @@ try {
   const account = await request(member, '/account');
   assert.equal(account.events.length, 1);
   assert.equal(account.queries.length, 1);
-  await admin.goto(api + '/auth/login');
+  await admin.goto(web + '/login');
   await admin.locator('[name=email]').fill(env.HT_ADMIN_EMAIL);
   await admin.locator('[name=password]').fill(compose(source, 'exec', '-T', 'api', 'cat', '/data/keys/initial-admin-password'));
-  await admin.locator('button[type=submit]').click();
-  await admin.waitForURL(api + '/admin');
+  await admin.locator('main button[type=submit]').click();
+  await admin.waitForURL(web + '/admin');
   const photo = await readBytes(api + '/images/sites/petra/img0.jpg');
   const upload = async caption => {
     await admin.goto(api + '/admin/gallery');

@@ -35,11 +35,11 @@ test('publication through the staff forms and the public site', async t => {
     await editor.waitForLoadState('domcontentloaded');
     assert.equal(actual, status, await editor.getByRole('alert').allTextContents().then(lines => lines.join(' ')));
   };
-  await editor.goto(api + '/auth/login');
+  await editor.goto(web + '/login');
   await editor.locator('[name=email]').fill('admin@heritagetrail.local');
   await editor.locator('[name=password]').fill(inApi('cat', '/data/keys/initial-admin-password').trim());
-  await editor.locator('button[type=submit]').click();
-  await editor.waitForURL(api + '/admin');
+  await editor.locator('main button[type=submit]').click();
+  await editor.waitForURL(web + '/admin');
 
   await t.test('all 32 places and 11 programmes can be saved unchanged through the rendered forms', async () => {
     for (const [section, query, count] of [['sites', '?pageSize=50', 32], ['events', '?all=true', 11]]) {

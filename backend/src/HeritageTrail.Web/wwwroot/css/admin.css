@@ -383,25 +383,10 @@
     min-width: 16rem;
 }
 
-/* ---- Sign-in and error pages ------------------------------------------------------------------------ */
+/* ---- Error page ------------------------------------------------------------------------------------- */
 .auth-doc {
     max-width: 72rem;
     margin: var(--space-xl) auto;
-}
-
-.auth-cols {
-    display: grid;
-    grid-template-columns: minmax(16rem, 26rem) minmax(0, 1fr);
-    gap: var(--space-2xl);
-    align-items: center;
-}
-
-.auth-cols form { margin-top: var(--space-lg); }
-
-/* The brand drawing beside the form scales with the column. */
-.auth-margin img {
-    width: 100%;
-    height: auto;
 }
 
 /* ---- Narrow screens --------------------------------------------------------------------------------- */
@@ -436,10 +421,7 @@
 
     .admin-main { padding: var(--space-md); }
 
-    .form-grid,
-    .auth-cols { grid-template-columns: minmax(0, 1fr); }
-
-    .auth-margin { max-width: 26rem; }
+    .form-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---- Reduced motion --------------------------------------------------------------------------------- */
