@@ -511,6 +511,30 @@ test('the pinned photograph follows the text and the pointer, on the homepage, E
   }
 });
 
+test('the photograph waits while the list scrolls under a resting pointer, then shows the place there', async t => {
+  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  t.after(() => page.close());
+  await navigate(page, origin + '/explore');
+  await page.locator('.place-list a').nth(2).hover();
+  await page.waitForTimeout(1000);
+  await page.evaluate(() => {
+    window.changes = [];
+    new MutationObserver(all => all.forEach(({ addedNodes }) => addedNodes.forEach(node => node.dataset?.key && window.changes.push(node.dataset.key))))
+      .observe(document.querySelector('.photographs-stack'), { childList: true });
+  });
+  // Strokes with short rests, as a hand on a wheel makes them.
+  for (let stroke = 0; stroke < 8; stroke++) {
+    await page.mouse.wheel(0, 120);
+    await page.waitForTimeout(280);
+  }
+  assert.deepEqual(await page.evaluate(() => window.changes), []);
+  await page.waitForFunction(() => {
+    const wanted = document.querySelector('.place-list a[data-on]')?.dataset.photo;
+    return wanted && document.querySelector(`.photographs-stack img[data-on][data-key="${wanted}"]`);
+  });
+  assert.equal(await page.evaluate(() => window.changes.length), 1);
+});
+
 test('a photograph opens into the guide and Back returns to the same place', async t => {
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   t.after(() => page.close());

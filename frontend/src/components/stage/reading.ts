@@ -16,13 +16,14 @@ export function followReader(stage: HTMLElement, show: (photo: string) => void) 
   const first = stage.dataset.first ?? '';
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   let steps: Marked[] = [], years: Marked[] = [], parts: (Marked & { link: HTMLElement })[] = [];
-  let queued = 0, waiting = 0, chosen: HTMLElement | null = stage.querySelector<HTMLElement>('[data-kept]');
+  let queued = 0, waiting = 0, scrolled = -Infinity, chosen: HTMLElement | null = stage.querySelector<HTMLElement>('[data-kept]');
   let kept = !!chosen;
 
   const list = (selector: string) => [...stage.querySelectorAll<HTMLElement>(selector)].filter(item => item.offsetParent);
+  // In a list the photograph waits until scrolling rests: one fade after another makes some computers stutter.
   const want = (photo?: string) => {
     window.clearTimeout(waiting);
-    if (photo) waiting = window.setTimeout(show, 90, photo);
+    if (photo) waiting = window.setTimeout(show, open && performance.now() - scrolled < 600 ? 400 : 90, photo);
   };
 
   function measure() {
@@ -64,7 +65,8 @@ export function followReader(stage: HTMLElement, show: (photo: string) => void) 
         row!.scrollTo({ left: part.link.offsetLeft - 40, behavior: calm.matches ? 'auto' : 'smooth' });
       }
     }
-    if (!chosen) want(current ? current.element.dataset.photo : first);
+    // The rows of a list also pass under a resting pointer.
+    if (open || !chosen) want(chosen ? chosen.dataset.photo : current ? current.element.dataset.photo : first);
   }
 
   // Pointing at a place, or reaching it with the keyboard, shows its photograph.
@@ -86,7 +88,7 @@ export function followReader(stage: HTMLElement, show: (photo: string) => void) 
     kept = !!chosen;
     if (chosen) { want(chosen.dataset.photo); read(); }
   };
-  const scroll = () => { queued ||= requestAnimationFrame(read); };
+  const scroll = () => { scrolled = performance.now(); queued ||= requestAnimationFrame(read); };
   // A section link moves there on the same page.
   const press = (event: MouseEvent) => {
     const link = (event.target as Element).closest<HTMLAnchorElement>('.sections a');
