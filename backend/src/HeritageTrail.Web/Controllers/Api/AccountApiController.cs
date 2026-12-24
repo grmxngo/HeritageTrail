@@ -24,7 +24,8 @@ public sealed class AccountApiController : ApiControllerBase
     /// <summary>GET /api/v1/account — the member's programme interests, queries and invitations.</summary>
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     [HttpGet("api/v1/account")]
-    public async Task<IActionResult> Index() => Respond(await _service.Index(MemberId));
+    public async Task<IActionResult> Index([FromQuery] DateTimeOffset? since) =>
+        Respond(await _service.Index(MemberId, since?.UtcDateTime));
 
     [HttpGet("api/v1/account/avatar/{id}")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]

@@ -1,0 +1,8 @@
+/* The form beside the office details; on a phone the form comes first. */
+.page { display: grid; column-gap: clamp(2rem, 8vw, 8rem); }
+@media (min-width: 801px) {
+  .page { grid-template: "title form" auto "details form" 1fr / minmax(0, 1fr) minmax(0, 1fr); }
+  .page > :nth-child(2) { grid-area: form; padding-top: var(--page-top); }
+  .page > :nth-child(3) { grid-area: details; }
+}
+@media (max-width: 800px) { .page > :nth-child(3) { margin-top: var(--space-lg); } }

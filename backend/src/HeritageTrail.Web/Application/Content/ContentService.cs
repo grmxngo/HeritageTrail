@@ -14,6 +14,7 @@ public sealed class ContentService : ApplicationService
 {
     private readonly IHeritageTrailDb _db;
 
+    /// <summary>The database is supplied by dependency injection.</summary>
     public ContentService(IHeritageTrailDb db)
     {
         _db = db;
@@ -42,7 +43,7 @@ public sealed class ContentService : ApplicationService
             return BadRequest(new { error = "Expected a site or event and its ID." });
 
         return Ok(await _db.Gallery.Find(g => g.RefType == refType && g.RefId == refId)
-            .Project(g => new { g.Id, g.Caption }).ToListAsync());
+            .Project(g => new { g.Id, g.Caption, g.ImageUrl }).ToListAsync());
     }
 
     /// <summary>Every image in the gallery, enriched with resolved site or programme links when available.</summary>

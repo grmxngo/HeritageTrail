@@ -1,0 +1,42 @@
+/* The walk at Angkor Wat, drawn. It stays above its list while the reader passes the stops. */
+.map {
+  position: relative;
+  z-index: 1;
+  aspect-ratio: 720 / 310;
+  margin-top: var(--space-md);
+  background: var(--bg) url('/assets/angkor-route.svg') center / cover;
+}
+.map svg { display: block; width: 100%; }
+.whole { stroke: var(--accent-alt); stroke-dasharray: 8 6; }
+.leg { stroke: var(--forest); stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--motion-page) var(--ease); }
+.map span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  translate: -50% -50%;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  transition: background-color var(--motion-slower), color var(--motion-slower), border-color var(--motion-slower);
+}
+.map span:nth-of-type(1) { left: 14.3%; top: 62.9%; }
+.map span:nth-of-type(2) { left: 78.75%; top: 46.77%; }
+.map span:nth-of-type(3) { left: 48.33%; top: 49%; }
+.map span:nth-of-type(4) { left: 23%; top: 48.7%; }
+
+/* The list beside it knows which stops have been passed (data-done) and which one is being read (data-on). */
+.map:has(+ ol > li:nth-child(1)[data-done]) .leg:nth-of-type(2),
+.map:has(+ ol > li:nth-child(2)[data-done]) .leg:nth-of-type(3),
+.map:has(+ ol > li:nth-child(3)[data-done]) .leg:nth-of-type(4) { stroke-dashoffset: 0; }
+.map:has(+ ol > li:nth-child(1)[data-on]) span:nth-of-type(1),
+.map:has(+ ol > li:nth-child(2)[data-on]) span:nth-of-type(2),
+.map:has(+ ol > li:nth-child(3)[data-on]) span:nth-of-type(3),
+.map:has(+ ol > li:nth-child(4)[data-on]) span:nth-of-type(4) { color: var(--on-accent); background: var(--accent-alt); border-color: var(--accent-alt); }
+
+@media (min-width: 801px) and (min-height: 700px) {
+  .map { position: sticky; top: var(--head-height); }
+}

@@ -5,10 +5,14 @@ namespace HeritageTrail.Web.Models.ViewModels;
 /// <summary>Data for the "Our Programmes" list in the admin console.</summary>
 public sealed class AdminEvents
 {
-    /// <summary>Every programme, newest start first.</summary>
+    /// <summary>Every programme: the next one first, then the finished ones.</summary>
     public required List<Event> Events { get; init; }
 
-    public Dictionary<string, int> PendingPhotos { get; init; } = [];
+    /// <summary>Programmes with attendance, finished or cancelled: they can no longer be edited.</summary>
+    public HashSet<string> Locked { get; init; } = [];
+
+    /// <summary>Names of the coordinators by account id.</summary>
+    public Dictionary<string, string> Coordinators { get; init; } = [];
 
     /// <summary>Programme id → number of members who registered interest; shown as a link to the name list.</summary>
     public required Dictionary<string, int> InterestCounts { get; init; }

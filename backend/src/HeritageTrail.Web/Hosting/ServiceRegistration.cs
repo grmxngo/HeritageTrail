@@ -12,6 +12,7 @@ using HeritageTrail.Web.Application.Events;
 using HeritageTrail.Web.Application.Media;
 using HeritageTrail.Web.Application.Sites;
 using HeritageTrail.Web.Configuration;
+using HeritageTrail.Web.Hosting.Authentication;
 using HeritageTrail.Web.Hosting.Mvc;
 using HeritageTrail.Web.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -44,6 +45,7 @@ public static class ServiceRegistration
 
         // ---- Authentication: account creation and sign-in checks ---------------------------------------------------------------
         builder.Services.AddSingleton<AuthService>();
+        builder.Services.AddSingleton<PasswordService>();
         builder.Services.AddSingleton(new LoginThrottle(TimeProvider.System));
 
         builder.Services.AddIntegrations(builder.Configuration, envConfig.Storage);
@@ -130,18 +132,11 @@ public static class ServiceRegistration
                 options.LoginPath = "/auth/login";
                 options.AccessDeniedPath = "/auth/login";
 
+                // A new password, a changed role or a lock ends the sessions that are open elsewhere.
+                options.Events.OnValidatePrincipal = MemberSession.ValidateAsync;
+
                 // The public website calls the API with fetch(). For those calls a redirect to an HTML login page
                 // is useless, so /api requests receive JSON status codes instead; pages still get the redirect.
-                // Roles and passwords can change while the encrypted cookie is still valid.
-                options.Events.OnValidatePrincipal = async ctx =>
-                {
-                    var id = ctx.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
-                    var role = ctx.Principal?.FindFirstValue(ClaimTypes.Role);
-                    var stamp = ctx.Principal?.FindFirstValue(Authentication.MemberSession.StampClaim);
-                    var db = ctx.HttpContext.RequestServices.GetRequiredService<IHeritageTrailDb>();
-                    if (id is null || !await db.Users.Find(u => u.Id == id && u.Role == role && u.SessionStamp == stamp).AnyAsync())
-                        ctx.RejectPrincipal();
-                };
                 options.Events.OnRedirectToLogin = ctx =>
                 {
                     if (ctx.Request.Path.StartsWithSegments("/api"))
@@ -162,7 +157,7 @@ public static class ServiceRegistration
                         ctx.Response.ContentType = "application/json";
                         return ctx.Response.WriteAsJsonAsync(new { error = "You do not have permission to do this." });
                     }
-                    var home = ctx.HttpContext.User.IsInRole(DomainContracts.CoordinatorRole) ? "/staff" : "/account";
+                    var home = ctx.HttpContext.User.IsInRole(DomainContracts.CoordinatorRole) ? "/coordinator" : "/account";
                     ctx.Response.Redirect(ctx.Request.Headers.ContainsKey("X-Forwarded-Host") ? home : ctx.RedirectUri);
                     return Task.CompletedTask;
                 };

@@ -8,16 +8,19 @@ namespace HeritageTrail.Web.Application.Contact;
 
 public sealed class AdminContactService(IHeritageTrailDb db)
 {
+    /// <summary>Loads the office details and the visitor messages: the longest waiting first, then the handled ones, latest first.</summary>
     public async Task<AdminContact> LoadAsync()
     {
+        var messages = await db.ContactMessages.Find(FilterDefinition<ContactMessage>.Empty).SortBy(m => m.CreatedAt).ToListAsync();
         return new AdminContact
         {
             Info = await db.ContactInfos.Find(FilterDefinition<ContactInfo>.Empty).FirstOrDefaultAsync(),
-            Messages = await db.ContactMessages.Find(FilterDefinition<ContactMessage>.Empty)
-                .SortByDescending(m => m.CreatedAt).ToListAsync(),
+            Messages = [.. messages.Where(m => m.HandledAt is null),
+                .. messages.Where(m => m.HandledAt is not null).OrderByDescending(m => m.HandledAt)],
         };
     }
 
+    /// <summary>Checks and saves the office details shown on the Contact Us page.</summary>
     public async Task<EditResult> SaveAsync(string? address, string? phone, string? email, string? note, long? revision)
     {
         var cleanAddress = (address ?? "").Trim();
@@ -59,6 +62,17 @@ public sealed class AdminContactService(IHeritageTrailDb db)
         return EditResult.Notice("Contact info saved.");
     }
 
+    /// <summary>Marks a message as handled, or as waiting again.</summary>
+    public async Task<EditResult> HandleMessageAsync(string id, bool handled)
+    {
+        // Pressing the button twice keeps the first time.
+        var result = await db.ContactMessages.UpdateOneAsync(m => m.Id == id && (m.HandledAt != null) != handled,
+            Builders<ContactMessage>.Update.Set(m => m.HandledAt, handled ? DateTime.UtcNow : (DateTime?)null));
+        if (result.MatchedCount == 0 && !await db.ContactMessages.Find(m => m.Id == id).AnyAsync()) return EditResult.Missing;
+        return EditResult.Notice(handled ? "Message marked as handled." : "Message is waiting again.");
+    }
+
+    /// <summary>Deletes one visitor message.</summary>
     public async Task<EditResult> DeleteMessageAsync(string id)
     {
         var result = await db.ContactMessages.DeleteOneAsync(m => m.Id == id);

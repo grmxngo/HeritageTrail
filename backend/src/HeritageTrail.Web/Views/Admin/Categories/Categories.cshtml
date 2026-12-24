@@ -1,5 +1,5 @@
 @*
-    Categories (GET /admin/categories): every category with the number of sites that use it, a delete button
+    Categories (GET /admin/categories): every category with the number of sites that use it, a rename link, a delete button
     (blocked while sites still use the category) and the "add" form.
 *@
 @model AdminCategories
@@ -10,12 +10,18 @@
 }
 <div class="section-head">
     <h1>Categories</h1>
-    <span class="eyebrow count">@categories.Count categor@(categories.Count == 1 ? "y" : "ies")</span>
 </div>
+
+<form method="post" action="/admin/categories" class="search-form">
+    @Html.AntiForgeryToken()
+    <label class="sr-only" for="category-name">Category name</label>
+    <input id="category-name" name="name" placeholder="New category" maxlength="40" required />
+    <button class="btn btn-primary" type="submit">Add</button>
+</form>
 
 @if (categories.Count == 0)
 {
-    <p class="empty">No categories yet. Add the first one below.</p>
+    <p class="empty">No categories yet. Add the first one above.</p>
 }
 else
 {
@@ -31,11 +37,12 @@ else
                     <td class="row-title">@c.Name</td>
                     <td>@used</td>
                     <td class="actions">
+                        <a href="/admin/categories/@c.Id/edit" aria-label="Edit @c.Name">Edit</a>
                         @* The controller refuses the delete while the count is above zero; the button is switched off too. *@
                         <form method="post" action="/admin/categories/@c.Id/delete" class="inline-form"
                               data-confirm="Delete the category “@c.Name”?">
                             @Html.AntiForgeryToken()
-                            <button class="inline-del" type="submit"
+                            <button class="inline-del" type="submit" aria-label="Delete @c.Name"
                                     disabled="@(used > 0 ? "disabled" : null)"
                                     title="@(used > 0 ? "Sites still use this category" : null)">Delete</button>
                         </form>
@@ -45,13 +52,3 @@ else
         </tbody>
     </table>
 }
-
-<div class="section-head">
-    <h2>Add category</h2>
-</div>
-<form method="post" action="/admin/categories" class="inline-form">
-    @Html.AntiForgeryToken()
-    <label class="sr-only" for="category-name">Category name</label>
-    <input id="category-name" name="name" placeholder="Category name" maxlength="40" required />
-    <button class="btn btn-primary" type="submit">Add</button>
-</form>

@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'HeritageTrail',
     short_name: 'HeritageTrail',
     description:
-      'Explore heritage places through their history, architecture and living cultures. Discover events, share a site and join the conversation.',
+      'Guides to the history, architecture and culture of heritage sites, with a calendar of walks, talks and exhibitions.',
     start_url: '/',
     display: 'standalone',
     background_color: '#f6f2e9',

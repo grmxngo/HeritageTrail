@@ -85,6 +85,8 @@ export async function layout(page, cfg) {
         const hr = h.getBoundingClientRect();
         return [...document.querySelectorAll('main *')].filter(el => getComputedStyle(el).position === 'sticky').flatMap(el => {
           const r = el.getBoundingClientRect();
+          // On a phone the pinned photograph slides partly under the header on purpose.
+          if (parseFloat(getComputedStyle(el).top) < 0) return [];
           // A sidebar scrolls away normally when it reaches the end of its containing block.
           const atEnd = Math.abs(r.bottom - el.parentElement.getBoundingClientRect().bottom) < 1;
           return !atEnd && r.width && r.height && r.top < hr.bottom && r.bottom > hr.top ? [{ rule: 'sticky-overlap', element: el.tagName, top: r.top, headerBottom: hr.bottom }] : [];

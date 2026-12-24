@@ -27,6 +27,7 @@ using (var scope = app.Services.CreateScope())
     var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
     try
     {
+        if (envConfig.SeedMode != "None") await db.WaitUntilWritableAsync(TimeSpan.FromMinutes(2), logger);
         await SeedService.RunAsync(db, envConfig, logger, app.Environment);
     }
     catch (Exception ex) when (envConfig.SeedMode == "None" &&

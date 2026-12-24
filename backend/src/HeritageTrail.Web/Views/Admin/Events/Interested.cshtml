@@ -9,7 +9,7 @@
 }
 <div class="section-head">
     <h1>Interested members</h1>
-    <a href="/admin/events">← Back to programmes</a>
+    <a href="/coordinator/@ev.Id">← Back to the programme</a>
 </div>
 <p class="lede">
     <strong>@ev.Title</strong> — @VenueTimeZones.Local(ev.StartDate, ev.TimeZone).ToString("dd MMM yyyy HH:mm") (@ev.TimeZone)
@@ -30,9 +30,9 @@ else
             {
                 var member = Model.Users.FirstOrDefault(u => u.Id == interest.UserId);
                 <tr role="row">
-                    <td role="cell">@member?.Name</td>
+                    <td role="cell"><a href="/admin/members/@interest.UserId">@member?.Name</a></td>
                     <td role="cell" data-label="Email">@member?.Email</td>
-                    <td role="cell" data-label="Registered">@interest.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                    <td role="cell" data-label="Registered"><partial name="_Moment" model="(interest.CreatedAt, true)" /></td>
                 </tr>
             }
         </tbody>

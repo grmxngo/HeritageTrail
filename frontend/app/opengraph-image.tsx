@@ -1,12 +1,12 @@
 // The share image of the site (Open Graph, 1200 × 630): shown when a link to HeritageTrail is posted in a chat or
 // a social network. It is rendered once at build time from the brand files, in the art direction's colours and
-// typeface: the mark, the headline "History, in place." and the contour drawing.
+// typeface: the mark, the headline "Heritage sites and programmes" and the contour drawing.
 
 import { ImageResponse } from 'next/og';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-export const alt = 'HeritageTrail — History, in place.';
+export const alt = 'HeritageTrail — Heritage sites and programmes';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -21,8 +21,8 @@ export default async function Image() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 22, fontSize: 52 }}>
         <img src={`data:image/svg+xml;base64,${Buffer.from(mark.replaceAll('currentColor', '#344c3c')).toString('base64')}`} alt="" width="70" height="70" />HeritageTrail
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', fontSize: 108, lineHeight: 1.05 }}><span>History,</span><span>in place.</span></div>
-      <div style={{ display: 'flex', fontSize: 28 }}>Explore the world’s heritage.</div>
+      <div style={{ display: 'flex', flexDirection: 'column', fontSize: 108, lineHeight: 1.05 }}><span>Heritage sites</span><span>and programmes</span></div>
+      <div style={{ display: 'flex', fontSize: 28 }}>History, architecture and culture in one guide per site.</div>
     </div>,
     { ...size, fonts: [{ name: 'Newsreader', data: font, style: 'normal', weight: 400 }] },
   );

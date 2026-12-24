@@ -27,7 +27,7 @@ test('private avatar survives reload and the account menu works on mobile', asyn
   await page.goto(web + '/account');
   const button = name => page.getByRole('button', { name, exact: true });
   await button('Account menu').click();
-  await page.locator('#member-menu').getByText('Queries').waitFor();
+  await page.locator('#member-menu').getByText('Account').waitFor();
   await page.keyboard.press('Escape');
   assert.ok(await button('Account menu').evaluate(el => el === document.activeElement));
   const avatar = button('Change profile photo');
@@ -127,7 +127,8 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
   await visitor.getByRole('button', { name: 'Withdraw interest' }).waitFor();
   await visitor.goto(web + '/account');
   await visitor.locator('main a[href="' + programme + '"]').waitFor();
-  await visitor.locator('.invitation-list li').filter({ hasText: recipient }).getByText(/Delivery failed/).waitFor();
+  await visitor.locator('.invitation-list li').filter({ hasText: recipient }).getByText(/Could not be sent/).waitFor();
+  await visitor.getByRole('button', { name: 'Raise a query' }).click();
   await visitor.locator('#subject').fill(id);
   await visitor.locator('#message').fill('Where does the walk begin?');
   await visitor.getByRole('button', { name: 'Send query' }).click();
@@ -200,9 +201,9 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
   assert.deepEqual(await image.body(), await (await visitor.request.get(object)).body());
   assert.equal(image.headers()['content-type'], 'image/webp');
 
-  admin.once('dialog', dialog => dialog.accept());
   const row = admin.locator('.gallery-item').filter({ hasText: id });
-  await row.getByRole('button', { name: 'Remove' }).click();
+  await row.getByRole('button', { name: 'Delete' }).click();
+  await admin.locator('dialog.question[open]').getByRole('button').last().click();
   await admin.getByRole('status').filter({ hasText: 'Image removed' }).waitFor();
   assert.equal(await row.count(), 0);
   const removed = await visitor.request.get(web + '/backend' + uploaded.imageUrl);

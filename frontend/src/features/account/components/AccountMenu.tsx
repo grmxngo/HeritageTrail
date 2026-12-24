@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { logoutUser, type CurrentUser } from '@/lib/api';
 import { workspace } from '@/features/auth/lib/auth-return';
-import Avatar, { AccountIcon, sections } from './Avatar';
+import Avatar, { AccountIcon } from './Avatar';
 import styles from './AccountMenu.module.css';
 
 export default function AccountMenu({ user, onOpen }: { user: CurrentUser; onOpen: () => void }) {
@@ -54,10 +54,9 @@ export default function AccountMenu({ user, onOpen }: { user: CurrentUser; onOpe
           <Avatar user={user} size={42} />
           <div><strong>{user.name}</strong><small>{user.email}</small></div>
         </div>
-        {user.role !== 'user' && <a href={portal.href}>{portal.label} →</a>}
-        {sections.map(([id, label, icon]) => <a key={id} href={'/account#' + id}
-          onClick={() => setOpen(false)}><AccountIcon name={icon} />{label}</a>)}
-        <button type="button" disabled={busy} onClick={logout}><AccountIcon name="logout" />{busy ? 'Signing out…' : 'Log out'}</button>
+        {user.role !== 'user' && <a href={portal.href}><AccountIcon name="calendar" />{portal.label}</a>}
+        <a href="/account" onClick={() => setOpen(false)}><AccountIcon name="person" />Account</a>
+        <button type="button" disabled={busy} onClick={logout}><AccountIcon name="logout" />{busy ? 'Logging out…' : 'Log out'}</button>
         {error && <p role="alert">Could not log out. Please retry.</p>}
       </div>
     </div>

@@ -19,6 +19,7 @@ public sealed class AuthController : Controller
     private readonly EnvironmentConfig _env;
     private string PublicSite => _env.PublicSiteUrl;
 
+    /// <summary>The services are supplied by dependency injection.</summary>
     public AuthController(AuthService auth, LoginThrottle throttle, EnvironmentConfig env)
     {
         _auth = auth;
@@ -57,6 +58,11 @@ public sealed class AuthController : Controller
             return View();
         }
         _throttle.Succeeded(email ?? "", address);
+        if (AuthService.LockMessage(user) is { } locked)
+        {
+            ViewData["Error"] = locked;
+            return View();
+        }
 
         // 2. Write the cookie.
         await MemberSession.SignInAsync(HttpContext, user);
@@ -68,7 +74,7 @@ public sealed class AuthController : Controller
             if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)) return Redirect(returnUrl);
             return Redirect("/admin");
         }
-        if (user.Role == DomainContracts.CoordinatorRole) return Redirect("/staff");
+        if (user.Role == DomainContracts.CoordinatorRole) return Redirect("/coordinator");
         return Redirect($"{PublicSite}/account");
     }
 

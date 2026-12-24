@@ -1,0 +1,145 @@
+@*
+    One member (GET /admin/members/{id}): the profile, what the member has done, and the form that locks the
+    account (POST /admin/members/{id}/lock) or opens it again (POST /admin/members/{id}/unlock). The coordinator
+    role is given and taken back here too (POST /admin/members/{id}/role).
+*@
+@using HeritageTrail.Web.Application.Accounts
+@using HeritageTrail.Web.Application.Common
+@model AdminMember
+@{
+    var user = Model.User;
+    var locked = user.LockedAt is not null;
+    var coordinator = user.Role == DomainContracts.CoordinatorRole;
+    ViewData["Title"] = user.Name;
+}
+<div class="section-head">
+    <h1>@user.Name</h1>
+    <a href="/admin/members">← Back to members</a>
+</div>
+
+<div class="member-columns">
+    <section aria-labelledby="profile">
+        <h2 id="profile">Profile</h2>
+        <dl class="details">
+            <dt>Role</dt><dd>@(coordinator ? "Coordinator" : "Member")</dd>
+            <dt>Account</dt>
+            <dd><span class="status @(locked ? "status-open" : "status-answered")">@(locked ? "Locked" : "Open")</span></dd>
+            <dt>Email</dt><dd>@user.Email</dd>
+            @foreach (var (label, value) in new[] { ("Occupation", user.Occupation), ("Organisation", user.Organization), ("Phone", user.Phone), ("Address", user.Address) })
+            {
+                @if (!string.IsNullOrWhiteSpace(value)) { <dt>@label</dt><dd>@value</dd> }
+            }
+            <dt>Registered</dt><dd><partial name="_Moment" model="(user.CreatedAt, false)" /></dd>
+        </dl>
+        <form method="post" action="/admin/members/@user.Id/role"
+              data-confirm="@(coordinator ? $"Remove the coordinator role from {user.Name}? Unfinished programmes will need another coordinator." : $"Make {user.Name} a coordinator? They can check people in and finish the programmes you assign to them.")">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="role" value="@(coordinator ? DomainContracts.MemberRole : DomainContracts.CoordinatorRole)" />
+            <button class="btn btn-ghost">@(coordinator ? "Remove coordinator role" : "Make coordinator")</button>
+        </form>
+    </section>
+
+    <section aria-labelledby="access">
+        <h2 id="access">@(locked ? "Unlock this account" : "Lock this account")</h2>
+        @if (locked)
+        {
+            <p>Locked on <partial name="_Moment" model="(user.LockedAt!.Value, true)" /></p>
+            <p>Reason: @user.LockReason</p>
+            <form method="post" action="/admin/members/@user.Id/unlock">
+                @Html.AntiForgeryToken()
+                <button class="btn btn-primary" type="submit">Unlock account</button>
+            </form>
+        }
+        else
+        {
+            <p>The member cannot log in until you unlock the account. Nothing they did is removed.</p>
+            <form method="post" action="/admin/members/@user.Id/lock" class="stack" data-confirm="Lock the account of @user.Name?@(Model.Coordinates.Count == 0 ? "" : $" {Model.Coordinates.Count} of their programmes will have no coordinator.")">
+                @Html.AntiForgeryToken()
+                <div class="field">
+                    <label for="reason">Reason</label>
+                    <textarea id="reason" name="reason" rows="3" required maxlength="@AdminMembersService.MaxReasonLength"></textarea>
+                    <small class="hint">The member reads this when trying to log in.</small>
+                </div>
+                <div class="action-row"><button class="btn btn-danger" type="submit">Lock account</button></div>
+            </form>
+        }
+    </section>
+</div>
+
+@if (Model.Coordinates.Count > 0)
+{
+    <h2>Coordinates</h2>
+    <ul class="todo">
+        @foreach (var ev in Model.Coordinates)
+        {
+            <li><a href="/coordinator/@ev.Id">@ev.Title</a><span class="muted">@VenueTimeZones.Local(ev.StartDate, ev.TimeZone).ToString("dd MMM yyyy")</span></li>
+        }
+    </ul>
+}
+
+<h2>Programme interests</h2>
+@if (Model.Programmes.Count == 0)
+{
+    <p class="empty">No programmes yet.</p>
+}
+else
+{
+    <table class="table records" role="table">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Programme</th><th role="columnheader" scope="col">Starts</th><th role="columnheader" scope="col">Venue</th></tr></thead>
+        <tbody role="rowgroup">
+            @foreach (var ev in Model.Programmes)
+            {
+                <tr role="row">
+                    <td role="cell" class="row-title"><a href="/coordinator/@ev.Id">@ev.Title</a></td>
+                    <td role="cell" data-label="Starts" class="nobr">@VenueTimeZones.Local(ev.StartDate, ev.TimeZone).ToString("dd MMM yyyy HH:mm")</td>
+                    <td role="cell" data-label="Venue">@ev.Venue</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h2>Queries</h2>
+@if (Model.Queries.Count == 0)
+{
+    <p class="empty">No queries yet.</p>
+}
+else
+{
+    <table class="table records" role="table">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Subject</th><th role="columnheader" scope="col">Status</th><th role="columnheader" scope="col">Raised</th></tr></thead>
+        <tbody role="rowgroup">
+            @foreach (var q in Model.Queries)
+            {
+                <tr role="row">
+                    <td role="cell" class="row-title"><a href="/admin/queries#query-@q.Id">@q.Subject</a></td>
+                    <td role="cell" data-label="Status"><span class="status status-@q.Status.ToLowerInvariant()">@q.Status</span></td>
+                    <td role="cell" data-label="Raised" class="nobr"><partial name="_Moment" model="(q.CreatedAt, false)" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h2>Invitations</h2>
+@if (Model.Invitations.Count == 0)
+{
+    <p class="empty">No invitations yet.</p>
+}
+else
+{
+    <table class="table records" role="table">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Friend</th><th role="columnheader" scope="col">Place</th><th role="columnheader" scope="col">Sent</th><th role="columnheader" scope="col">Delivery</th></tr></thead>
+        <tbody role="rowgroup">
+            @foreach (var i in Model.Invitations)
+            {
+                <tr role="row">
+                    <td role="cell">@i.ToEmail</td>
+                    <td role="cell" data-label="Place">@Model.SiteNames.GetValueOrDefault(i.SiteId, "Deleted place")</td>
+                    <td role="cell" data-label="Sent" class="nobr"><partial name="_Moment" model="(i.SentAt, true)" /></td>
+                    <td role="cell" data-label="Delivery">@(i.Status == DomainContracts.MailAccepted ? "Sent" : i.Status == DomainContracts.MailFailed ? "Failed" : "Not confirmed")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

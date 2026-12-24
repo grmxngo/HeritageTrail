@@ -1,23 +1,20 @@
 'use client';
-// Member Account page (/account): registered programme interests, queries with replies, and sent invitations.
+// Member Account page (/account): who is logged in, their programmes, queries with replies, and sent invitations.
 import styles from './AccountDashboard.module.css';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import MotionMark from '@/components/brand/MotionMark';
 import { useRouter } from 'next/navigation';
-import { fetchEvents, fetchAccount, logoutUser } from '@/lib/api';
+import { fetchAccount } from '@/lib/api';
 import { isUnauthorized } from '@/lib/api/http';
 import { eventDate, eventClock } from '@/features/events/lib/event-time';
 import { MAIL_DELIVERY } from '@/lib/domain-contracts';
 import type { AccountData, EventItem } from '@/lib/api';
-import { groupEvents } from '@/features/events/lib/event-status';
-import { eventTypeLabel } from '@/features/events/lib/event-types';
+import { groupEvents, statusLabels } from '@/features/events/lib/event-status';
 import PublicationImage from '@/components/ui/PublicationImage';
 import { imageProps } from '@/lib/media';
 import QueryForm from './QueryForm';
 import AccountSettings from './AccountSettings';
-import { AccountIcon, sections } from './Avatar';
 
 // Reads "12 Nov 2026" from an ISO date.
 const formatDate = (iso: string) =>
@@ -26,28 +23,17 @@ const formatDate = (iso: string) =>
 export default function AccountDashboard() {
   const router = useRouter();
   const [data, setData] = useState<AccountData | null>(null);
-  const [section, setSection] = useState('profile');
-  useEffect(() => {
-    function select() {
-      const hash = location.hash.slice(1);
-      setSection(sections.find(([id]) => id === hash)?.[0] ?? 'profile');
-      if (hash) document.getElementById(hash)?.scrollIntoView({ block: 'start' });
-    }
-    if (!data?.profile.email) return;
-    select();
-    window.addEventListener('hashchange', select);
-    return () => window.removeEventListener('hashchange', select);
-  }, [data?.profile.email]);
-  const [suggestion, setSuggestion] = useState<EventItem>();
   const [error, setError] = useState('');
   const read = useRef(0);
+  const visit = useRef<string>(undefined);
   const load = useCallback(async () => {
     const request = ++read.current;
     setError('');
     try {
-      const account = await fetchAccount();
+      const account = await fetchAccount(visit.current);
       if (request !== read.current) return;
       if (!account.profile) throw new Error('Could not load your profile.');
+      visit.current = account.seenAt;
       setData(account);
     } catch (err) {
       if (request !== read.current) return;
@@ -66,38 +52,14 @@ export default function AccountDashboard() {
     return () => document.removeEventListener('visibilitychange', resume);
   }, [load]);
 
-  // Refresh an active visit or outstanding reply without replacing the query form.
+  // Refresh an active visit or outstanding reply without touching a question being written.
   useEffect(() => {
     if (!data || error) return;
-    const active = data.events.some(event => !event.progress?.finished && Date.parse(event.endDate) > Date.now());
+    const active = data.events.some(event => !event.finished && !event.cancelled && Date.parse(event.endDate) > Date.now());
     if (!active && !data.queries.some(query => !query.reply)) return;
     const timer = setTimeout(() => { if (!document.hidden) void load(); }, 20000);
     return () => clearTimeout(timer);
   }, [data, error, load]);
-
-  // Keep a failed public schedule request independent of the private account.
-  useEffect(() => {
-    if (!data) return;
-    const { upcoming, ongoing } = groupEvents(data.events);
-    if (upcoming.length || ongoing.length) return;
-    let active = true;
-    fetchEvents().then(({ items }) => {
-      if (active) setSuggestion(items.find(item =>
-        Date.parse(item.registrationClosesAt ?? item.startDate) > Date.now() &&
-        !item.progress?.finished && !item.progress?.currentStep &&
-        (item.progress?.capacity == null || item.progress.registered < item.progress.capacity)));
-    }).catch(() => { if (active) setSuggestion(undefined); });
-    return () => { active = false; };
-  }, [data]);
-
-  async function onSignOut() {
-    try {
-      await logoutUser();
-      window.location.replace('/');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not log out. Please retry.');
-    }
-  }
 
   // While loading, or after a failure that is not "not signed in".
   if (!data && error) {
@@ -124,100 +86,52 @@ export default function AccountDashboard() {
     );
   }
 
-  const { profile, checkedInEventIds, queries, invitations } = data;
-  const { upcoming, ongoing, past } = groupEvents(data.events);
+  const { profile, checkedInEventIds, changes, coordinators, fresh, queries, invitations } = data;
+  const { upcoming, ongoing, cancelled, past } = groupEvents(data.events);
+  // A cancelled programme is news until its day has gone by.
+  const missed = (event: EventItem) => Date.parse(event.endDate) <= Date.now();
+  const over = [...cancelled.filter(missed), ...past];
   const [next, ...later] = [...ongoing, ...upcoming];
-  const featured = next ?? suggestion;
+  // What the member can expect of a programme: registered, then checked in at the meeting point, then attended.
+  const standing = (event: EventItem) => event.cancelled ? 'Cancelled. ' + event.cancelReason : !checkedInEventIds.includes(event.id) ? past.includes(event) ? statusLabels.past : 'Registered'
+    : past.includes(event) ? 'Attended' : 'Checked in';
 
-  const replies = queries.filter(query => query.reply).length;
-  const failed = invitations.filter(invite => invite.status === MAIL_DELIVERY.failed).length;
-  const counts = { profile: null, visits: upcoming.length + ongoing.length, queries: queries.length, invitations: invitations.length };
   return (
     <div className={styles.account}>
-      <aside id="profile" className={styles.side} key={profile.email}>
-        <AccountSettings profile={profile} onSaved={load} />
-        <h2>Account details</h2>
-        <dl>
-          <dt>Member since</dt><dd>{formatDate(profile.createdAt)}</dd>
-          {profile.occupation && <><dt>Occupation</dt><dd>{profile.occupation}</dd></>}
-          {profile.organization && <><dt>Organisation</dt><dd>{profile.organization}</dd></>}
-        </dl>
-        {(profile.phone || profile.address) && <details>
-          <summary>Private contact details</summary>
-          <dl>
-            {profile.phone && <><dt>Phone</dt><dd>{profile.phone}</dd></>}
-            {profile.address && <><dt>Address</dt><dd>{profile.address}</dd></>}
-          </dl>
-        </details>}
-        <nav aria-label="Account sections">
-          {sections.slice(1).map(([id, label, icon]) => (
-            <a href={'#' + id} key={id} aria-current={section === id ? 'location' : undefined}>
-              <AccountIcon name={icon} />{label}<span>{counts[id]}</span>
-            </a>
-          ))}
-          <button type="button" onClick={onSignOut}><AccountIcon name="logout" />Log out</button>
-        </nav>
-      </aside>
-      <div className={styles.content}>
-        {error && <p className="form-error" role="alert">{error} <button type="button" onClick={load}>Refresh</button></p>}
-        <section id="visits" className={styles.visits} aria-label="Programme interests">
-          <div className={styles.heading}>
-            <h2>My visits</h2>
-            <Link href="/events">Browse events →</Link>
-          </div>
-          <p className={styles.meta}>{counts.visits} scheduled · {checkedInEventIds.length} checked in · {past.length} past</p>
-          {featured ? <Visit event={featured} registered={!!next} checkedIn={checkedInEventIds.includes(featured.id)} /> :
-            <div className={styles.empty}>
-              <p className="eyebrow">Programme interests</p>
-              <h2>Plan your next visit</h2>
-              <p>Register for a programme to keep its meeting point, itinerary and check-in status here.</p>
-            </div>}
-          {later.map(event => <VisitRow key={event.id} event={event} checkedIn={checkedInEventIds.includes(event.id)} />)}
-          {past.length > 0 && <details className={styles.history}>
-            <summary>Past programmes · {past.length}</summary>
-            {past.map(event => <VisitRow key={event.id} event={event} checkedIn={checkedInEventIds.includes(event.id)} />)}
-          </details>}
+      <AccountSettings key={profile.email} profile={profile} onSaved={load} />
+      <div>
+        {error && <p className="form-error" role="alert">{error} <button type="button" className="text-link" onClick={load}>Retry</button></p>}
+        <section>
+          <div className="section-head"><h2>Programmes</h2><a className="text-link" href="/events">Browse programmes</a></div>
+          {next ? <NextProgramme event={next} standing={standing(next)} change={changes[next.id]}
+            coordinator={coordinators[next.id]} fresh={fresh.includes(next.id)} /> : <p>You have no programme coming up.</p>}
+          {cancelled.length + later.length + past.length > 0 && <div className="programme-list">
+            {cancelled.filter(event => !missed(event)).map(event => <Row key={event.id} event={event} standing={standing(event)} past fresh={fresh.includes(event.id)} />)}
+            {later.map(event => <Row key={event.id} event={event} standing={[standing(event), changes[event.id]].filter(Boolean).join('. ')} fresh={fresh.includes(event.id)} />)}
+            {over.map(event => <Row key={event.id} event={event} standing={standing(event)} past />)}
+          </div>}
         </section>
-        <div className={styles.columns} id="queries" data-empty={queries.length === 0}>
-          <section>
-            <h2>Queries</h2>
-            {queries.length > 0 && <p className={styles.meta}>{queries.length - replies} awaiting reply · {replies} answered</p>}
-            {queries.length === 0 ? <p>Ask about a meeting point, accessibility or a change to your plans. Replies will appear here.</p> :
-              queries.map(query => (
-                <article key={query.id} className={styles.query}>
-                  <p className={styles.queryStatus}>{formatDate(query.createdAt)} · {query.status}</p>
-                  <h3 className={styles.querySubject}>{query.subject}</h3>
-                  <p className={styles.queryMessage}>{query.message}</p>
-                  {query.reply && <p className={styles.reply}><strong>Staff reply</strong><br />{query.reply}</p>}
-                </article>
-              ))}
-          </section>
-          <QueryForm key={profile.email} onSent={load} />
-        </div>
-        <section className={styles.invitations} id="invitations">
-          <div className={styles.heading}>
-            <h2>Invitations</h2>
-            {invitations.length > 0 && <Link href="/sites">Share a site →</Link>}
-          </div>
-          {failed > 0 && <p role="status">{failed} failed to send. Check the email address before retrying.</p>}
-          {invitations.length === 0 ? (
-            <p>No invitations yet. <Link href="/sites">Choose a site to share</Link></p>
-          ) : (
+        <section>
+          <QueryForm key={profile.email} memberId={profile.id} onSent={load} />
+          {queries.length === 0 && <p>You have not asked us anything yet.</p>}
+          {queries.map(query => (
+            <article key={query.id} className={styles.query}>
+              <h3>{query.subject}{fresh.includes(query.id) && <> <span className="new-mark">New</span></>}</h3>
+              <p className={styles.words}>{query.message}</p>
+              {query.reply ? <p className={styles.reply}><strong>Our reply{query.repliedAt && ', ' + formatDate(query.repliedAt)}</strong><br />{query.reply}</p>
+                : <small>Sent {formatDate(query.createdAt)}, waiting for a reply</small>}
+            </article>
+          ))}
+        </section>
+        <section>
+          <div className="section-head"><h2>Invitations</h2><a className="text-link" href="/sites">Choose a site to share</a></div>
+          {invitations.length === 0 ? <p>You have not invited anyone yet.</p> : (
             <ul className="invitation-list">
-              {invitations.map((invite) => (
+              {invitations.map(invite => (
                 <li key={invite.id}>
-                  <span>
-                    {invite.toEmail}
-                    {invite.siteName ? (
-                      <>
-                        {' · '}
-                        {invite.siteSlug ? <Link href={`/sites/${invite.siteSlug}`}>{invite.siteName}</Link> : invite.siteName}
-                      </>
-                    ) : null}
-                  </span>
-                  <span>
-                    {formatDate(invite.sentAt)} · {invite.status === MAIL_DELIVERY.accepted ? 'Accepted for sending' : invite.status === MAIL_DELIVERY.failed ? 'Delivery failed' : invite.status === MAIL_DELIVERY.unconfirmed ? 'Delivery unconfirmed — contact staff before resending' : 'Unsent'}
-                  </span>
+                  <span>{invite.siteSlug ? <a href={'/sites/' + invite.siteSlug}>{invite.siteName}</a> : invite.siteName} to {invite.toEmail}</span>
+                  <span>{deliveries[invite.status] ?? 'Not sent'}, {formatDate(invite.sentAt)}
+                    {invite.status !== MAIL_DELIVERY.accepted && invite.siteSlug && <> · <a href={'/sites/' + invite.siteSlug + '#share'}>Send again</a></>}</span>
                 </li>
               ))}
             </ul>
@@ -228,43 +142,39 @@ export default function AccountDashboard() {
   );
 }
 
-function Visit({ event, registered, checkedIn }: { event: EventItem; registered: boolean; checkedIn: boolean }) {
+const deliveries: Record<string, string> = {
+  [MAIL_DELIVERY.accepted]: 'Sent',
+  [MAIL_DELIVERY.failed]: 'Could not be sent',
+  [MAIL_DELIVERY.unconfirmed]: 'We could not confirm it was sent',
+};
+
+// The programme that comes first shows what is needed to get there.
+function NextProgramme({ event, standing, change, coordinator, fresh }:
+  { event: EventItem; standing: string; change?: string; coordinator?: string; fresh: boolean }) {
   const arrival = event.meetingDate ?? event.startDate;
   const clock = eventClock(arrival, event.timeZone);
-  const step = event.progress?.currentStep;
-  const href = '/events/' + event.slug;
   return (
-    <article className={styles.visit} data-poster={!!event.posterUrl}>
-      {event.posterUrl && <PublicationImage {...imageProps(event.posterUrl)} alt="" width={960} height={400}
-        priority sizes="(max-width: 560px) 100vw, 240px" />}
-      <div>
-        <p className="eyebrow">{registered ? step ? 'On route' : 'Your next visit' : 'Open for registration'} · {eventTypeLabel(event.type)}</p>
-        <h3>{event.title}</h3>
-        <p><strong>{eventDate(arrival, event.timeZone)} · Meet {clock.time}</strong> ({clock.offset})<br />
-          {event.venue}{event.guideName && ' · Guide ' + event.guideName}</p>
-        {registered && <p className={styles.checkin}>
-          {checkedIn ? 'Checked in' : 'Interest registered'}
-          {step ? ' · Stop ' + step + ' of ' + event.itinerary.length :
-            event.meetingDate && ' · Starts ' + eventClock(event.startDate, event.timeZone).time}
-        </p>}
-        {step ? <p>{event.itinerary[step - 1]}</p> : null}
-        <div className={styles.actions}>
-          <Link className="btn" href={step ? href + '#route' : href}>{step ? 'Follow the group' : registered ? 'Manage visit' : 'View programme'}</Link>
-          {registered && <a className="text-link" target="_blank" rel="noopener noreferrer"
-            href={'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(event.venue)}>Directions ↗</a>}
-        </div>
-      </div>
-    </article>
+    <a className={`zoom-link ${styles.next}`} href={'/events/' + event.slug}>
+      {event.posterUrl && <span className="zoom"><PublicationImage {...imageProps(event.posterUrl)} alt="" width={960} height={640}
+        priority sizes="(max-width: 800px) 100vw, 40vw" /></span>}
+      <span>
+        <strong className={styles.standing} key={standing}>{standing}{fresh && <> <span className="new-mark">New</span></>}</strong>
+        <span className={`zoom-title ${styles.name}`}>{event.title}</span>
+        <span>Meet on {eventDate(arrival, event.timeZone)} at {clock.time} ({clock.offset})</span>
+        <span>{event.venue}</span>
+        {coordinator && <span>{coordinator} will meet you there</span>}
+        {change && <strong>{change}</strong>}
+      </span>
+    </a>
   );
 }
 
-function VisitRow({ event, checkedIn }: { event: EventItem; checkedIn: boolean }) {
-  const arrival = event.meetingDate ?? event.startDate;
-  const clock = eventClock(arrival, event.timeZone);
+function Row({ event, standing, past, fresh }: { event: EventItem; standing: string; past?: boolean; fresh?: boolean }) {
   return (
-    <Link className={styles.row} href={'/events/' + event.slug}>
-      <span>{eventDate(arrival, event.timeZone)} · {clock.time} ({clock.offset}) · {checkedIn ? 'Checked in' : 'Interest registered'}</span>
-      <strong>{event.title} →</strong>
-    </Link>
+    <a href={'/events/' + event.slug} className={past ? 'past' : undefined}>
+      <span><time dateTime={event.startDate}>{eventDate(event.startDate, event.timeZone)}</time></span>
+      <span className="name">{event.title}{fresh && <> <span className="new-mark">New</span></>}</span>
+      <small>{standing}</small>
+    </a>
   );
 }

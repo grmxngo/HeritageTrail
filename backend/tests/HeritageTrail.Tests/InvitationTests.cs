@@ -176,6 +176,17 @@ public sealed class InvitationTests(TestAppFactory factory, ITestOutputHelper lo
         Assert.Equal(Outcome.Unavailable, (await Send(Guid.NewGuid())).Outcome);
         Assert.Equal(DomainContracts.MailUnconfirmed, (await _db.Invitations.Find(x => x.ToEmail == email).SingleAsync()).Status);
         Assert.Single(_factory.Mail.Messages, x => x.To == email);
+
+        // While it may still be on its way the place stays. Later the member can try again and the place can go.
+        var admin = scope.ServiceProvider.GetRequiredService<AdminSitesService>();
+        var place = new HeritageSite { Name = "Invited place", Slug = "invited-" + Guid.NewGuid().ToString("N") };
+        await _db.Sites.InsertOneAsync(place);
+        await _db.Invitations.InsertOneAsync(new Invitation { SiteId = place.Id, FromUserId = member, ToEmail = email, Status = DomainContracts.MailUnconfirmed });
+        Assert.NotEqual(Outcome.Success, (await admin.DeleteAsync(place.Id, 0)).Result.Outcome);
+        await _db.Invitations.UpdateManyAsync(i => i.ToEmail == email,
+            Builders<Invitation>.Update.Set(i => i.SentAt, DateTime.UtcNow - InvitationService.SendWindow - TimeSpan.FromSeconds(1)));
+        Assert.Equal(Outcome.Success, (await admin.DeleteAsync(place.Id, 0)).Result.Outcome);
+        Assert.Equal(Outcome.Success, (await Send(Guid.NewGuid())).Outcome);
     }
 
     [Fact]
@@ -192,6 +203,10 @@ public sealed class InvitationTests(TestAppFactory factory, ITestOutputHelper lo
         Assert.Equal(Outcome.Success, (await Send(op, email)).Outcome);
         Assert.Equal(Outcome.Invalid, (await Send(op, UniqueEmail())).Outcome);
         Assert.Single(_factory.Mail.Messages, x => x.To == email);
+        // The friend has the mail already. After a week the member can invite them again.
+        Assert.Equal(Outcome.Invalid, (await Send(Guid.NewGuid(), email)).Outcome);
+        await _db.Invitations.UpdateManyAsync(i => i.ToEmail == email,
+            Builders<Invitation>.Update.Set(i => i.SentAt, DateTime.UtcNow - InvitationService.RepeatAfter - TimeSpan.FromMinutes(1)));
         Assert.Equal(Outcome.Success, (await Send(Guid.NewGuid(), email)).Outcome);
         Assert.Equal(2, _factory.Mail.Messages.Count(x => x.To == email));
     }

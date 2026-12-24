@@ -1,5 +1,4 @@
 // Terms of use. Static text; the only dynamic link is to the contact page.
-import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
 
 export const metadata = {
@@ -10,7 +9,7 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <article className="reading">
+    <article className="reading policy">
       <PageHeader title="Terms of use" lede="Updated December 2026" />
 
       <h2>Using this site</h2>
@@ -20,10 +19,10 @@ export default function TermsPage() {
       <p>Registration is free. Members can register interest in events, raise queries and invite friends by mail. You are responsible for keeping your login details secure.</p>
 
       <h2>Photography and film</h2>
-      <p>Photographs and films are shown for educational use. Some are in the public domain and others carry licence conditions, so <Link href="/contact">ask us</Link> for the source before reusing one.</p>
+      <p>Photographs and films are shown for educational use. Some are in the public domain and others carry licence conditions, so <a href="/contact">ask us</a> for the source before reusing one.</p>
 
       <h2>Contact</h2>
-      <p>Questions about these terms? <Link href="/contact">Contact us</Link>.</p>
+      <p>Questions about these terms? <a href="/contact">Contact us</a>.</p>
     </article>
   );
 }

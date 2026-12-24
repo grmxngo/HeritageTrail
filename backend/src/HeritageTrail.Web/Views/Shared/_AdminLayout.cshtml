@@ -1,15 +1,17 @@
 @*
     Chrome of the admin console: a dark top bar with the brand, a link to the public site, the signed-in name
-    and a log-out button; a side navigation with one entry per section; and the main area where each admin view
+    and a log-out button; a side navigation grouped into inbox, content and people; and the main area where each admin view
     renders. admin.js adds the confirmation question to every form that deletes something.
 *@
+@inject HeritageTrail.Web.Application.Content.AdminDashboardService Dashboard
 @{
     var title = ViewData["Title"] as string ?? "Admin";
     var path = Context.Request.Path.Value ?? "/admin";
     var activePath = ViewData["AdminSection"] as string ?? path;
-    var staff = User.IsInRole(DomainContracts.CoordinatorRole);
-    var workspace = staff ? "Coordinator" : "Admin";
+    var coordinator = User.IsInRole(DomainContracts.CoordinatorRole);
+    var workspace = coordinator ? "Coordinator" : "Admin";
     var publicSite = SiteConfig.PublicSiteUrl;
+    var waiting = coordinator ? default : await Dashboard.WaitingAsync();
 
     // Returns "on" for the navigation entry that matches the current address, so that entry is highlighted.
     string On(string section) => section == "/admin"
@@ -28,7 +30,7 @@
 <body class="admin-root">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="admin-top">
-    <a class="admin-brand" href="@(staff ? "/staff" : "/admin")">
+    <a class="admin-brand" href="@(coordinator ? "/coordinator" : "/admin")">
         <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><use href="/brand/generated/sprite.svg#mark" /></svg>
         HeritageTrail <span>@workspace.ToLowerInvariant()</span>
     </a>
@@ -47,22 +49,25 @@
 <div class="admin-shell">
     <div class="admin-side">
         <nav aria-label="@workspace sections">
-            @if (staff)
+            @if (coordinator)
             {
-                <a class="on" href="/staff">My programmes</a>
+                <a class="on" href="/coordinator">My programmes</a>
             }
             else
             {
                 <a class="@On("/admin")" href="/admin">Dashboard</a>
-                <a class="@On("/admin/sites")" href="/admin/sites">Sites</a>
+                <h2>Inbox</h2>
+                <a class="@On("/admin/queries")" href="/admin/queries">Queries @if (waiting.OpenQueries > 0) {<b>@waiting.OpenQueries<span class="sr-only"> waiting</span></b>}</a>
+                <a class="@On("/admin/contact")" href="/admin/contact">Contact messages @if (waiting.ContactMessages > 0) {<b>@waiting.ContactMessages<span class="sr-only"> received</span></b>}</a>
+                <h2>Content</h2>
+                <a class="@On("/admin/sites")" href="/admin/sites">Heritage sites</a>
                 <a class="@On("/admin/locations")" href="/admin/locations">Other heritage locations</a>
                 <a class="@On("/admin/categories")" href="/admin/categories">Categories</a>
                 <a class="@On("/admin/events")" href="/admin/events">Programmes</a>
-                <a class="@On("/admin/about")" href="/admin/about">About pages</a>
                 <a class="@On("/admin/gallery")" href="/admin/gallery">Gallery</a>
+                <a class="@On("/admin/about")" href="/admin/about">About pages</a>
+                <h2>People</h2>
                 <a class="@On("/admin/members")" href="/admin/members">Members</a>
-                <a class="@On("/admin/queries")" href="/admin/queries">Queries</a>
-                <a class="@On("/admin/contact")" href="/admin/contact">Contact</a>
             }
         </nav>
     </div>

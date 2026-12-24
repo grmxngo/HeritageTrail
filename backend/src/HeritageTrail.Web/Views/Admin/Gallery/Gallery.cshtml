@@ -10,15 +10,16 @@
 }
 <div class="section-head">
     <h1>Gallery</h1>
-    <span class="eyebrow count">@items.Count image@(items.Count == 1 ? "" : "s")</span>
+    <a class="btn btn-primary" href="#add">+ New photograph</a>
 </div>
 
 @if (items.Count == 0)
 {
-    <p class="empty">No images yet. Add the first one below.</p>
+    <p class="empty">No photographs yet. Add the first one below.</p>
 }
 else
 {
+    <partial name="_ListFilter" model='"photographs"' />
     <ul class="gallery-grid">
         @foreach (var item in items)
         {
@@ -28,18 +29,21 @@ else
                     <span class="row-title">@item.Caption</span>
                     <span class="badge">@(item.RefType == "event" ? "Programme" : "Site")</span>
                 </div>
-                <form method="post" action="/admin/gallery/@item.Id/delete" class="inline-form"
-                      data-confirm="Remove “@item.Caption” from the gallery?">
-                    @Html.AntiForgeryToken()
-                    <button class="inline-del" type="submit">Remove</button>
-                </form>
+                <div class="gallery-actions">
+                    <a href="/admin/gallery/@item.Id/edit" aria-label="Edit “@item.Caption”">Edit</a>
+                    <form method="post" action="/admin/gallery/@item.Id/delete" class="inline-form"
+                          data-confirm="Delete “@item.Caption” from the gallery?">
+                        @Html.AntiForgeryToken()
+                        <button class="inline-del" type="submit" aria-label="Delete “@item.Caption”">Delete</button>
+                    </form>
+                </div>
             </li>
         }
     </ul>
 }
 
-<div class="section-head">
-    <h2>Add image</h2>
+<div class="section-head" id="add">
+    <h2>New photograph</h2>
 </div>
 @* The form can send a file, so it uses the multipart encoding. *@
 <form method="post" action="/admin/gallery" enctype="multipart/form-data" class="stack admin-form">
@@ -47,7 +51,7 @@ else
     <div class="field">
         <label for="photo">Upload image</label>
         <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,.webp" class="file-input" />
-        <small class="hint">JPG, PNG or WebP up to 5 MB. It is checked, straightened and converted to WebP.</small>
+        <small class="hint">JPG, PNG or WebP, up to 5 MB.</small>
     </div>
     <div class="field">
         <label for="imageUrl">… or image address</label>
@@ -55,45 +59,9 @@ else
         <datalist id="catalogue-photos">
             @foreach (var path in Catalogue.Photos) { <option value="@path"></option> }
         </datalist>
-        <small class="hint">Choose a library original or reuse a published upload. A new upload takes precedence. External links are not accepted.</small>
+        <small class="hint">Choose a photograph already in the library.</small>
     </div>
-    <div class="form-grid">
-        <div class="field">
-            <label for="caption">Caption</label>
-            <input type="text" id="caption" name="caption" maxlength="160" required />
-        </div>
-        <div class="field">
-            <label for="refType">What it shows</label>
-            <select id="refType" name="refType">
-                <option value="site">A heritage site</option>
-                <option value="event">A programme</option>
-            </select>
-        </div>
-        <div class="field">
-            <label for="refTarget">Linked site or programme (optional)</label>
-            <select id="refTarget" name="refTarget">
-                <option value="">None — general gallery photograph</option>
-                @if (Model.Sites.Count > 0)
-                {
-                    <optgroup label="Heritage sites">
-                        @foreach (var s in Model.Sites)
-                        {
-                            <option value="site:@s.Id">@s.Name</option>
-                        }
-                    </optgroup>
-                }
-                @if (Model.Events.Count > 0)
-                {
-                    <optgroup label="Programmes">
-                        @foreach (var e in Model.Events)
-                        {
-                            <option value="event:@e.Id">@e.Title</option>
-                        }
-                    </optgroup>
-                }
-            </select>
-        </div>
-    </div>
+    <partial name="~/Views/Admin/Gallery/_PhotoDetails.cshtml" model="@(new AdminGalleryEdit { Item = Model.Draft, Sites = Model.Sites, Events = Model.Events })" />
     <div class="action-row">
         <button class="btn btn-primary" type="submit">Add image</button>
     </div>

@@ -1,0 +1,34 @@
+@*
+    Rename a category: GET /admin/categories/{id}/edit shows this form; POST /admin/categories/{id}
+    (AdminCategoriesController.CategorySave) receives it and also updates the sites that use the category.
+*@
+@model AdminCategoryEdit
+@{
+    ViewData["Title"] = "Rename category";
+}
+<div class="section-head">
+    <h1>Rename category</h1>
+    <a href="/admin/categories">← Back to categories</a>
+</div>
+
+<form method="post" action="/admin/categories/@Model.Category.Id" class="stack admin-form">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="original" value="@Model.Original" />
+    @if (Context.Response.StatusCode == StatusCodes.Status409Conflict)
+    {
+        <a href="/admin/categories/@Model.Category.Id/edit" target="_blank" rel="noopener">Open latest version in a new tab</a>
+    }
+
+    <partial name="_FormErrors" />
+
+    <div class="field">
+        <label for="category-name">Category name</label>
+        <input id="category-name" name="name" value="@Model.Name" maxlength="40" required />
+        <small class="hint">@(Model.SiteCount == 0 ? "No site uses this category yet." : Model.SiteCount == 1 ? "One site will show the new name." : $"{Model.SiteCount} sites will show the new name.")</small>
+    </div>
+
+    <div class="action-row">
+        <button class="btn btn-primary" type="submit" disabled="@(Context.Response.StatusCode >= 400)">Save</button>
+        <a class="btn btn-ghost" href="/admin/categories">Cancel</a>
+    </div>
+</form>

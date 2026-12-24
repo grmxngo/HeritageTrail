@@ -13,6 +13,7 @@ export default function ScheduleNotice({ notice, nextChange }: { notice: string;
     const minute = 60_000;
     let timer: ReturnType<typeof setTimeout>;
 
+    // Loads the schedule again, but not in a hidden tab or without a connection.
     function refresh() {
       clearTimeout(timer);
       setOffline(!navigator.onLine);
@@ -21,6 +22,7 @@ export default function ScheduleNotice({ notice, nextChange }: { notice: string;
       schedule();
     }
 
+    // Waits for the next start or end, and never longer than a minute.
     function schedule() {
       const remaining = nextChange === null ? minute : nextChange - Date.now();
       timer = setTimeout(refresh, remaining > 0 ? Math.min(remaining, minute) : minute);

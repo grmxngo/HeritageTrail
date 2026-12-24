@@ -20,9 +20,9 @@ if f"catalogue/{release}.ready" in present and all("catalogue" + name in present
 
 url = f"https://github.com/grmxngo/HeritageTrail/releases/download/{release}/heritagetrail-{release}.zip"
 # The submission bundles the archive in the existing read-only /init mount.
-bundle = Path("/init/media-v2.zip")
+bundle = Path(f"/init/{release}.zip")
 if not bundle.exists():
-    bundle = Path("/media-v2.zip")
+    bundle = Path(f"/{release}.zip")
 if not bundle.is_file():
     print("Downloading the media collection...", flush=True)
     bundle = Path("media.zip")

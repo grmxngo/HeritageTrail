@@ -65,15 +65,11 @@ public sealed class GalleryTests(TestAppFactory factory) : IntegrationTest(facto
         await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var token = await Http.TokenAsync(_client, "/admin/gallery");
 
-        // 1x1 transparent PNG
-        var png = Convert.FromBase64String(
-            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
-
         using var content = new MultipartFormDataContent();
         content.Add(new StringContent(token), "__RequestVerificationToken");
         content.Add(new StringContent("Uploaded pixel"), "caption");
         content.Add(new StringContent("site"), "refType");
-        content.Add(new ByteArrayContent(png), "photo", "pixel.png");
+        content.Add(new ByteArrayContent(PixelPng), "photo", "pixel.png");
 
         await _client.PostAsync("/admin/gallery", content);
 

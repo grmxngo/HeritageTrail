@@ -6,13 +6,13 @@
     "Start": "07:00:00",
     "End": "09:00:00",
     "Programme": {
-      "Description": "Look for Suryavarman II’s battles and the carved apsaras in the outer gallery. Bring water and cover your shoulders in this active place of worship.",
+      "Description": "The outer gallery of Angkor Wat is covered by one long carving. Sophal leads the group round it slowly, from the battle scenes to the dancers called apsaras, and explains who the figures are and how the scenes follow one another.\nPeople still come here to pray, so please cover your shoulders and knees. The morning warms up quickly, so bring a bottle of water.",
       "GuideName": "Sophal",
       "Itinerary": [
         "06:45 — Meet Sophal at the west causeway, just after sunrise.",
-        "07:15 — East side of the outer gallery: read the Churning of the Sea of Milk panel by panel.",
+        "07:15 — East side of the outer gallery, for the Churning of the Sea of Milk.",
         "08:00 — Second gallery and the Hall of a Thousand Buddhas.",
-        "08:45 — Coffee and questions on the causeway steps; wrap by 09:00."
+        "08:45 — Coffee and questions on the causeway steps. We finish by 09:00."
       ],
       "PosterUrl": "/images/events/temple-walk-angkor.jpg",
       "Slug": "temple-walk-angkor",
@@ -29,7 +29,7 @@
     "Start": "20:30:00",
     "End": "22:00:00",
     "Programme": {
-      "Description": "An evening walk by candlelight through the Siq to the Treasury, with music and stories of the caravan trade. Wear closed shoes: the ground is uneven for 1.2 km.",
+      "Description": "On this evening the Siq, the gorge that leads into Petra, is lit by candles along the ground. The group walks down to the Treasury, listens to music on the rababa, and hears Nawaf describe the merchants who carried incense through the city.\nThe path is uneven for more than a kilometre, so wear closed shoes and leave time for the climb back.",
       "GuideName": "Nawaf",
       "Itinerary": [
         "20:15 — Meet at the visitor centre.",
@@ -43,7 +43,7 @@
       "TimeZone": "Asia/Amman",
       "Title": "Petra by Night",
       "Type": "cultural",
-      "Venue": "The Siq, Petra"
+      "Venue": "Petra visitor centre"
     },
     "Weekday": "Monday"
   },
@@ -53,15 +53,15 @@
     "Start": "05:30:00",
     "End": "08:30:00",
     "Programme": {
-      "Description": "Arrange a timed ticket for Circuit 2 in advance. Wear layers for the change from the cold bus queue before dawn to the exposed terraces.",
+      "Description": "The group takes the first bus up in the dark and waits near the Guardhouse for sunrise. Rosa then leads the way along Circuit 2 and explains how the terraces drain, which is why a town on such a wet mountain has stayed in place.\nYou need your own timed ticket for Circuit 2, so please book it first. The queue before dawn is cold, so bring layers.",
       "GuideName": "Rosa",
       "Itinerary": [
-        "05:30 — Join the first bus queue at Aguas Calientes and ride up the switchbacks in the dark",
-        "06:10 — Take your place at the watch post above the Guardhouse as the sun clears the ridge",
-        "07:00 — Walk Circuit 2 with Rosa: the Temple of the Sun, the Intihuatana, the sacred rock",
-        "08:00 — How the terraces work — drains, soil layers, earthquake resistance — before the crowds crest at 08:30"
+        "05:30 — Meet in the first bus queue at Aguas Calientes and ride up in the dark.",
+        "06:10 — Wait for the sun near the Guardhouse.",
+        "07:00 — Walk Circuit 2 with Rosa: the Temple of the Sun, the Intihuatana and the Sacred Rock.",
+        "08:00 — See how the terraces drain, before the site gets busy. Finish by 08:30."
       ],
-      "PosterUrl": "/images/events/sunrise-walk-machu-picchu.jpg",
+      "PosterUrl": "/images/sites/machu-picchu/img0.jpg",
       "Slug": "sunrise-walk-machu-picchu",
       "TimeZone": "America/Lima",
       "Title": "Sunrise Walk — Machu Picchu",
@@ -75,7 +75,7 @@
     "Start": "15:00:00",
     "End": "16:00:00",
     "Programme": {
-      "Description": "Agra artisans show how carnelian, jade and lapis are set into marble, the technique used at the Taj Mahal. The talk is in the heritage centre, so no Taj Mahal ticket is needed.",
+      "Description": "The flowers on the Taj Mahal are not painted. Each petal is a thin piece of stone, cut to shape and set into the marble. Families in Agra still do this work, and an artisan will cut and fit a small panel during a talk about who designed the building and how its garden was measured out.\nThe talk takes place in the heritage centre, so you do not need a ticket for the Taj Mahal.",
       "Itinerary": [
         "15:00 — Watch an inlay artisan cut and fit a pietra dura panel.",
         "15:15 — Who designed the Taj Mahal: what the documents of 1632 to 1653 record.",
@@ -97,12 +97,12 @@
     "Start": "19:30:00",
     "End": "21:00:00",
     "Programme": {
-      "Description": "See how Roman stage crews moved people and animals from underground chambers to the arena. Wear flat shoes for the travertine steps.",
+      "Description": "This walk starts after the day visitors have left. It begins below the arena, in the passages where people and animals waited for the lifts, and then climbs to the seats, where the audience was placed by rank.\nThe steps are old and worn, so please wear flat shoes.",
       "Itinerary": [
-        "19:30 — Enter by the south entrance once the daytime visitors have cleared.",
-        "19:50 — Descend into the hypogeum by lamplight: lifts, traps and the backstage of the shows.",
-        "20:30 — Walk the seating map — senators, citizens, foreigners and the poor — who sat where, and why.",
-        "20:50 — Stand on the arena floor line at the 1749 consecration cross; out by 21:00."
+        "19:30 — Go in by the south entrance, after the day visitors have left.",
+        "19:50 — Go down to the passages under the arena to see where the lifts worked.",
+        "20:30 — Up in the seats: who sat where, and why.",
+        "20:50 — Finish on the arena floor beside the cross. Out by 21:00."
       ],
       "PosterUrl": "/images/events/colosseum-night-walk.jpg",
       "Slug": "colosseum-night-walk",
@@ -119,7 +119,7 @@
     "Start": "10:00:00",
     "End": "12:00:00",
     "Programme": {
-      "Description": "Compare the stones still in their first positions with those put back up in the twentieth century, then walk out to the burial mounds. Bring warm, waterproof layers.",
+      "Description": "Some of the stones at Stonehenge were put back up in the twentieth century. The walk goes round the circle first and points out which ones never moved. It then crosses the grass to the Cursus and the burial mounds, because the people who built the circle used the land around it as well.\nThe plain is open and windy even on a bright day, so bring something warm and waterproof.",
       "Itinerary": [
         "09:45 — Meet at the visitor centre.",
         "10:00 — Take the shuttle, or walk the 2 km to the stones.",
@@ -141,7 +141,7 @@
     "Start": "08:00:00",
     "End": "10:30:00",
     "Programme": {
-      "Description": "The route follows the plateau above ground. Entry to Khufu’s chamber requires a separate ticket. Bring water and a hat for the exposed paths.",
+      "Description": "The pyramids were part of a larger group of buildings. This walk follows the causeway down to the Sphinx, stops at the pit where Khufu's boat was found in pieces, and ends at the cemetery of the workers who built the pyramids.\nWe stay outside throughout, and going inside Khufu's pyramid needs a separate ticket. There is little shade, so bring water and a hat.",
       "Itinerary": [
         "08:00 — Meet at the plateau gate and see the Great Pyramid from the north-west corner.",
         "08:45 — Walk Khafre's causeway down to the Sphinx.",
@@ -162,12 +162,12 @@
     "Start": "08:00:00",
     "End": "11:00:00",
     "Programme": {
-      "Description": "The route between watchtowers 14 and 23 includes steep steps in both directions. Meet at the shuttle gate with water and shoes with good grip.",
+      "Description": "At Mutianyu the wall runs along steep ridges. The group walks from one watchtower to the next, and the guide explains how the guards passed an alarm along the line with smoke and fire.\nThe steps are steep in both directions, so wear shoes with a good grip. We meet at the shuttle gate and finish with tea at the farmstay.",
       "Itinerary": [
         "08:00 — Take the shuttle up from the Mutianyu gate and start at watchtower 14.",
-        "08:45 — Climb the knife-edge stretch between towers 19 and 20, pausing for the ridge views.",
-        "09:45 — Brick-casing and beacon mechanics explained on tower 21 — how an alarm crossed the frontier.",
-        "10:30 — Toboggan down (or cable car) and tea at the wall-foot farmstay; back by 11:00."
+        "08:45 — Climb the steep stretch between towers 19 and 20, with time to stop for the view.",
+        "09:45 — At tower 21, hear how an alarm was passed along the wall.",
+        "10:30 — Go down by toboggan or cable car and have tea at the farmstay. Back by 11:00."
       ],
       "PosterUrl": "/images/events/ming-wall-walk.jpg",
       "Slug": "ming-wall-walk",
@@ -183,12 +183,12 @@
     "Start": "21:00:00",
     "End": "22:30:00",
     "Programme": {
-      "Description": "Watch the light shift across carved plaster in the Nasrid palaces. The route excludes the Generalife gardens. Wear flat shoes for the cobbles.",
+      "Description": "The Nasrid Palaces are lit in the evening, and the low light makes the carved plaster easier to see. The tour visits the Hall of the Ambassadors, with its wooden ceiling, and the Court of the Lions, and there are fewer people in the rooms than by day.\nThe Generalife gardens are not part of this tour. The way up is cobbled, so wear flat shoes.",
       "Itinerary": [
-        "21:00 — Enter by the Justice Gate after dusk and climb the Sabika hill by lamplight.",
-        "21:20 — Comares Palace: the Hall of the Ambassadors, its cedar ceiling picked out by lamp.",
-        "22:00 — The Court of the Lions: the fountain still and lit, its twelve marble lions named.",
-        "22:20 — End in the Partal gardens at Irving's window — the room where the Tales were written."
+        "21:00 — Meet at the Justice Gate and walk up the hill.",
+        "21:20 — Comares Palace and the ceiling of the Hall of the Ambassadors.",
+        "22:00 — The Court of the Lions.",
+        "22:20 — Finish in the Partal gardens, near the rooms where Washington Irving stayed."
       ],
       "PosterUrl": "/images/events/alhambra-night-tour.jpg",
       "Slug": "alhambra-night-tour",
@@ -205,12 +205,12 @@
     "Start": "05:00:00",
     "End": "07:00:00",
     "Programme": {
-      "Description": "Follow the story carved into the galleries as you descend towards the hidden base of the temple. A sarong is provided at the gate.",
+      "Description": "The group climbs Borobudur in the dark and watches the sun rise beside Mount Merapi from the top terrace. On the way down the guide explains the carved panels, which tell a story from one gallery to the next.\nYou will be given a sarong and a torch at the gate.",
       "Itinerary": [
-        "04:30 — Collect your sarong and torch at the Manohara gate and walk up in the dark",
-        "05:15 — Watch sunrise from the top terrace over the Merapi cone and the mist fields below",
-        "05:50 — Circumambulate clockwise, reading the relief galleries as one narrative on the way down",
-        "06:40 — See the Karmawibhangga reliefs on the hidden foot — the carved base kept from view; back at the gate by 07:00"
+        "04:30 — Collect a sarong and a torch at the Manohara gate and walk up in the dark.",
+        "05:15 — Sunrise from the top terrace, looking towards Mount Merapi.",
+        "05:50 — Walk down clockwise through the carved galleries.",
+        "06:40 — See the carvings on the hidden base, which are normally covered. Back at the gate by 07:00."
       ],
       "PosterUrl": "/images/events/borobudur-sunrise-walk.jpg",
       "Slug": "borobudur-sunrise-walk",
@@ -226,13 +226,14 @@
     "Start": "10:00:00",
     "End": "16:00:00",
     "Programme": {
-      "Description": "Compare the surviving Parthenon marbles with casts of sections held in London. You can drop in during opening hours with a museum ticket.",
+      "Description": "The Parthenon frieze is now divided between Athens, London and several other cities. In this gallery the original blocks stand beside plaster casts of the missing ones, so you can see the whole procession in order and tell which parts are elsewhere.\nDrop in at any time during opening hours with a museum ticket.",
       "Itinerary": [
-        "10:00 — Doors open: the casts in the gallery, lit by the glass walls as the temple's own stones were.",
-        "11:00 — Guided viewing: the west frieze and the horsemen, read panel by panel.",
-        "14:00 — Researcher's talk: how a cast is made, and why the gaps are left empty.",
-        "15:00 — Open viewing; questions answered in the gallery until 16:00."
+        "10:00 — Doors open.",
+        "11:00 — A guided look at the horsemen on the west frieze.",
+        "14:00 — Talk: how a cast is made, and why the gaps are left empty.",
+        "15:00 — Open viewing. Staff are in the gallery for questions until 16:00."
       ],
+      "PosterUrl": "/images/sites/acropolis-museum/img3.jpg",
       "Slug": "parthenon-casts-exhibition",
       "TimeZone": "Europe/Athens",
       "Title": "Parthenon Casts — Exhibition",

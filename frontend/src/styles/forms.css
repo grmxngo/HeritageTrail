@@ -1,3 +1,5 @@
+input, textarea, select { background: var(--surface-raised); }
+
 .field-label {
   font-family: var(--font-body);
   font-size: var(--fs-small);
@@ -61,6 +63,7 @@ textarea[aria-invalid="true"]:focus-visible {
   border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
   background: color-mix(in srgb, var(--danger) 8%, transparent);
   color: var(--danger);
+  max-width: none;
   padding: 0.6rem 0.8rem;
   border-radius: var(--radius);
   font-size: var(--fs-small);
@@ -71,6 +74,7 @@ textarea[aria-invalid="true"]:focus-visible {
   border: 1px solid color-mix(in srgb, var(--success) 45%, transparent);
   background: color-mix(in srgb, var(--success) 8%, transparent);
   color: var(--success);
+  max-width: none;
   padding: 0.6rem 0.8rem;
   border-radius: var(--radius);
   font-size: var(--fs-small);
@@ -78,10 +82,10 @@ textarea[aria-invalid="true"]:focus-visible {
 
 @media (prefers-reduced-motion:no-preference) {
   .field-control, .chip, input[type=search] {
-    transition:border-color .16s,box-shadow .16s,background-color .16s,color .16s;
+    transition:border-color var(--motion-base),box-shadow var(--motion-base),background-color var(--motion-base),color var(--motion-base);
   }
   :is(.form-notice,.form-error,.field-error):not(:empty),
-  details[open] > :not(summary) {animation:disclose .22s var(--ease-out)}
+  details[open] > :not(summary) {animation:disclose var(--motion-base) var(--ease-out)}
 }
 @keyframes disclose {
   from {opacity:.4;transform:translateY(-4px)}
@@ -91,3 +95,24 @@ textarea[aria-invalid="true"]:focus-visible {
   .field-control { padding-block: .5rem; min-height: 44px; }
   .field-label { margin-bottom: .2rem; }
 }
+
+/* Search: one field and its button in one shape. The homepage and Heritage Sites use it. */
+.search { display: flex; width: min(100%, 25rem); margin-top: var(--space-md); border-radius: var(--radius-pill); background: var(--parchment); color: var(--ink); --focus-ring: var(--accent-alt); }
+.search input { flex: 1; min-width: 0; min-height: 50px; padding: 0 0 0 1.3rem; border: 0; border-radius: var(--radius-pill); background: none; color: inherit; font-size: 1rem; }
+.search button { min-height: 42px; margin: 4px; padding: 0 1.2rem; border: 0; border-radius: var(--radius-pill); background: var(--forest); color: var(--parchment); font-size: var(--fs-small); font-weight: 650; transition: background-color var(--motion-base); }
+.search button:hover { background: var(--accent-alt); }
+
+/* The Show button sits inside the password field. */
+.field-password { position: relative; display: block; }
+.field-password input { padding-inline-end: 4.75rem; }
+.field-password button {
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  min-width: 4.25rem;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 600 var(--fs-small) var(--font-body);
+  cursor: pointer;
+}
+.field-password button:hover { text-decoration: underline; }

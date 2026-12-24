@@ -10,10 +10,12 @@ export function useFormValidation<Field extends string>() {
   useEffect(() => setReady(true), []);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<Field>>({});
 
+  // Hides the message of a field as soon as it is edited.
   function clearField(field: Field) {
     if (fieldErrors[field]) setFieldErrors(previous => ({ ...previous, [field]: undefined }));
   }
 
+  // Shows a message under every wrong field and moves the cursor to the first one.
   function validate(form: HTMLFormElement, checks: FieldChecks<Field>) {
     const errors = validateFields(checks);
     setFieldErrors(errors);

@@ -1,0 +1,44 @@
+@*
+    Contact details (GET /admin/contact/details): address, phone, email and note shown on the public Contact page
+    (one document, saved by POST /admin/contact).
+*@
+@model AdminContact
+@{
+    ViewData["Title"] = "Contact details";
+    ViewData["AdminSection"] = "/admin/contact";
+    var info = Model.Info;
+}
+<div class="section-head">
+    <h1>Contact details</h1>
+    <a href="/admin/contact">← Back to contact messages</a>
+</div>
+
+<form method="post" action="/admin/contact" class="stack admin-form">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="revision" value="@(info?.Revision ?? 0)" />
+    <partial name="_FormErrors" />
+    @if (Context.Response.StatusCode is 400 or 409)
+    {
+        <a href="/admin/contact/details" target="_blank" rel="noopener">Open latest version in a new tab</a>
+    }
+    <div class="field">
+        <label for="address">Address</label>
+        <input type="text" id="address" name="address" value="@info?.Address" maxlength="200" required />
+    </div>
+    <div class="field">
+        <label for="phone">Phone</label>
+        <input type="text" id="phone" name="phone" value="@info?.Phone" maxlength="40" />
+    </div>
+    <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" value="@info?.Email" maxlength="254" required />
+    </div>
+    <div class="field">
+        <label for="note">Note</label>
+        <input type="text" id="note" name="note" value="@info?.Note" maxlength="200" />
+        <small class="hint">For example the office hours.</small>
+    </div>
+    <div class="action-row">
+        <button class="btn btn-primary" type="submit" disabled="@(Context.Response.StatusCode >= 400)">Save</button>
+    </div>
+</form>

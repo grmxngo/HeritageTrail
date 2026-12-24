@@ -19,6 +19,7 @@ public sealed class MongoContext : IHeritageTrailDb
 {
     private readonly MongoClient _client;
 
+    /// <summary>Prepares the client. No connection is opened until the first query.</summary>
     public MongoContext(EnvironmentConfig config)
     {
         DatabaseName = config.Database;
@@ -30,6 +31,29 @@ public sealed class MongoContext : IHeritageTrailDb
         settings.ServerSelectionTimeout = TimeSpan.FromSeconds(2);
         settings.ConnectTimeout = TimeSpan.FromSeconds(2);
         _client = new MongoClient(settings);
+    }
+
+    /// <summary>
+    /// Waits until the database accepts writes. When Docker Desktop starts, it starts all containers together and
+    /// the database needs longer than the API. Gives up after the limit with the last error.
+    /// </summary>
+    public async Task WaitUntilWritableAsync(TimeSpan limit, ILogger logger)
+    {
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+        while (true)
+        {
+            try
+            {
+                var hello = await Database.RunCommandAsync<BsonDocument>(new BsonDocument("hello", 1));
+                if (hello.GetValue("isWritablePrimary", false).ToBoolean()) return;
+                if (waited.Elapsed > limit) throw new TimeoutException("MongoDB is running but does not accept writes.");
+            }
+            catch (Exception ex) when (ex is MongoException or TimeoutException && waited.Elapsed <= limit)
+            {
+                logger.LogInformation("Waiting for MongoDB ({Seconds:0} s): {Problem}", waited.Elapsed.TotalSeconds, ex.GetType().Name);
+            }
+            await Task.Delay(TimeSpan.FromSeconds(1));
+        }
     }
 
     /// <inheritdoc />
@@ -44,7 +68,6 @@ public sealed class MongoContext : IHeritageTrailDb
     public IMongoCollection<HeritageSite> Sites => Database.GetCollection<HeritageSite>("sites");
     public IMongoCollection<Event> Events => Database.GetCollection<Event>("events");
     public IMongoCollection<EventInterest> Interests => Database.GetCollection<EventInterest>("interests");
-    public IMongoCollection<ProgrammePhoto> ProgrammePhotos => Database.GetCollection<ProgrammePhoto>("programmePhotos");
     public IMongoCollection<GalleryItem> Gallery => Database.GetCollection<GalleryItem>("gallery");
     public IMongoCollection<AboutPage> AboutPages => Database.GetCollection<AboutPage>("aboutPages");
     public IMongoCollection<MemberQuery> Queries => Database.GetCollection<MemberQuery>("queries");
@@ -57,8 +80,21 @@ public sealed class MongoContext : IHeritageTrailDb
 
     private IMongoCollection<BsonDocument> Retired => Database.GetCollection<BsonDocument>("retiredAddresses");
 
+    /// <summary>True when a deleted record once used this address, so an old link never opens a different page.</summary>
     public Task<bool> AddressRetiredAsync(IClientSessionHandle session, string address) =>
         Retired.Find(session, new BsonDocument("_id", address)).AnyAsync();
+
+    /// <inheritdoc />
+    public async Task<string> FreeAddressAsync(string folder, string slug)
+    {
+        // The address was not typed by the editor, so a retired one is not their problem to solve.
+        var records = Database.GetCollection<BsonDocument>(folder);
+        var free = slug;
+        for (var number = 2; await Retired.Find(new BsonDocument("_id", $"/{folder}/{free}")).AnyAsync() ||
+             (free != slug && await records.Find(new BsonDocument("Slug", free)).AnyAsync()); number++)
+            free = $"{slug}-{number}";
+        return free;
+    }
 
     public Task RetireAddressAsync(IClientSessionHandle session, string address) =>
         Retired.InsertOneAsync(session, new BsonDocument("_id", address));
@@ -70,6 +106,7 @@ public sealed class MongoContext : IHeritageTrailDb
         return await read(session);
     }
 
+    /// <summary>Runs a change of the catalogue as one transaction, one at a time.</summary>
     public async Task<T> CatalogueWriteAsync<T>(Func<IClientSessionHandle, Task<T>> write)
     {
         using var session = await _client.StartSessionAsync();
@@ -114,8 +151,6 @@ public sealed class MongoContext : IHeritageTrailDb
             new BsonDocument("$setOnInsert", new BsonDocument("sequence", 0L)), new UpdateOptions { IsUpsert = true });
         await AssetDeletions.Indexes.CreateOneAsync(new CreateIndexModel<AssetDeletion>(
             Builders<AssetDeletion>.IndexKeys.Ascending(x => x.DueAt)));
-        await ProgrammePhotos.Indexes.CreateOneAsync(new CreateIndexModel<ProgrammePhoto>(
-            Builders<ProgrammePhoto>.IndexKeys.Ascending(x => x.EventId)));
         var once = new CreateIndexOptions { Unique = true, Sparse = true };
         await Queries.Indexes.CreateOneAsync(new CreateIndexModel<MemberQuery>(
             Builders<MemberQuery>.IndexKeys.Ascending(x => x.OperationId), once));
@@ -129,6 +164,10 @@ public sealed class MongoContext : IHeritageTrailDb
         await Users.Indexes.CreateOneAsync(new CreateIndexModel<User>(
             Builders<User>.IndexKeys.Ascending(user => user.Email),
             new CreateIndexOptions { Unique = true }));
+
+        // Looks up the account behind a "forgot password" link.
+        await Users.Indexes.CreateOneAsync(new CreateIndexModel<User>(
+            Builders<User>.IndexKeys.Ascending(user => user.ResetTokenHash), new CreateIndexOptions { Sparse = true }));
 
         // One site per slug (the public route /sites/{slug} must lead to exactly one page).
         await Sites.Indexes.CreateOneAsync(new CreateIndexModel<HeritageSite>(

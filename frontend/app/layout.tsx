@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from 'next';
 import { PUBLIC_SITE_URL } from '@/lib/seo';
 import '../public/brand/fonts/fonts.css';
 import './globals.css';
+import { pageTransitions } from '@/components/stage/page-transitions';
 import PublicShell from '@/components/layout/PublicShell';
 
 // Default metadata; each page can narrow the title ("Heritage Sites | HeritageTrail").
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
+        <script dangerouslySetInnerHTML={{ __html: `(${pageTransitions})()` }} />
         <PublicShell>{children}</PublicShell>
       </body>
     </html>

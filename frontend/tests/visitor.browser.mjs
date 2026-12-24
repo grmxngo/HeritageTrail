@@ -26,7 +26,6 @@ async function open(t, path = '/') {
 
 const paths = locator => locator.evaluateAll(nodes => nodes.map(a => a.pathname.split('/').pop()).sort());
 const results = page => page.locator('a.site-card[href^="/sites/"]');
-const suggestions = page => page.locator('#discover a[href^="/sites/"]:not([aria-hidden])');
 
 test('private forms cannot leak fields to GET before JavaScript starts', async t => {
   const page = await browser.newPage({ javaScriptEnabled: false });
@@ -54,8 +53,6 @@ test('country codes and native spellings agree on Home, Enter and filtered Back 
     await page.goto(web + '/');
     const input = page.locator('#home-search');
     await input.fill(query);
-    await page.locator('#discover [role=status]').filter({ hasText: /matching site/ }).waitFor({ state: 'attached' });
-    assert.deepEqual(await paths(suggestions(page)), expected, query);
     await input.press('Enter');
     await page.waitForURL(url => url.pathname === '/sites' && url.searchParams.get('q') === query);
     await results(page).first().waitFor();
@@ -77,34 +74,6 @@ test('country codes and native spellings agree on Home, Enter and filtered Back 
   assert.deepEqual(await paths(results(page)), ['topkapi-palace']);
   await page.goto(web + '/sites?q=UK&q=Japan&page=99999999999999999999999999');
   assert.deepEqual(await paths(results(page)), uk);
-});
-
-test('a slow or failed suggestion never overwrites a newer result or reports a false zero', async t => {
-  const page = await open(t);
-  const input = page.locator('#home-search');
-  const delayed = Promise.withResolvers();
-  const started = page.waitForRequest(r => r.url().includes('sites?q=Japan'));
-  t.after(() => delayed.resolve());
-  await page.route('**/api/v1/sites?*', async route => {
-    const q = new URL(route.request().url()).searchParams.get('q');
-    if (q === 'Japan') {
-      await delayed.promise;
-    }
-    if (q === 'Peru') return route.abort();
-    await route.continue().catch(() => {});
-  });
-  await input.fill('Japan');
-  await started;
-  await input.fill('UK');
-  await page.locator('#discover a[href="/sites/stonehenge"]').waitFor();
-  delayed.resolve();
-  assert.deepEqual(await paths(suggestions(page)), ['british-museum', 'stonehenge', 'tower-of-london']);
-  await input.fill('Peru');
-  await page.getByText(/Suggestions unavailable/).waitFor();
-  assert.equal(await suggestions(page).count(), 0);
-  await input.press('Enter');
-  await page.waitForURL(web + '/sites?q=Peru');
-  assert.deepEqual(await paths(results(page)), ['machu-picchu']);
 });
 
 async function focused(page, selector) {
@@ -179,14 +148,14 @@ test('registration preserves the section and cancelling expired login discards t
 
 test('failed session reads never expose a recipient field and can be retried', async t => {
   const page = await open(t);
+  await register(page);
   await page.route('**/api/v1/auth/me', route => route.abort());
   await page.goto(web + destination);
   await page.getByText('Could not check your account.').waitFor();
   assert.equal(await page.locator('#invite-email').count(), 0);
   await page.unroute('**/api/v1/auth/me');
   await page.getByRole('button', { name: 'Try again' }).click();
-  await page.getByRole('link', { name: 'Log in to invite a friend' }).waitFor();
-  assert.equal(await page.locator('#invite-email').count(), 0);
+  await page.locator('#invite-email').waitFor();
 });
 
 test('a second account in the same browser cannot send or inherit a stale invitation', async t => {

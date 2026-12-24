@@ -118,9 +118,9 @@
     "license": "CC BY 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Ramsis,_Aswan_Governorate,_Egypt_-_panoramio.jpg",
-    "sha256": "9b7767ea458949df4f5332736929b778699311ba964cf1ae1711b101a636f591",
+    "sha256": "6742a64fd645736e45c454c1edfdff503c2698b1a6d68cb3533cf7718d383a06",
     "derivatives": {
-      "/images/thumbs/sites/abu-simbel/img0.webp": "9465eeb242b0672cbd2211d99101640d06db047b820f3cb24d363dde47d105e3"
+      "/images/thumbs/sites/abu-simbel/img0.webp": "0a4b51aa4d146e88124fbea741b87dcf7dafeee3b7d9433c047f52323d443d5d"
     }
   },
   "/images/sites/abu-simbel/img1.jpg": {
@@ -178,9 +178,9 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Panorama_inside_Acropolis_Museum.jpg",
-    "sha256": "fd54094d518ad72594f4d37927b0423358dd7b8ce2ba8fc6cfdf7682e36aa4d6",
+    "sha256": "3e304da65291608a46a8f5fc607d88e68daccb07252d2b77fb1d372590a94a58",
     "derivatives": {
-      "/images/thumbs/sites/acropolis-museum/img2.webp": "b99e6a32d5c0526c279ef1d64c289a773b18971461c0534b98517b8b450587cd"
+      "/images/thumbs/sites/acropolis-museum/img2.webp": "da13c2ee84e1174660c64da934ff7fac5c7f6855c60a6530202f09e4cd77bc4f"
     }
   },
   "/images/sites/acropolis-museum/img3.jpg": {
@@ -238,9 +238,9 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "source": "https://commons.wikimedia.org/wiki/File:20191219_Fort_Amber,_Amer,_Jaipur_0955_9481.jpg",
-    "sha256": "7b6f4f96bc4765a3077d6dfcb0090a7e814d8fe8cbe5451d137cef94b7e71a1e",
+    "sha256": "c27a7ce76466140affa4ef9122be3e5e53c17934589663ca026ae46ac936b864",
     "derivatives": {
-      "/images/thumbs/sites/amber-fort/img0.webp": "8de85a2cff0eec5d0c6b3a23719f59a21ce6d7553362275602a8096e8e2b165a"
+      "/images/thumbs/sites/amber-fort/img0.webp": "735b35640f130dd9d99074a46ccfab015c36a4bb9829fbd31d0b1084406c416e"
     }
   },
   "/images/sites/amber-fort/img1.jpg": {
@@ -408,9 +408,9 @@
     "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
     "source": "https://commons.wikimedia.org/wiki/File:British_Museum_from_NE_2.JPG",
-    "sha256": "b749d2de7d734591e932217ef600c94605a5ac33d9eb8ee07c19d2d68950f7cb",
+    "sha256": "9783902b3b2af0b47426a7d86b937f51353d5fb6a083e731a9fef3e6035dada0",
     "derivatives": {
-      "/images/thumbs/sites/british-museum/img0.webp": "9afbce8fa4b6cad0f7337f4abe6d780f68f09c4b09230753f2d6d774fa8e4ca3"
+      "/images/thumbs/sites/british-museum/img0.webp": "327251e37d55a38f85159bad6ca280d15e70d1e7367de2e0ae97bdb7f2e81e26"
     }
   },
   "/images/sites/british-museum/img1.jpg": {
@@ -608,9 +608,9 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Hall_of_Supreme_Harmony_(20241127120000).jpg",
-    "sha256": "de7dfbcbb9e3b3c20884abf8f754523eb28b3a0b3813ad8046628510bbeed9b6",
+    "sha256": "1fcc79dcfccbf10ffe866553ba97214ea3c2a9511426c7850ca813d28ebe6354",
     "derivatives": {
-      "/images/thumbs/sites/forbidden-city/img4.webp": "5357ce220e799c1d37eaaefe5591176c34d4c17744aebc54e533bcd94e604f77"
+      "/images/thumbs/sites/forbidden-city/img4.webp": "0f6077c48b704bdeb2a5d8dbf7f2453616f5be23cd7e1f500de12f2f2ade428e"
     }
   },
   "/images/sites/giza/img0.jpg": {
@@ -698,9 +698,9 @@
     "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_(228968325).jpeg",
-    "sha256": "26e2582bed8eb0989a299ac3927b2e88c2d4569c5ccb4d5ae1d6d565fb194ee2",
+    "sha256": "ca74d8d64d9b574728f90e1328f62c9a6c7e54ba7f5ef439a642454749b07058",
     "derivatives": {
-      "/images/thumbs/sites/hagia-sophia/img0.webp": "3a9ca95dd074b70ecc34d05884d8093d260f3ed63b598aa87a9592e84971b671"
+      "/images/thumbs/sites/hagia-sophia/img0.webp": "b2d65da5dff95c7263b5f0785c76c794d13b13bb2f9e9d16a92a435fa8c855a6"
     }
   },
   "/images/sites/hagia-sophia/img1.jpg": {
@@ -738,9 +738,9 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Himeji_castle_in_may_2015.jpg",
-    "sha256": "639e9114ea4382ee13405ce60072631af36f9292a8cca7d577f81e4fa52597eb",
+    "sha256": "6550bdb0f1bfced4e3cec7e84c8fc83386205a0a546a10a8e2e14258366832b4",
     "derivatives": {
-      "/images/thumbs/sites/himeji-castle/img0.webp": "ccdad555edd1b3eb70894bc40f3d010b22ff4dfe7d938ba1ca5c963058eb0385"
+      "/images/thumbs/sites/himeji-castle/img0.webp": "1f781f4c36c2f714632f3fc10db07ab2ff659f46b5b03e09c252e7cd094fb0c8"
     }
   },
   "/images/sites/himeji-castle/img1.jpg": {
@@ -778,9 +778,9 @@
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Hu%E1%BA%BF_(2024)_-_Meridian_Gate_-_Ng%E1%BB%8D_M%C3%B4n_(Ho%C3%A0ng_th%C3%A0nh_Hu%E1%BA%BF)_-_img_02.jpg",
-    "sha256": "3e1fb9eeec91efb0510d3da21df51800c12609fbb4c330f5da29a60750e02ee6",
+    "sha256": "0a6bacb3c4ba8e5236b9de83695efcc948c16199740e12e01714a93813ed5eb9",
     "derivatives": {
-      "/images/thumbs/sites/hue-imperial-city/img0.webp": "4dae649ff763df71fa1c87852925d759f3bfc3e92b23ad90e240da464ca9fddb"
+      "/images/thumbs/sites/hue-imperial-city/img0.webp": "95b57890fb188c9ce62e16d3107fe1d116f81407f614883e8532478e7b95d26b"
     }
   },
   "/images/sites/hue-imperial-city/img1.jpg": {
@@ -818,9 +818,9 @@
     "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Torii_and_Itsukushima_Shrine.jpg",
-    "sha256": "e93180ffaf2329e634acf3d4d16070fcd3f789e271ae785ab877e3ef1fe9708f",
+    "sha256": "5a8a2b68ec7cb5003ec066b36ce5b412b71051d3dc3437dedea1ccc4ae963ab4",
     "derivatives": {
-      "/images/thumbs/sites/itsukushima-shrine/img0.webp": "87f45a2d009faccebafb3b542130aa0c80dca8c205df9f3fdd093e3cea9617e7"
+      "/images/thumbs/sites/itsukushima-shrine/img0.webp": "74eb728bde789d4b38e461722e8292fcc6dfbe7389b20dd3c387d30986e56984"
     }
   },
   "/images/sites/itsukushima-shrine/img1.jpg": {
@@ -914,23 +914,23 @@
     }
   },
   "/images/sites/machu-picchu/img1.jpg": {
-    "author": "Martin St-Amant (S23678)",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-    "source": "https://commons.wikimedia.org/wiki/File:80_-_Machu_Picchu_-_Juin_2009_-_edit.jpg",
-    "sha256": "9d5eee269a40e055dd7724490d12bbadbc515d3b2637d2c80a2e73ba9975c873",
+    "author": "Hiram Bingham III",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Machu_Picchu.png",
+    "sha256": "f0c23ec8e3149750705cd7007f3c6a5416324fc22b0afea0483529acd71d4ab7",
     "derivatives": {
-      "/images/thumbs/sites/machu-picchu/img1.webp": "162da94b2698fcd229662c8cb82418d54deac336a9997192279cfb7d25f40126"
+      "/images/thumbs/sites/machu-picchu/img1.webp": "dd076b319a7ea75bf671deae5554173500084d9fd3a2ae32fd9858728ad2b8a6"
     }
   },
   "/images/sites/machu-picchu/img2.jpg": {
-    "author": "Diego Delso",
+    "author": "Alesegura",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "source": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Per%C3%BA,_2015-07-30,_DD_37.jpg",
-    "sha256": "6366c88dbb6b04179d9ed502f66032dac2e26d08e3848faa32ca64daeca8eb74",
+    "source": "https://commons.wikimedia.org/wiki/File:Intihuatana_in_Machu_Picchu.jpg",
+    "sha256": "ad23654f5eb1349f61bd8307de5c9521283d2a461e7aa64284ad56f5d9de56b8",
     "derivatives": {
-      "/images/thumbs/sites/machu-picchu/img2.webp": "ce3ce0fe02dce7afbc5302504d41d444fe288fa207c476003b06c9767368a2d8"
+      "/images/thumbs/sites/machu-picchu/img2.webp": "611cc4fff3bdb5ab79a3f6c95814ff3b6c7e0f3ba363f1fa8ed1973814d4f06c"
     }
   },
   "/images/sites/machu-picchu/img3.jpg": {
@@ -948,9 +948,9 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Mont-Saint-Michel_vu_du_ciel.jpg",
-    "sha256": "13f1e0f8b88abd4c5fd5a2e4f2e3ebb24a49709ee09f06a3efaabf735e1e2810",
+    "sha256": "f1c217571f4c4c094ca305dfac49a4062bf8f99073078342b8566a11235b5a7a",
     "derivatives": {
-      "/images/thumbs/sites/mont-saint-michel/img0.webp": "38ba26173d9317d4d56c56ed53d6a0ebc7eea3fe5d9e1320261d15e3d867f357"
+      "/images/thumbs/sites/mont-saint-michel/img0.webp": "6b0e018be38139e31bf4466151574a0521d3c5608a1063700518ffb2e2fd6db9"
     }
   },
   "/images/sites/mont-saint-michel/img1.jpg": {
@@ -988,9 +988,9 @@
     "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Versailles_Palace_(FRA)_%E2%80%93_Equestrian_Olympic_Venue.jpg",
-    "sha256": "b2f32da3fc0ce22414c600b46d6d27ec2f361d4bd5dff59c22e7c9bb8882d68a",
+    "sha256": "38252de684dc22551191f5cb7e85cce4d0e7d44b145bc6b575424051501822af",
     "derivatives": {
-      "/images/thumbs/sites/palace-of-versailles/img0.webp": "dc2e5d716bc76efa1ef8c3eff16fb523dee36033be0614d3acf993a8886cbd4b"
+      "/images/thumbs/sites/palace-of-versailles/img0.webp": "1e6edbe0a4593afdf95070eb6eb116982918cae3263e93b919f0a7d04041f990"
     }
   },
   "/images/sites/palace-of-versailles/img1.jpg": {
@@ -1034,13 +1034,13 @@
     }
   },
   "/images/sites/petra/img1.jpg": {
-    "author": "Berthold Werner",
-    "license": "Public domain",
-    "licenseUrl": "",
-    "source": "https://commons.wikimedia.org/wiki/File:Petra_Jordan_BW_34.JPG",
-    "sha256": "02838331acda5fdcaa7afa3adf625a4c0d73df911a963caa0e56dc10bb3be32d",
+    "author": "Vyacheslav Argenberg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Al-Khazneh_(The_Treasury)_2,_Petra,_Jordan.jpg",
+    "sha256": "63d7d2e4c3da3ad9d81d62dce630a1a36a3aa7fa03db3e56eb67008f95602462",
     "derivatives": {
-      "/images/thumbs/sites/petra/img1.webp": "c9a84ab92c2bf81574f76824db7ee4cab0abf0b5ef356b36ab55685004541f57"
+      "/images/thumbs/sites/petra/img1.webp": "a5a3ef6a2fb6c75d6be07783fbf242ea7778c3a52a9e088ce2e00d02c51da2b8"
     }
   },
   "/images/sites/petra/img2.jpg": {
@@ -1108,9 +1108,9 @@
     "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Delhi_fort.jpg",
-    "sha256": "4cb78620ecf89d38c415b0262e97a6eab27c5dbb0815fbb4be3f2743656dc112",
+    "sha256": "38121b83dd58651573839e55bbcda8b448a073bb77f6ebfe8b425bbbb45bf156",
     "derivatives": {
-      "/images/thumbs/sites/red-fort/img0.webp": "e01eceba7057bc49b632b559340c147be330a8d96a3521e8ebf90e48b6a23d69"
+      "/images/thumbs/sites/red-fort/img0.webp": "1ea48a04c63c083236ad09f44a48c5f13ecc06e42d77198609a9703b89de8939"
     }
   },
   "/images/sites/red-fort/img1.jpg": {
@@ -1148,9 +1148,9 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Wien_-_Schloss_Sch%C3%B6nbrunn.JPG",
-    "sha256": "f50ce52be6510a58c0a5a7df4fb7cd9582f44ad25bf856c58c1001a27c1e75ad",
+    "sha256": "9e78b95bb509a741774f3fc120365868b341faf11ff25783fe6af42d5cf2ee00",
     "derivatives": {
-      "/images/thumbs/sites/schonbrunn-palace/img0.webp": "3ada0783d63fea40aa383c022c0fe2888365d463e6b354ab11fb85486ab0f261"
+      "/images/thumbs/sites/schonbrunn-palace/img0.webp": "640a22578dbad918917efebe2473a06365f93ed04a069441b393ce83dbedb678"
     }
   },
   "/images/sites/schonbrunn-palace/img1.jpg": {
@@ -1310,9 +1310,9 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "source": "https://commons.wikimedia.org/wiki/File:ZA77_Teotihuac%C3%A1n_edo_de_mex_Herberto_de_la_rosa.jpg",
-    "sha256": "defb1ded313fad2be27a3b8674f4c2f84852031d59a36de74cac2de057ba1e7b",
+    "sha256": "8c81315368f039e0d6886f875dd999253645d20f3956059b5846e5e8678a01f1",
     "derivatives": {
-      "/images/thumbs/sites/teotihuacan/img0.webp": "12a5c115d92f448e3713b45719b677b6c3537b2f8a70686384d39c8129936163"
+      "/images/thumbs/sites/teotihuacan/img0.webp": "ed9ed6a03459a1d6f3150dcae30eaccd38351041355618725205db5ce897bf47"
     }
   },
   "/images/sites/teotihuacan/img1.jpg": {
@@ -1400,9 +1400,9 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Tower_of_London_from_the_Shard_(8515883950).jpg",
-    "sha256": "4b39f35fc9049946936f0c975e4159f5831cd697da2fd32a5f8d19e49391f454",
+    "sha256": "ac3bb63d145425edb2288fd5aad05b0db081fca2f0ebd0111406ff7a4d9d924f",
     "derivatives": {
-      "/images/thumbs/sites/tower-of-london/img0.webp": "c29622aa01ee657c451c731819d015276dce697caa936772a463ba79881a41de"
+      "/images/thumbs/sites/tower-of-london/img0.webp": "a1b897a2eb08f0aa976505b42a9a2ad79ceef739b0d8ca033c9fd5025296eb94"
     }
   },
   "/images/sites/tower-of-london/img1.jpg": {
@@ -1440,9 +1440,9 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Angkor_Wat.webm",
-    "sha256": "63e48abbacdd80a722493dd90520c5f4e74435398f3cc6708f1d8cf95b920f96",
+    "sha256": "e582f4f80563eeeff6d91b39e35cdc62b0d0ef1479658158c2e67e4ff3a26652",
     "derivatives": {
-      "/videos/explainers/angkor-wat.webp": "b80368a948bca684d4283d152b11272c66bbee1f250936be82bc3d302d1b3b8e"
+      "/videos/explainers/angkor-wat.webp": "9df2eba1665e41d0a8668c868c802a48bba203169513dc842788057aef1646f6"
     }
   },
   "/videos/explainers/colosseum.webm": {

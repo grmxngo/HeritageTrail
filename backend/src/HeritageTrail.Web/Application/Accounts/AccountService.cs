@@ -22,7 +22,9 @@ public sealed class AccountService : ApplicationService
     /// <summary>
     /// Returns the member's programme interests, their queries (with any replies) and their sent invitations.
     /// </summary>
-    public async Task<OperationResult> Index(string memberId)
+    /// <param name="memberId">The signed-in member.</param>
+    /// <param name="since">Sent by a page that is already open: what is new is counted from the start of its visit.</param>
+    public async Task<OperationResult> Index(string memberId, DateTime? since = null)
     {
         // Keep contact details on the private account endpoint only.
         var profile = await _db.Users.Find(u => u.Id == memberId)
@@ -38,8 +40,11 @@ public sealed class AccountService : ApplicationService
         var events = eventIds.Count == 0
             ? new List<Event>()
             : await _db.Events.Find(e => eventIds.Contains(e.Id)).SortBy(e => e.StartDate).ToListAsync();
-        await EventsService.PopulateProgress(_db, events);
         var checkedInEventIds = interests.Where(i => i.CheckedInAt.HasValue).Select(i => i.EventId).ToList();
+
+        // Only a member who registered before the change has to hear about it.
+        var changes = events.Where(e => Changed(e, interests))
+            .ToDictionary(e => e.Id, e => e.Change!.Text);
 
         // 3. Queries and invitations, newest first; resolve site names so invitations show human-readable places.
         var queries = await _db.Queries.Find(q => q.UserId == memberId).SortByDescending(q => q.CreatedAt).ToListAsync();
@@ -65,7 +70,42 @@ public sealed class AccountService : ApplicationService
             };
         }).ToList();
 
-        return Ok(new { profile, events, checkedInEventIds, queries, invitations });
+        // The members of a programme see who will meet them. The name is not public.
+        var now = DateTime.UtcNow;
+        var coming = events.Where(e => e.CoordinatorId is not null && !e.HasEnded(now)).ToList();
+        var leaders = coming.Select(e => e.CoordinatorId!).ToList();
+        var names = (await _db.Users.Find(u => leaders.Contains(u.Id)).Project(u => new { u.Id, u.Name }).ToListAsync()).ToDictionary(u => u.Id, u => u.Name);
+        var coordinators = coming.Where(e => names.ContainsKey(e.CoordinatorId!)).ToDictionary(e => e.Id, e => names[e.CoordinatorId!]);
+
+        // 4. What staff did since the member last looked.
+        var stored = await _db.Users.Find(u => u.Id == memberId).Project(u => u.AccountSeenAt).FirstOrDefaultAsync();
+        var seenAt = since ?? stored ?? profile?.CreatedAt ?? now;
+        var fresh = Fresh(seenAt, events, interests, queries);
+        if (stored is null || Fresh(stored.Value, events, interests, queries).Count > 0)
+            await _db.Users.UpdateOneAsync(u => u.Id == memberId, Builders<User>.Update.Set(u => u.AccountSeenAt, now));
+
+        return Ok(new { profile, events, checkedInEventIds, changes, coordinators, queries, invitations, seenAt, fresh });
+    }
+
+    private static bool Changed(Event ev, List<EventInterest> interests) =>
+        ev.Change is not null && interests.Exists(i => i.EventId == ev.Id && i.CreatedAt < ev.Change.At);
+
+    // Ids of the programmes and queries on which staff acted after that moment.
+    private static List<string> Fresh(DateTime seen, List<Event> events, List<EventInterest> interests, List<MemberQuery> queries) =>
+        [.. events.Where(e => e.CancelledAt > seen || (e.Change?.At > seen && Changed(e, interests))).Select(e => e.Id),
+            .. queries.Where(q => q.RepliedAt > seen).Select(q => q.Id)];
+
+    /// <summary>Whether the account page holds something the member has not seen. The site menu marks it.</summary>
+    public async Task<bool> HasNewsAsync(string memberId)
+    {
+        var user = await _db.Users.Find(u => u.Id == memberId).Project(u => new { u.AccountSeenAt, u.CreatedAt }).FirstOrDefaultAsync();
+        if (user is null) return false;
+        var seen = user.AccountSeenAt ?? user.CreatedAt;
+        if (await _db.Queries.Find(q => q.UserId == memberId && q.RepliedAt > seen).AnyAsync()) return true;
+        var interests = await _db.Interests.Find(i => i.UserId == memberId).ToListAsync();
+        var ids = interests.Select(i => i.EventId).ToList();
+        var events = await _db.Events.Find(e => ids.Contains(e.Id) && (e.CancelledAt > seen || e.Change!.At > seen)).ToListAsync();
+        return Fresh(seen, events, interests, []).Count > 0;
     }
 
     public sealed record ProfileRequest(string Name, string Occupation, string? Organization, string? Phone,

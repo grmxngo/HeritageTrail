@@ -76,6 +76,42 @@ public sealed class SiteAdminTests(TestAppFactory factory) : IntegrationTest(fac
     }
 
     [Fact]
+    public async Task CreateSite_NameOfADeletedSite_GetsTheNextFreeAddress()
+    {
+        try
+        {
+            await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
+            foreach (var address in new[] { "test-ruin", "test-ruin-2", "test-ruin-3" })
+            {
+                Assert.Equal(HttpStatusCode.Redirect, (await CreateRuin("")).StatusCode);
+                var site = await _db.Sites.Find(s => s.Name == "Test Ruin").SingleAsync();
+                Assert.Equal(address, site.Slug);
+                var token = await Http.TokenAsync(_client, "/admin/sites/new");
+                await _client.PostAsync($"/admin/sites/{site.Id}/delete", new FormUrlEncodedContent(new Dictionary<string, string>
+                    { ["__RequestVerificationToken"] = token, ["revision"] = site.Revision.ToString() }));
+                Assert.False(await _db.Sites.Find(s => s.Id == site.Id).AnyAsync());
+            }
+
+            // An address the editor typed is never changed behind their back.
+            Assert.Contains("This address was retired", await (await CreateRuin("test-ruin")).BodyAsync());
+        }
+        finally { await _db.Sites.DeleteManyAsync(s => s.Name == "Test Ruin"); }
+
+        async Task<HttpResponseMessage> CreateRuin(string slug)
+        {
+            var token = await Http.TokenAsync(_client, "/admin/sites/new");
+            using var content = new MultipartFormDataContent();
+            foreach (var (field, value) in SiteForm(token, "Test Ruin", slug, "Test City"))
+                content.Add(new StringContent(value), field);
+            content.Add(new StringContent("The ruin from the road"), "Input.NewNotes[0].Description");
+            content.Add(new StringContent("Test archive"), "Input.NewNotes[0].Credit");
+            content.Add(new StringContent("Original image"), "Input.NewNotes[0].Source");
+            content.Add(new ByteArrayContent(PixelPng), "Input.Photos", "pixel.png");
+            return await _client.PostAsync("/admin/sites", content);
+        }
+    }
+
+    [Fact]
     public async Task SaveSite_MissingLocation_PreservesName()
     {
         await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);

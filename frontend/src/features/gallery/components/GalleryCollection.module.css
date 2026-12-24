@@ -1,3 +1,4 @@
+/* The full collection below the moving columns. */
 .grid {
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
@@ -21,153 +22,11 @@
   width: 100%;
   height: auto;
   aspect-ratio:4/3;object-fit:cover;display:block;
-  transition: transform .4s var(--ease-out);
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .imageButton:hover img { transform: scale(1.025); transition-delay: .12s; }
 }
 
-/* The button keeps its accessible name when only the expand mark is visible. */
-.enlarge {
-  position: absolute;
-  bottom: var(--space-sm);
-  right: var(--space-sm);
-  width: 2.5rem;
-  line-height: 2.5rem;
-  background: var(--ink);
-  color: var(--on-accent);
-  font-size: 1.4rem;
-  border-radius: var(--radius-pill);
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity var(--motion-base) var(--ease), transform var(--motion-base) var(--ease);
-}
-.imageButton:hover .enlarge,
-.imageButton:focus-visible .enlarge {
-  opacity: 1;
-  transform: translateY(0);
-}
-.item figcaption,
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-xs);
-  padding-block: var(--space-sm);
-  font-size: var(--fs-small);
-}
-.refLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  font-size: var(--fs-small);
-  font-weight: 600;
-  color: var(--accent);
-  text-decoration: none;
-}
-.refLink:hover {
-  text-decoration: underline;
-}
-.viewerLink {
-  display: inline-block;
-  margin-top: var(--space-2xs);
-  font-size: var(--fs-small);
-  color: var(--gold);
-  text-decoration: none;
-}
-
-/* Reserve the gutter when the grid stops scrolling behind the viewer. */
-html:has(.dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
-.dialog {
-  --focus-ring: var(--gold);
-  width: min(1480px, 96vw);
-  max-width: 100%;
-  max-height: 95svh;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--on-accent);
-}
-.dialog::backdrop {
-  background: #101c18;
-}
-.viewer {
-  position: relative;
-  padding-inline: clamp(.5rem, 2vw, 2rem);
-  overflow: clip;
-}
-.picture {
-  position: relative;
-  height: clamp(120px, 95svh - 11.5rem, 76svh);
-  margin-inline: 4.5rem;
-  overflow: clip;
-  touch-action: pan-y pinch-zoom;
-}
-.picture img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.picture img[hidden], .unavailable { display: none; }
-.picture:has(img:last-of-type[hidden]) .unavailable {
-  display: block;
-  position: absolute;
-  inset: auto 0 0;
-  background: var(--ink);
-  color: white;
-  padding: .5rem;
-  text-align: center;
-}
-.picture img:last-of-type { opacity: 0; transition: opacity .2s; }
-.picture img[data-ready=true] { opacity: 1; }
-.picture:has([data-ready=true]) img:first-child { visibility: hidden; transition: visibility 0s .2s; }
-.toolbar, .controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .5rem;
-}
-.toolbar {
-  padding-bottom: .65rem;
-  color: var(--gold);
-  font-size: var(--fs-small);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .1em;
-}
-.dialog button {
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--on-dark-border);
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: transparent;
-  color: inherit;
-  font-size: 1.45rem;
-  line-height: 1;
-}
-.caption { min-height: 6.25rem; text-align: center; padding-top: 1rem; overflow-wrap: anywhere; }
-.caption p { margin: auto; font: clamp(1.25rem, 1.85vw, 1.8rem)/1.2 var(--font-display); }
-.viewerLink:hover { text-decoration: underline; }
-@media (min-width: 761px) {
-  .controls button { position: absolute; top: calc(50% - 2.75rem); }
-  .controls button:first-child { left: 2vw; }
-  .controls button:last-child { right: 2vw; }
-}
-@media (max-width: 760px) {
-  .picture { margin-inline: 0; height: clamp(130px, min(86vw, 65svh), 95svh - 12rem); }
-  .caption { min-height: 7rem; }
-}
-.dialog button:hover {
-  background: var(--on-dark-border);
-}
-
+/* A photograph opened from further down the page comes into view below the header. */
+.imageButton { cursor: zoom-in; scroll-margin-block: calc(var(--head-height) + 1rem) 1rem; }
+.item figcaption { padding-top: var(--space-xs); font-size: var(--fs-small); }
 @media (max-width: 900px) {
   .grid {
     grid-template-columns:repeat(2,minmax(0,1fr));
@@ -175,19 +34,6 @@ html:has(.dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 }
 @media (max-width: 640px) {
   .grid {
-    grid-template-columns:minmax(0,1fr);
+    gap:var(--space-md) var(--space-sm);
   }
-}
-
-@media (hover:none) {
-  .enlarge {opacity:1;transform:none}
-}
-@media (prefers-reduced-motion:no-preference) {
-  .picture[data-direction="1"] {--from:14px;animation:change .22s var(--ease-out)}
-  .picture[data-direction="-1"] {--from:-14px;animation:change .22s var(--ease-out)}
-  .dialog button {transition:background-color .18s}
-}
-@keyframes change {
-  from {opacity:.7;transform:translateX(var(--from))}
-  to {opacity:1;transform:none}
 }

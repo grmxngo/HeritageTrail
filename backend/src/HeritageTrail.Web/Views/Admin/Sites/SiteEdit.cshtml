@@ -10,6 +10,8 @@
 @inject PublicationMedia Catalogue
 @{
     var input = Model.Input;
+    var refused = !ViewData.ModelState.IsValid;
+    var extras = new[] { input.Story, input.TimelineText, input.QuoteText, input.FactsText, input.GuideName };
     // Which list the entry belongs to — and therefore which list the admin returns to.
     var isLocation = input.IsAssociated;
     var listUrl = isLocation ? "/admin/locations" : "/admin/sites";
@@ -32,6 +34,7 @@
     @* Empty for a new entry: the controller inserts instead of updating. *@
     <input asp-for="Input.Id" type="hidden" />
     <input asp-for="Input.Revision" type="hidden" />
+    @if (!Model.IsNew) { <input asp-for="Input.Slug" type="hidden" /> }
     @if (!Model.IsNew && Context.Response.StatusCode is 400 or 409)
     {
         <a href="/admin/sites/@input.Id/edit" target="_blank" rel="noopener">Open latest version in a new tab</a>
@@ -52,12 +55,15 @@
                 <input asp-for="Input.Name" required maxlength="120" />
                 <span asp-validation-for="Input.Name" class="field-error"></span>
             </div>
-            <div class="field">
-                <label asp-for="Input.Slug"></label>
-                <input asp-for="Input.Slug" readonly="@(!Model.IsNew)" maxlength="120" placeholder="auto from name" />
-                <small class="hint">The public address is permanent after publication. You can still change the name.</small>
-                <span asp-validation-for="Input.Slug" class="field-error"></span>
-            </div>
+            @if (Model.IsNew)
+            {
+                <div class="field">
+                    <label asp-for="Input.Slug"></label>
+                    <input asp-for="Input.Slug" maxlength="120" placeholder="auto from name" />
+                    <small class="hint">It cannot change after publication.</small>
+                    <span asp-validation-for="Input.Slug" class="field-error"></span>
+                </div>
+            }
             <div class="field">
                 <label asp-for="Input.Category"></label>
                 <select asp-for="Input.Category"
@@ -79,13 +85,12 @@
                     }
                 </select>
                 <span asp-validation-for="Input.CountryCode" class="field-error"></span>
-                <small class="hint">Used for country searches. Keep the location as you want visitors to see it.</small>
             </div>
             <div class="field">
                 <label asp-for="Input.Region"></label>
                 <input asp-for="Input.Region" maxlength="100" />
                 <span asp-validation-for="Input.Region" class="field-error"></span>
-                <small class="hint">Add a regional name for search, for example England within the United Kingdom.</small>
+                <small class="hint">Helps the search, for example England.</small>
             </div>
             <div class="field">
                 <label asp-for="Input.Lat"></label>
@@ -119,10 +124,15 @@
                 <textarea asp-for="Input.CulturalBackground" rows="3" required></textarea>
                 <span asp-validation-for="Input.CulturalBackground" class="field-error"></span>
             </div>
+        </div>
+        @* Used by some guides only. Open when one of them is filled in, or when a save was refused. *@
+        <details class="more" open="@(refused || Model.IsNew is false && extras.Any(text => !string.IsNullOrWhiteSpace(text)))">
+        <summary>Legend, timeline, quotation and facts</summary>
+        <div class="form-grid">
             <div class="field full">
                 <label asp-for="Input.Story"></label>
                 <textarea asp-for="Input.Story" rows="2"></textarea>
-                <small class="hint">A legend or story shown in the cultural section of the guide.</small>
+                <small class="hint">A legend shown with the culture text.</small>
             </div>
             <div class="field full">
                 <label asp-for="Input.TimelineText"></label>
@@ -144,12 +154,12 @@
                 <input asp-for="Input.GuideName" maxlength="80" />
             </div>
         </div>
+        </details>
     </div>
 
     @* ---- Images: the ones already attached (each can be removed) and new uploads -------------------------- *@
     <div class="form-block">
         <h2>Images and cover</h2>
-        <p class="hint">Keep at least one photograph. The cover appears on the site page and directory card. Removing it selects the first remaining photograph unless you choose another.</p>
         <span asp-validation-for="Input.CoverImage" class="field-error"></span>
         @* The list restores thumbnails after a validation error. Only checked removals change existing images. *@
         <input asp-for="Input.ImagesCsv" type="hidden" />
@@ -173,9 +183,9 @@
         }
         <div class="field">
             <label asp-for="Input.Photos">Add photographs</label>
-            <input asp-for="Input.Photos" type="file" accept=".jpg,.jpeg,.png,.webp" multiple class="file-input" />
+            <input asp-for="Input.Photos" type="file" required="@Model.IsNew" data-val-required="At least one photograph is required." accept=".jpg,.jpeg,.png,.webp" multiple class="file-input" />
             <span asp-validation-for="Input.Photos" class="field-error"></span>
-            <small class="hint">JPG, PNG or WebP up to 5 MB each. Every file is checked, straightened and converted to WebP. New photographs are added after the existing ones.</small>
+            <small class="hint">JPG, PNG or WebP, up to 5 MB each.</small>
         </div>
     </div>
 
@@ -199,8 +209,8 @@
     </div>
 
     @* ---- Films from the media library ------------------------------------------------------------------------ *@
-    <div class="form-block">
-        <h2>Films</h2>
+    <details class="form-block more" open="@(refused || !string.IsNullOrWhiteSpace(input.Video) || !string.IsNullOrWhiteSpace(input.ExplainerVideo))">
+        <summary>Films</summary>
         <datalist id="library-films">
             @foreach (var path in Catalogue.Films) { <option value="@path"></option> }
         </datalist>
@@ -209,22 +219,20 @@
                 <label asp-for="Input.Video"></label>
                 <input asp-for="Input.Video" list="library-films" placeholder="Choose a catalogue film" />
                 <span asp-validation-for="Input.Video" class="field-error"></span>
-                <small class="hint">Optional film about the site.</small>
             </div>
             <div class="field full">
                 <label asp-for="Input.ExplainerVideo"></label>
                 <input asp-for="Input.ExplainerVideo" list="library-films" placeholder="/videos/explainers/angkor-wat.webm" />
                 <span asp-validation-for="Input.ExplainerVideo" class="field-error"></span>
-                <small class="hint">An illustrated explainer film (optional).</small>
             </div>
         </div>
-    </div>
+    </details>
 
     <div class="form-block">
         @* Ticked by default for a location: the entry then belongs to "Other heritage locations". *@
         <label class="check">
             <input asp-for="Input.IsAssociated" />
-            <span>Other heritage location (a royal home or museum visited mainly for its rooms and collections)</span>
+            <span>Other heritage location, listed in its own section</span>
         </label>
     </div>
 

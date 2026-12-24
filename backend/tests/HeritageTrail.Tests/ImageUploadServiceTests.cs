@@ -25,7 +25,7 @@ public sealed class ImageUploadServiceTests(TestAppFactory factory)
     [Fact]
     public async Task Upload_ValidImage_StoresNormalizedFileAndReturnsUrl()
     {
-        using var bitmap = new SKBitmap(10, 10);
+        using var bitmap = new SKBitmap(640, 400);
         bitmap.Erase(SKColors.ForestGreen);
         using var png = bitmap.Encode(SKEncodedImageFormat.Png, 90);
         var bytes = png.ToArray();

@@ -2,7 +2,6 @@
 import styles from './AuthPanel.module.css';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { registerUser } from '@/lib/api';
 import { validateEmail, validatePassword, validateRequired } from '@/lib/validation';
 import RequiredInput from '@/components/ui/RequiredInput';
@@ -11,6 +10,7 @@ import { FIELD_LIMITS } from '@/lib/field-limits';
 
 type RegisterField = 'name' | 'email' | 'password' | 'occupation';
 
+// Registration form. A new member is logged in at once and returns to the page they came from.
 export default function RegistrationPanel({ destination }: { destination: string }) {
   const [error, setError] = useState('');
   const { ready, fieldErrors, clearField, validate } = useFormValidation<RegisterField>();
@@ -31,10 +31,7 @@ export default function RegistrationPanel({ destination }: { destination: string
       email: () => validateEmail(email),
       password: () => validatePassword(password, 8),
       occupation: () => validateRequired(occupation, 'Occupation'),
-    })) {
-      setError('Please check the highlighted fields below.');
-      return;
-    }
+    })) return;
 
     setBusy(true);
     setError('');
@@ -44,10 +41,6 @@ export default function RegistrationPanel({ destination }: { destination: string
         email: email.trim(),
         password,
         occupation,
-        // Optional fields become undefined when left blank, so the account stores no empty strings.
-        phone: String(data.get('phone') || '').trim() || undefined,
-        address: String(data.get('address') || '').trim() || undefined,
-        organization: String(data.get('organization') || '').trim() || undefined,
       });
       // Fetch the destination and navigation together with the new session cookie.
       window.location.replace(destination);
@@ -75,7 +68,7 @@ export default function RegistrationPanel({ destination }: { destination: string
         <RequiredInput name="email" label="Email"
           type="email" autoComplete="email" maxLength={FIELD_LIMITS.register.email}
           errorId="reg-email-error" error={fieldErrors.email} onChange={() => clearField('email')} />
-        <RequiredInput name="password" label="Password (min 8 characters)"
+        <RequiredInput name="password" label="Password, 8 characters or more"
           type="password" autoComplete="new-password" minLength={8} maxLength={FIELD_LIMITS.register.password}
           errorId="reg-password-error" error={fieldErrors.password} onChange={() => clearField('password')} />
 
@@ -88,30 +81,12 @@ export default function RegistrationPanel({ destination }: { destination: string
           ))}
         </datalist>
 
-        <details className={styles.optional}>
-          <summary>Additional details (optional)</summary>
-          <div className={styles.optionalFields}>
-            <div>
-              <label htmlFor="phone" className="field-label">Phone</label>
-              <input id="phone" name="phone" autoComplete="tel" maxLength={FIELD_LIMITS.register.phone} className="field-control" />
-            </div>
-            <div>
-              <label htmlFor="address" className="field-label">Address</label>
-              <input id="address" name="address" autoComplete="street-address" maxLength={FIELD_LIMITS.register.address} className="field-control" />
-            </div>
-            <div>
-              <label htmlFor="organization" className="field-label">Organisation</label>
-              <input id="organization" name="organization" autoComplete="organization" maxLength={FIELD_LIMITS.register.organization} className="field-control" />
-            </div>
-          </div>
-        </details>
-
         <button type="submit" className="btn" disabled={!ready || busy}>
           {busy ? 'Creating account…' : 'Register'}
         </button>
       </form>
 
-      <p className={styles.alternate}>Already a member? <Link href={destination === '/account' ? '/login' : '/login?next=' + encodeURIComponent(destination)}>Log in</Link>
+      <p className={styles.alternate}>Already a member? <a href={destination === '/account' ? '/login' : '/login?next=' + encodeURIComponent(destination)}>Log in</a>
         {destination.endsWith('#share') && <> · <a href={destination}>Cancel</a></>}
       </p>
     </div>

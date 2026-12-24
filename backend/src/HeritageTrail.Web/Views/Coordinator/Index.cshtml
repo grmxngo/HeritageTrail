@@ -1,0 +1,35 @@
+@* The programmes assigned to the coordinator who is logged in: the next one first, finished and cancelled ones last. *@
+@model List<AssignedProgramme>
+@{ ViewData["Title"] = "My programmes"; }
+<div class="section-head" data-programme-watch="@string.Join(",", Model.Select(e => $"{e.Programme.Id}:{e.Programme.Revision}:{e.News}"))"
+     data-summary="Your programmes were updated.">
+    <h1>My programmes</h1>
+</div>
+@if (Model.Count == 0)
+{
+    <p class="empty">No programme is assigned to you yet.</p>
+}
+else
+{
+    <ul class="programme-list">
+        @foreach (var item in Model.Where(p => !p.Programme.Finished && !p.Programme.Cancelled).Concat(Model.Where(p => p.Programme.Finished || p.Programme.Cancelled).Reverse()))
+        {
+            var ev = item.Programme;
+            <li data-key="@ev.Id">
+                <div>
+                    <h2>
+                        @if (item.NowWith is null) { <a href="/coordinator/@ev.Id">@ev.Title</a> } else { @ev.Title }
+                        @if (item.News is not null) { <span class="new-mark">@item.News</span> }
+                    </h2>
+                    <p class="muted">Meet @VenueTimeZones.Local(ev.RegistrationClosesAt, ev.TimeZone).ToString("dd MMM yyyy HH:mm") · @ev.Venue</p>
+                </div>
+                @if (item.NowWith is not null)
+                {
+                    <span class="status">Now with @item.NowWith</span>
+                    continue;
+                }
+                <span class="status @(ev.Finished ? "status-answered" : ev.WaitsForFinish(DateTime.UtcNow) ? "status-open" : "")">@(ev.Cancelled ? "Cancelled" : ev.Finished ? "Finished" : ev.WaitsForFinish(DateTime.UtcNow) ? "Ended, finish it" : "Scheduled")</span>
+            </li>
+        }
+    </ul>
+}

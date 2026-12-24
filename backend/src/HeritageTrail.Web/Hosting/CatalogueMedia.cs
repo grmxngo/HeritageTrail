@@ -7,6 +7,7 @@ namespace HeritageTrail.Web.Hosting;
 // Preserve existing URLs and stream public S3 objects without forwarding cookies or credentials.
 internal static class CatalogueMedia
 {
+    /// <summary>Sends one picture or film from storage. Any path outside the known folders is a 404.</summary>
     public static async Task ServeAsync(HttpContext context, IHttpClientFactory clients, CancellationToken abort)
     {
         var request = context.Request;

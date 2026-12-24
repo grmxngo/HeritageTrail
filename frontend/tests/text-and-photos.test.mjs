@@ -21,6 +21,12 @@ for (const [slug, text] of texts) {
       assert.equal(clean[kept.length], ' ');
     });
   }
+  test(`${slug}: a card with a minimum length does not stop at a very short sentence`, () => {
+    const opening = openingSentence(text, 60);
+    assert.ok(opening.length >= openingSentence(text).length && opening.length <= 180);
+    assert.ok(clean.startsWith(opening.replace(/…$/, '')));
+    assert.match(opening, /[.!?…]$/);
+  });
   test(`${slug}: the card opens with the start of the text`, () => {
     const opening = openingSentence(text);
     assert.ok(opening.length > 0 && opening.length <= 158);

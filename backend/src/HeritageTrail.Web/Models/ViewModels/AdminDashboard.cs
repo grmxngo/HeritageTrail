@@ -8,21 +8,18 @@ public sealed class AdminDashboard
     /// <summary>Retired images awaiting confirmation from object storage.</summary>
     public long PendingDeletions { get; init; }
 
-    /// <summary>Total heritage sites, including associated locations.</summary>
-    public long Sites { get; init; }
-
-    /// <summary>Total programmes, upcoming and past.</summary>
-    public long Events { get; init; }
-
-    /// <summary>Member and coordinator accounts.</summary>
-    public long Members { get; init; }
-
     /// <summary>Queries still waiting for a reply.</summary>
     public long OpenQueries { get; init; }
 
-    /// <summary>Messages received through the public Contact Us form.</summary>
+    /// <summary>Messages from the public Contact Us form that nobody has handled yet.</summary>
     public long ContactMessages { get; init; }
 
-    /// <summary>The five most recent queries, so the admin sees new questions without leaving the dashboard.</summary>
-    public required List<MemberQuery> RecentQueries { get; init; }
+    /// <summary>Up to five queries without a reply, the longest waiting first.</summary>
+    public required List<MemberQuery> WaitingQueries { get; init; }
+
+    /// <summary>Up to five programmes that have not finished, the next one first.</summary>
+    public required List<Event> NextProgrammes { get; init; }
+
+    /// <summary>Programmes that are over but not finished, with people whose attendance is still open.</summary>
+    public required List<Event> Unfinished { get; init; }
 }

@@ -15,6 +15,7 @@ public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService up
     private static readonly EditResult DuplicateSlug =
         EditResult.Invalid(nameof(SiteInput.Name), "A site with this name or address already exists. Choose another name or address.");
 
+    /// <summary>Loads either the main sites or the "other heritage locations", in name order.</summary>
     public async Task<AdminSites> ListAsync(bool associated)
     {
         var sites = await db.Sites.Find(s => s.IsAssociated == associated).SortBy(s => s.Name).ToListAsync();
@@ -22,9 +23,11 @@ public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService up
         return new AdminSites { Sites = sites, ProgrammeCounts = venues.CountBy(id => id).ToDictionary() };
     }
 
+    /// <summary>Finds one site, or null when it has been deleted.</summary>
     public async Task<HeritageSite?> FindAsync(string id) =>
         await db.Sites.Find(s => s.Id == id).FirstOrDefaultAsync();
 
+    /// <summary>Prepares the add or edit form, or shows a refused form again with what was typed.</summary>
     public async Task<AdminSiteEdit> FormAsync(SiteInput? input = null, bool associated = false)
     {
         var categories = await db.Categories.Find(FilterDefinition<Category>.Empty).ToListAsync();
@@ -39,23 +42,59 @@ public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService up
         };
     }
 
+    /// <summary>
+    /// Finds every problem that can be seen in the form itself, so the editor can correct them in one go.
+    /// SaveAsync runs the same checks before it writes anything.
+    /// </summary>
+    public async Task<List<EditResult>> CheckAsync(SiteInput input)
+    {
+        var problems = new List<EditResult>();
+        var id = InputRules.CleanOptional(input.Id);
+
+        if (input.CountryCode is null || !SiteSearch.Countries.ContainsKey(input.CountryCode))
+            problems.Add(EditResult.Invalid(nameof(input.CountryCode), "Choose a country from the list."));
+        var category = input.Category?.Trim() ?? "";
+        if (!await db.Categories.Find(c => c.Name == category).AnyAsync())
+            problems.Add(EditResult.Invalid(nameof(input.Category), "Choose a category."));
+
+        var address = string.IsNullOrWhiteSpace(input.Slug) ? input.Name : input.Slug;
+        if (!string.IsNullOrWhiteSpace(address))
+        {
+            var slug = Slug.Create(address);
+            if (await db.Sites.Find(s => s.Slug == slug && s.Id != id).AnyAsync()) problems.Add(DuplicateSlug);
+        }
+
+        problems.AddRange(input.ParseHistory(out _, out _));
+        if (string.IsNullOrWhiteSpace(input.CulturalBackground))
+            problems.Add(EditResult.Invalid(nameof(input.CulturalBackground), "Cultural background is required before publication."));
+        // A new site has no saved photographs to fall back on. SaveAsync checks the same rule for an edit.
+        if (id is null && SiteInput.SplitList(input.ImagesCsv).Count == 0 && input.Photos?.Any(x => x.Length > 0) != true)
+            problems.Add(EditResult.Invalid(nameof(input.Photos), "At least one photograph is required."));
+
+        var latitudeOk = TryParseCoordinate(input.Lat, 90, out var latitude);
+        var longitudeOk = TryParseCoordinate(input.Lon, 180, out var longitude);
+        if (!latitudeOk)
+            problems.Add(EditResult.Invalid(nameof(input.Lat), "Latitude must be a number between -90 and 90."));
+        if (!longitudeOk)
+            problems.Add(EditResult.Invalid(nameof(input.Lon), "Longitude must be a number between -180 and 180."));
+        if (latitudeOk && longitudeOk && latitude is null != longitude is null)
+            problems.Add(EditResult.Invalid(latitude is null ? nameof(input.Lat) : nameof(input.Lon), "Enter both latitude and longitude, or leave both empty."));
+        return problems;
+    }
+
+    /// <summary>Checks the form, stores new photographs, then creates or updates the site.</summary>
     public async Task<EditResult> SaveAsync(SiteInput input)
     {
         var id = InputRules.CleanOptional(input.Id);
         if (id is not null && !ObjectId.TryParse(id, out _)) return EditResult.Missing;
+        if ((await CheckAsync(input)).FirstOrDefault() is { } problem) return problem;
 
-        if (input.CountryCode is null || !SiteSearch.Countries.ContainsKey(input.CountryCode))
-            return EditResult.Invalid(nameof(input.CountryCode), "Choose a country from the list.");
         var category = input.Category.Trim();
-        if (!await db.Categories.Find(c => c.Name == category).AnyAsync())
-            return EditResult.Invalid(nameof(input.Category), "Choose a category.");
-
         var slug = Slug.Create(string.IsNullOrWhiteSpace(input.Slug) ? input.Name : input.Slug);
-        if (await db.Sites.Find(s => s.Slug == slug && s.Id != id).AnyAsync())
-            return DuplicateSlug;
-
-        var history = input.ParseHistory(out var timeline, out var quote);
-        if (history.Outcome != Outcome.Success) return history;
+        if (id is null && string.IsNullOrWhiteSpace(input.Slug)) slug = await db.FreeAddressAsync("sites", slug);
+        input.ParseHistory(out var timeline, out var quote);
+        TryParseCoordinate(input.Lat, 90, out var latitude);
+        TryParseCoordinate(input.Lon, 180, out var longitude);
 
         var images = SiteInput.SplitList(input.ImagesCsv);
         if (images.Any(image => !InputRules.IsSafeMediaUrl(image)))
@@ -73,18 +112,11 @@ public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService up
             if (savedSite.Revision != input.Revision) return EditResult.Conflict;
             images = savedSite.Images.Where(image => !input.RemoveImages.Contains(image)).ToList();
         }
-        if (string.IsNullOrWhiteSpace(input.CulturalBackground))
-            return EditResult.Invalid(nameof(input.CulturalBackground), "Cultural background is required before publication.");
         if (images.Count == 0 && input.Photos?.Any(x => x.Length > 0) != true)
             return EditResult.Invalid(nameof(input.Photos), "At least one photograph is required. Add a replacement before removing the last one.");
         if (!input.UseNewCover && input.CoverImage is { Length: > 0 } requested &&
             !images.Contains(requested) && !input.RemoveImages.Contains(requested))
             return EditResult.Invalid(nameof(input.CoverImage), "Choose a cover from this place’s photographs.");
-
-        if (!TryParseCoordinate(input.Lat, 90, out var latitude))
-            return EditResult.Invalid(nameof(input.Lat), "Latitude must be a number between -90 and 90.");
-        if (!TryParseCoordinate(input.Lon, 180, out var longitude))
-            return EditResult.Invalid(nameof(input.Lon), "Longitude must be a number between -180 and 180.");
 
         foreach (var (field, value, label) in new[]
                  {
@@ -204,9 +236,11 @@ public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService up
         return result;
     }
 
+    // Every file that belongs to a site, for cleaning up after a change or a deletion.
     private static IEnumerable<string?> Assets(HeritageSite site) =>
         site.Images.Cast<string?>().Append(site.Video).Append(site.ExplainerVideo).Distinct();
 
+    /// <summary>Deletes a site. The result also says which of the two lists it was in, so the admin returns there.</summary>
     public async Task<(bool Associated, EditResult Result)> DeleteAsync(string id, long? revision)
     {
         var result = await db.CatalogueWriteAsync(async session =>
@@ -216,8 +250,9 @@ public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService up
             if (await db.Events.Find(session, e => e.SiteId == id).AnyAsync())
                 return (site.IsAssociated, EditResult.Error($"Cannot delete \"{site.Name}\" — programmes still take place at this site."));
 
-            if (await db.Invitations.Find(session, i => i.SiteId == id && i.Status == DomainContracts.MailUnconfirmed).AnyAsync())
-                return (site.IsAssociated, EditResult.Error("Resolve unconfirmed invitations before deleting this place."));
+            var sending = DateTime.UtcNow - InvitationService.SendWindow;
+            if (await db.Invitations.Find(session, i => i.SiteId == id && i.Status == DomainContracts.MailUnconfirmed && i.SentAt > sending).AnyAsync())
+                return (site.IsAssociated, EditResult.Error("An invitation to this place is still being sent. Try again in ten minutes."));
             var target = Builders<HeritageSite>.Filter.Eq(s => s.Id, id) & EditRevision.Matches<HeritageSite>(revision);
             var deleted = await db.Sites.FindOneAndDeleteAsync(session, target);
             if (deleted is null) return (site.IsAssociated, EditResult.Error("Cannot delete a changed site. Review the latest version."));

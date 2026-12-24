@@ -1,0 +1,23 @@
+/* The opening: one photograph with the first page beside it */
+.first {
+  display: grid;
+  grid-template: "photo name" 1fr "photo text" 1fr / 7fr 5fr;
+  gap: var(--space-sm) var(--space-xl);
+  text-decoration: none;
+}
+.first :global(.carry) { grid-area: photo; position: relative; aspect-ratio: 16/9; overflow: hidden; background: var(--surface); }
+.first :global(.carry) img { object-fit: cover; }
+.first :global(.name) { grid-area: name; align-self: end; width: fit-content; font: 380 var(--fs-section)/1.05 var(--font-display); letter-spacing: -.035em; }
+.sentence { grid-area: text; font-size: var(--fs-h3); line-height: 1.4; }
+
+/* The other pages, as text */
+.others { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--space-lg) var(--space-xl); margin-block: var(--space-xl); }
+.others a { display: flex; flex-direction: column; gap: var(--space-xs); padding-top: var(--space-sm); border-top: 1px solid var(--border); text-decoration: none; }
+.others :global(.name) { font: 380 var(--fs-row)/1.1 var(--font-display); letter-spacing: -.03em; }
+.others span:last-child { color: var(--ink-muted); }
+
+@media (max-width: 800px) {
+  .first { grid-template: "photo" auto "name" auto "text" auto / 1fr; }
+  .first :global(.name) { margin-top: var(--space-xs); }
+  .others { gap: var(--space-md); }
+}

@@ -11,6 +11,8 @@ public sealed class StorageConfig
 
     // Existing records and queued deletions can still use the configured absolute URL.
     public const string UploadRoot = "/images/uploads/";
+
+    /// <summary>The storage key of a file uploaded by staff, or null for any other address.</summary>
     public string? UploadKey(string url)
     {
         var prefix = url.StartsWith(UploadRoot, StringComparison.Ordinal) ? UploadRoot : PublicBase + "/";

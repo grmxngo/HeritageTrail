@@ -1,6 +1,8 @@
 // Renders every guide and every programme of the shipped catalogue and compares the page with the record.
 import test, { after, mock } from 'node:test';
 import assert from 'node:assert/strict';
+import { eventClock, programmeTime } from '../src/features/events/lib/event-time.ts';
+import { itineraryStep } from '../src/features/events/lib/itinerary.ts';
 import { decode, renderPage, route, structuredData, visibleText } from './support/render.mjs';
 import { programmes, sites } from './support/seed.mjs';
 import { sitePhotos } from '../src/features/sites/lib/site-photos.ts';
@@ -95,16 +97,23 @@ for (const programme of programmes) {
       assert.equal(headings.length, 1);
       assert.equal(tidy(visibleText(headings[0][1])), programme.title);
     });
-    await t.test('prints the description and names the venue zone', () => {
+    await t.test('prints the description, the hours and the offset of the venue', () => {
       assert.ok(text.includes(tidy(programme.description)));
-      assert.ok(text.includes('Local time · ' + programme.timeZone.replaceAll('_', ' ')));
+      const { startDate, endDate, timeZone } = programme;
+      const start = eventClock(startDate, timeZone);
+      assert.ok(text.includes(`${start.time} to ${programmeTime(endDate, startDate, timeZone)} (${start.offset})`));
     });
     await t.test('lists each itinerary step in order', () => {
       let from = 0;
       for (const step of programme.itinerary) {
-        const at = text.indexOf(tidy(step), from);
-        assert.ok(at >= 0, step);
-        from = at;
+        // The time is the heading of a step and the text stands under it.
+        const { time, text: words } = itineraryStep(step);
+        assert.ok(time, step);
+        for (const part of [time, tidy(words)]) {
+          const at = text.indexOf(part, from);
+          assert.ok(at >= 0, step);
+          from = at;
+        }
       }
     });
     await t.test('links the guide of its place', () => {

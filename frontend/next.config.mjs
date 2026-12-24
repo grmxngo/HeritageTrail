@@ -53,7 +53,7 @@ const config = {
     ];
   },
   async rewrites() {
-    const consoleRoutes = ['/admin/:path*', '/staff/:path*', '/auth/logout', '/css/:path*', '/js/admin.js', '/images/:path*', '/error/:code'];
+    const consoleRoutes = ['/admin/:path*', '/coordinator/:path*', '/staff/:path*', '/auth/logout', '/css/:path*', '/js/admin.js', '/images/:path*', '/error/:code'];
     return [
       { source: '/backend/:path*', destination: `${origin}/:path*` },
       ...consoleRoutes.map(source => ({ source, destination: origin + source })),

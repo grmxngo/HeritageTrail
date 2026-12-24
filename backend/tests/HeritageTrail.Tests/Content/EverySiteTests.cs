@@ -85,8 +85,15 @@ public sealed class EverySiteTests(TestAppFactory factory) : IntegrationTest(fac
         foreach (var typed in new[] { country.TwoLetterISORegionName, country.ThreeLetterISORegionName, country.EnglishName })
         {
             var found = await SearchAsync("q=" + Uri.EscapeDataString(typed));
+            var there = (await _db.Sites.Find(s => s.CountryCode == site.CountryCode).ToListAsync()).Select(s => s.Slug).ToList();
             Assert.Contains(slug, found);
-            Assert.Equal(await _db.Sites.CountDocumentsAsync(s => s.CountryCode == site.CountryCode), found.Count);
+            Assert.Empty(there.Except(found));
+            // A short code is also the start of words: "it" finds Italy and Itsukushima.
+            foreach (var other in found.Except(there))
+            {
+                var words = (await _db.Sites.Find(s => s.Slug == other).SingleAsync()).SearchText!.Split(' ', '\n', '-', '\'', '(');
+                Assert.True(typed.Length <= 3 && words.Any(w => w.StartsWith(SiteSearch.Fold(typed), StringComparison.Ordinal)), other);
+            }
         }
     }
 

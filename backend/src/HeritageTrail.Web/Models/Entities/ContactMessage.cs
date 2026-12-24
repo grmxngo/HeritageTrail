@@ -23,4 +23,8 @@ public sealed class ContactMessage
 
     /// <summary>UTC moment the message was sent.</summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    /// <summary>Set when an admin has dealt with the message, cleared when they take that back.</summary>
+    [BsonIgnoreIfNull]
+    public DateTime? HandledAt { get; set; }
 }

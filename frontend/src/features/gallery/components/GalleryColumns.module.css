@@ -1,0 +1,24 @@
+/* A window of fixed height; the columns move behind it. */
+.band { position: relative; margin-block: var(--space-md) var(--space-lg); }
+.columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+  height: clamp(20rem, 62svh, 38rem);
+  overflow: hidden;
+  border-radius: var(--radius);
+  cursor: grab;
+}
+.columns:active { cursor: grabbing; }
+.column { min-width: 0; }
+.track { display: flex; flex-direction: column; will-change: transform; }
+/* The space below every photograph is part of it, so both halves of a column are equally tall. */
+.photo { display: block; width: 100%; padding: 0 0 var(--space-sm); border: 0; background: none; cursor: inherit; }
+.photo:focus-visible { outline-offset: -4px; }
+.photo img { display: block; width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; border-radius: var(--radius); background: var(--surface); user-select: none; }
+.pause { position: absolute; right: var(--space-sm); bottom: var(--space-sm); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--bg); color: var(--ink); }
+.pause:hover { background: var(--ink); color: var(--bg); }
+@media (max-width: 760px) {
+  .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); height: clamp(18rem, 52svh, 28rem); }
+  .column:nth-child(n + 3) { display: none; }
+}

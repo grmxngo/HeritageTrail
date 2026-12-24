@@ -1,16 +1,20 @@
 using HeritageTrail.Web.Application.Abstractions;
 using HeritageTrail.Web.Application.Common;
+using HeritageTrail.Web.Configuration;
 using HeritageTrail.Web.Models;
 using HeritageTrail.Web.Models.ViewModels;
 using MongoDB.Driver;
 
 namespace HeritageTrail.Web.Application.Accounts;
 
-public sealed class AdminQueriesService(IHeritageTrailDb db, IEmailSender mail, ILogger<AdminQueriesService> logger)
+public sealed class AdminQueriesService(IHeritageTrailDb db, IEmailSender mail, EnvironmentConfig env, ILogger<AdminQueriesService> logger)
 {
+    /// <summary>Loads the questions, the longest waiting first and the answered ones last, with the members who asked them.</summary>
     public async Task<AdminQueries> ListAsync()
     {
         var queries = await db.Queries.Find(FilterDefinition<MemberQuery>.Empty).SortByDescending(q => q.CreatedAt).ToListAsync();
+        var open = queries.Where(q => q.Status == DomainContracts.QueryOpen).Reverse();
+        queries = [.. open, .. queries.Where(q => q.Status != DomainContracts.QueryOpen)];
 
         var userIds = queries.Select(q => q.UserId).Distinct().ToList();
         var users = userIds.Count == 0
@@ -19,6 +23,7 @@ public sealed class AdminQueriesService(IHeritageTrailDb db, IEmailSender mail, 
         return new AdminQueries { Queries = queries, Users = users };
     }
 
+    /// <summary>Saves a reply. The revision stops one administrator from overwriting the reply of another.</summary>
     public async Task<EditResult> ReplyAsync(string id, string? reply, long? revision)
     {
         var query = await db.Queries.Find(q => q.Id == id).FirstOrDefaultAsync();
@@ -47,7 +52,7 @@ public sealed class AdminQueriesService(IHeritageTrailDb db, IEmailSender mail, 
             try
             {
                 await mail.SendAsync(user.Email, $"Reply: {query.Subject}",
-                    $"Hello {user.Name},\n\nYou asked: {query.Subject}\n\nOur reply:\n{answer}\n\nHeritageTrail");
+                    $"Hello {user.Name},\n\nYou asked: {query.Subject}\n\nOur reply:\n{answer}\n\nYou can read it in your account too:\n{env.PublicSiteUrl}/account\n\nHeritageTrail");
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

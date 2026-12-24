@@ -20,7 +20,7 @@ export function validateEmail(value: string): string | undefined {
 
 /** Checks that a password is present and meets the minimum length requirement. */
 export function validatePassword(value: string, minLength = 8): string | undefined {
-  if (!value) return 'Password is required.';
+  if (!value.trim()) return 'Password is required.';
   if (value.length < minLength) return `Password must be at least ${minLength} characters.`;
   return undefined;
 }

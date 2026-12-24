@@ -85,6 +85,13 @@ public sealed class AuthService
     }
 
     /// <summary>
+    /// What a member with a locked account is told, or null when the account is open. Shown only after the
+    /// right password, so a stranger never learns that the account exists.
+    /// </summary>
+    public static string? LockMessage(User user) => user.LockedAt is null ? null
+        : $"This account is locked. Reason: {user.LockReason?.TrimEnd('.')}. To talk about it, write to us through the contact page.";
+
+    /// <summary>
     /// Checks an e-mail address and password. Returns the member when they match, otherwise null.
     /// One result for "unknown address" and "wrong password" keeps the two cases indistinguishable to callers.
     /// </summary>

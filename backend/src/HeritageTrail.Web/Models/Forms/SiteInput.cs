@@ -157,8 +157,9 @@ public sealed class SiteInput
                 .Where(line => line.Length > 0).ToList();
 
     /// <summary>Reject an incomplete row before uploading files or replacing any published text.</summary>
-    public EditResult ParseHistory(out List<TimelinePoint> timeline, out Epigraph? quote)
+    public List<EditResult> ParseHistory(out List<TimelinePoint> timeline, out Epigraph? quote)
     {
+        var problems = new List<EditResult>();
         timeline = [];
         quote = null;
         var lines = (TimelineText ?? "").Split('\n');
@@ -168,7 +169,10 @@ public sealed class SiteInput
             if (string.IsNullOrWhiteSpace(lines[i])) continue;
             var parts = lines[i].Split('|', 2, StringSplitOptions.TrimEntries);
             if (parts.Length != 2 || parts[0].Length == 0 || parts[1].Length == 0)
-                return EditResult.Invalid(nameof(TimelineText), $"Timeline line {i + 1} needs both year | text.");
+            {
+                problems.Add(EditResult.Invalid(nameof(TimelineText), $"Timeline line {i + 1} needs both year | text."));
+                continue;
+            }
             timeline.Add(new TimelinePoint { Year = parts[0], Text = parts[1] });
         }
 
@@ -177,10 +181,10 @@ public sealed class SiteInput
         {
             var parts = QuoteText.Split('|', 2, StringSplitOptions.TrimEntries);
             if (parts.Length != 2 || parts[0].Length == 0 || parts[1].Length == 0)
-                return EditResult.Invalid(nameof(QuoteText), "Enter both quotation | source.");
-            quote = new Epigraph { Text = parts[0], Source = parts[1] };
+                problems.Add(EditResult.Invalid(nameof(QuoteText), "Enter both quotation | source."));
+            else quote = new Epigraph { Text = parts[0], Source = parts[1] };
         }
-        return EditResult.Saved;
+        return problems;
     }
 }
 
@@ -197,6 +201,7 @@ public sealed class PhotoInput
         Credit?.Trim().Length is >= 2 and <= 150 && Source?.Trim().Length is >= 2 and <= 400 &&
         FocusX is >= 0 and <= 100 && FocusY is >= 0 and <= 100;
 
+    /// <summary>Joins the description typed in the form to the address of its photograph.</summary>
     public PhotoNote Attach(string url) =>
         new(url, Description!.Trim(), Credit!.Trim(), Source!.Trim(), FocusX, FocusY);
 }

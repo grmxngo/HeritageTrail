@@ -16,7 +16,7 @@ public static class Slug
         {
             if (CharUnicodeInfo.GetUnicodeCategory(character) != UnicodeCategory.NonSpacingMark)
             {
-                letters.Append(character);
+                letters.Append(PlainLetter(character) ?? character.ToString());
             }
         }
 
@@ -29,4 +29,13 @@ public static class Slug
         return slug.Length > 0 ? slug : Guid.NewGuid().ToString("N")[..8];
     }
 
+    /// <summary>
+    /// The usual spelling of letters that are not a base letter plus an accent, such as "đ" in "Đền Ngọc Sơn".
+    /// Null for every other character.
+    /// </summary>
+    public static string? PlainLetter(int character) => character switch
+    {
+        'đ' or 'Đ' => "d", 'ı' => "i", 'ß' or 'ẞ' => "ss", 'ø' or 'Ø' => "o", 'ł' or 'Ł' => "l",
+        'æ' or 'Æ' => "ae", 'œ' or 'Œ' => "oe", _ => null
+    };
 }

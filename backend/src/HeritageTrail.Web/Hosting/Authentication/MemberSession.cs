@@ -1,7 +1,9 @@
 using System.Security.Claims;
+using HeritageTrail.Web.Application.Abstractions;
 using HeritageTrail.Web.Models;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication;
+using MongoDB.Driver;
 
 namespace HeritageTrail.Web.Hosting.Authentication;
 
@@ -19,7 +21,25 @@ public static class MemberSession
     public const string StampClaim = "session_stamp";
 
     /// <summary>
-    /// Signs the member in with their identity and the current password session stamp.
+    /// Ends a session whose role or password has changed since, or whose account was locked or removed.
+    /// The cookie itself stays valid for days, so every request asks the database.
+    /// </summary>
+    public static async Task ValidateAsync(CookieValidatePrincipalContext context)
+    {
+        var db = context.HttpContext.RequestServices.GetRequiredService<IHeritageTrailDb>();
+        var id = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+        var role = context.Principal?.FindFirstValue(ClaimTypes.Role);
+        var stamp = context.Principal?.FindFirstValue(StampClaim);
+        if (id is not null && await db.Users
+                .Find(u => u.Id == id && u.Role == role && u.SessionStamp == stamp && u.LockedAt == null).AnyAsync()) return;
+
+        context.RejectPrincipal();
+        await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+    }
+
+    /// <summary>
+    /// Signs <paramref name="user"/> in. The cookie holds the member id, name, e-mail address, role and the
+    /// session stamp, which changes with the password.
     /// </summary>
     public static Task SignInAsync(HttpContext context, User user)
     {

@@ -16,20 +16,29 @@ public sealed class AdminEventsService(IHeritageTrailDb db, ImageUploadService u
 
     public Task<AdminEvents> ListAsync() => db.SnapshotAsync(async session =>
     {
-        var events = await db.Events.Find(session, FilterDefinition<Event>.Empty).SortByDescending(e => e.StartDate).ToListAsync();
-        var ids = await db.Interests.Find(session, FilterDefinition<EventInterest>.Empty).Project(i => i.EventId).ToListAsync();
-        var photos = await db.ProgrammePhotos.Find(session, FilterDefinition<ProgrammePhoto>.Empty)
-            .Project(p => p.EventId).ToListAsync();
+        var events = await db.Events.Find(session, FilterDefinition<Event>.Empty).ToListAsync();
+        // The next programme comes first, as on the public page. Finished ones follow, latest first.
+        var now = DateTime.UtcNow;
+        events = [.. events.Where(e => !e.HasEnded(now)).OrderBy(e => e.StartDate),
+            .. events.Where(e => e.HasEnded(now)).OrderByDescending(e => e.StartDate)];
+        var interests = await db.Interests.Find(session, FilterDefinition<EventInterest>.Empty)
+            .Project(i => new { i.EventId, i.CheckedInAt }).ToListAsync();
+        var coordinators = await db.Users.Find(session, u => u.Role == DomainContracts.CoordinatorRole)
+            .Project(u => new { u.Id, u.Name }).ToListAsync();
         return new AdminEvents
         {
-            Events = events, InterestCounts = ids.CountBy(id => id).ToDictionary(),
-            PendingPhotos = photos.CountBy(id => id).ToDictionary()
+            Coordinators = coordinators.ToDictionary(u => u.Id, u => u.Name),
+            Events = events, InterestCounts = interests.CountBy(i => i.EventId).ToDictionary(),
+            Locked = [.. events.Where(e => e.Finished || e.Cancelled).Select(e => e.Id),
+                .. interests.Where(i => i.CheckedInAt.HasValue).Select(i => i.EventId)]
         };
     });
 
+    /// <summary>Finds one programme, or null when it has been deleted.</summary>
     public async Task<Event?> FindAsync(string id) =>
         await db.Events.Find(e => e.Id == id).FirstOrDefaultAsync();
 
+    /// <summary>Collects what the form needs besides the programme: the sites and the time zones to choose from.</summary>
     public async Task<AdminEventEdit> FormAsync(EventInput input)
     {
         var sites = await db.Sites.Find(FilterDefinition<HeritageSite>.Empty).ToListAsync();
@@ -42,6 +51,7 @@ public sealed class AdminEventsService(IHeritageTrailDb db, ImageUploadService u
         };
     }
 
+    /// <summary>Loads the members who registered interest in one programme.</summary>
     public async Task<AdminInterested?> InterestedAsync(string id)
     {
         var ev = await FindAsync(id);
@@ -56,32 +66,74 @@ public sealed class AdminEventsService(IHeritageTrailDb db, ImageUploadService u
         return new AdminInterested { Ev = ev, Interests = interests, Users = users };
     }
 
+    /// <summary>Programmes are planned a few years ahead and the archive starts in 2000. Other years are typing mistakes.</summary>
+    private const int EarliestYear = 2000, YearsAhead = 5;
+
+    /// <summary>No programme lasts longer than a year.</summary>
+    private static readonly TimeSpan LongestProgramme = TimeSpan.FromDays(366);
+
+    /// <summary>
+    /// Finds every problem that can be seen in the form itself, so the editor can correct them in one go.
+    /// SaveAsync runs the same checks before it writes anything.
+    /// </summary>
+    public async Task<List<EditResult>> CheckAsync(EventInput input)
+    {
+        var problems = new List<EditResult>();
+        var id = InputRules.CleanOptional(input.Id);
+
+        if (!EventTypes.IsValid(input.Type))
+            problems.Add(EditResult.Invalid(nameof(input.Type), "Choose one of the four programme types."));
+        if (!VenueTimeZones.TryResolve(input.TimeZone, out _))
+            problems.Add(EditResult.Invalid(nameof(input.TimeZone), "Choose the time zone of the venue."));
+
+        var startOk = EventInput.TryParseLocal(input.StartDate, out var start);
+        var endOk = EventInput.TryParseLocal(input.EndDate, out var end);
+        var lastYear = DateTime.UtcNow.Year + YearsAhead;
+        if (!startOk)
+            problems.Add(EditResult.Invalid(nameof(input.StartDate), "Enter a valid start date and time."));
+        else if (start.Year < EarliestYear || start.Year > lastYear)
+            problems.Add(EditResult.Invalid(nameof(input.StartDate), $"Check the year of the start date. It must be between {EarliestYear} and {lastYear}."));
+        if (!endOk)
+            problems.Add(EditResult.Invalid(nameof(input.EndDate), "Enter a valid end date and time."));
+        else if (startOk && end <= start)
+            problems.Add(EditResult.Invalid(nameof(input.EndDate), "The end date must be after the start date."));
+        else if (startOk && end - start > LongestProgramme)
+            problems.Add(EditResult.Invalid(nameof(input.EndDate), "A programme can last at most one year. Check the end date."));
+
+        var address = string.IsNullOrWhiteSpace(input.Slug) ? input.Title : input.Slug;
+        if (!string.IsNullOrWhiteSpace(address))
+        {
+            var slug = Slug.Create(address);
+            if (await db.Events.Find(e => e.Slug == slug && e.Id != id).AnyAsync()) problems.Add(DuplicateSlug);
+        }
+
+        var siteId = InputRules.CleanOptional(input.SiteId);
+        if (siteId is not null && (!ObjectId.TryParse(siteId, out _) || !await db.Sites.Find(s => s.Id == siteId).AnyAsync()))
+            problems.Add(EditResult.Invalid(nameof(input.SiteId), "Choose a site from the list."));
+
+        if (string.IsNullOrWhiteSpace(input.Description))
+            problems.Add(EditResult.Invalid(nameof(input.Description), "Describe the programme before publishing."));
+        if (string.IsNullOrWhiteSpace(input.Venue))
+            problems.Add(EditResult.Invalid(nameof(input.Venue), "Provide the venue or meeting point."));
+        if (EventInput.ParseItinerary(input.ItineraryText).Count == 0)
+            problems.Add(EditResult.Invalid(nameof(input.ItineraryText), "Add at least one itinerary step."));
+        return problems;
+    }
+
+    /// <summary>Checks the form, then creates or updates the programme.</summary>
     public async Task<EditResult> SaveAsync(EventInput input)
     {
         var id = InputRules.CleanOptional(input.Id);
         if (id is not null && !ObjectId.TryParse(id, out _)) return EditResult.Missing;
-
-        if (!EventTypes.IsValid(input.Type))
-            return EditResult.Invalid(nameof(input.Type), "Choose one of the four programme types.");
+        if ((await CheckAsync(input)).FirstOrDefault() is { } problem) return problem;
 
         if (!VenueTimeZones.TryResolve(input.TimeZone, out var zone))
             return EditResult.Invalid(nameof(input.TimeZone), "Choose the time zone of the venue.");
-
-        if (!EventInput.TryParseLocal(input.StartDate, out var startLocal))
-            return EditResult.Invalid(nameof(input.StartDate), "Enter a valid start date and time.");
-        if (!EventInput.TryParseLocal(input.EndDate, out var endLocal))
-            return EditResult.Invalid(nameof(input.EndDate), "Enter a valid end date and time.");
-
-        if (endLocal <= startLocal)
-            return EditResult.Invalid(nameof(input.EndDate), "The end date must be after the start date.");
-
+        EventInput.TryParseLocal(input.StartDate, out var startLocal);
+        EventInput.TryParseLocal(input.EndDate, out var endLocal);
         var slug = Slug.Create(string.IsNullOrWhiteSpace(input.Slug) ? input.Title : input.Slug);
-        if (await db.Events.Find(e => e.Slug == slug && e.Id != id).AnyAsync())
-            return DuplicateSlug;
-
+        if (id is null && string.IsNullOrWhiteSpace(input.Slug)) slug = await db.FreeAddressAsync("events", slug);
         string? siteId = string.IsNullOrWhiteSpace(input.SiteId) ? null : input.SiteId;
-        if (siteId is not null && (!ObjectId.TryParse(siteId, out _) || !await db.Sites.Find(s => s.Id == siteId).AnyAsync()))
-            return EditResult.Invalid(nameof(input.SiteId), "Choose a site from the list.");
 
         var saved = id is null ? null : await FindAsync(id);
         if (id is not null)
@@ -90,16 +142,13 @@ public sealed class AdminEventsService(IHeritageTrailDb db, ImageUploadService u
             if (input.Slug != saved.Slug)
                 return EditResult.Invalid(nameof(input.Slug), "The published address is permanent. Edit the display title instead.");
             if (saved.Revision != input.Revision) return EditResult.Conflict;
-            if (saved.CurrentStep > 0 || await db.Interests.Find(i => i.EventId == id && i.CheckedInAt != null).AnyAsync())
-                return EditResult.Error("The programme is locked after check-in. Attendance and photos are in Operations.");
+            if (saved.Cancelled) return EditResult.Error("The programme has been cancelled and can no longer be edited.");
+            if (saved.Finished || await db.Interests.Find(i => i.EventId == id && i.CheckedInAt != null).AnyAsync())
+                return EditResult.Error("The programme can no longer be edited, because people have been checked in or it is finished.");
         }
-        if (string.IsNullOrWhiteSpace(input.Description))
-            return EditResult.Invalid(nameof(input.Description), "Describe the programme before publishing.");
-        if (string.IsNullOrWhiteSpace(input.Venue))
-            return EditResult.Invalid(nameof(input.Venue), "Provide the venue or meeting point.");
         var itinerary = EventInput.ParseItinerary(input.ItineraryText);
-        if (itinerary.Count == 0)
-            return EditResult.Invalid(nameof(input.ItineraryText), "Add at least one itinerary step.");
+        // Browsers send line breaks as CRLF. Stored that way, an unchanged programme would count as edited.
+        var description = input.Description?.Trim().ReplaceLineEndings("\n") ?? "";
 
         DateTime? meetingUtc = null;
         var earliest = startLocal;
@@ -137,7 +186,7 @@ public sealed class AdminEventsService(IHeritageTrailDb db, ImageUploadService u
                 || zone.IsInvalidTime(instant) || zone.IsAmbiguousTime(instant)
                 || instant < previous || instant > endLocal
                 || System.Text.RegularExpressions.Regex.IsMatch(step[match.Length..], @"^\s*[ap]\.?m\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
-                return EditResult.Invalid(nameof(input.ItineraryText), "Use ordered 24-hour local times from required arrival through the end.");
+                return EditResult.Invalid(nameof(input.ItineraryText), $"Itinerary step \"{match.Value}\": use a 24-hour time in order, between {earliest:HH:mm} and {endLocal:HH:mm}.");
             previous = instant;
         }
         if (zone.IsAmbiguousTime(startLocal) || zone.IsAmbiguousTime(endLocal))
@@ -177,7 +226,7 @@ public sealed class AdminEventsService(IHeritageTrailDb db, ImageUploadService u
             .Set(e => e.Title, input.Title.Trim())
             .SetOnInsert(e => e.Slug, slug)
             .Set(e => e.Type, input.Type)
-            .Set(e => e.Description, input.Description?.Trim() ?? "")
+            .Set(e => e.Description, description)
             .Set(e => e.SiteId, siteId)
             .Set(e => e.StartDate, startUtc)
             .Set(e => e.MeetingDate, meetingUtc)
@@ -190,11 +239,19 @@ public sealed class AdminEventsService(IHeritageTrailDb db, ImageUploadService u
         // Staff concurrency advances on every save. A visitor's decision only goes stale
         // when the published programme changes. A poster replacement alone is cosmetic.
         if (saved is null || saved.Title != input.Title.Trim() || saved.Type != input.Type ||
-            saved.Description != input.Description?.Trim() || saved.SiteId != siteId ||
+            saved.Description != description || saved.SiteId != siteId ||
             saved.StartDate != startUtc || saved.MeetingDate != meetingUtc || saved.EndDate != endUtc ||
             saved.TimeZone != VenueTimeZones.Normalize(input.TimeZone) || saved.Venue != input.Venue?.Trim() ||
             !saved.Itinerary.SequenceEqual(itinerary) || saved.GuideName != InputRules.CleanOptional(input.GuideName))
             update = update.Inc(item => item.AttendanceVersion, 1);
+
+        // Members who registered for another day or place read what it was in their account.
+        var was = new List<string>();
+        if (saved is not null && (saved.StartDate != startUtc || saved.RegistrationClosesAt != (meetingUtc ?? startUtc)))
+            was.Add("The time changed. It was " + VenueTimeZones.Local(saved.RegistrationClosesAt, saved.TimeZone)
+                .ToString("d MMM yyyy, HH:mm", System.Globalization.CultureInfo.InvariantCulture) + ".");
+        if (saved is not null && saved.Venue != input.Venue?.Trim()) was.Add($"The meeting point changed. It was {saved.Venue}.");
+        if (was.Count > 0) update = update.Set(e => e.Change, new ScheduleChange(DateTime.UtcNow, string.Join(' ', was)));
 
         // Keep the current poster unless the editor explicitly removes it or uploads a replacement.
         var changePoster = id is null || input.RemovePoster || uploadedPoster is not null;
@@ -232,21 +289,21 @@ public sealed class AdminEventsService(IHeritageTrailDb db, ImageUploadService u
         return result;
     }
 
+    /// <summary>Deletes a programme that nobody registered for. One with registrations is cancelled instead, so nobody loses it without a word.</summary>
     public async Task<EditResult> DeleteAsync(string id, long? revision)
     {
         var result = await db.CatalogueWriteAsync(async session =>
         {
             var target = Builders<Event>.Filter.Eq(e => e.Id, id) & EditRevision.Matches<Event>(revision);
-            if (await db.Events.Find(session, e => e.Id == id && e.CurrentStep > 0 && e.FinishedAt == null).AnyAsync() ||
-                await db.ProgrammePhotos.Find(session, p => p.EventId == id).AnyAsync() ||
-                await db.Interests.Find(session, i => i.EventId == id && i.CheckedInAt != null).AnyAsync())
-                return EditResult.Error("Cannot delete a programme with attendance, an active session or photos awaiting review.");
+            if (await db.Events.Find(session, e => e.Id == id && e.FinishedAt != null).AnyAsync())
+                return EditResult.Error("Cannot delete a programme that is finished.");
+            if (await db.Interests.Find(session, i => i.EventId == id).AnyAsync())
+                return EditResult.Error("Cannot delete a programme that members registered for. Cancel it instead, so they can read why.");
             var ev = await db.Events.FindOneAndDeleteAsync(session, target);
             if (ev is null) return EditResult.Error("Cannot delete a changed programme. Review the latest version.");
             await db.RetireAddressAsync(session, "/events/" + ev.Slug);
             await db.Gallery.UpdateManyAsync(session, g => g.RefType == "event" && g.RefId == ev.Id,
                 Builders<GalleryItem>.Update.Unset(g => g.RefId));
-            await db.Interests.DeleteManyAsync(session, i => i.EventId == id);
             await cleanup.RetireAsync(session, ev.PosterUrl);
             return EditResult.Notice("Programme deleted.");
         });

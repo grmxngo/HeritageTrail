@@ -1,0 +1,6 @@
+@*
+    When something was received or created. The server writes UTC; admin.js shows it in the time zone of the
+    browser, because the server (for example in Docker) may run in another one.
+*@
+@model (DateTime At, bool WithTime)
+<time datetime="@Model.At.ToUniversalTime().ToString("O")" data-moment="@(Model.WithTime ? "time" : "date")">@Model.At.ToUniversalTime().ToString(Model.WithTime ? "dd MMM yyyy HH:mm 'UTC'" : "dd MMM yyyy")</time>

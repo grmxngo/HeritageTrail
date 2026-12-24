@@ -10,6 +10,12 @@ public sealed class AdminAboutPages
 /// <summary>Data for the "edit one About us page" form.</summary>
 public sealed class AdminAboutEdit
 {
-    /// <summary>The page being edited: its slug is fixed, its title and content can be changed.</summary>
+    /// <summary>The page being edited: its slug is fixed; its title, content and picture can be changed.</summary>
     public required AboutPage Page { get; init; }
+
+    /// <summary>Library address typed before a refused save.</summary>
+    public string? ImageUrl { get; init; }
+
+    /// <summary>Whether "Remove the current picture" was ticked before a refused save.</summary>
+    public bool RemoveImage { get; init; }
 }

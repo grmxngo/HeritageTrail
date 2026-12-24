@@ -9,7 +9,7 @@ public sealed class AssetRulesTests
 {
     private static FormFile File(byte[] bytes, string name) => new(new MemoryStream(bytes), 0, bytes.Length, "photo", name);
 
-    private static byte[] Image(SKEncodedImageFormat format, int width = 16, int height = 16)
+    private static byte[] Image(SKEncodedImageFormat format, int width = AssetRules.MinLongSide, int height = AssetRules.MinShortSide)
     {
         using var bitmap = new SKBitmap(width, height);
         bitmap.Erase(SKColors.ForestGreen);
@@ -29,7 +29,20 @@ public sealed class AssetRulesTests
         Assert.EndsWith(".webp", image.Key);
         using var codec = SKCodec.Create(new MemoryStream(image.Bytes));
         Assert.Equal(SKEncodedImageFormat.Webp, codec.EncodedFormat);
-        Assert.Equal(16, codec.Info.Width);
+        Assert.Equal(AssetRules.MinLongSide, codec.Info.Width);
+    }
+
+    [Theory]
+    [InlineData(640, 400, true)]
+    [InlineData(400, 640, true)]
+    [InlineData(639, 400, false)]
+    [InlineData(640, 399, false)]
+    [InlineData(1, 1, false)]
+    public async Task SmallPhoto_BelowTheLimit_IsRefusedWithItsSize(int width, int height, bool accepted)
+    {
+        var (image, error) = await AssetRules.PrepareAsync(File(Image(SKEncodedImageFormat.Png, width, height), "photo.png"));
+        Assert.Equal(accepted, image is not null);
+        if (!accepted) Assert.Contains($"{width} × {height}", error);
     }
 
     [Fact]

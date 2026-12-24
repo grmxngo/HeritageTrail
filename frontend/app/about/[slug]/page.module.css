@@ -1,8 +1,0 @@
-/* One "About us" page: a wide picture or drawing, an introduction line, then the text in a 66-character column. */
-
-.paragraph {
-  color: var(--ink-muted);
-  line-height: 1.8;
-  margin-bottom: var(--space-md);
-  max-width: 66ch;
-}

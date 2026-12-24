@@ -8,6 +8,7 @@ public sealed record EnvironmentConfig
     public required StorageConfig Storage { get; init; }
     public string SeedMode { get; init; } = "Once";
 
+    /// <summary>Reads the settings once at start. A wrong value stops the server with a clear message.</summary>
     public static EnvironmentConfig Load(IConfiguration values)
     {
         var site = IntegrationConfiguration.HttpUri(values["HT_PUBLIC_URL"] ?? "", "HT_PUBLIC_URL");

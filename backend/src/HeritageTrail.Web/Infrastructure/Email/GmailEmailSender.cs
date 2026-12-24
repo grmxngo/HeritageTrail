@@ -11,6 +11,9 @@ namespace HeritageTrail.Web.Infrastructure.Email;
 /// <summary>One authenticated Gmail submission per request, with mandatory STARTTLS.</summary>
 public sealed class GmailEmailSender(EmailSettings? settings) : IEmailSender
 {
+    public bool Configured => settings is not null;
+
+    /// <summary>Sends one email through Gmail.</summary>
     public async Task<string> SendAsync(string to, string subject, string body)
     {
         EmailHeaders.Validate(to, subject);

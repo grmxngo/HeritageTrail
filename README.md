@@ -9,9 +9,9 @@ Ba vai trò dùng chung trang đăng nhập. Thành viên vào **Account**, qu�
 ## Điều phối chương trình
 
 1. Nhân viên tạo tài khoản ở [Register](http://127.0.0.1:3200/register). Quản trị viên xác nhận đúng người trong [Members](http://127.0.0.1:3200/admin/members) và chọn **Make coordinator**.
-2. Trong [Programmes](http://127.0.0.1:3200/admin/events), chọn **Operations**, giao chương trình và đặt số người tối thiểu cùng sức chứa. Tên hướng dẫn viên trên trang công khai chỉ là thông tin giới thiệu.
-3. Nhân viên đăng nhập lại ở [Staff](http://127.0.0.1:3200/staff). Điểm danh mở 30 phút trước giờ tập trung. Từ giờ tập trung đến trước giờ kết thúc, người phụ trách có thể bắt đầu khi đủ người đã điểm danh. Nếu không có giờ tập trung riêng, hệ thống dùng giờ bắt đầu.
-4. Người phụ trách chuyển từng điểm theo lịch trình, gửi ảnh và kết thúc chương trình. Quản trị viên duyệt hoặc từ chối ảnh trong **Operations**. Ảnh đã duyệt xuất hiện ở [Gallery](http://127.0.0.1:3200/gallery).
+2. Trong [Programmes](http://127.0.0.1:3200/admin/events), mở một chương trình và chọn người điều phối. Tên hướng dẫn viên trên trang công khai chỉ là thông tin giới thiệu.
+3. Điều phối viên đăng nhập và làm việc ở [My programmes](http://127.0.0.1:3200/coordinator). Điểm danh mở 30 phút trước giờ tập trung và kéo dài đến khi kết thúc chương trình. Nếu không có giờ tập trung riêng, hệ thống dùng giờ bắt đầu.
+4. Từ giờ bắt đầu, điều phối viên hoặc quản trị viên kết thúc chương trình. Người đã điểm danh thấy **Attended** trong [Account](http://127.0.0.1:3200/account).
 
 ## Nên mở tài liệu nào?
 
@@ -46,10 +46,12 @@ docker compose ps -a
 | Mã nguồn đầy đủ, có `frontend` và `backend` | `docker compose up -d --build --wait` |
 | Gói chạy có `images.tar.gz` do CI tạo | `docker load -i images.tar.gz` rồi `docker compose up -d --no-build --wait` |
 
-Gói bảo vệ có sẵn `docker/storage/media-v2.zip`. Giữ nguyên tệp này khi giải nén gói ngoài. Bản lấy từ Git thiếu tệp ZIP sẽ tải [bộ ảnh và phim](https://github.com/grmxngo/HeritageTrail/releases/tag/media-v2) khoảng 180 MB khi khởi tạo kho trống. Bộ cài kiểm tra 325 tệp theo [danh mục SHA-256](shared/media-credits.json). Lần build đầu vẫn cần Internet để lấy Docker image và thư viện. Dữ liệu mẫu gồm 32 địa điểm, 11 chương trình và 49 mục thư viện. Ngày chương trình được tính lúc nhập lần đầu. Khởi động lại không dời lịch.
+Gói bảo vệ có sẵn `docker/storage/media-v3.zip` (bộ ảnh và phim, khoảng 187 MB). Giữ nguyên tệp này khi giải nén gói ngoài. Bản lấy từ Git không kèm tệp này: chép tệp vào đúng chỗ đó trước khi cài mới hoặc nâng cấp từ `media-v2`. Bộ cài kiểm tra 325 tệp theo [danh mục SHA-256](shared/media-credits.json). Lần build đầu vẫn cần Internet để lấy Docker image và thư viện. Dữ liệu mẫu gồm 32 địa điểm, 11 chương trình và 49 mục thư viện. Ngày chương trình được tính lúc nhập lần đầu. Khởi động lại không dời lịch.
 
 <details>
 <summary>Vì sao vẫn cần sao lưu khi đã tắt nạp dữ liệu mẫu?</summary>
+
+Lần chạy đầu, cơ sở dữ liệu trống còn được nạp vài thành viên, câu hỏi, tin nhắn và lượt đăng ký giả định (`Content/Seed/activity.json`) để các trang quản trị có dữ liệu xem thử. Không ai đăng nhập được bằng tài khoản mẫu, vì mật khẩu của chúng là chuỗi ngẫu nhiên không được lưu lại.
 
 Khi API nhận `HT_SEED=None`, hệ thống vẫn kiểm tra chỉ mục, sửa liên kết danh mục (`CategoryId`) và bổ sung trường tìm kiếm còn thiếu. Chế độ mặc định còn có thể bổ sung ảnh bìa và giờ tập trung cho dữ liệu mẫu cũ chưa chỉnh sửa. Sau nâng cấp, kiểm tra lại các mục có nhãn “Country needs review”, ảnh bìa và giờ địa phương.
 
@@ -81,7 +83,7 @@ Bản cài mới dùng `admin@heritagetrail.local` nếu chưa đặt `HT_ADMIN_
 
 API dùng Gmail SMTP với STARTTLS trên cổng 587. Tạo [mật khẩu ứng dụng](https://support.google.com/accounts/answer/185833) và lưu `GMAIL_ADDRESS` cùng `GMAIL_APP_PASSWORD` trong tệp riêng bên ngoài mã nguồn. Đặt `HT_MAIL_FILE` trỏ đến tệp đó trước khi chạy Compose. Nếu không đặt, Compose chỉ tìm `.env.mail` cạnh `compose.yaml`. Không đóng gói tệp chứa thông tin đăng nhập. Sau khi thay đổi cấu hình, tạo lại API bằng `docker compose up -d --no-deps --force-recreate --wait api`.
 
-Thiếu cả hai giá trị thì lời mời trả 503. Cấu hình dở dang có thể chặn API khởi động. Phản hồi của quản trị viên vẫn được lưu trong tài khoản nếu email thông báo thất bại.
+Thiếu cả hai giá trị thì lời mời và yêu cầu đặt lại mật khẩu trả 503. Cấu hình dở dang có thể chặn API khởi động. Phản hồi của quản trị viên vẫn được lưu trong tài khoản nếu email thông báo thất bại.
 
 Để người ngoài mở được liên kết, cần địa chỉ truy cập công khai. Đặt `HT_PUBLIC_URL` và `HT_S3_PUBLIC` trước khi build, dùng HTTPS và chỉ cho phép đọc các tệp công khai. Giữ MongoDB và bảng điều khiển RustFS trong mạng riêng. Ảnh tải lên mới dùng `/images/uploads/<khóa>.webp` qua API. Ảnh cũ và tác vụ dọn ảnh cũ có URL tuyệt đối cần giữ đúng `HT_S3_PUBLIC` gốc. Khi đổi tên miền, cấu hình lại `HT_PUBLIC_URL` và build lại web để liên kết mời và sitemap trỏ đúng địa chỉ.
 

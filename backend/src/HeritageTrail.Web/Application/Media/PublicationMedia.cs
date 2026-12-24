@@ -17,6 +17,10 @@ public sealed class PublicationMedia(IAssetStore store, StorageConfig config, IL
     public IEnumerable<string> Photos => _entries.Keys.Where(x => x.StartsWith("/images/")).Order();
     public IEnumerable<string> Films => _entries.Keys.Where(x => x.EndsWith(".webm")).Order();
 
+    /// <summary>
+    /// True when the file and its preview are in storage and unchanged. Staff cannot publish a broken picture or
+    /// film.
+    /// </summary>
     public async Task<bool> AvailableAsync(string path, MediaUse use = MediaUse.Photograph)
     {
         try
@@ -56,6 +60,7 @@ public sealed class PublicationMedia(IAssetStore store, StorageConfig config, IL
         }
     }
 
+    // Compares the stored file with the fingerprint in the media register.
     private Task<bool> MatchesAsync(string path, string hash) => store.VerifyAsync("catalogue" + path,
         Path.GetExtension(path) switch
         {

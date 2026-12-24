@@ -42,6 +42,8 @@ test('an invitation keeps the recipient after failure and clears it after one co
     await pending.promise;
     await route.fulfill({ json: { ok: true, delivery: domain.mailDelivery.accepted } });
   });
+  // The page only asks who the visitor is when there is a login cookie.
+  await page.context().addCookies([{ name: domain.authCookieName, value: 'test', url: origin }]);
   await navigate(page, origin + site);
   const input = page.locator('#invite-email');
   const form = page.locator('form').filter({ has: input });
@@ -62,7 +64,7 @@ test('an invitation keeps the recipient after failure and clears it after one co
   assert.ok(!await input.isEditable());
   await form.evaluate(el => el.requestSubmit());
   pending.resolve();
-  await form.getByRole('status').filter({ hasText: 'accepted for sending to ' + email }).waitFor();
+  await form.getByRole('status').filter({ hasText: 'sent to ' + email }).waitFor();
   assert.match(requests[0].operationId, /^[0-9a-f-]{36}$/);
   assert.deepEqual(requests[0], requests[1]);
   assert.deepEqual(requests[0], { email, expectedMemberId: 'member', operationId: requests[0].operationId });
@@ -114,23 +116,26 @@ test('an unavailable interest status must be read successfully before enabling a
   assert.deepEqual(calls, ['GET', 'GET']);
 });
 
-test('an expired session sends a member back to login without resubmitting a question', async t => {
+test('an expired session asks for a new login, keeps the question and does not send it again', async t => {
   const page = await memberPage(t);
   const submissions = [];
   await page.route('**/api/v1/auth/me', route => route.fulfill({ json: { name: 'Test member', role: 'user' } }));
-  await page.route('**/api/v1/account', route => route.fulfill({ json: {
+  await page.route(/\/api\/v1\/account(\?|$)/, route => route.fulfill({ json: {
     profile: { name: 'Test member', email: 'test@example.test', createdAt: '2026-02-10T12:00:00Z' },
-    checkedInEventIds: [], events: [], queries: [], invitations: [],
+    checkedInEventIds: [], events: [], changes: {}, coordinators: {}, fresh: [], seenAt: '2026-02-10T12:00:00Z', queries: [], invitations: [],
   } }));
   await page.route('**/api/v1/account/queries', route => {
     submissions.push(route.request().postDataJSON());
     return route.fulfill({ status: 401, json: { error: 'Session expired' } });
   });
   await navigate(page, origin + '/account');
+  await page.getByRole('button', { name: 'Raise a query' }).click();
   await page.locator('#subject').fill('Walk');
   await page.locator('#message').fill('Where do we meet?');
   await page.getByRole('button', { name: 'Send query' }).click();
-  await page.waitForURL(origin + '/login');
+  await page.getByText('Log in again to review your question. Nothing was sent.').waitFor();
+  assert.equal(await page.locator('#message').inputValue(), 'Where do we meet?');
+  assert.ok(await page.locator('#message').isHidden());
   assert.match(submissions[0].operationId, /^[0-9a-f-]{36}$/);
   assert.deepEqual(submissions, [{ operationId: submissions[0].operationId, subject: 'Walk', message: 'Where do we meet?' }]);
 });
@@ -211,17 +216,18 @@ test('account retries a failed read, keeps an unsaved question and refreshes onc
   let reads = 0, writes = 0;
   const question = { subject: 'Walk', message: 'Where do we meet?' };
   await page.route('**/api/v1/auth/me', route => route.fulfill({ json: { name: 'Ava', role: 'user' } }));
-  await page.route('**/api/v1/account', route => {
+  await page.route(/\/api\/v1\/account(\?|$)/, route => {
     if (++reads === 1) return route.fulfill({ status: 503, json: { error: 'Account unavailable' } });
     const queries = writes === 2 ? [{ id: 'q1', ...question, status: 'Open', createdAt: new Date().toISOString() }] : [];
     return route.fulfill({ json: {
       profile: { name: 'Ava', email: 'ava@example.test', createdAt: '2026-02-10T12:00:00Z' },
-      checkedInEventIds: [], events: [], queries, invitations: [],
+      checkedInEventIds: [], events: [], changes: {}, coordinators: {}, fresh: [], seenAt: '2026-02-10T12:00:00Z', queries, invitations: [],
     } });
   });
   await page.route('**/api/v1/account/queries', route => route.fulfill({ json: { ok: ++writes === 2 } }));
   await navigate(page, origin + '/account');
   await page.getByRole('button', { name: 'Retry' }).click();
+  await page.getByRole('button', { name: 'Raise a query' }).click();
   await page.locator('#subject').fill(question.subject);
   await page.locator('#message').fill(question.message);
   const send = page.getByRole('button', { name: 'Send query' });

@@ -169,7 +169,7 @@ public sealed class StartupTests(TestAppFactory factory) : IntegrationTest(facto
         await _db.Queries.InsertOneAsync(question);
         try
         {
-            var service = new AdminQueriesService(_db, new BrokenMail(), NullLogger<AdminQueriesService>.Instance);
+            var service = new AdminQueriesService(_db, new BrokenMail(), _factory.Services.GetRequiredService<HeritageTrail.Web.Configuration.EnvironmentConfig>(), NullLogger<AdminQueriesService>.Instance);
             var result = await service.ReplyAsync(question.Id, "Behind the gate", 0);
             Assert.Contains("could not be sent", result.Message);
             Assert.Equal("Behind the gate", (await _db.Queries.Find(q => q.Id == question.Id).SingleAsync()).Reply);

@@ -7,12 +7,15 @@ namespace HeritageTrail.Web.Controllers.Admin;
 
 public sealed class AdminEventsController(AdminEventsService service) : AdminControllerBase("Events")
 {
+    /// <summary>Lists the programmes.</summary>
     [HttpGet("/admin/events")]
     public async Task<IActionResult> Events() => View(await service.ListAsync());
 
+    /// <summary>Opens an empty form. The time zone starts at UTC and can be changed.</summary>
     [HttpGet("/admin/events/new")]
     public async Task<IActionResult> EventNew() => View("EventEdit", await service.FormAsync(new EventInput { TimeZone = "UTC" }));
 
+    /// <summary>Lists the members interested in one programme.</summary>
     [HttpGet("/admin/events/{id}/interested")]
     public async Task<IActionResult> Interested(string id)
     {
@@ -21,6 +24,7 @@ public sealed class AdminEventsController(AdminEventsService service) : AdminCon
         return model is null ? NotFound() : View(model);
     }
 
+    /// <summary>Opens the form with the saved programme.</summary>
     [HttpGet("/admin/events/{id}/edit")]
     public async Task<IActionResult> EventEdit(string id)
     {
@@ -30,6 +34,7 @@ public sealed class AdminEventsController(AdminEventsService service) : AdminCon
         return View("EventEdit", await service.FormAsync(EventInput.FromEvent(item)));
     }
 
+    /// <summary>Creates or updates a programme. A refused form is shown again with what was typed.</summary>
     [HttpPost("/admin/events")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> EventSave([FromForm] EventInput input)
@@ -38,6 +43,7 @@ public sealed class AdminEventsController(AdminEventsService service) : AdminCon
             nameof(input.Slug), nameof(input.SiteId),
             nameof(input.MeetingTime), nameof(input.Venue), nameof(input.GuideName), nameof(input.Description),
             nameof(input.ItineraryText));
+        AddProblems(await service.CheckAsync(input));
         if (!ModelState.IsValid) return View("EventEdit", await service.FormAsync(input));
 
         var result = await service.SaveAsync(input);

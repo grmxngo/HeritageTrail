@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using HeritageTrail.Web.Models;
 using MongoDB.Bson;
+using MongoDB.Driver;
 using Xunit;
 
 namespace HeritageTrail.Tests;
@@ -11,7 +12,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
 {
     [Theory]
     [InlineData("/admin")]
-    [InlineData("/staff")]
+    [InlineData("/coordinator")]
     public async Task WebPortal_UsesLocalDestinationsWithoutExposingTheApiHost(string path)
     {
         _client.DefaultRequestHeaders.Add("X-Forwarded-Host", "web.example.test");
@@ -36,6 +37,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
     [InlineData("/admin/members")]
     [InlineData("/admin/queries")]
     [InlineData("/admin/contact")]
+    [InlineData("/admin/contact/details")]
     public async Task AdminPage_Admin_ResolvesView(string path)
     {
         await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
@@ -55,6 +57,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
     [InlineData("/admin/members")]
     [InlineData("/admin/queries")]
     [InlineData("/admin/contact")]
+    [InlineData("/admin/contact/details")]
     public async Task AdminPage_Member_RejectsEverySection(string path)
     {
         await Http.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
@@ -142,7 +145,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
     }
 
     [Fact]
-    public async Task MembersPage_Admin_ShowsAddress()
+    public async Task MemberPage_Admin_ShowsAddress()
     {
         var email = UniqueEmail("addr");
         var reg = await _client.PostAsync("/api/v1/auth/register", new StringContent(
@@ -151,8 +154,9 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
         Assert.Equal(HttpStatusCode.OK, reg.StatusCode);
 
         await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
-        var html = await _client.GetStringAsync("/admin/members");
-        Assert.Contains("42 Museum Row, Oxford", html);
+        var member = await _db.Users.Find(u => u.Email == email).SingleAsync();
+        Assert.Contains($"/admin/members/{member.Id}", await _client.GetStringAsync("/admin/members"));
+        Assert.Contains("42 Museum Row, Oxford", await _client.GetStringAsync("/admin/members/" + member.Id));
     }
 
     [Fact]

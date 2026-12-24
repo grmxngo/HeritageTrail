@@ -13,6 +13,9 @@ public static class SeedService
 {
     private const string BatchId = "initial";
 
+    /// <summary>
+    /// Fills an empty database, or upgrades the records of an earlier version. It is safe to run at every start.
+    /// </summary>
     public static async Task RunAsync(MongoContext db, EnvironmentConfig config, ILogger logger, IWebHostEnvironment env)
     {
         await db.EnsureIndexesAsync();
@@ -39,9 +42,10 @@ public static class SeedService
             // Upgrade only the original About placeholders, preserving staff edits and custom images.
             foreach (var page in SeedContent.AboutDefaults(env))
             {
-                if (page.HeroImage?.StartsWith("/brand/illustrations/", StringComparison.Ordinal) != true) continue;
                 var oldPath = $"/images/about/{page.Slug}.jpg";
-                await db.AboutPages.UpdateOneAsync(p => p.Slug == page.Slug && p.HeroImage == oldPath,
+                if (page.HeroImage == oldPath) continue;
+                await db.AboutPages.UpdateOneAsync(EditRevision.Matches<AboutPage>(0) &
+                    Builders<AboutPage>.Filter.Where(p => p.Slug == page.Slug && p.HeroImage == oldPath),
                     Builders<AboutPage>.Update.Set(p => p.HeroImage, page.HeroImage));
             }
             return;
@@ -60,8 +64,11 @@ public static class SeedService
             { "gallery", Rows(content.Gallery) },
             { "aboutPages", Rows(content.AboutPages) },
             { "contactInfos", Rows(new[] { content.Contact }) },
+            { "queries", Rows(content.Activity.Queries) },
+            { "contactMessages", Rows(content.Activity.Messages) },
+            { "interests", Rows(content.Activity.Interests) },
             // Existing installations use the presence of users to mark a completed seed.
-            { "users", Rows(new[] { admin }) }
+            { "users", Rows(content.Activity.Members.Prepend(admin)) }
         };
 
         await pending.InsertOneAsync(batch);
@@ -72,7 +79,8 @@ public static class SeedService
     // A data upgrade, independent of importing sample content. Never guess from a substring.
     private static async Task UpgradeSearchAsync(MongoContext db, IWebHostEnvironment env, ILogger logger)
     {
-        var pending = await db.Sites.Find(s => s.SearchText == null).ToListAsync();
+        // Older versions kept "đ" in the search text, so typing "den" did not find "Đền".
+        var pending = await db.Sites.Find(s => s.SearchText == null || s.SearchText.Contains("đ")).ToListAsync();
         if (pending.Count == 0) return;
         var known = SeedContent.SiteDefaults(env).ToDictionary(s => s.Slug);
         foreach (var site in pending)
@@ -87,7 +95,7 @@ public static class SeedService
             if (code is null)
                 logger.LogWarning("Country needs staff review for site {Slug}", site.Slug);
             await db.Sites.UpdateOneAsync(EditRevision.Matches<HeritageSite>(site.Revision) &
-                Builders<HeritageSite>.Filter.Where(s => s.Id == site.Id && s.SearchText == null),
+                Builders<HeritageSite>.Filter.Where(s => s.Id == site.Id && s.SearchText == site.SearchText),
                 Builders<HeritageSite>.Update.Set(s => s.CountryCode, code)
                     .Set(s => s.Region, region)
                     .Set(s => s.SearchText, SiteSearch.Text(site.Name, site.Location, code, region)).Inc(s => s.Revision, 1));
@@ -123,9 +131,11 @@ public static class SeedService
         }
     }
 
+    // Stores typed records as plain documents inside the pending import.
     private static BsonArray Rows<T>(IEnumerable<T> items) =>
         new(items.Select(item => item.ToBsonDocument()));
 
+    // Creates the first administrator from the settings, or with a random password kept in the data folder.
     private static User CreateAdmin()
     {
         var email = Environment.GetEnvironmentVariable("HT_ADMIN_EMAIL")?.Trim();

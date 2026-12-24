@@ -1,18 +1,8 @@
-import styles from './page.module.css';
-import PublicationImage from '@/components/ui/PublicationImage';
-import { thumbnailProps } from '@/lib/media';
-import PageHeader from '@/components/ui/PageHeader';
-import Link from 'next/link';
-import {
-  EVENT_TYPES,
-  eventTypeLabel,
-  isEventType,
-} from '@/features/events/lib/event-types';
-import { eventClock, programmeTime } from '@/features/events/lib/event-time';
-import { eventImage } from '@/features/events/lib/event-image';
-import { statusLabels } from '@/features/events/lib/event-status';
-import { loadSchedule } from '@/features/events/lib/load-schedule';
+import ProgrammeCalendar from '@/features/events/components/ProgrammeCalendar';
 import ScheduleNotice from '@/features/events/components/ScheduleNotice';
+import { statusLabels } from '@/features/events/lib/event-status';
+import { EVENT_TYPES, isEventType } from '@/features/events/lib/event-types';
+import { loadSchedule } from '@/features/events/lib/load-schedule';
 
 // Events page (/events): coming, current and past programmes. ?type= shows one kind only.
 export const metadata = {
@@ -32,68 +22,30 @@ export default async function EventsPage({
   // An unknown type in the address is ignored and all programmes are shown.
   const type = isEventType(sp.type) ? sp.type : undefined;
   const { sites, groups, notice, nextChange } = await loadSchedule(type);
+  const sections = [
+    { title: statusLabels.upcoming, programmes: groups.upcoming },
+    { title: statusLabels.ongoing, programmes: groups.ongoing },
+    // Its page stays for the people who registered. The list drops it once the day has gone by.
+    { title: statusLabels.cancelled, programmes: groups.cancelled.filter(event => Date.parse(event.endDate) > Date.now()) },
+    { title: 'Past', programmes: groups.past },
+  ].filter(section => section.programmes.length);
 
   return (
-    <div>
-      <PageHeader title="Events" />
+    <>
+      <header className="page-header"><h1>Events</h1></header>
       <nav aria-label="Filter by programme type" className="filter-row">
-        <Link
-          href="/events"
-          className="chip"
-          aria-current={!type ? 'true' : undefined}
-        >
-          All programmes
-        </Link>
+        <a href="/events" className="chip" aria-current={!type ? 'true' : undefined}>All</a>
         {EVENT_TYPES.map(([code, , plural]) => (
-          <Link
-            key={code}
-            href={`/events?type=${code}`}
-            className="chip"
-            aria-current={type === code ? 'true' : undefined}
-          >
-            {plural}
-          </Link>
+          <a key={code} href={`/events?type=${code}`} className="chip" aria-current={type === code ? 'true' : undefined}>{plural}</a>
         ))}
       </nav>
-
       <ScheduleNotice notice={notice} nextChange={nextChange} />
-      {/* One group for each status. Empty groups are left out. */}
-      {[
-        { title: statusLabels.upcoming, programmes: groups.upcoming },
-        { title: statusLabels.ongoing, programmes: groups.ongoing },
-        { title: `${statusLabels.past} events`, programmes: groups.past },
-      ].map(({ title, programmes }) => programmes.length ? (
-        <section className={styles.schedule} key={title}>
-          <h2>{title} <small className={styles.note}>Local time</small></h2>
-          {programmes.map(event => {
-            // Dates are shown in the local time of the place, not of the visitor.
-            const clock = eventClock(event.startDate, event.timeZone);
-            const image = eventImage(event, sites.items);
-            return <a key={event.id} className={styles.row} href={'/events/' + event.slug}>
-              <time dateTime={event.startDate}>
-                <strong>{clock.day}</strong> {clock.month} {clock.year}
-              </time>
-              <div className={styles.info}>
-                <span className="eyebrow">{eventTypeLabel(event.type)}</span>
-                <h3>{event.title}</h3>
-                <span>{event.venue}</span>
-                {event.progress && <div className={styles.note}>
-                  {event.progress.registered}{event.progress.capacity != null && ' / ' + event.progress.capacity} registered
-                  {event.progress.finished ? ' · Finished' : event.progress.currentStep > 0
-                    ? ' · Stop ' + event.progress.currentStep + ' of ' + event.itinerary.length
-                    : event.progress.capacity === event.progress.registered ? ' · Full' : ''}
-                </div>}
-              </div>
-              <div className={styles.clock}>
-                {event.meetingDate && <strong>Meet {programmeTime(event.meetingDate, event.startDate, event.timeZone)} · </strong>}
-                {clock.weekday} · {clock.time}
-                <small>{clock.zone.replaceAll('_', ' ')} ({clock.offset})</small>
-              </div>
-              {image && <PublicationImage {...thumbnailProps(image)} alt="" width={240} height={160} sizes="(max-width: 560px) 72px, (max-width: 850px) 24vw, 16vw" />}
-            </a>;
-          })}
+      {sections.map(section => (
+        <section key={section.title} aria-label={section.title}>
+          <div className="section-head"><h2>{section.title}</h2></div>
+          <ProgrammeCalendar events={section.programmes} sites={sites.items} />
         </section>
-      ) : null)}
-    </div>
+      ))}
+    </>
   );
 }

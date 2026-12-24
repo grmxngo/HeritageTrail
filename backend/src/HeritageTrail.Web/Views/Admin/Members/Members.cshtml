@@ -1,6 +1,7 @@
 @*
-    Members (GET /admin/members): every registered member with the personal and professional data they gave.
-    The search box filters by name or e-mail address (GET parameter "q").
+    Members (GET /admin/members): registered members. The search box filters by name or e-mail
+    address (GET parameter "q") and the list by open or locked accounts ("status"). A name opens the
+    member's page, where an admin changes the role or locks the account.
 *@
 @model AdminMembers
 @{
@@ -9,15 +10,20 @@
 }
 <div class="section-head">
     <h1>Members</h1>
-    <span class="eyebrow count">@members.Count registered</span>
 </div>
 
 @* A plain GET form: submitting it reloads this page with ?q=… and nothing is changed on the server. *@
 <form method="get" action="/admin/members" class="inline-form search-form" role="search">
     <label class="sr-only" for="member-search">Search members</label>
     <input type="search" id="member-search" name="q" value="@Model.Query" placeholder="Search by name or email" maxlength="200" />
+    <label class="sr-only" for="member-status">Accounts</label>
+    <select id="member-status" name="status">
+        <option value="">All accounts</option>
+        <option value="open" selected="@(Model.Status == "open")">Open</option>
+        <option value="locked" selected="@(Model.Status == "locked")">Locked</option>
+    </select>
     <button class="btn btn-ghost" type="submit">Search</button>
-    @if (Model.Query is not null)
+    @if (Model.Query is not null || Model.Status is not null)
     {
         <a class="btn btn-ghost" href="/admin/members">Clear</a>
     }
@@ -25,7 +31,7 @@
 
 @if (members.Count == 0)
 {
-    <p class="empty">@(Model.Query is null ? "No members yet." : "No members match the search.")</p>
+    <p class="empty">@(Model.Query is null && Model.Status is null ? "No members yet." : "No members match the search.")</p>
 }
 else
 {
@@ -35,34 +41,18 @@ else
                 <tr role="row">
                     <th role="columnheader" scope="col">Name</th>
                     <th role="columnheader" scope="col">Email</th>
-                    <th scope="col">Access</th>
-                    <th role="columnheader" scope="col">Phone</th>
-                    <th role="columnheader" scope="col">Address</th>
-                    <th role="columnheader" scope="col">Occupation</th>
-                    <th role="columnheader" scope="col">Organisation</th>
-                    <th role="columnheader" scope="col">Registered</th>
+                    <th role="columnheader" scope="col">Role</th>
+                    <th role="columnheader" scope="col">Account</th>
                 </tr>
             </thead>
             <tbody role="rowgroup">
                 @foreach (var m in members)
                 {
                     <tr role="row">
-                        <td role="cell" class="row-title">@m.Name</td>
+                        <td role="cell" class="row-title"><a href="/admin/members/@m.Id">@m.Name</a></td>
                         <td role="cell" data-label="Email">@m.Email</td>
-                        <td role="cell" data-label="Access">
-                            @{ var staff = m.Role == DomainContracts.CoordinatorRole; }
-                            <strong>@(staff ? "Coordinator" : "User")</strong>
-                            <form method="post" action="/admin/members/@m.Id/role"
-                                  data-confirm="@(staff ? $"Revoke access for {m.Email} and unassign all unfinished programmes?" : $"Grant coordinator access to {m.Email}? Confirm this is a trusted staff account.")">
-                                @Html.AntiForgeryToken()
-                                <button class="linkbtn" name="role" value="@(staff ? DomainContracts.MemberRole : DomainContracts.CoordinatorRole)">@(staff ? "Remove access" : "Make coordinator")</button>
-                            </form>
-                        </td>
-                        <td role="cell" data-label="Phone">@m.Phone</td>
-                        <td role="cell" data-label="Address">@m.Address</td>
-                        <td role="cell" data-label="Occupation">@m.Occupation</td>
-                        <td role="cell" data-label="Organisation">@m.Organization</td>
-                        <td role="cell" data-label="Registered" class="nobr">@m.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        <td role="cell" data-label="Role">@(m.Role == DomainContracts.CoordinatorRole ? "Coordinator" : "Member")</td>
+                        <td role="cell" data-label="Account"><span class="status @(m.LockedAt is null ? "status-answered" : "status-open")">@(m.LockedAt is null ? "Open" : "Locked")</span></td>
                     </tr>
                 }
             </tbody>

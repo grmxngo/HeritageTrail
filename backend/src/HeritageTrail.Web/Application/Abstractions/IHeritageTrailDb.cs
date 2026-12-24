@@ -27,8 +27,6 @@ public interface IHeritageTrailDb
     /// <summary>"Member wants to take part in programme" records.</summary>
     IMongoCollection<EventInterest> Interests { get; }
 
-    IMongoCollection<ProgrammePhoto> ProgrammePhotos { get; }
-
     /// <summary>Images added to the public gallery by the admin.</summary>
     IMongoCollection<GalleryItem> Gallery { get; }
 
@@ -48,6 +46,8 @@ public interface IHeritageTrailDb
     IMongoCollection<ContactInfo> ContactInfos { get; }
 
     Task<bool> AddressRetiredAsync(IClientSessionHandle session, string address);
+    /// <summary>The address made from a name, or the next free one ("petra-2") when a deleted record had it.</summary>
+    Task<string> FreeAddressAsync(string folder, string slug);
     Task RetireAddressAsync(IClientSessionHandle session, string address);
 
     IMongoCollection<AssetDeletion> AssetDeletions { get; }

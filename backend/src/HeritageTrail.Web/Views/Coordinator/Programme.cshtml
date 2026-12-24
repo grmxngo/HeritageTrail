@@ -1,0 +1,152 @@
+@*
+    One programme on the day (GET /coordinator/{id}). Its coordinator checks people in and finishes it.
+    An admin uses the same page: chooses the coordinator, can stand in for them, reopens a finished programme and cancels.
+    admin.js sends a check-in without leaving the page and lets the name move to its new group.
+*@
+@using HeritageTrail.Web.Application.Events
+@model ProgrammeDesk
+@{
+    var ev = Model.Programme;
+    ViewData["Title"] = ev.Title;
+    var admin = User.IsInRole(DomainContracts.AdminRole);
+    var canCheck = ev.CanCheckIn(Model.Now);
+    var canFinish = ev.CanFinish(Model.Now);
+    var count = Model.Roster.Count;
+    var present = Model.Roster.Count(r => r.Present);
+    // Two people can share a name. Only then does the row need something more to tell them apart.
+    var shared = Model.Roster.CountBy(r => r.Name).Where(n => n.Value > 1).Select(n => n.Key).ToHashSet();
+    string Local(DateTime time) => VenueTimeZones.Local(time, ev.TimeZone).ToString("dd MMM yyyy HH:mm");
+    var groups = ev.Cancelled ? [(Name: "Registered", Rows: Model.Roster.OrderBy(r => r.Name).ToList())] : new[]
+    {
+        (Name: ev.Finished ? "Did not attend" : "Not checked in", Rows: Model.Roster.Where(r => !r.Present).OrderBy(r => r.Name).ToList()),
+        (Name: ev.Finished ? "Attended" : "Checked in", Rows: Model.Roster.Where(r => r.Present).OrderBy(r => r.Name).ToList())
+    };
+}
+<div class="section-head" data-programme-watch="@ev.Revision-@canCheck-@canFinish" data-summary="The programme was updated." data-visit="@Model.Seen?.ToUniversalTime().ToString("O")">
+    <h1>@ev.Title</h1>
+    <a href="@(admin ? "/admin/events" : "/coordinator")">← @(admin ? "Programmes" : "My programmes")</a>
+</div>
+<p>
+    Meet @Local(ev.RegistrationClosesAt) · @ev.Venue ·
+    <a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;destination=@Uri.EscapeDataString(ev.Venue)">Directions ↗</a> ·
+    <a href="@(SiteConfig.PublicSiteUrl)/events/@ev.Slug" target="_blank" rel="noopener">Programme page ↗</a>
+</p>
+
+@if (ev.Cancelled)
+{
+    <p class="notice notice-error"><strong>Cancelled @Local(ev.CancelledAt!.Value).</strong> @ev.CancelReason</p>
+}
+@if (admin && !ev.Finished && !ev.Cancelled)
+{
+    @if (Model.Coordinators.Count == 0)
+    {
+        <p class="notice">No member is a coordinator yet. Give someone the role on their page in <a href="/admin/members">Members</a>.</p>
+    }
+    else
+    {
+        <form class="search-form" method="post" action="/coordinator/@ev.Id/assign">
+            @Html.AntiForgeryToken()
+            <label for="coordinator">Coordinator</label>
+            <select id="coordinator" name="coordinator" required>
+                <option value="">Choose</option>
+                @foreach (var person in Model.Coordinators)
+                {
+                    <option value="@person.Id" selected="@(person.Id == ev.CoordinatorId)">@person.Name · @person.Email</option>
+                }
+            </select>
+            <button class="btn btn-ghost">Save</button>
+            @if (ev.CoordinatorUnaware) { <span class="hint">@(ev.CoordinatorSeenAt is null ? "They have not opened it yet." : "They have not seen the latest change yet.")</span> }
+        </form>
+    }
+}
+
+@if (Model.Seen is not null && ev.Change?.At > Model.Seen)
+{
+    <p class="notice">@ev.Change.Text <span class="new-mark">New</span></p>
+}
+@if (ev.WaitsForFinish(Model.Now) && count > 0)
+{
+    <p class="notice">This programme ended @Local(ev.EndDate). Check in anyone who is missing, then finish it.</p>
+}
+<p class="attendance-count" role="status">
+    @if (ev.Finished) { <text><strong>@present of @count</strong> attended · Finished @Local(ev.FinishedAt!.Value)</text> }
+    else if (count == 0) { <text>Nobody has registered interest yet.</text> }
+    else if (ev.Cancelled) { <text><strong>@count</strong> registered</text> }
+    else { <text><strong>@present of @count</strong> checked in</text> }
+    @if (!ev.Finished && !ev.Cancelled && !canCheck) { <text> · Check-in opens @Local(ev.CheckInOpensAt)</text> }
+</p>
+
+@if (count > 0)
+{
+    <partial name="_ListFilter" model='"people"' />
+    <div class="attendance">
+        @foreach (var group in groups)
+        {
+            <section>
+                <h2>@group.Name</h2>
+                <ul class="records-list">
+                    @foreach (var row in group.Rows)
+                    {
+                        <li data-key="@row.Id">
+                            <span>@row.Name @if (shared.Contains(row.Name)) { <small>· @row.Id[^6..]</small> }@if (row.New) { <span class="new-mark">New</span> }@if (row.Locked) { <small> · account locked</small> }</span>
+                            @if (canCheck)
+                            {
+                                <form method="post" action="/coordinator/@ev.Id/attendance" data-in-place>
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="registration" value="@row.Id" />
+                                    <input type="hidden" name="present" value="@(row.Present ? "false" : "true")" />
+                                    <button class="btn @(row.Present ? "btn-ghost" : "btn-primary")">@(row.Present ? "Undo" : "Check in")<span class="sr-only"> @row.Name</span></button>
+                                </form>
+                            }
+                        </li>
+                    }
+                </ul>
+                @if (group.Rows.Count == 0) { <p class="empty">Nobody.</p> }
+            </section>
+        }
+    </div>
+    @if (admin) { <p><a href="/admin/events/@ev.Id/interested">Emails and registration dates</a></p> }
+}
+@if (Model.Withdrawn.Count > 0)
+{
+    <div class="attendance"><section>
+        <h2>Withdrew</h2>
+        <ul class="records-list">
+            @foreach (var row in Model.Withdrawn)
+            {
+                <li><span>@row.Name @if (row.New) { <span class="new-mark">New</span> }</span><span class="muted">@Local(row.At)</span></li>
+            }
+        </ul>
+    </section></div>
+}
+
+@if (!ev.Finished && !ev.Cancelled)
+{
+    <form class="action-row finish-row" method="post" action="/coordinator/@ev.Id/finish"
+          data-confirm="Finish @ev.Title? @present of @count people are checked in. @(admin ? "" : "Only an admin can open it again.")">
+        @Html.AntiForgeryToken()
+        <button class="btn btn-primary" disabled="@(!canFinish)">Finish programme</button>
+        @if (!canFinish) { <span class="hint">Available from @Local(ev.StartDate).</span> }
+    </form>
+}
+@if (admin && ev.Finished)
+{
+    <form class="action-row finish-row" method="post" action="/coordinator/@ev.Id/reopen"
+          data-confirm="Reopen @ev.Title? Attendance can be corrected until it is finished again.">
+        @Html.AntiForgeryToken()
+        <button class="btn btn-ghost">Reopen programme</button>
+        <span class="hint">To correct the attendance.</span>
+    </form>
+}
+@if (admin && ev.CanCancel(Model.Now))
+{
+    <form class="stack finish-row" method="post" action="/coordinator/@ev.Id/cancel"
+          data-confirm="Cancel @ev.Title? @(count == 1 ? "One member has" : $"{count} members have") registered and will see the reason. This cannot be undone.">
+        @Html.AntiForgeryToken()
+        <h2>Cancel programme</h2>
+        <label>Reason, shown to members
+            <textarea name="reason" rows="2" required minlength="@ProgrammeOperations.MinReason" maxlength="@ProgrammeOperations.MaxReason"></textarea>
+        </label>
+        <div class="action-row"><button class="btn btn-ghost">Cancel programme</button></div>
+    </form>
+}

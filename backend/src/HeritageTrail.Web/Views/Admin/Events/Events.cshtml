@@ -1,16 +1,17 @@
 @*
-    "Our Programmes" list (GET /admin/events): every programme with its poster, kind, start time in the venue's
-    zone, venue and the number of members interested.
+    Programmes list (GET /admin/events): every programme with its start time in the venue's zone, its coordinator
+    and the number of members interested. A title opens the programme: people, coordinator and finishing it.
 *@
 @model AdminEvents
 @{
     ViewData["Title"] = "Programmes";
     var events = Model.Events;
     var counts = Model.InterestCounts;
+    var now = DateTime.UtcNow;
 }
-<div class="section-head" data-programme-watch="@string.Join(",", events.Select(e => $"{e.Id}:{e.Revision}:{Model.PendingPhotos.GetValueOrDefault(e.Id)}"))"
-     data-summary="Programmes updated · @counts.Values.Sum() registered · @Model.PendingPhotos.Values.Sum() photos pending">
-    <h1>Our Programmes</h1>
+<div class="section-head" data-programme-watch="@string.Join(",", events.Select(e => $"{e.Id}:{e.Revision}"))"
+     data-summary="Programmes updated.">
+    <h1>Programmes</h1>
     <a class="btn btn-primary" href="/admin/events/new">+ New programme</a>
 </div>
 
@@ -20,14 +21,14 @@
 }
 else
 {
+    <partial name="_ListFilter" model='"programmes"' />
     <table class="table records" role="table">
         <thead role="rowgroup">
             <tr role="row">
                 <th role="columnheader" scope="col"><span class="sr-only">Image</span></th>
                 <th role="columnheader" scope="col">Title</th>
-                <th role="columnheader" scope="col">Type</th>
                 <th role="columnheader" scope="col">Start</th>
-                <th role="columnheader" scope="col">Venue</th>
+                <th role="columnheader" scope="col">Coordinator</th>
                 <th role="columnheader" scope="col">Interested</th>
                 <th role="columnheader" scope="col" class="actions">Actions</th>
             </tr>
@@ -42,10 +43,7 @@ else
                             <img class="thumb" src="@MediaPaths.Thumb(ev.PosterUrl)" alt="" width="72" height="54" loading="lazy" />
                         }
                     </td>
-                    <td role="cell"><a class="row-title" href="@(ev.CurrentStep > 0 ? $"/staff/{ev.Id}" : $"/admin/events/{ev.Id}/edit")">@ev.Title</a>
-                        <small>@(ev.FinishedAt != null ? "Finished" : ev.CoordinatorId == null ? "Unassigned" : ev.CurrentStep == 0 ? "Assigned" : $"Step {ev.CurrentStep} of {ev.Itinerary.Count}")</small>
-                    </td>
-                    <td role="cell" data-label="Type">@EventTypes.All.GetValueOrDefault(ev.Type, ev.Type)</td>
+                    <td role="cell"><a class="row-title" href="/coordinator/@ev.Id">@ev.Title</a></td>
                     <td role="cell" data-label="Start" class="nobr">
                         @* The stored UTC instant is shown in the venue's clock time, next to its zone. *@
                         @VenueTimeZones.Local(ev.StartDate, ev.TimeZone).ToString("dd MMM yyyy HH:mm")
@@ -53,25 +51,21 @@ else
                         {
                             <small>Meet @VenueTimeZones.Local(meeting, ev.TimeZone).ToString("HH:mm")</small>
                         }
-                        <small class="muted">@ev.TimeZone</small>
+                        <small class="muted">@(ev.Cancelled ? "Cancelled" : ev.Finished ? "Finished" : ev.HasEnded(now) ? "Past" : ev.TimeZone)</small>
                     </td>
-                    <td role="cell" data-label="Venue">@ev.Venue</td>
-                    <td role="cell" data-label="Interested"><a href="/admin/events/@ev.Id/interested">@(counts.TryGetValue(ev.Id, out var c) ? c : 0)</a></td>
+                    <td role="cell" data-label="Coordinator">@(ev.CoordinatorId is null ? "—" : Model.Coordinators.GetValueOrDefault(ev.CoordinatorId, "—"))</td>
+                    <td role="cell" data-label="Interested"><a href="/coordinator/@ev.Id">@(counts.TryGetValue(ev.Id, out var c) ? c : 0)</a></td>
                     <td role="cell" class="actions">
-                        <a href="/staff/@ev.Id">Operations</a>
-                        @if (ev.FinishedAt != null && Model.PendingPhotos.TryGetValue(ev.Id, out var pending))
-                        {
-                            <a class="badge" href="/staff/@ev.Id#review">@pending to review</a>
-                        }
-                        @if (ev.CurrentStep == 0)
+                        @if (!Model.Locked.Contains(ev.Id))
                         {
                             <a href="/admin/events/@ev.Id/edit">Edit</a>
                         }
                         <a href="@(SiteConfig.PublicSiteUrl)/events/@ev.Slug">View</a>
-                        @if (ev.CurrentStep == 0)
+                        @* One with registrations is cancelled on its own page instead. *@
+                        @if (!ev.Finished && !counts.ContainsKey(ev.Id))
                         {
                             <form method="post" action="/admin/events/@ev.Id/delete" class="inline-form"
-                                  data-confirm="Delete the programme “@ev.Title”? This removes @(counts.GetValueOrDefault(ev.Id)) saved interest(s) and detaches linked gallery photos. This cannot be undone.">
+                                  data-confirm="Delete the programme “@ev.Title”? This detaches linked gallery photos. This cannot be undone.">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="revision" value="@ev.Revision" />
                                 <button class="inline-del" type="submit" aria-label="Delete @ev.Title">Delete</button>

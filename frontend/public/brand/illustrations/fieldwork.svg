@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500">
+  <g fill="none" stroke="#303b31" stroke-width="1" opacity=".15">
+    <path d="M-40 430C130 120 330 550 540 240S890 310 1260 30M-40 400C130 90 330 520 540 210S890 280 1260 0M-40 370C130 60 330 490 540 180S890 250 1260-30M-40 340C130 30 330 460 540 150S890 220 1260-60M-40 310C130 0 330 430 540 120S890 190 1260-90M-40 460C130 150 330 580 540 270S890 340 1260 60M-40 490C130 180 330 610 540 300S890 370 1260 90"/>
+  </g>
+  <path d="M110 390C350 390 270 260 470 280S640 90 1000 120" fill="none" stroke="#8d432e" stroke-width="4"/>
+  <g fill="#f6f2e9" stroke="#303b31" stroke-width="3"><circle cx="220" cy="371" r="13"/><circle cx="470" cy="280" r="13"/><circle cx="786" cy="145" r="13"/></g>
+  <g transform="translate(830 125)" fill="none" stroke="#303b31" stroke-width="3"><path d="M0 230V75a75 75 0 0 1 150 0v155M20 230V75a55 55 0 0 1 110 0v155M-20 230h190M-10 246h170"/><path d="M60 230v-86a15 15 0 0 1 30 0v86" fill="#303b31"/><circle cx="75" cy="75" r="6" fill="#8d432e" stroke="none"/></g>
+</svg>

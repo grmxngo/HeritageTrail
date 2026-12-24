@@ -1,41 +1,27 @@
-/* Heritage Sites: the search row, the filter chips, the directory and the paging line. */
-.searchForm {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2xs);
-  align-items: center;
-  margin-block: var(--space-md);
+/* Heritage Sites: the search row, the filter chips, the cards and the empty result. */
+.find { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-lg); margin-bottom: var(--space-lg); }
+.find nav { margin: 0; }
+/* The field gives way first, so the filters keep their line when a search word joins them. */
+.searchForm { flex: 1 1 17rem; max-width: 25rem; margin: 0; box-shadow: inset 0 0 0 1px var(--border); }
+.searchForm input::-webkit-search-cancel-button { display: none; }
+
+/* The words that are searched for, with a cross to drop them. */
+.words { border-color: var(--ink); font-weight: 600; }
+
+/* A finder shows many places at once, so its cards are smaller than elsewhere. */
+.results.results { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* A short list fills its row instead of leaving one place alone below. */
+@media (min-width: 1101px) {
+  .results:has(> :last-child:is(:nth-child(-n + 3), :nth-child(6), :nth-child(9))) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .results:has(> :last-child:nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 1100px) { .results.results { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .results.results { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md) var(--space-sm); }
+  .find { margin-bottom: var(--space-md); }
+  .searchForm { max-width: none; }
 }
 
-.searchInput {
-  flex: 1 1 8rem;
-  min-width: 0;
-  padding: var(--input-padding);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 1rem;
-}
-
-
-.directory {border-top:1px solid var(--ink)}
-.directory .row {
-  display:grid;grid-template-columns:clamp(9rem, 20%, 17rem) minmax(0,1fr);
-  align-items:center;gap:var(--space-lg);padding-block:var(--space-md);
-  border-bottom:1px solid var(--border);overflow-wrap:anywhere;
-  transition:background var(--motion-base);
-}
-.row:is(:hover,:focus-visible) {background:var(--surface)}
-.row img,.missing {width:100%;height:auto;aspect-ratio:1.6;object-fit:cover;background:var(--surface)}
-.row h3 {font-size:clamp(1.55rem,2.5vw,2.6rem);margin:.25em 0 .1em}
-.row:is(:hover,:focus-visible) h3 {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
-@media(max-width:950px){
-  .directory .row {grid-template-columns:25% minmax(0,1fr);gap:var(--space-md)}
-  .row img {aspect-ratio:1}
-}
-@media(max-width:550px){
-  .searchForm button {padding-inline:1rem}
-  .directory .row{grid-template-columns:29% minmax(0,1fr);font-size:var(--fs-small)}
-  .row h3{font-size:1.55rem}
-}
+/* Nothing found: what was asked, and the ways on. */
+.none { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); padding-block: var(--space-lg); }
+.none p { flex: 0 0 100%; max-width: none; margin: 0; font: var(--fs-h2)/1.2 var(--font-display); letter-spacing: -.02em; }

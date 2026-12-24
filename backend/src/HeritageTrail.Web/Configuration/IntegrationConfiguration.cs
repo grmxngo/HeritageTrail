@@ -5,6 +5,7 @@ namespace HeritageTrail.Web.Configuration;
 /// <summary>Resolves and validates infrastructure settings once, before serving requests.</summary>
 public static class IntegrationConfiguration
 {
+    /// <summary>Reads the Gmail account. Null means that no account is set up and no email can be sent.</summary>
     public static EmailSettings? Email(IConfiguration values)
     {
         var gmail = values["GMAIL_ADDRESS"]?.Trim() ?? "";
@@ -18,6 +19,7 @@ public static class IntegrationConfiguration
         return new() { From = gmail, GmailAppPassword = password };
     }
 
+    /// <summary>Reads the address and keys of the file storage. All of them are required.</summary>
     public static StorageConfig Storage(IConfiguration values)
     {
         string Required(string key) => !string.IsNullOrWhiteSpace(values[key])
@@ -39,6 +41,7 @@ public static class IntegrationConfiguration
         };
     }
 
+    /// <summary>Accepts a plain http(s) address only, so that no password can hide inside it.</summary>
     internal static Uri HttpUri(string value, string name)
     {
         if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https") ||

@@ -40,12 +40,10 @@ h3 { font-size: var(--fs-h3); }
 p { margin: 0 0 var(--space-md); }
 
 /* ---- Text primitives --------------------------------------------------------------------------------- */
-/* Small uppercase label above a heading, used to name a section ("Organisation", "Experience these places"). */
+/* Small label above a heading, used to name a section ("Organisation", "Experience these places"). */
 .eyebrow {
     font-family: var(--font-body);
     font-size: var(--fs-micro);
-    letter-spacing: .16em;
-    text-transform: uppercase;
     color: var(--accent);
     margin: 0 0 var(--space-xs);
 }

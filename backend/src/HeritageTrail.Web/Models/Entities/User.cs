@@ -28,8 +28,26 @@ public sealed class User
     [JsonIgnore]
     public string PasswordHash { get; set; } = "";
 
+    /// <summary>
+    /// SHA-256 of the code in the latest "forgot password" link, or null when no link is open. Only the hash is
+    /// stored, so somebody who can read the database still cannot open the link.
+    /// </summary>
+    public string? ResetTokenHash { get; set; }
+
+    /// <summary>UTC moment at which the latest link was sent.</summary>
+    public DateTime? ResetSentAt { get; set; }
+
+    /// <summary>UTC moment at which staff locked the account, or null while it is open.</summary>
+    public DateTime? LockedAt { get; set; }
+
+    /// <summary>Why the account was locked. The member reads this when trying to log in.</summary>
+    public string? LockReason { get; set; }
     [JsonIgnore, BsonIgnoreIfNull]
     public string? SessionStamp { get; set; }
+
+    /// <summary>When the member last had their account page in front of them. Anything later is new to them.</summary>
+    [JsonIgnore, BsonIgnoreIfNull]
+    public DateTime? AccountSeenAt { get; set; }
 
     [BsonIgnoreIfDefault]
     public long ProfileVersion { get; set; }

@@ -1,60 +1,70 @@
 @*
-    Dashboard (GET /admin): counts of everything the admin manages, shortcuts to the "new" forms, and the
-    five most recent queries so a new question is seen without opening the Queries page.
+    Dashboard (GET /admin): first what needs attention (queries without a reply, contact messages, the next
+    programmes), with shortcuts to the "new" forms.
 *@
+@using HeritageTrail.Web.Application.Common
 @model AdminDashboard
 @{
     ViewData["Title"] = "Dashboard";
-    var recent = Model.RecentQueries;
 }
-<h1 class="page-title">Dashboard</h1>
+<div class="section-head">
+    <h1>Dashboard</h1>
+    <div class="action-row">
+        <a class="btn btn-ghost" href="/admin/sites/new">+ New site</a>
+        <a class="btn btn-ghost" href="/admin/events/new">+ New programme</a>
+    </div>
+</div>
 
 @if (Model.PendingDeletions > 0)
 {
     <p class="hint" role="status">
-        @Model.PendingDeletions @(Model.PendingDeletions == 1 ? "file is" : "files are") awaiting removal from storage.
-        Direct links may still work. Cleanup retries automatically. If this persists, check storage and the API logs.
+        @Model.PendingDeletions @(Model.PendingDeletions == 1 ? "file is" : "files are") awaiting removal from storage. If this number stays, check the storage service.
     </p>
 }
 
-@* Each figure links to the page that manages it. *@
-<div class="stat-cards">
-    <a class="stat-card" href="/admin/sites"><b>@Model.Sites</b><span>@(Model.Sites == 1 ? "heritage site" : "heritage sites")</span></a>
-    <a class="stat-card" href="/admin/events"><b>@Model.Events</b><span>@(Model.Events == 1 ? "programme" : "programmes")</span></a>
-    <a class="stat-card" href="/admin/members"><b>@Model.Members</b><span>@(Model.Members == 1 ? "registered member" : "registered members")</span></a>
-    <a class="stat-card" href="/admin/queries"><b>@Model.OpenQueries</b><span>@(Model.OpenQueries == 1 ? "open query" : "open queries")</span></a>
-    <a class="stat-card" href="/admin/contact"><b>@Model.ContactMessages</b><span>@(Model.ContactMessages == 1 ? "contact message" : "contact messages")</span></a>
-</div>
-
-<div class="quick-actions">
-    <a class="btn btn-primary" href="/admin/sites/new">+ New site</a>
-    <a class="btn btn-ghost" href="/admin/events/new">+ New programme</a>
-    <a class="btn btn-ghost" href="/admin/gallery">Add a gallery image</a>
-</div>
-
-<div class="section-head">
-    <h2>Recent queries</h2>
-    <a href="/admin/queries">All queries →</a>
-</div>
-@if (recent.Count == 0)
-{
-    <p class="empty">No queries yet.</p>
-}
-else
-{
-    <table class="table records" role="table">
-        <thead>
-            <tr><th>Subject</th><th>Status</th><th>Created</th></tr>
-        </thead>
-        <tbody>
-            @foreach (var q in recent)
+<div class="dashboard-columns">
+    <section aria-labelledby="inbox">
+        <h2 id="inbox">Waiting for a reply</h2>
+        @if (Model.WaitingQueries.Count == 0 && Model.ContactMessages == 0)
+        {
+            <p class="empty">Nothing is waiting.</p>
+        }
+        <ul class="todo">
+            @foreach (var q in Model.WaitingQueries)
             {
-                <tr>
-                    <td class="row-title">@q.Subject</td>
-                    <td><span class="status status-@q.Status.ToLowerInvariant()">@q.Status</span></td>
-                    <td data-label="Created">@q.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
-                </tr>
+                <li><a href="/admin/queries#query-@q.Id">@q.Subject</a><span class="muted">Query, <partial name="_Moment" model="(q.CreatedAt, false)" /></span></li>
             }
-        </tbody>
-    </table>
-}
+            @if (Model.OpenQueries > Model.WaitingQueries.Count)
+            {
+                <li><a href="/admin/queries">All @Model.OpenQueries open queries</a></li>
+            }
+            @if (Model.ContactMessages > 0)
+            {
+                <li><a href="/admin/contact">@(Model.ContactMessages == 1 ? "One contact message" : $"{Model.ContactMessages} contact messages")</a><span class="muted">From visitors</span></li>
+            }
+        </ul>
+    </section>
+    <section aria-labelledby="next">
+        @if (Model.Unfinished.Count > 0)
+        {
+            <h2>Waiting to be finished</h2>
+            <ul class="todo">
+                @foreach (var ev in Model.Unfinished)
+                {
+                    <li><a href="/coordinator/@ev.Id">@ev.Title</a><span class="muted">Ended @VenueTimeZones.Local(ev.EndDate, ev.TimeZone).ToString("dd MMM yyyy")@(ev.CoordinatorId is null ? ", no coordinator" : "")</span></li>
+                }
+            </ul>
+        }
+        <h2 id="next">Next programmes</h2>
+        @if (Model.NextProgrammes.Count == 0)
+        {
+            <p class="empty">No programme is planned.</p>
+        }
+        <ul class="todo">
+            @foreach (var ev in Model.NextProgrammes)
+            {
+                <li><a href="/coordinator/@ev.Id">@ev.Title</a><span class="muted">@VenueTimeZones.Local(ev.StartDate, ev.TimeZone).ToString("dd MMM yyyy")@(ev.CoordinatorId is null ? ", no coordinator" : "")</span></li>
+            }
+        </ul>
+    </section>
+</div>

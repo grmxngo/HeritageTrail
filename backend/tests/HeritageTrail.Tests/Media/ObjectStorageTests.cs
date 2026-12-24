@@ -57,7 +57,7 @@ public sealed class ObjectStorageTests
         PublicBase = "https://media.example.test/images"
     });
 
-    private static byte[] Picture(SKEncodedImageFormat format, int width = 4, int height = 2)
+    private static byte[] Picture(SKEncodedImageFormat format, int width = 640, int height = 400)
     {
         using var bitmap = new SKBitmap(width, height);
         bitmap.Erase(SKColors.White);
@@ -167,15 +167,15 @@ public sealed class ObjectStorageTests
     [InlineData(8, true, false, true)]
     public async Task PhonePhoto_Orientation_IsAppliedOnce(byte orientation, bool turned, bool right, bool bottom)
     {
-        using var source = new SKBitmap(64, 32);
+        using var source = new SKBitmap(640, 400);
         source.Erase(SKColors.White);
-        using (var canvas = new SKCanvas(source)) canvas.DrawRect(0, 0, 16, 16, new SKPaint { Color = SKColors.Black });
+        using (var canvas = new SKCanvas(source)) canvas.DrawRect(0, 0, 160, 160, new SKPaint { Color = SKColors.Black });
         using var encoded = source.Encode(SKEncodedImageFormat.Jpeg, 100);
         var bytes = WithOrientation(encoded.ToArray(), orientation);
         var (image, error) = await AssetRules.PrepareAsync(new FormFile(new MemoryStream(bytes), 0, bytes.Length, "photo", "phone.JPG"));
         Assert.Null(error);
         using var result = SKBitmap.Decode(image!.Bytes);
-        Assert.Equal(turned ? (32, 64) : (64, 32), (result.Width, result.Height));
+        Assert.Equal(turned ? (400, 640) : (640, 400), (result.Width, result.Height));
         foreach (var (x, y) in new[] { (false, false), (true, false), (false, true), (true, true) })
         {
             var dark = result.GetPixel(x ? result.Width - 4 : 4, y ? result.Height - 4 : 4).Red < 128;

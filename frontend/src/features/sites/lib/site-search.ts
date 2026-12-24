@@ -8,6 +8,7 @@ interface SiteFilters {
   page?: number;
 }
 
+// Leaves out empty filters, so that the first page is simply /sites.
 export function siteSearchUrl({ query, category, associated, page = 1 }: SiteFilters) {
   const params = new URLSearchParams();
   if (query) params.set('q', query);

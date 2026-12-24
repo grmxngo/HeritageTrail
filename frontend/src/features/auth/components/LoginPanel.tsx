@@ -2,7 +2,6 @@
 import styles from './AuthPanel.module.css';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { loginUser, type CurrentUser } from '@/lib/api';
 import { validateEmail, validateRequired } from '@/lib/validation';
 import RequiredInput from '@/components/ui/RequiredInput';
@@ -12,13 +11,15 @@ import { workspace } from '../lib/auth-return';
 
 type LoginField = 'email' | 'password';
 
-type Props = { destination: string; resume?: (user: CurrentUser) => void; cancel?: () => void };
+// resume and cancel are used where a form lost its session: draft names what the member was about to send.
+type Props = { destination: string; draft?: 'invitation' | 'question'; resume?: (user: CurrentUser) => void; cancel?: () => void };
 
-export default function LoginPanel({ destination, resume, cancel }: Props) {
+export default function LoginPanel({ destination, draft = 'invitation', resume, cancel }: Props) {
   const [error, setError] = useState('');
   const { ready, fieldErrors, clearField, validate } = useFormValidation<LoginField>();
   const [busy, setBusy] = useState(false);
 
+  // Checks both fields, logs in, then opens the page the visitor came from.
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -29,10 +30,7 @@ export default function LoginPanel({ destination, resume, cancel }: Props) {
     if (!validate(form, {
       email: () => validateEmail(email),
       password: () => validateRequired(password, 'Password'),
-    })) {
-      setError('Please check the highlighted fields.');
-      return;
-    }
+    })) return;
 
     setBusy(true);
     setError('');
@@ -52,11 +50,8 @@ export default function LoginPanel({ destination, resume, cancel }: Props) {
 
   return (
     <div className={resume ? styles.inline : styles.panel}>
-      {resume ? <p role="status" className={styles.intro}>Your session expired. Log in again to review your invitation. Nothing was sent.</p>
+      {resume ? <p role="status" className={styles.intro}>Your session expired. Log in again to review your {draft}. Nothing was sent.</p>
         : <h1 className={styles.title}>Log in</h1>}
-      {!resume && destination === '/account' && (
-        <p className={styles.intro}>One login for members, coordinators and admins.</p>
-      )}
       {!resume && destination !== '/account' && (
         <p className={styles.intro}>Continue to {destination.endsWith('#share') ? 'your invitation' : destination.startsWith('/events/') ? 'the programme' : 'the site'} after login.</p>
       )}
@@ -64,7 +59,7 @@ export default function LoginPanel({ destination, resume, cancel }: Props) {
       <noscript>Enable JavaScript to use this form.</noscript>
 
       <form method="post" onSubmit={onSubmit} noValidate className={styles.form}>
-        {error ? <p role="alert" className="form-error">{error}</p> : null}
+        {error ? <p role="alert" className="form-error">{error}{error.includes('contact page') && <> <a href="/contact">Contact us</a></>}</p> : null}
         <RequiredInput autoFocus={!!resume} name="email" label="Email"
           type="email" autoComplete="email" maxLength={FIELD_LIMITS.login.email}
           errorId="login-email-error" error={fieldErrors.email} onChange={() => clearField('email')} />
@@ -76,8 +71,9 @@ export default function LoginPanel({ destination, resume, cancel }: Props) {
         </button>
       </form>
 
-      {resume ? <button type="button" className="text-link" disabled={busy} onClick={cancel}>Cancel and discard invitation</button>
-        : <p className={styles.alternate}>No account yet? <Link href={destination === '/account' ? '/register' : '/register?next=' + encodeURIComponent(destination)}>Register</Link>
+      {!resume && <p className={styles.alternate}><a href="/forgot-password">Forgot your password?</a></p>}
+      {resume ? <button type="button" className="text-link" disabled={busy} onClick={cancel}>Cancel and discard {draft}</button>
+        : <p className={styles.register}>No account yet? <a href={destination === '/account' ? '/register' : '/register?next=' + encodeURIComponent(destination)}>Register</a>
           {destination.endsWith('#share') && <> · <a href={destination}>Cancel</a></>}
         </p>}
     </div>

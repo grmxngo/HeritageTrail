@@ -24,6 +24,7 @@ public sealed class EventInterestTests(TestAppFactory factory) : IntegrationTest
     {
         await HttpApi.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         var ev = await _db.Events.Find(e => e.Slug == "temple-walk-angkor").SingleAsync();
+        var member = await TestMemberIdAsync();
         var path = $"/api/v1/events/{ev.Slug}/interest";
 
         // Two tabs both intend to register. Repeating either command must keep the same row or absence.
@@ -31,16 +32,13 @@ public sealed class EventInterestTests(TestAppFactory factory) : IntegrationTest
         {
             var first = await _client.PostAsJsonAsync(path, new { interested, startDate = ev.StartDate, registrationClosesAt = ev.RegistrationClosesAt, ev.AttendanceVersion });
             Assert.Equal(HttpStatusCode.OK, first.StatusCode);
-            var rows = await _db.Interests.Find(i => i.EventId == ev.Id).ToListAsync();
+            var rows = await _db.Interests.Find(i => i.EventId == ev.Id && i.UserId == member).ToListAsync();
             Assert.Equal(interested ? 1 : 0, rows.Count);
             var repeat = await _client.PostAsJsonAsync(path, new { interested, startDate = ev.StartDate, registrationClosesAt = ev.RegistrationClosesAt, ev.AttendanceVersion });
             Assert.Equal(HttpStatusCode.OK, repeat.StatusCode);
             using var state = Json(await repeat.BodyAsync());
             Assert.Equal(interested, state.RootElement.GetProperty("interested").GetBoolean());
-            var progress = state.RootElement.GetProperty("progress");
-            Assert.Equal(rows.Count, progress.GetProperty("registered").GetInt32());
-            Assert.Equal(0, progress.GetProperty("present").GetInt32());
-            var after = await _db.Interests.Find(i => i.EventId == ev.Id).ToListAsync();
+            var after = await _db.Interests.Find(i => i.EventId == ev.Id && i.UserId == member).ToListAsync();
             Assert.Equal(rows.Select(i => i.Id), after.Select(i => i.Id));
         }
     }
@@ -50,12 +48,13 @@ public sealed class EventInterestTests(TestAppFactory factory) : IntegrationTest
     {
         await HttpApi.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         var ev = await _db.Events.Find(e => e.Slug == "colosseum-night-walk").SingleAsync();
+        var member = await TestMemberIdAsync();
         var path = $"/api/v1/events/{ev.Slug}/interest";
         // Send identical requests without waiting for the first response.
         var responses = await Task.WhenAll(Enumerable.Range(0, 3)
             .Select(_ => _client.PostAsJsonAsync(path, new { interested = true, startDate = ev.StartDate, registrationClosesAt = ev.RegistrationClosesAt, ev.AttendanceVersion })));
         Assert.All(responses, response => Assert.Equal(HttpStatusCode.OK, response.StatusCode));
-        Assert.Equal(1, await _db.Interests.CountDocumentsAsync(row => row.EventId == ev.Id));
+        Assert.Equal(1, await _db.Interests.CountDocumentsAsync(row => row.EventId == ev.Id && row.UserId == member));
         await _client.PostAsJsonAsync(path, new { interested = false, startDate = ev.StartDate, registrationClosesAt = ev.RegistrationClosesAt, ev.AttendanceVersion });
     }
 

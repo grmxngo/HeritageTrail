@@ -6,7 +6,7 @@ namespace HeritageTrail.Web.Models;
 
 /// <summary>
 /// One "About us" page. The brief names six sub-links (What we do, Our mission, Our team, Our achievements,
-/// Our supporters, Read About us); the admin can edit the title and the text of each. Stored in <c>aboutPages</c>.
+/// Our supporters, Read About us); the admin can edit the title, the text and the picture of each. Stored in <c>aboutPages</c>.
 /// </summary>
 [BsonIgnoreExtraElements]
 public sealed class AboutPage : RevisionedDocument

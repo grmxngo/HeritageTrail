@@ -47,7 +47,6 @@ public sealed class DeletionRecoveryTests(TestAppFactory factory) : IntegrationT
             else
             {
                 await _db.Events.InsertOneAsync(ev);
-                await _db.Interests.InsertOneAsync(new EventInterest { EventId = id, UserId = user });
             }
             await _db.Gallery.InsertOneAsync(gallery);
             // The cleanup job is the last write, after both the gallery and member records changed.
@@ -58,8 +57,7 @@ public sealed class DeletionRecoveryTests(TestAppFactory factory) : IntegrationT
             Assert.True(kind == "site" ? await _db.Sites.Find(s => s.Id == id).AnyAsync()
                 : await _db.Events.Find(e => e.Id == id).AnyAsync());
             Assert.Equal(id, (await _db.Gallery.Find(g => g.Id == gallery.Id).SingleAsync()).RefId);
-            Assert.True(kind == "site" ? await _db.Invitations.Find(i => i.SiteId == id).AnyAsync()
-                : await _db.Interests.Find(i => i.EventId == id).AnyAsync());
+            if (kind == "site") Assert.True(await _db.Invitations.Find(i => i.SiteId == id).AnyAsync());
             Assert.True(_factory.Assets.Objects.ContainsKey(url));
             Assert.False(await _db.AssetDeletions.Find(x => x.Id == url).AnyAsync());
 
@@ -70,7 +68,6 @@ public sealed class DeletionRecoveryTests(TestAppFactory factory) : IntegrationT
             Assert.False(await _db.Events.Find(e => e.Id == id).AnyAsync());
             Assert.Null((await _db.Gallery.Find(g => g.Id == gallery.Id).SingleAsync()).RefId);
             Assert.False(await _db.Invitations.Find(i => i.SiteId == id).AnyAsync());
-            Assert.False(await _db.Interests.Find(i => i.EventId == id).AnyAsync());
             Assert.False(_factory.Assets.Objects.ContainsKey(url));
         }
         finally
@@ -80,7 +77,6 @@ public sealed class DeletionRecoveryTests(TestAppFactory factory) : IntegrationT
             await _db.Sites.DeleteOneAsync(s => s.Id == id);
             await _db.Events.DeleteOneAsync(e => e.Id == id);
             await _db.Invitations.DeleteManyAsync(i => i.SiteId == id);
-            await _db.Interests.DeleteManyAsync(i => i.EventId == id);
             await _factory.Assets.DeleteAsync(url);
         }
     }
@@ -176,6 +172,9 @@ public sealed class DeletionRecoveryTests(TestAppFactory factory) : IntegrationT
                 Assert.True(await _db.Interests.Find(x => x.EventId == ev.Id).AnyAsync());
                 var current = await admin.FindAsync(ev.Id);
                 Assert.NotNull(current);
+                // A registered programme can only be cancelled. It can be deleted once nobody is registered.
+                Assert.NotEqual(Outcome.Success, (await admin.DeleteAsync(ev.Id, current.Revision)).Outcome);
+                await _db.Interests.DeleteManyAsync(x => x.EventId == ev.Id);
                 Assert.Equal(Outcome.Success, (await admin.DeleteAsync(ev.Id, current.Revision)).Outcome);
             }
             else Assert.Equal(Outcome.Success, (await remove).Outcome);

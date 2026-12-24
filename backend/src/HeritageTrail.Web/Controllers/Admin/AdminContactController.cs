@@ -8,10 +8,17 @@ namespace HeritageTrail.Web.Controllers.Admin;
 
 public sealed class AdminContactController(AdminContactService service) : AdminControllerBase("Contact")
 {
+    /// <summary>Lists the visitor messages.</summary>
     [HttpGet("/admin/contact")]
     public async Task<IActionResult> Contact() =>
         View(await service.LoadAsync());
 
+    /// <summary>Shows the form with the office details.</summary>
+    [HttpGet("/admin/contact/details")]
+    public async Task<IActionResult> ContactDetails() =>
+        View(await service.LoadAsync());
+
+    /// <summary>Saves the office details.</summary>
     [HttpPost("/admin/contact")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ContactSave([FromForm] string? address, [FromForm] string? phone,
@@ -21,13 +28,13 @@ public sealed class AdminContactController(AdminContactService service) : AdminC
         if (CompleteForm("", nameof(address), nameof(phone), nameof(email), nameof(note)))
         {
             var result = await service.SaveAsync(address, phone, email, note, revision);
-            if (result.Outcome == Outcome.Success) return Finish(result, nameof(Contact));
+            if (result.Outcome == Outcome.Success) return Finish(result, nameof(ContactDetails));
             if (result.Outcome == Outcome.Conflict) Response.StatusCode = StatusCodes.Status409Conflict;
             ModelState.AddModelError("", result.Message);
         }
         // Keep the attempted details available for correction or copying after a conflict.
         var current = await service.LoadAsync();
-        return View("Contact", new AdminContact
+        return View("ContactDetails", new AdminContact
         {
             Messages = current.Messages,
             Info = new ContactInfo
@@ -38,6 +45,16 @@ public sealed class AdminContactController(AdminContactService service) : AdminC
         });
     }
 
+    /// <summary>Marks one visitor message as handled, or takes that back.</summary>
+    [HttpPost("/admin/contact/messages/{id}/handled")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ContactMessageHandled(string id, [FromForm] bool? handled)
+    {
+        if (!IsValidId(id) || handled is null) return RedirectToAction(nameof(Contact));
+        return Finish(await service.HandleMessageAsync(id, handled.Value), nameof(Contact));
+    }
+
+    /// <summary>Deletes one visitor message.</summary>
     [HttpPost("/admin/contact/messages/{id}/delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ContactMessageDelete(string id)

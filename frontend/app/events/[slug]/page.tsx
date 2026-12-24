@@ -1,21 +1,24 @@
-import RelatedPhotographs from '@/features/gallery/components/RelatedPhotographs';
-// Programme detail page: /events/{slug}. Shows what the programme is, its itinerary step by step, the site it
-// takes place at, the facts a visitor needs (start, end, venue, guide), and the button to register interest.
-import styles from './page.module.css';
+// Programme page (/events/{slug}): when and where, taking part, what it is about, and its route step by step.
+// It ends in the guide of the place.
 import type { Metadata } from 'next';
-import PublicationImage from '@/components/ui/PublicationImage';
+import { notFound } from 'next/navigation';
+import JsonLd from '@/components/seo/JsonLd';
+import Details, { type Detail } from '@/components/stage/Details';
+import { NextPage, Years } from '@/components/stage/parts';
+import Stage from '@/components/stage/Stage';
+import InterestButton from '@/features/events/components/InterestButton';
+import RouteMap, { hasRouteMap } from '@/features/events/components/RouteMap';
+import { eventStatus, isClosed } from '@/features/events/lib/event-status';
+import { eventClock, eventDateTime, programmeTime } from '@/features/events/lib/event-time';
+import { eventTypeLabel } from '@/features/events/lib/event-types';
+import { itineraryStep } from '@/features/events/lib/itinerary';
+import { programmeStage } from '@/features/events/lib/programme-stage';
+import { siteKey, stagePhotos } from '@/features/sites/lib/stage-photos';
 import type { EventItem } from '@/lib/api/contracts';
 import { ApiError } from '@/lib/api/http';
-import { imageProps, media } from '@/lib/media';
-import { getCachedEvent } from '@/lib/api/server-cache';
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import Programme from './Programme';
-import JsonLd from '@/components/seo/JsonLd';
+import { getCachedEvent, getCachedGuide } from '@/lib/api/server-cache';
+import { media } from '@/lib/media';
 import { PUBLIC_SITE_URL, summariseText } from '@/lib/seo';
-import { eventTypeLabel } from '@/features/events/lib/event-types';
-import { routePhotos } from '@/features/events/lib/route-photos';
-import { eventClock, eventDate, eventDateTime, programmeTime } from '@/features/events/lib/event-time';
 
 // The browser tab and social shares show the programme's title, description and poster.
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -44,7 +47,6 @@ export const dynamic = 'force-dynamic';
 export default async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
-  // 1. Read the programme (deduplicated via React cache), including its optional site.
   let event: EventItem;
   try {
     event = await getCachedEvent(slug);
@@ -54,27 +56,51 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
   }
 
   const { site } = event;
+  // The guide gives the photographs of the place. The programme stays readable without them.
+  const place = site && await getCachedGuide(site.slug).then(guide => guide.site).catch(() => undefined);
+  const { photos, photoOf } = programmeStage(event, place);
 
-  // 2. Times are printed in the clock of the venue, whatever the visitor's own zone is.
-  const walk = event.type === 'walk';
-  const clock = eventClock(event.startDate, event.timeZone);
-  const starts = walk ? clock.time : eventDateTime(event.startDate, event.timeZone);
+  // Times are printed in the clock of the venue, whatever the visitor's own zone is.
   const localTime = (iso: string) => programmeTime(iso, event.startDate, event.timeZone);
-  const closes = event.registrationClosesAt ?? event.startDate;
-  const minutes = Math.round((Date.parse(event.endDate) - Date.parse(event.startDate)) / 60000);
-  const directions = 'https://www.google.com/maps/dir/?api=1&destination=' +
-    encodeURIComponent([event.venue, site?.location].filter(Boolean).join(', '));
-  const zone = 'Local time · ' + clock.zone.replaceAll('_', ' ');
+  const clock = eventClock(event.startDate, event.timeZone);
+  const date = `${clock.weekday}, ${clock.day} ${clock.month} ${clock.year}`;
+  const status = eventStatus(event);
+  const over = isClosed(status);
+  const meeting = event.meetingDate ?? event.startDate;
+  const where = [event.venue, site?.location].filter(Boolean).join(', ');
+  const directions = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(where);
+  const calendarTime = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const calendar = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+    action: 'TEMPLATE', text: event.title, location: where, dates: calendarTime(meeting) + '/' + calendarTime(event.endDate),
+  });
+  const details: Detail[] = [
+    ['Date', <time key="date" dateTime={event.startDate}>{date}</time>],
+    ['Time', `${clock.time} to ${localTime(event.endDate)} (${clock.offset})`],
+    ...(event.meetingDate ? [['Meet at', <time key="meet" dateTime={event.meetingDate}>{localTime(event.meetingDate)}</time>] satisfies Detail] : []),
+    // Registration normally closes when the group meets. Another moment has to be said.
+    ...(!over && event.registrationClosesAt && Date.parse(event.registrationClosesAt) !== Date.parse(meeting)
+      ? [['Register by', eventDateTime(event.registrationClosesAt, event.timeZone)] satisfies Detail] : []),
+    [event.meetingDate ? 'Meeting point' : 'Venue', over ? event.venue
+      : <a key="venue" href={directions} target="_blank" rel="noopener noreferrer"><span className="sr-only">Directions to </span>{event.venue}</a>],
+    ...(event.guideName ? [['Guide', event.guideName] satisfies Detail] : []),
+  ];
+  const [lead, ...more] = event.description.split('\n').map(text => text.trim()).filter(Boolean);
+  const steps = event.itinerary.map((step, at) => {
+    const { time, text } = itineraryStep(step);
+    return { title: time ?? text, text: time ? text : '', photo: photoOf(at) };
+  });
+  const placeKey = site && siteKey(site.slug);
   const eventUrl = `${PUBLIC_SITE_URL}/events/${event.slug}`;
 
   return (
-    <div className={`reading ${styles.programme} ${walk ? styles.walk : ''}`}>
+    <>
       <JsonLd
         data={{
           '@context': 'https://schema.org',
           '@graph': [
             {
               '@type': 'Event',
+              ...(event.cancelled ? { eventStatus: 'https://schema.org/EventCancelled' } : {}),
               name: event.title,
               description: summariseText(event.description, 240),
               startDate: event.startDate,
@@ -100,67 +126,31 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
         }}
       />
 
-      {!walk && <p className="eyebrow">{eventTypeLabel(event.type)}</p>}
-      <h1>{event.title}</h1>
-
-      <Programme event={event} key={event.slug + event.attendanceVersion}
-        views={routePhotos(event)}
-        initialTime={Date.now()}
-        gallery={<RelatedPhotographs kind="event" id={event.id} />}
-        deadline={walk && <span>by <time dateTime={closes}>{localTime(closes)}</time></span>}
-        walkDetails={walk && <>
-          <p>{event.description}</p>
-          <p>
-            {site && <><Link href={'/sites/' + site.slug}>{site.name}</Link> · {site.location}<br /></>}
-            {minutes % 60 ? minutes + ' min' : minutes === 60 ? '1 hour' : minutes / 60 + ' hours'}
-            {event.guideName && ' · Led by ' + event.guideName}
-            <br />{zone}
-          </p>
-        </>}
-        facts={<>
-          <h2 className={styles.asideTitle}>
-            {walk ? <>
-              <time dateTime={event.startDate}>{clock.weekday}, {eventDate(event.startDate, event.timeZone)}</time>
-              <small title={zone}>{clock.offset}</small>
-            </> : 'Time and venue'}
-          </h2>
-          <ul>
-            <li className={styles.schedule}>
-              {walk && <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></svg>}
-              {event.meetingDate && <strong>Meet at <time dateTime={event.meetingDate}>{localTime(event.meetingDate)}</time>
-                {!walk && closes === event.meetingDate && ' · Registration closes then'}</strong>}
-              <span>{walk ? 'Walk' : 'Starts'} <time dateTime={event.startDate}>{starts}</time> – <time dateTime={event.endDate}>{localTime(event.endDate)}</time></span>
-            </li>
-            {walk ? <li className={styles.venue}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>
-              <a href={directions} target="_blank" rel="noopener noreferrer">
-                <span className="sr-only">Directions to </span>{event.venue} ↗
-              </a>
-            </li> : <>
-              <li>{zone} ({clock.offset})</li>
-              {event.venue !== site?.name && <li>{event.venue}</li>}
-              {site && <li><Link href={'/sites/' + site.slug}>{site.name}</Link> · {site.location}</li>}
-            </>}
-            {!walk && event.guideName && <li>Guide: {event.guideName}</li>}
-          </ul>
-          {!walk && <a className="text-link" target="_blank" rel="noopener noreferrer" href={directions}>
-            Directions to meeting point ↗
-          </a>}
-        </>}>
-          {event.posterUrl && (
-            <figure className={`${styles.poster} chapter-entry`}>
-              <PublicationImage
-                {...imageProps(event.posterUrl)}
-                alt={event.title}
-                priority
-                fetchPriority="high"
-                width={1680}
-                height={720}
-                sizes="(max-width: 900px) 100vw, 60vw"
-              />
-            </figure>
-          )}
-      </Programme>
-    </div>
+      <Stage photos={photos} cover={<>
+        <h1>{event.title}</h1>
+        <p>{status === 'cancelled' && 'Cancelled. '}{eventTypeLabel(event.type)}, {status === 'past' && 'held '}{date}{!over && ', ' + clock.time}</p>
+      </>}>
+        <section className="chapter" aria-label="Date, place and registration">
+          {event.cancelled && <p className="form-error" role="status"><strong>This programme has been cancelled.</strong> {event.cancelReason}</p>}
+          <Details items={details} />
+          {!event.cancelled && <InterestButton key={event.slug + event.attendanceVersion} slug={event.slug} startDate={event.startDate}
+            closesAt={event.registrationClosesAt ?? event.startDate} attendanceVersion={event.attendanceVersion} over={over}
+            meeting={`Come to ${event.venue} at ${localTime(meeting)}.`} calendar={calendar} />}
+        </section>
+        <section className="chapter" aria-label="About this programme">
+          <p className="lead-line">{lead}</p>
+          {more.map((text, at) => <p key={at}>{text}</p>)}
+        </section>
+        {steps.length > 0 && (
+          <section className="chapter" id="route" aria-labelledby="route-title">
+            <h2 id="route-title">{event.type === 'walk' ? 'The route' : 'The programme'}</h2>
+            {hasRouteMap(site?.slug, event.itinerary) && <RouteMap />}
+            <Years items={steps} />
+          </section>
+        )}
+      </Stage>
+      {site && <NextPage href={'/sites/' + site.slug} label="Read the guide" name={site.name}
+        photoKey={placeKey} photo={place && stagePhotos(place, 1)[placeKey!]} />}
+    </>
   );
 }

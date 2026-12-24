@@ -7,7 +7,7 @@ namespace HeritageTrail.Web.Models;
 /// One image in the public gallery, added by the admin. Stored in the <c>gallery</c> collection.
 /// </summary>
 [BsonIgnoreExtraElements]
-public sealed class GalleryItem
+public sealed class GalleryItem : RevisionedDocument
 {
     /// <summary>Primary key: a MongoDB ObjectId kept as a 24-character hex string.</summary>
     [BsonId, BsonRepresentation(BsonType.ObjectId)]
@@ -24,8 +24,4 @@ public sealed class GalleryItem
 
     /// <summary>Optional id of the related site or event document.</summary>
     public string? RefId { get; set; }
-
-    /// <summary>Only photos published from a coordinator's submission have a known itinerary stop.</summary>
-    [BsonIgnoreIfNull, System.Text.Json.Serialization.JsonIgnore]
-    public int? Step { get; set; }
 }

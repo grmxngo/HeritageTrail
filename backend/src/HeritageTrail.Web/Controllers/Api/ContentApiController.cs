@@ -30,6 +30,7 @@ public sealed class ContentApiController : ApiControllerBase
     [HttpGet("api/v1/gallery")]
     public async Task<IActionResult> Gallery() => Respond(await _service.Gallery());
 
+    /// <summary>The gallery photographs linked to one site or programme.</summary>
     [HttpGet("api/v1/gallery/related")]
     public async Task<IActionResult> RelatedPhotographs([FromQuery] string refType, [FromQuery] string refId) =>
         Respond(await _service.RelatedPhotographs(refType, refId));

@@ -1,3 +1,4 @@
+using HeritageTrail.Web.Application.Accounts;
 using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Application.Events;
 using HeritageTrail.Web.Models;
@@ -94,6 +95,38 @@ public sealed class EventScheduleTests(TestAppFactory factory, ITestOutputHelper
     }
 
     [Fact]
+    public async Task ChangedDayOrPlace_ReachesOnlyTheMembersWhoHadRegistered()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var staff = scope.ServiceProvider.GetRequiredService<AdminEventsService>();
+        var ev = await Publish(staff);
+        var (early, late) = (new EventInterest { EventId = ev.Id, UserId = new User().Id }, new EventInterest { EventId = ev.Id, UserId = new User().Id });
+        early.CreatedAt = DateTime.UtcNow.AddHours(-1);
+        late.CreatedAt = DateTime.UtcNow.AddHours(1);
+        await _db.Interests.InsertManyAsync([early, late]);
+        async Task<string?> Told(EventInterest who)
+        {
+            var body = System.Text.Json.JsonSerializer.SerializeToElement((await new AccountService(_db).Index(who.UserId)).Value);
+            return body.GetProperty("changes").TryGetProperty(ev.Id, out var text) ? text.GetString() : null;
+        }
+        async Task Edit(Action<EventInput> change)
+        {
+            var form = EventInput.FromEvent((await staff.FindAsync(ev.Id))!);
+            change(form);
+            Assert.Equal(Outcome.Success, (await staff.SaveAsync(form)).Outcome);
+        }
+
+        await Edit(form => form.Description += " More words.");
+        Assert.Null(await Told(early));
+        await Edit(form => form.Venue = "South gate");
+        Assert.Equal($"The meeting point changed. It was {ev.Venue}.", await Told(early));
+        Assert.Null(await Told(late));
+        await Edit(form => { form.EndDate = form.EndDate!.Replace("2030-", "2031-"); form.StartDate = form.StartDate!.Replace("2030-", "2031-"); });
+        Assert.StartsWith("The time changed. It was ", await Told(early));
+        Assert.Contains("2030", await Told(early));
+    }
+
+    [Fact]
     public async Task DeleteEvent_ChangedMembersWithSameCount_RequiresFreshReview()
     {
         using var scope = _factory.Services.CreateScope();
@@ -113,6 +146,9 @@ public sealed class EventScheduleTests(TestAppFactory factory, ITestOutputHelper
         Assert.Equal(1L, await _db.Interests.CountDocumentsAsync(x => x.EventId == ev.Id));
         var current = await staff.FindAsync(ev.Id);
         Assert.NotNull(current);
+        // Even a fresh review cannot remove a programme that somebody registered for.
+        Assert.NotEqual(Outcome.Success, (await staff.DeleteAsync(ev.Id, current.Revision)).Outcome);
+        await _db.Interests.DeleteManyAsync(x => x.EventId == ev.Id);
         Assert.Equal(Outcome.Success, (await staff.DeleteAsync(ev.Id, current.Revision)).Outcome);
     }
 

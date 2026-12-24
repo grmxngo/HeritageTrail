@@ -1,0 +1,302 @@
+/* A photograph that stays while the text passes it, and how one page opens into the next. Used by every public page. */
+.container:has(.stage) { width: 100%; max-width: none; min-height: 0; }
+.stage {
+  --view: calc(100svh - var(--head-height));
+  position: relative;
+}
+.frame {
+  position: sticky;
+  top: var(--head-height);
+  height: var(--view);
+  overflow: hidden;
+  view-transition-name: photo;
+}
+.photographs-stack, .photograph-kept { position: absolute; inset: 0; }
+.photograph-kept { background-size: cover; translate: calc(var(--shift, 0%) * -1) 0; pointer-events: none; }
+.photographs-stack img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  scale: 1.045;
+  translate: calc(var(--shift, 0%) * -1) 0;
+  transition: opacity var(--motion-slower) var(--ease), scale var(--motion-photo) var(--ease);
+}
+.photographs-stack img[data-on] { opacity: 1; scale: 1; }
+.photographs-stack img[data-held] { filter: grayscale(1); }
+.panel {
+  position: relative;
+  z-index: 2;
+  width: 50%;
+  margin-left: 50%;
+  padding: 0 var(--gutter) 12svh clamp(1.5rem, 5vw, 6rem);
+  background: var(--bg);
+}
+.stage:not([data-open]) .panel { margin-top: -4.75rem; } /* the first line shows under the photograph */
+.stage[data-open] .panel { margin-top: calc(-1 * var(--view)); min-height: var(--view); }
+.frame[data-half] { width: 50%; }
+.frame[data-half] .photographs-stack { width: 200%; }
+.frame[data-half] .cover { visibility: hidden; }
+
+/* The title lies on the photograph and leaves as reading starts. */
+.cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 var(--gutter) clamp(2rem, 7svh, 5rem);
+  color: var(--parchment);
+  background: linear-gradient(0deg, rgb(var(--shade), .85), rgb(var(--shade), .33) 38%, transparent 65%);
+  view-transition-name: cover;
+  --focus-ring: var(--gold);
+}
+.cover h1 {
+  width: fit-content;
+  margin: 0;
+  font-size: var(--fs-cover);
+  font-weight: 340;
+  line-height: .96;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.cover p { margin: var(--space-sm) 0 0; font-weight: 600; }
+
+/* The text column */
+.panel h1 { margin: 0; padding-top: clamp(2rem, 7svh, 4.5rem); }
+.panel .section-head { align-items: baseline; margin: 0; padding-top: clamp(2rem, 7svh, 4.5rem); }
+.stage:not([data-open]) .panel > .section-head:first-child { padding-top: 1.35rem; }
+.panel .section-head h2, .chapter > h2, .photographs h2 { margin: 0; font-size: var(--fs-section); font-weight: 380; line-height: 1.05; }
+.chapter { max-width: 35rem; padding-top: clamp(3rem, 11svh, 7rem); scroll-margin-top: calc(var(--head-height) + 44px - 4svh); }
+.stage:not([data-open]) .panel > .chapter:first-child { padding-top: 1.35rem; } /* its first line shows under the photograph */
+.stage[data-open] .panel > h1 + .chapter { padding-top: var(--space-lg); }
+.panel > h1 + :is(.place-list, .filter-row) { margin-top: var(--space-lg); }
+.chapter > h2 { margin-bottom: .45em; }
+.chapter section[id] { scroll-margin-top: calc(var(--head-height) + 60px); }
+.chapter h3 { margin: var(--space-xl) 0 var(--space-sm); font-weight: 400; }
+.lead-line + p, .chapter p + p { margin-top: var(--space-sm); }
+.name { text-decoration: underline transparent 1px; text-underline-offset: .12em; transition: text-decoration-color var(--motion-base); }
+a:is(:hover, :focus-visible) > .name { text-decoration-color: currentColor; }
+
+/* Where the reader is: links to the sections, under the header */
+.sections {
+  position: sticky;
+  top: var(--head-height);
+  z-index: 3;
+  display: flex;
+  gap: clamp(1rem, 1.5vw, 1.6rem);
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.sections b {
+  flex: 0 1 auto;
+  min-width: 0;
+  align-self: center;
+  margin-inline-end: auto;
+  overflow: hidden;
+  font: 450 1.15rem var(--font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sections a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  color: var(--ink-muted);
+  text-decoration: none;
+  transition: color var(--motion-base);
+}
+.sections a:is(:hover, [data-on]) { color: var(--ink); }
+.sections i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100px;
+  height: 2px;
+  background: var(--accent-alt);
+  transform: translateX(var(--at, 0)) scaleX(var(--wide, 0));
+  transform-origin: 0 0;
+  transition: transform var(--motion-slower) var(--ease);
+}
+
+/* Large rows: places on Explore, types on the homepage */
+.place-list { scroll-margin-top: calc(var(--head-height) + 40px); }
+.place-list h2 { margin: 0; padding: 2.6rem 0 .8rem; font: 650 1rem var(--font-body); letter-spacing: 0; color: var(--accent-alt); }
+.place-list a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: .62rem 0;
+  border-bottom: 1px solid var(--border);
+  text-decoration: none;
+}
+.place-list .name {
+  font: 380 var(--fs-row)/1.1 var(--font-display);
+  letter-spacing: -.03em;
+  transition: translate var(--motion-slower) var(--ease), text-decoration-color var(--motion-base);
+}
+.place-list small { max-width: 45%; color: var(--ink-muted); font-size: var(--fs-small); text-align: end; }
+.place-list a[data-on] { color: var(--accent-alt); }
+.place-list a[data-on] .name { translate: .7rem 0; }
+.place-list .thumb { flex: none; position: relative; align-self: center; width: 6.5rem; height: 4.4rem; overflow: hidden; }
+.place-list .thumb img { object-fit: cover; }
+.place-list .thumb + .name { flex: 1; align-self: center; }
+
+/* Programmes: when, what and where */
+.programme-list { margin-top: var(--space-md); }
+.programme-list a {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: .2rem 1rem;
+  align-items: baseline;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--border);
+  text-decoration: none;
+}
+.programme-list time, .programme-list em { font-style: normal; font-weight: 650; color: var(--accent-alt); }
+.programme-list .past { color: var(--ink-muted); }
+.programme-list .past :is(time, em) { color: inherit; }
+.programme-list a > span:first-child { grid-row: span 2; }
+.programme-list .name { width: fit-content; font: 380 var(--fs-h3)/1.15 var(--font-display); letter-spacing: -.02em; }
+.programme-list small { grid-column: 2; color: var(--ink-muted); font-size: var(--fs-small); }
+
+/* A list along a line */
+.years { margin: var(--space-xl) 0 0; padding: 0; list-style: none; }
+.years li { position: relative; padding: 0 0 2.1rem 2rem; }
+.years li:not(:last-child)::before, .years li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: .8rem;
+  bottom: -.8rem;
+  width: 1px;
+  background: var(--border);
+}
+.years li:not(:last-child)::after { background: var(--accent-alt); transform: scaleY(0); transform-origin: 0 0; transition: transform var(--motion-slower) var(--ease); }
+.years li[data-done]::after { transform: none; }
+.years b { display: block; font: 400 var(--fs-row)/1.1 var(--font-display); letter-spacing: -.02em; transition: color var(--motion-slower); }
+.years b::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: .72rem;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  transition: background-color var(--motion-slower);
+}
+.years [data-on] b { color: var(--accent-alt); }
+.years [data-on] b::before { background: var(--accent-alt); }
+.years strong { display: block; }
+
+.facts { margin: 0; padding: 0; list-style: none; }
+.facts + p { margin-top: var(--space-md); }
+.facts li { padding: .8rem 0; border-bottom: 1px solid var(--border); }
+
+/* Photographs under the text: whole, not cropped */
+.photographs { position: relative; z-index: 3; padding: clamp(2.5rem, 7svh, 5rem) var(--gutter); background: var(--surface); scroll-margin-top: var(--head-height); }
+.photographs h2 { margin-bottom: var(--space-md); }
+.container .photographs { margin-bottom: 0; }
+
+/* The next page: its photograph becomes the cover. */
+.next-page {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: min(72svh, 46rem);
+  padding: 0 var(--gutter) clamp(2rem, 6svh, 4rem);
+  overflow: hidden;
+  color: var(--parchment);
+  text-decoration: none;
+}
+.next-page { --focus-ring: var(--gold); }
+.next-page:focus-visible { outline-offset: -8px; }
+.next-page .carry { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--forest); }
+.next-page .carry img { object-fit: cover; transition: scale var(--motion-photo) var(--ease); }
+.next-page .carry::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(var(--shade), .85), rgb(var(--shade), .55) 45%, transparent 85%); }
+.next-page small { font-size: var(--fs-body); font-weight: 600; }
+.next-page .name { width: fit-content; font: 340 var(--fs-cover)/1 var(--font-display); letter-spacing: -.045em; text-wrap: balance; }
+.route-content:has(.next-page:last-child) + *, main:has(.stage) + .site-foot { margin-top: 0; }
+
+@media (min-width: 801px) and (max-width: 1200px) {
+  .sections { gap: .65rem; font-size: .8rem; }
+  .sections b, .place-list small { display: none; }
+}
+
+/* Phone: the photograph stays above, the text passes below it. */
+@media (max-width: 800px) {
+  .stage { --tall: calc(82svh - var(--head-height)); --low: 38svh; }
+  .frame { height: var(--tall); top: calc(var(--head-height) + var(--low) - var(--tall)); }
+  .stage .panel { z-index: 1; width: auto; margin: 0; padding: 0 var(--gutter) 3.5rem; }
+  .stage:not([data-open]) .panel { margin-top: 0; }
+  .frame { z-index: 2; }
+  .stage[data-open] .frame { height: var(--low); top: var(--head-height); }
+  .stage[data-open] .panel { margin-top: 0; min-height: 0; }
+  .stage[data-form] { --low: 22svh; }
+  .stage[data-form] .frame { position: relative; top: 0; }
+  .photographs-stack img, .photograph-kept { translate: 0 0; }
+  .sections { top: calc(var(--head-height) + var(--low)); gap: 1.15rem; }
+  .sections b { display: none; }
+  .chapter { max-width: none; padding-top: 2.6rem; scroll-margin-top: calc(var(--head-height) + var(--low) + 30px); }
+  .chapter section[id] { scroll-margin-top: calc(var(--head-height) + var(--low) + 60px); }
+  .place-list { scroll-margin-top: calc(var(--head-height) + var(--low) + 30px); }
+  .programme-list a { grid-template-columns: 1fr; }
+  .programme-list small { grid-column: 1; }
+  .programme-list a > span:first-child { grid-row: auto; }
+  .next-page { height: 60svh; }
+  .place-list a:has(.thumb) { display: grid; grid-template-columns: 4.6rem 1fr; gap: .1rem 1rem; }
+  .place-list .thumb { grid-row: span 2; width: 4.6rem; height: 3.4rem; }
+  .place-list .thumb ~ small { max-width: none; text-align: start; }
+}
+/* A low window, such as a phone on its side: nothing stays pinned. */
+@media (max-height: 480px) {
+  .frame, .stage[data-open] .frame { position: relative; top: 0; }
+  .stage[data-open] .panel { margin-top: 0; }
+  .stage .panel { width: auto; margin: 0; }
+  .sections { position: static; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Tied to scrolling by the browser itself; it costs no script. */
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    .stage:not([data-open]) .frame:not([data-half]) :is(img, .photograph-kept) { animation: photo-aside linear both; animation-timeline: scroll(root); /* once the text covers most of its right side */ animation-range: calc(var(--view) * .5) var(--view); }
+    .cover { animation: cover-leaves linear both; animation-timeline: scroll(root); animation-range: 3svh 36svh; }
+    @media (max-width: 800px) {
+      .stage:not([data-open]) .frame:not([data-half]) :is(img, .photograph-kept) { animation-name: photo-lower; animation-range: 0 44svh; }
+      .cover { animation-range: 2svh 30svh; }
+    }
+    @media (max-height: 480px) { .stage .frame img, .cover { animation: none !important; } }
+  }
+  @media (hover: hover) { .next-page:hover .carry img { scale: 1.03; } }
+
+  /* Moving between pages: the photograph opens and the pressed name becomes the title. */
+  @view-transition { navigation: auto; }
+}
+@keyframes photo-aside { from { translate: 0 0; } }
+@keyframes photo-lower { to { translate: 0 calc((var(--tall) - var(--low)) / 2); } }
+@keyframes cover-leaves { to { opacity: 0; visibility: hidden; } }
+
+.site-head { view-transition-name: head; }
+::view-transition-group(*) { animation-duration: var(--motion-page); animation-timing-function: var(--ease); }
+::view-transition-old(photo), ::view-transition-new(photo) { width: 100%; height: 100%; object-fit: cover; }
+/* The same photograph on both sides only opens; nothing fades. */
+.same-photograph::view-transition-old(photo) { animation: none; } /* below, until the new copy has loaded */
+.same-photograph::view-transition-new(photo) { animation: none; }
+.same-photograph.going-back::view-transition-new(photo) { display: none; }
+::view-transition-old(title), ::view-transition-new(title) { width: auto; height: 100%; }
+::view-transition-old(root) { animation-duration: var(--motion-base); }
+::view-transition-new(root) { animation-duration: var(--motion-slower); animation-delay: var(--motion-base); animation-fill-mode: both; }

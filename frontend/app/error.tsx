@@ -20,7 +20,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   return (
     <section className="error-state" role="alert">
       <p className="eyebrow">Connection interrupted</p>
-      <h1>We couldn’t load this page.</h1>
+      <h1>We couldn’t load this page</h1>
       <p>Please try again. Your account and saved data have not been changed.</p>
       <button className="btn" onClick={reset}>Try again</button>
     </section>

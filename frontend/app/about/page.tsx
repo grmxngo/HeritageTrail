@@ -1,36 +1,41 @@
-import Link from 'next/link';
+import PublicationImage from '@/components/ui/PublicationImage';
+import { aboutContent, aboutKey, aboutOrder } from '@/features/about/lib/about-content';
+import styles from '@/features/about/components/AboutIndex.module.css';
 import { getCachedAboutPages } from '@/lib/api/server-cache';
-import AboutImage from '@/features/about/components/AboutImage';
-import styles from './page.module.css';
+import { coverSizes, imageProps } from '@/lib/media';
 
 export const metadata = { title: 'About us', alternates: { canonical: '/about' } };
 export const dynamic = 'force-dynamic';
 
-// About us (/about): shows every About page as a chapter. Staff edit the text in the admin area.
+// About us (/about): the first About page opens it, the others follow with one sentence each, then Contact us.
+// Staff edit the pages in the admin area.
 export default async function About() {
-  const pages = await getCachedAboutPages();
-  // These two introduce the organisation, so they come first. The others keep the order set by the API.
-  const opening = ['what-we-do', 'read-about-us'];
-  const chapters = [
-    ...opening.flatMap(slug => pages.filter(page => page.slug === slug)),
-    ...pages.filter(page => !opening.includes(page.slug)),
-  ];
+  const [first, ...others] = aboutOrder(await getCachedAboutPages());
 
   return (
-    <article className={styles.story}>
-      <h1>About us</h1>
-      {!chapters.length && <p>Our story is being updated. Please check back shortly.</p>}
-      {chapters.map((page, index) => (
-        <section className={styles.chapter} key={page.slug}>
-          <div>
-            <h2><Link prefetch={false} href={'/about/' + page.slug}>{page.title}</Link></h2>
-            {/* Each line typed in the admin form becomes a paragraph. */}
-            {page.content.split('\n').map(line => line.trim()).filter(Boolean).map((line, i) =>
-              <p key={i}>{line}</p>)}
-          </div>
-          <AboutImage src={page.heroImage} priority={index === 0} />
-        </section>
-      ))}
-    </article>
+    <>
+      <header className="page-header"><h1>About us</h1></header>
+      {first ? (
+        <a href={'/about/' + first.slug} className={styles.first} data-photo={aboutKey(first.slug)}>
+          {first.heroImage && (
+            <span className="carry zoom"><PublicationImage {...imageProps(first.heroImage)} alt="" fill priority sizes={coverSizes} /></span>
+          )}
+          <span className="name">{first.title}</span>
+          <span className={styles.sentence}>{aboutContent(first.content).paragraphs[0]}</span>
+        </a>
+      ) : <p>Our story is being updated. Please check back shortly.</p>}
+      <div className={styles.others}>
+        {others.map(page => (
+          <a key={page.slug} href={'/about/' + page.slug}>
+            <span className="name">{page.title}</span>
+            <span>{aboutContent(page.content).paragraphs[0]}</span>
+          </a>
+        ))}
+        <a href="/contact">
+          <span className="name">Contact us</span>
+          <span>Send a message, or find our address and phone number.</span>
+        </a>
+      </div>
+    </>
   );
 }

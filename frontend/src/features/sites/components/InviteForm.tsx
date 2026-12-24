@@ -15,10 +15,11 @@ import styles from './InviteForm.module.css';
 
 type Session = 'checking' | 'guest' | 'member' | 'expired' | 'unavailable';
 
-export default function InviteForm({ slug, siteName }: { slug: string; siteName: string }) {
+// Lets a member email a link to this guide to a friend.
+export default function InviteForm({ slug, siteName, hasTicket }: { slug: string; siteName: string; hasTicket: boolean }) {
   const router = useRouter();
   const destination = '/sites/' + slug + '#share';
-  const [session, setSession] = useState<Session>('checking');
+  const [session, setSession] = useState<Session>(hasTicket ? 'checking' : 'guest');
   const [attempt, setAttempt] = useState(0);
   const [email, setEmail] = useState('');
   const [notice, setNotice] = useState('');
@@ -41,6 +42,7 @@ export default function InviteForm({ slug, siteName }: { slug: string; siteName:
     setError('');
   }
 
+  // Remembers who is logged in. A draft is never shown to a different account.
   function identify(user: CurrentUser) {
     if (!user?.id) { setSession('unavailable'); return; }
     if (owner.current && user.id !== owner.current) {
@@ -59,6 +61,8 @@ export default function InviteForm({ slug, siteName }: { slug: string; siteName:
         setAttempt(n => n + 1);
       }
     }
+
+    // The Back button can bring back a stored copy of the page, so check the login again.
     function restored(event: PageTransitionEvent) { if (event.persisted) recheck(); }
     document.addEventListener('visibilitychange', recheck);
     window.addEventListener('pageshow', restored);
@@ -71,6 +75,8 @@ export default function InviteForm({ slug, siteName }: { slug: string; siteName:
   useEffect(() => {
     let active = true;
     if (attempt === 0) focusOnReturn.current = window.location.hash === '#share';
+    // Without a login cookie the first check could only answer "not signed in".
+    if (attempt === 0 && !hasTicket) return;
     fetchMe().then(user => { if (active) identify(user); }).catch(err => {
       if (!active) return;
       if (!isUnauthorized(err)) setSession('unavailable');
@@ -78,7 +84,7 @@ export default function InviteForm({ slug, siteName }: { slug: string; siteName:
       else { discard(); setSession('guest'); }
     });
     return () => { active = false; };
-  }, [attempt]);
+  }, [attempt, hasTicket]);
 
   useEffect(() => {
     if (!focusOnReturn.current || session === 'checking') return;
@@ -93,11 +99,7 @@ export default function InviteForm({ slug, siteName }: { slug: string; siteName:
     <p role="alert">Could not check your account.</p>
     <button className="btn btn-ghost" onClick={() => { setSession('checking'); setAttempt(n => n + 1); }}>Try again</button>
   </div>;
-  // Say why there is no form yet, and what logging in gives.
-  if (session === 'guest') return <div>
-    <p>Invitations are sent from a member account, so your friend can see who invited them.</p>
-    <a className="btn btn-ghost" href={signInUrl(destination)}>Log in to invite a friend</a>
-  </div>;
+  if (session === 'guest') return <a className="btn btn-ghost" href={signInUrl(destination)}>Log in to invite a friend</a>;
   if (session === 'expired') return <LoginPanel destination={destination} resume={user => {
     focusOnReturn.current = true;
     identify(user);
@@ -109,6 +111,7 @@ export default function InviteForm({ slug, siteName }: { slug: string; siteName:
     router.refresh();
   }} />;
 
+  // Checks the address and sends one invitation.
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sending.current || session !== 'member') return;
@@ -127,7 +130,7 @@ export default function InviteForm({ slug, siteName }: { slug: string; siteName:
       await inviteToSite(slug, recipient, owner.current, submission.key(slug, recipient, owner.current));
       submission.complete();
       setEmail('');
-      setNotice('Invitation to explore ' + siteName + ' accepted for sending to ' + recipient + '.');
+      setNotice('Invitation to explore ' + siteName + ' sent to ' + recipient + '.');
     } catch (err) {
       if (err instanceof ApiError && err.delivery === MAIL_DELIVERY.failed) submission.complete();
       if (isUnauthorized(err)) {

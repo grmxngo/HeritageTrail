@@ -57,7 +57,7 @@ public sealed class CatalogueReadTests(TestAppFactory factory) : IntegrationTest
             await Start();
             var team = await db.AboutPages.Find(p => p.Slug == "team").SingleAsync();
             Assert.Equal("Edited team", team.Title);
-            Assert.Equal("/brand/illustrations/fieldwork.svg", team.HeroImage);
+            Assert.Equal("/images/events/petra-by-night.jpg", team.HeroImage);
             Assert.Equal("https://storage.example.test/images/custom.webp", (await db.AboutPages.Find(p => p.Slug == "supporters").SingleAsync()).HeroImage);
             Assert.Equal("Edited after recovery", (await db.Gallery.Find(p => p.Id == first.Id).SingleAsync()).Caption);
         }
@@ -78,7 +78,8 @@ public sealed class CatalogueReadTests(TestAppFactory factory) : IntegrationTest
         var actual = response.RootElement.EnumerateArray().ToList();
         Assert.Equal(expected.Select(g => (g.Id, g.Caption)), actual.Select(g =>
             (g.GetProperty("id").GetString()!, g.GetProperty("caption").GetString()!)));
-        Assert.All(actual, g => Assert.Equal(2, g.EnumerateObject().Count()));
+        Assert.Equal(expected.Select(g => g.ImageUrl), actual.Select(g => g.GetProperty("imageUrl").GetString()));
+        Assert.All(actual, g => Assert.Equal(3, g.EnumerateObject().Count()));
     }
 
     [Fact]

@@ -20,7 +20,7 @@ export default function GlobalError({
           <p style={{ fontSize: '0.8125rem', letterSpacing: '0.16em', textTransform: 'uppercase', color: '#344c3c', fontFamily: 'Manrope, Segoe UI, sans-serif', fontWeight: 600 }}>
             Connection interrupted
           </p>
-          <h1>We couldn’t load HeritageTrail.</h1>
+          <h1>We couldn’t load HeritageTrail</h1>
           <p style={{ fontFamily: 'Manrope, Segoe UI, sans-serif', lineHeight: 1.65 }}>Please try again in a moment. Your account and saved data have not been changed.</p>
           <button
             type="button"

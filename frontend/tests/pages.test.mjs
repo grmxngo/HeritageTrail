@@ -14,6 +14,10 @@ const styles = registerHooks({
     return next(url, context);
   },
 });
+// Pages ask for the login cookie. Outside a request there is none.
+const headers = require.resolve('next/headers');
+require(headers);
+require.cache[headers].exports = { cookies: async () => ({ get: () => undefined, has: () => false }) };
 const { AppRouterContext } = require('next/dist/shared/lib/app-router-context.shared-runtime');
 const { PathnameContext, SearchParamsContext } = require('next/dist/shared/lib/hooks-client-context.shared-runtime');
 
@@ -72,21 +76,20 @@ test('home keeps a usable directory and explains an empty calendar without rende
   const html = await render('');
   assert.match(html, /href="\/events\/city-walk"/);
   assert.match(html, /href="\/sites\/hill-fort"/);
-  routes['/sites'] = { total: 0, items: [] };
+  routes['/sites'] = { total: 0, items: [], suggestions: [] };
   routes['/events'] = { items: [] };
   const empty = await render('');
-  assert.match(empty, /href="\/sites">Explore heritage sites/);
+  assert.match(empty, /No sites available[\s\S]*id="programmes-title"/);
   assert.match(empty, /No upcoming programmes/);
   assert.doesNotMatch(empty, /href="\/events\//);
 });
 
-test('a removed homepage source retires both crops and falls back to the retained cover', async () => {
+test('the homepage opens with the cover that staff chose', async () => {
   const photo = 'https://images.example.test/staff.webp';
   const lead = { ...site, slug: 'alhambra', images: [site.images[0], photo], coverImage: photo };
   routes['/sites'] = { items: [lead], total: 1, pageSize: 10 };
   const html = await render('');
-  assert.doesNotMatch(html, /alhambra-arches|collection-heading/);
-  assert.match(html, /src="https:\/\/images.example.test\/staff.webp"/);
+  assert.match(html.match(/<img[^>]*>/)[0], /src="https:\/\/images.example.test\/staff.webp"/);
   assert.match(html, /href="\/sites\/alhambra"/);
 });
 
@@ -109,10 +112,9 @@ test('home and events put future dates first and still show a live programme', a
   for (const path of ['', 'events/']) {
     const html = await render(path);
     assert.match(html, /href="\/events\/city-walk"[\s\S]*href="\/events\/live"/);
-    assert.match(html, /Happening now/);
+    assert.match(html, /Happening now/i);
     assert.doesNotMatch(html, /No upcoming programmes/);
-    if (!path) assert.doesNotMatch(html, /href="\/events\/old"/);
-    else assert.match(html, /href="\/events\/live"[\s\S]*href="\/events\/old"/);
+    assert.match(html, /href="\/events\/live"[\s\S]*href="\/events\/old"/);
   }
 });
 
@@ -151,11 +153,14 @@ test('search preserves filters and escapes special characters on both paging lin
   assert.ok(html.includes('href="' + prefix + '"'));
   assert.ok(html.includes('href="' + prefix + '&amp;page=3"'));
   assert.match(html, /Page 2 of 3/);
+  // The cross drops the words and keeps both filters.
+  const cross = /<a[^>]*aria-label="Remove the search A &amp; B"[^>]*>/.exec(html)[0];
+  assert.ok(cross.includes('href="/sites?category=Forts&amp;associated=true"'));
   assert.match(html, /href="\/sites\/hill-fort"/);
 });
 
 test('overlong searches respect the API limit and empty results offer a reset', async () => {
-  routes['/sites'] = { total: 0, items: [] };
+  routes['/sites'] = { total: 0, items: [], suggestions: [] };
   const html = await render('sites/', { q: 'x'.repeat(201), page: '-1' });
   const [url] = transport.mock.calls.findLast(call => new URL(call.arguments[0]).pathname === '/api/v1/sites').arguments;
   const params = new URL(url).searchParams;
@@ -166,6 +171,28 @@ test('overlong searches respect the API limit and empty results offer a reset', 
   assert.doesNotMatch(html, /x{201}|Results pages/);
 });
 
+test('a search without a result repeats the question and offers the same words in every category', async () => {
+  routes['/sites'] = { total: 0, items: [], suggestions: [] };
+  const html = await render('sites/', { q: 'japan', category: 'Museums' });
+  assert.match(html, /No sites match “japan” in Museums\./);
+  assert.match(html, /href="\/sites\?q=japan">Search all sites/);
+  assert.doesNotMatch(html, />0 sites/);
+  assert.doesNotMatch(await render('sites/', { q: 'japan' }), /Search all sites/);
+});
+
+test('a search with a typing mistake offers the closest names', async () => {
+  const offer = (...names) => { routes['/sites'] = { total: 0, items: [], suggestions: names.map(name => ({ name, slug: name.toLowerCase() })) }; };
+  offer('Petra');
+  assert.match(await render('sites/', { q: 'pertra' }), /Did you mean <a href="\/sites\/petra">Petra<\/a>\?/);
+  offer('Petra', 'Giza', 'Bagan');
+  assert.match(await render('sites/', { q: 'pertra' }), /Petra<\/a>, <a[^>]*>Giza<\/a> or <a[^>]*>Bagan<\/a>\?/);
+});
+
+test('other heritage locations say how they belong to the organisation', async () => {
+  routes['/sites'].total = 1;
+  assert.match(await render('sites/', { associated: 'true' }), /1 place linked with HeritageTrail/);
+});
+
 test('Explore lists an associated place once, outside its usual category', async () => {
   routes['/sites'].items.push({ ...site, id: 's2', name: 'Other fort', slug: 'other', images: [], isAssociated: true });
   const html = await render('explore/');
@@ -173,91 +200,89 @@ test('Explore lists an associated place once, outside its usual category', async
   assert.match(html, /Other heritage locations[\s\S]*href="\/sites\/other"/);
 });
 
-test('a profile links the venue, public gallery and upcoming walks before earlier visits', async () => {
+test('a guide links the venue, shows its photographs and puts upcoming walks before earlier ones', async () => {
   routes['/sites/hill-fort'] = { ...site, lat: 0, lon: -1, guideName: 'Lee' };
   routes['/sites/hill-fort/events'] = [
     { ...walk, id: 'past', slug: 'earlier', startDate: '2020-01-01T11:00Z', endDate: '2020-01-01T12:00Z' }, walk,
   ];
-  routes['/gallery/related'] = [{ id: 'first & last', caption: 'The gate' }];
   const html = await render('sites/[slug]/', {}, site.slug);
   assert.deepEqual(transport.mock.calls.map(call => new URL(call.arguments[0]).pathname),
-    ['/api/v1/sites/hill-fort', '/api/v1/gallery/related']);
+    ['/api/v1/sites/hill-fort']);
   assert.match(html, /mlat=0&amp;mlon=-1/);
-  assert.match(html, /gallery\?kind=site&amp;photo=first%20%26%20last/);
-  assert.match(html, /href="\/events\/city-walk"[\s\S]*href="\/events\/earlier"[\s\S]*Past event/);
+  assert.match(html, /id="photographs"[\s\S]*img0\.jpg/);
+  assert.match(html, /href="\/events\/city-walk"[\s\S]*href="\/events\/earlier"[\s\S]*held/);
   assert.match(html, /Invite a friend/);
   assert.doesNotMatch(html, /More forts/);
 });
 
-test('home features just one current or upcoming walk and never promotes an archived one', async () => {
-  routes['/events'] = { items: [archived, live, walk] };
-  assert.equal((await render('')).match(/Featured walk/g)?.length, 1);
-  routes['/events'] = { items: [archived, { ...walk, type: 'cultural' }] };
-  assert.doesNotMatch(await render(''), /Featured walk/);
+test('home shows only the last programme held, after the ones to come', async () => {
+  const older = { ...archived, id: 'older', slug: 'older', startDate: '2019-01-01T10:00Z', endDate: '2019-01-01T11:00Z' };
+  routes['/events'] = { items: [older, archived, walk] };
+  const html = await render('');
+  assert.match(html, /href="\/events\/city-walk"[\s\S]*href="\/events\/old"/);
+  assert.doesNotMatch(html, /href="\/events\/older"/);
 });
 
-test('walks date a previous-day meeting in venue time and omit irrelevant controls', async () => {
+test('a programme prints the meeting, the day and the hours in venue time, with no head counts', async () => {
   routes['/events/city-walk'] = {
     ...walk, site, timeZone: 'Asia/Phnom_Penh', meetingDate: '2099-03-01T16:45Z',
     registrationClosesAt: '2099-03-01T16:45Z',
     startDate: '2099-03-01T17:00Z', endDate: '2099-03-01T18:00Z',
-    progress: { registered: 0, capacity: null, minimum: 1, currentStep: 0, finished: false },
   };
   const html = await render('events/[slug]/', {}, walk.slug);
-  assert.match(html, /1 Mar 2099, 23:45/);
-  assert.match(html, /2 Mar 2099/);
-  assert.match(html, /1 hour/);
-  assert.doesNotMatch(html, /Places taken|places left|No limit set|Next stop|Full itinerary|Map stop/);
+  assert.match(html, /Meet at[\s\S]*1 Mar 2099, 23:45/);
+  assert.match(html, /Mon, 2 Mar 2099/);
+  assert.match(html, /00:00 to 01:00 \(GMT\+7\)/);
+  // Registration closes when the group meets, so it is not said a second time.
+  assert.doesNotMatch(html, /Register by|registered|available|Group size|Next stop/);
 });
 
-test('a walk without a meeting time uses its own stops and finite capacity', async () => {
-  routes['/events/city-walk'] = {
-    ...walk, site, itinerary: ['Gate', 'Tower'],
-    progress: { registered: 2, capacity: 5, minimum: 1, currentStep: 0, finished: false },
-  };
+test('a cancelled programme gives the reason, stays on its list and takes no registration', async () => {
+  const cancelled = { ...walk, site, cancelled: true, cancelReason: 'The gate is closed for repairs.' };
+  routes['/events/city-walk'] = cancelled;
   const html = await render('events/[slug]/', {}, walk.slug);
-  assert.match(html, /Full itinerary/);
-  assert.match(html, />3<\/strong> available/);
-  assert.doesNotMatch(html, /Map stop|Meet at/);
+  assert.match(html, /This programme has been cancelled\.[\s\S]*The gate is closed for repairs\./);
+  assert.match(html, /EventCancelled/);
+  assert.doesNotMatch(html, /Register interest|Checking…|held /);
+  routes['/events'] = { items: [cancelled] };
+  assert.match(await render('events/'), /<h2>Cancelled<\/h2>[\s\S]*City walk[\s\S]*The gate is closed for repairs/);
+  assert.doesNotMatch(await render(''), /href="\/events\/city-walk"/);
 });
 
-test('group figures distinguish check-ins, pending registrations and free places, with bounded output', async () => {
-  const progress = { registered: 5, present: 2, capacity: 6, minimum: 2, currentStep: 0, finished: false };
-  routes['/events/city-walk'] = { ...walk, site, progress };
-  const group = async () => (await render('events/[slug]/', {}, walk.slug))
-    .match(/<section[^>]*aria-label="Group size"[^>]*>([\s\S]*?)<\/section>/)[1];
-  const open = await group();
-  assert.match(open, /2 checked in/);
-  assert.match(open, /3 pending/);
-  assert.match(open, />1<\/strong> available/);
-  assert.equal(open.match(/<svg/g).length, 6);
-  progress.capacity = 500;
-  const large = await group();
-  assert.equal(large.match(/<svg/g).length, 12);
-  assert.match(large, />495<\/strong> available/);
-  progress.currentStep = 1;
-  const started = await group();
-  assert.match(started, /3 not checked in/);
-  assert.doesNotMatch(started, /pending|awaiting check-in| available/);
+test('a programme without a meeting time names its venue and an earlier end of registration', async () => {
+  routes['/events/city-walk'] = { ...walk, site, itinerary: ['Gate', 'Tower'], registrationClosesAt: '2099-02-27T18:00Z' };
+  const html = await render('events/[slug]/', {}, walk.slug);
+  assert.match(html, /Register by[\s\S]*27 Feb 2099, 18:00/);
+  assert.match(html, /<dt>Venue<\/dt>[\s\S]*Gate[\s\S]*Tower/);
+  // The drawing belongs to the walk at Angkor Wat only.
+  assert.doesNotMatch(html, /Meet at|Drawing of the route/);
 });
 
-test('an unavailable gallery leaves the programme itinerary and site link intact', async () => {
+test('a finished programme is over before its scheduled end: registration closed, photographs without colour', async () => {
+  routes['/events/city-walk'] = { ...walk, site, posterUrl: '/images/events/city-walk.jpg', finished: true };
+  const html = await render('events/[slug]/', {}, walk.slug);
+  assert.match(html, /Heritage walk, held .*2 Mar 2099/);
+  assert.match(html, /Registration closed/);
+  assert.match(html, /data-held/);
+  assert.doesNotMatch(html, /<button|Google Calendar/);
+});
+
+test('a programme keeps its steps, poster and site link when the guide cannot be read', async () => {
   routes['/events/city-walk'] = { ...walk, site, posterUrl: 'https://images.example.test/walk.webp' };
-  routes['/gallery/related'] = new Response(null, { status: 503 });
+  routes['/sites/hill-fort'] = new Response(null, { status: 503 });
   const html = await render('events/[slug]/', {}, walk.slug);
   assert.match(html, /href="\/sites\/hill-fort"/);
   assert.match(html, /Meet at the gate/);
   assert.match(html, /src="https:\/\/images.example.test\/walk.webp"/);
-  assert.doesNotMatch(html, /Related photographs/);
 });
 
 test('programme lists use the site photo until staff provide a poster', async () => {
   const html = await render('events/', { type: 'walk' });
-  assert.match(decodeURIComponent(html), /thumbs\/sites\/hill-fort\/img0.webp/);
+  assert.match(html, /images\/thumbs\/sites\/hill-fort\/img0.webp/);
   routes['/events'] = { items: [{ ...walk, posterUrl: '/images/events/city-walk.jpg' }] };
   const updated = await render('events/');
-  assert.match(decodeURIComponent(updated), /thumbs\/events\/city-walk.webp/);
-  assert.doesNotMatch(updated, /hill-fort/);
+  assert.match(updated, /images\/thumbs\/events\/city-walk.webp/);
+  assert.doesNotMatch(updated, /sites\/hill-fort/);
 });
 
 test('filtered gallery prioritises one preview and loads the original only for a selected photograph', async () => {
@@ -271,6 +296,7 @@ test('filtered gallery prioritises one preview and loads the original only for a
   const viewer = await render('gallery/', { kind: 'event', photo: '2' });
   assert.match(viewer, /src="\/backend\/images\/events\/photo2.jpg"/);
   assert.doesNotMatch(viewer, /photo1.jpg/);
+  assert.match(viewer, /2 \/ 2/);
 });
 
 test('sign-in and registration preserve a public destination and discard an external one', async () => {
@@ -297,7 +323,7 @@ test('the sitemap keeps working sections when one listing fails and excludes mem
   const urls = (await sitemap()).map(entry => new URL(entry.url).pathname);
   assert.ok(urls.includes('/sites/hill-fort') && urls.includes('/about/our-team'));
   assert.ok(!urls.includes('/account') && !urls.includes('/events/city-walk'));
-  assert.match(await render('about/'), /href="\/about\/our-team"[\s\S]*Meet the guides/);
+  assert.match(await render('about/'), /href="\/about\/our-team"[\s\S]*Our team[\s\S]*href="\/contact"/);
 });
 
 test('the account starts with a private loading view and no member data', async () => {
@@ -336,32 +362,33 @@ test('every original site keeps a historical reference in the source list', () =
   for (const [slug, url] of Object.entries(references)) assert.match(url, /^https?:\/\//, slug);
 });
 
-test('member links agree in the header and footer and the active section survives deep links', async () => {
+test('the header follows the account, the footer stays the same, and the active section survives deep links', async () => {
   const nav = require('../src/components/layout/Nav.tsx').default;
   const footer = require('../src/components/layout/Footer.tsx').default;
   for (const signedIn of [true, false]) {
-    for (const component of [nav, footer]) {
-      const props = component === nav
-        ? { user: signedIn ? { id: '1', role: 'user', name: 'Member', email: 'member@example.test' } : null }
-        : { signedIn };
-      const html = await markup(React.createElement(component, props), '/sites/angkor-wat');
-      assert.equal(html.includes('href="/account"'), signedIn);
-      if (component === nav) assert.equal(html.includes('aria-label="Account menu"'), signedIn);
-      assert.equal(html.includes('href="/register"'), !signedIn);
-      assert.equal(html.includes('href="/login"'), !signedIn);
-      if (component === nav) assert.match(html, /<a(?=[^>]*href="\/sites")(?=[^>]*aria-current="page")/);
-    }
+    const user = signedIn ? { id: '1', role: 'user', name: 'Member', email: 'member@example.test' } : null;
+    const html = await markup(React.createElement(nav, { user }), '/sites/angkor-wat');
+    assert.equal(html.includes('href="/account"'), signedIn);
+    assert.equal(html.includes('aria-label="Account menu"'), signedIn);
+    assert.equal(html.includes('href="/register"'), !signedIn);
+    assert.equal(html.includes('href="/login"'), !signedIn);
+    assert.match(html, /<a(?=[^>]*href="\/sites")(?=[^>]*aria-current="page")/);
   }
+  const html = await markup(React.createElement(footer), '/sites/angkor-wat');
+  for (const path of ['/contact', '/privacy', '/terms']) assert.ok(html.includes(`href="${path}"`), path);
 });
 
-test('About displays staff edits in the article, section navigation and preview', async () => {
+test('About displays staff edits in the article, the way to the next page and the preview', async () => {
   const page = { id: 'a', slug: 'our-team', title: 'New guides', content: '\nFirst line\nSecond line', heroImage: '/brand/illustrations/fieldwork.svg' };
   routes['/about'] = [page];
   const article = await render('about/[slug]/', {}, page.slug);
-  assert.match(article, /New guides[\s\S]*fieldwork.svg[\s\S]*First line[\s\S]*Second line/);
-  const layout = require('../app/about/[slug]/layout.tsx').default;
-  const nav = await markup(await layout({ children: 'Article' }), '/about/our-team');
-  assert.match(nav, /aria-current="page"[^>]*>New guides/);
+  assert.match(article, /fieldwork.svg[\s\S]*New guides[\s\S]*First line[\s\S]*Second line/);
+  assert.match(article, /href="\/about"/);
+  const other = { ...page, id: 'b', slug: 'achievements', title: 'Later work' };
+  routes['/about'] = [page, other];
+  assert.match(await render('about/[slug]/', {}, page.slug), /href="\/about\/achievements"[\s\S]*Later work/);
+  assert.match(await render('about/[slug]/', {}, other.slug), /href="\/about\/our-team"[\s\S]*New guides/);
+  routes['/about'] = [page];
   const { generateMetadata } = require('../app/about/[slug]/page.tsx');
   const params = Promise.resolve({ slug: page.slug });
   assert.equal((await generateMetadata({ params })).openGraph.images, undefined);

@@ -41,7 +41,7 @@ export async function fetchAllSites(filterParams?: string): Promise<{ total: num
 
 // These two reads match the directory and guide. Suggestions still request only sites.
 export const fetchDirectory = (params: URLSearchParams) =>
-  get<{ total: number; pageSize: number; items: Site[]; categories: Category[] }>(
+  get<{ total: number; pageSize: number; items: Site[]; categories: Category[]; category?: string; suggestions: Pick<Site, 'name' | 'slug'>[] }>(
     '/api/v1/sites?directory=true&' + params);
 export const fetchGuide = (slug: string) =>
   get<{ site: Site; events: EventItem[]; related: SiteSummary[] }>(
@@ -62,6 +62,7 @@ export const fetchEvents = (all = false, type?: string) =>
     `/api/v1/events?${new URLSearchParams({ ...(all ? { all: 'true' } : {}), ...(type ? { type } : {}) })}`);
 export const fetchEvent = (slug: string) => get<EventItem>(`/api/v1/events/${encodeURIComponent(slug)}`);
 
+// A damaged answer must not be shown as "not registered".
 function confirmedInterest(result: InterestStatus) {
   if (typeof result?.interested !== 'boolean') throw new ApiError(502, 'Could not confirm your saved interest.');
   return result;
@@ -83,8 +84,6 @@ function confirmedWrite(result: { ok: boolean }) {
 export const fetchAboutPages = () => get<AboutPage[]>('/api/v1/about');
 export const fetchCategories = () => get<Category[]>('/api/v1/categories');
 export const fetchGallery = () => get<GalleryItem[]>('/api/v1/gallery');
-export const fetchRelatedPhotographs = (refType: 'site' | 'event', refId: string) =>
-  get<Pick<GalleryItem, 'id' | 'caption'>[]>('/api/v1/gallery/related?' + new URLSearchParams({ refType, refId }));
 export const fetchContactInfo = () => get<ContactInfo>('/api/v1/contact');
 export const sendContactMessage = (name: string, email: string, message: string, operationId: string) =>
   post<{ ok: boolean }>('/api/v1/contact', { name, email, message, operationId }).then(confirmedWrite);
@@ -95,14 +94,23 @@ function signedInUser(user: CurrentUser) {
   return user;
 }
 
+// Both calls log the member in. The cookie is set by the server.
 export const registerUser = (body: RegisterBody) => post<CurrentUser>('/api/v1/auth/register', body).then(signedInUser);
 export const loginUser = (email: string, password: string) =>
   post<CurrentUser>('/api/v1/auth/login', { email, password }).then(signedInUser);
+/** The answer is the same whether or not the address belongs to a member. */
+export const requestPasswordLink = (email: string) =>
+  post<{ ok: boolean }>('/api/v1/auth/forgot-password', { email }).then(confirmedWrite);
+/** `code` is the part after # in the link from the mail. The member is signed in afterwards. */
+export const resetPassword = (code: string, password: string) =>
+  post<CurrentUser>('/api/v1/auth/reset-password', { code, password }).then(signedInUser);
 export const logoutUser = () => post<{ ok: boolean }>('/api/v1/auth/logout', {}).then(confirmedWrite);
 export const fetchMe = () => get<CurrentUser>('/api/v1/auth/me');
 
 // The member's account page
-export const fetchAccount = () => get<AccountData>('/api/v1/account');
+// since: the seenAt of the first answer, so what was new stays marked while the page is open.
+export const fetchAccount = (since?: string) =>
+  get<AccountData>('/api/v1/account' + (since ? '?since=' + encodeURIComponent(since) : ''));
 export const saveAvatar = (profile: AccountData['profile'], photo: File | null) => {
   const body = new FormData();
   body.set('expectedEmail', profile.email);
@@ -117,5 +125,6 @@ export const updateProfile = (body: {
 }) => post<{ ok: boolean }>('/api/v1/account/profile', body).then(confirmedWrite);
 export const changePassword = (body: { expectedEmail: string; currentPassword: string; newPassword: string }) =>
   post<{ ok: boolean }>('/api/v1/account/password', body).then(confirmedWrite);
+// The operation id lets the server recognise the same question sent twice.
 export const sendMemberQuery = (subject: string, message: string, operationId: string) =>
   post<{ ok: boolean }>('/api/v1/account/queries', { subject, message, operationId }).then(confirmedWrite);

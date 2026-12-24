@@ -1,15 +1,19 @@
 @*
-    Queries (GET /admin/queries): every question raised by a member, newest first, each with the reply form
-    (POST /admin/queries/{id}/reply). Answered queries show the saved reply and stay open for corrections.
+    Queries (GET /admin/queries): every question raised by a member, the longest waiting first, each with the reply form
+    (POST /admin/queries/{id}/reply). An answered query shows its reply; the form to correct it opens on request.
 *@
 @model AdminQueries
 @{
     ViewData["Title"] = "Queries";
     var queries = Model.Queries;
+    string Waited(DateTime since)
+    {
+        var days = (int)(DateTime.UtcNow - since).TotalDays;
+        return days == 0 ? "" : days == 1 ? " · waiting 1 day" : $" · waiting {days} days";
+    }
 }
 <div class="section-head">
     <h1>Queries</h1>
-    <span class="eyebrow count">@queries.Count total · @queries.Count(q => q.Status == DomainContracts.QueryOpen) open</span>
 </div>
 
 @if (ViewData["DraftReply"] is string draft)
@@ -32,23 +36,25 @@
     <article class="query-card" id="query-@q.Id">
         <header class="query-head">
             <span class="status status-@q.Status.ToLowerInvariant()">@q.Status</span>
-            <span class="muted">Raised @q.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm") by @(member?.Name ?? "a member")</span>
+            <span class="muted"><a href="/admin/members/@q.UserId">@(member?.Name ?? "A member")</a>, <partial name="_Moment" model="(q.CreatedAt, false)" />@(answered ? "" : Waited(q.CreatedAt))</span>
         </header>
         <h2 class="query-subject">@q.Subject</h2>
         <p class="query-message">@q.Message</p>
 
         @if (answered)
         {
-            <p class="query-reply"><strong>Reply:</strong> @q.Reply</p>
+            <p class="query-message"><strong>Our reply:</strong> @q.Reply</p>
+            <p class="muted">Sent <partial name="_Moment" model="(q.RepliedAt ?? q.CreatedAt, true)" />@(member is null ? "" : member.AccountSeenAt >= q.RepliedAt ? " · Seen by the member" : " · Not seen yet")</p>
         }
-
-        @* The reply field starts with the saved reply, so a correction only needs editing and saving again. *@
-        <form method="post" action="/admin/queries/@q.Id/reply" class="inline-form reply-form">
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="revision" value="@q.Revision" />
-            <label class="sr-only" for="reply-@q.Id">Reply to @member?.Name</label>
-            <input type="text" id="reply-@q.Id" name="reply" value="@q.Reply" placeholder="Write the reply" maxlength="@InputRules.MaxReplyLength" />
-            <button class="btn btn-primary" type="submit">@(answered ? "Update reply" : "Send reply")</button>
-        </form>
+        <details class="reply" open="@(!answered)">
+            <summary>@(answered ? "Edit reply" : "Reply")</summary>
+            <form method="post" action="/admin/queries/@q.Id/reply" class="inline-form reply-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="revision" value="@q.Revision" />
+                <label class="sr-only" for="reply-@q.Id">Reply to @(member?.Name ?? "the member")</label>
+                <textarea id="reply-@q.Id" name="reply" rows="3" placeholder="Write the reply" maxlength="@InputRules.MaxReplyLength">@q.Reply</textarea>
+                <button class="btn btn-primary" type="submit">@(answered ? "Save reply" : "Send reply")</button>
+            </form>
+        </details>
     </article>
 }

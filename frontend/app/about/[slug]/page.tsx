@@ -1,13 +1,13 @@
-import styles from './page.module.css';
 import type { Metadata } from 'next';
-import AboutImage, { isIllustration } from '@/features/about/components/AboutImage';
-import { media } from '@/lib/media';
-import { getCachedAboutPages } from '@/lib/api/server-cache';
-import type { AboutPage } from '@/lib/api';
 import { notFound } from 'next/navigation';
-import Lead from '@/components/ui/Lead';
+import { NextPage, Years } from '@/components/stage/parts';
+import Stage, { type StagePhoto } from '@/components/stage/Stage';
+import { aboutContent, aboutKey, aboutOrder } from '@/features/about/lib/about-content';
+import { siteKey, stagePhotos } from '@/features/sites/lib/stage-photos';
+import { fetchAllSites, type AboutPage } from '@/lib/api';
+import { getCachedAboutPages } from '@/lib/api/server-cache';
+import { media } from '@/lib/media';
 import { summariseText } from '@/lib/seo';
-
 
 // The browser tab and social shares show the page's real title and first paragraph.
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -18,7 +18,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const description = summariseText(page.content);
   const canonical = `/about/${page.slug}`;
-  const illustration = isIllustration(page.heroImage);
+  // Social networks show photographs, not drawings.
+  const illustration = page.heroImage?.endsWith('.svg');
   const ogImage = !illustration && page.heroImage ? media(page.heroImage) : undefined;
   return {
     title: page.title,
@@ -36,32 +37,45 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export const dynamic = 'force-dynamic';
 
+const photoOf = (page: AboutPage): StagePhoto | undefined => page.heroImage ? { src: page.heroImage, alt: page.title } : undefined;
+
+// One page of About us: its text, then a line of people, dates or partners, each with the place it belongs to.
 export default async function AboutPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-
-  // 1. All pages are read once per request via React cache and used for both the article and its sidebar.
-  const pages: AboutPage[] = await getCachedAboutPages();
-  const page = pages.find((item) => item.slug === slug);
+  const pages = aboutOrder(await getCachedAboutPages());
+  const page = pages.find(item => item.slug === slug);
   if (!pages.length && slug === 'what-we-do') {
     return <article><h1>About us</h1><p className="lede">Our story is being updated. Please check back shortly.</p></article>;
   }
   if (!page) notFound();
 
-  // 2. The text is stored with one paragraph per line; an empty first paragraph is dropped.
-  const paragraphs = page.content.split('\n').map((line: string) => line.trim()).filter(Boolean);
+  // The text is stored with one paragraph per line. Lines with "|" are the rows.
+  const { paragraphs: [lead, ...more], cards } = aboutContent(page.content);
+  // The page stays readable when the photographs of the places cannot be loaded.
+  const sites = cards.some(card => card.site) ? await fetchAllSites().then(result => result.items).catch(() => []) : [];
+  const places = sites.filter(site => cards.some(card => card.site === site.slug));
+  const own = photoOf(page);
+  const photos = Object.assign(own ? { [aboutKey(page.slug)]: own } : {}, ...places.map(site => stagePhotos(site, 1))) as Record<string, StagePhoto>;
+  const next = pages[(pages.indexOf(page) + 1) % pages.length];
 
   return (
-    <article>
-      <h1>{page.title}</h1>
-
-      <AboutImage src={page.heroImage} priority />
-
-      {/* The first paragraph is larger, as an introduction. */}
-      {paragraphs[0] && <Lead>{paragraphs[0]}</Lead>}
-
-      {paragraphs.slice(1).map((text: string, at: number) => (
-        <p key={at} className={styles.paragraph}>{text}</p>
-      ))}
-    </article>
+    <>
+      <Stage photos={photos} cover={<><h1>{page.title}</h1><p><a href="/about">About us</a></p></>}>
+        <section className="chapter" aria-label={page.title}>
+          {lead && <p className="lead-line">{lead}</p>}
+          {more.map((text, at) => <p key={at}>{text}</p>)}
+          {cards.length > 0 && <Years ordered={page.slug === 'achievements'} items={cards.map(card => {
+            const site = places.find(item => item.slug === card.site);
+            const key = site && siteKey(site.slug);
+            return {
+              title: card.title, label: card.label, photo: key,
+              // The photograph beside a row shows this place.
+              text: <>{card.text}{site && <> <a href={'/sites/' + site.slug} data-photo={key}>{site.name}</a></>}</>,
+            };
+          })} />}
+        </section>
+      </Stage>
+      {next !== page && <NextPage href={'/about/' + next.slug} label="About us" name={next.title} photoKey={aboutKey(next.slug)} photo={photoOf(next)} />}
+    </>
   );
 }

@@ -31,14 +31,129 @@ public sealed class SiteSearchTests(TestAppFactory factory) : IntegrationTest(fa
     [InlineData("Hue\u0302\u0301", "hue-imperial-city")]
     [InlineData("China", "forbidden-city,great-wall")]
     [InlineData("US", "")]
+    [InlineData("ma", "bagan,machu-picchu,petra,sigiriya,taj-mahal")]
+    [InlineData("mac", "machu-picchu")]
+    [InlineData("mach", "machu-picchu")]
+    [InlineData("gi", "giza")]
+    [InlineData("petra jordan", "petra")]
+    [InlineData("jordan, petra", "petra")]
+    [InlineData("angkor wat cambodia", "angkor-wat")]
+    [InlineData("great wall china", "great-wall")]
+    [InlineData("taj-mahal", "taj-mahal")]
+    [InlineData("chichen itza", "chichen-itza")]
+    [InlineData("palace in vienna", "schonbrunn-palace")]
+    [InlineData("petra cambodia", "")]
+    [InlineData("-", "")]
+    [InlineData("Oman", "")]
     [InlineData("temple", "abu-simbel,angkor-wat,bagan,borobudur,itsukushima-shrine,kinkaku-ji")]
     [InlineData(".*", "")]
     [InlineData("\u0301", "")]
+    [InlineData("castles", "himeji-castle")]
+    [InlineData("fortress", "amber-fort,great-wall,himeji-castle,red-fort,sigiriya,tower-of-london")]
+    [InlineData("japanese castle", "himeji-castle")]
+    [InlineData("egyptian temple", "abu-simbel")]
+    [InlineData("Vietnamese", "hue-imperial-city")]
+    [InlineData("forts", "amber-fort,great-wall,himeji-castle,red-fort,sigiriya,tower-of-london")]
+    [InlineData("Africa", "abu-simbel,giza")]
+    [InlineData("south america", "machu-picchu,rapa-nui")]
+    [InlineData("oceania", "")]
     public async Task Search_CountryOrText_ReturnsExactMatches(string query, string expected)
     {
         using var json = Json(await _client.GetStringAsync("/api/v1/sites?q=" + Uri.EscapeDataString(query)));
         var slugs = json.RootElement.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("slug").GetString()).Order();
         Assert.Equal(expected, string.Join(",", slugs));
+    }
+
+    [Theory]
+    [InlineData("palace", "palace-of-versailles")] // The name starts with it. Other palaces follow.
+    [InlineData("tower", "tower-of-london")]
+    [InlineData("Red Fort", "red-fort")]
+    [InlineData("hue", "hue-imperial-city")]
+    public async Task Search_BestMatchComesFirst(string query, string expected)
+    {
+        using var json = Json(await _client.GetStringAsync("/api/v1/sites?q=" + Uri.EscapeDataString(query)));
+        Assert.Equal(expected, json.RootElement.GetProperty("items")[0].GetProperty("slug").GetString());
+    }
+
+    [Fact]
+    public void Rank_OrdersNameBeforePlaceCountryAndCategory()
+    {
+        int Rank(string name, string location, string category) => SiteSearch.Rank("Phú Fort", name, location, category);
+        int[] ranks = [Rank("Phu Fort", "", ""), Rank("Phu Fort Gate", "", ""), Rank("Old Fort of Phu", "", ""), Rank("Old Fort", "Phú", ""),
+            Rank("Old Gate", "", "Temples"), Rank("Old Gate", "", "Forts")];
+        Assert.Equal([0, 1, 2, 3, 4, 5], ranks);
+    }
+
+    [Fact]
+    public async Task Search_PagesKeepTheOrderAndRepeatNothing()
+    {
+        async Task<List<string>> Read(string page) => SiteNames(Json(await _client.GetStringAsync("/api/v1/sites?q=a&" + page)));
+        var all = await Read("pageSize=50");
+        Assert.True(all.Count > 6);
+        Assert.Equal(all.Take(6), (await Read("pageSize=3")).Concat(await Read("pageSize=3&page=2")));
+    }
+
+    [Theory]
+    [InlineData("moai", "rapa-nui")]
+    [InlineData("khmer", "angkor-wat")]
+    [InlineData("parthenon", "acropolis-museum")]
+    [InlineData("roman", "colosseum")]
+    [InlineData("unesco", null)]
+    public async Task Search_WordOnlyInTheGuide_StillFindsThePlace(string query, string? expected)
+    {
+        using var json = Json(await _client.GetStringAsync("/api/v1/sites?pageSize=50&q=" + Uri.EscapeDataString(query)));
+        var slugs = json.RootElement.GetProperty("items").EnumerateArray().Select(s => s.GetProperty("slug").GetString()).ToList();
+        Assert.NotEmpty(slugs);
+        if (expected is not null) Assert.Contains(expected, slugs);
+    }
+
+    [Theory]
+    [InlineData("ingdom")] // "king" must not find the United Kingdom either, but guides do speak of kings.
+    [InlineData("ondon")]
+    public async Task Search_InsideAWord_FindsNothing(string query) =>
+        Assert.Empty(SiteNames(Json(await _client.GetStringAsync("/api/v1/sites?pageSize=50&q=" + query))));
+
+    [Fact]
+    public async Task RenamedCategory_OldNameStillFindsTheSites()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var service = scope.ServiceProvider.GetRequiredService<AdminCategoriesService>();
+        var category = await _db.Categories.Find(c => c.Name == "Temples").SingleAsync();
+        async Task<List<string>> Read(string query) => SiteNames(Json(await _client.GetStringAsync("/api/v1/sites?pageSize=50&" + query)));
+        var before = await Read("category=Temples");
+        Assert.NotEmpty(before);
+        try
+        {
+            Assert.Equal(Outcome.Success, (await service.RenameAsync(category.Id, "Temples", "Holy places")).Outcome);
+            Assert.Equal(before, await Read("category=Temples"));
+            Assert.Equal(before.Order(), (await Read("q=temple")).Order());
+            var page = Json(await _client.GetStringAsync("/api/v1/sites?directory=true&category=Temples")).RootElement;
+            Assert.Equal("Holy places", page.GetProperty("category").GetString());
+        }
+        finally
+        {
+            await service.RenameAsync(category.Id, "Holy places", "Temples");
+            await _db.Categories.UpdateOneAsync(c => c.Id == category.Id, Builders<Category>.Update.Set(c => c.FormerNames, []));
+        }
+    }
+
+    [Theory]
+    [InlineData("pertra", "petra")]
+    [InlineData("Machupichu", "machu-picchu")]
+    [InlineData("tajmahal", "taj-mahal")]
+    [InlineData("colloseum", "colosseum")]
+    [InlineData("angkor watt", "angkor-wat")]
+    [InlineData("stonehege", "stonehenge")]
+    [InlineData("qqqqqqqq", "")]
+    [InlineData("zz", "")]
+    [InlineData("-", "")]
+    public async Task Search_TypingMistake_OffersTheClosestName(string query, string expected)
+    {
+        using var json = Json(await _client.GetStringAsync("/api/v1/sites?directory=true&q=" + Uri.EscapeDataString(query)));
+        Assert.Equal(0, json.RootElement.GetProperty("total").GetInt32());
+        var offered = json.RootElement.GetProperty("suggestions").EnumerateArray().Select(s => s.GetProperty("slug").GetString()).ToList();
+        Assert.Equal(expected, offered.FirstOrDefault() ?? "");
+        Assert.True(offered.Count <= 3);
     }
 
     [Theory]

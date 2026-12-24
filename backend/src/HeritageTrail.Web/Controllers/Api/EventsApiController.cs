@@ -1,3 +1,4 @@
+using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Application.Events;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -28,7 +29,7 @@ public sealed class EventsApiController : ApiControllerBase
     /// <summary>GET /api/v1/events/{slug}/interest — whether the current member already registered interest.</summary>
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     [HttpGet("{slug}/interest")]
-    public async Task<IActionResult> GetInterest(string slug) => Respond(await _service.GetInterest(slug, MemberId));
+    public async Task<IActionResult> GetInterest(string slug) => Respond(await _service.GetInterest(slug, MemberId, User.IsInRole(DomainContracts.AdminRole)));
 
     // Missing intent (including an old tab posting {}) must never be read as withdrawal.
     public sealed record InterestRequest(bool? Interested, DateTimeOffset? StartDate, DateTimeOffset? RegistrationClosesAt, long? AttendanceVersion);
@@ -40,6 +41,9 @@ public sealed class EventsApiController : ApiControllerBase
     {
         if (body?.Interested is not bool interested)
             return BadRequest(new { error = "Refresh the programme and choose whether to register interest." });
+
+        if (interested && User.IsInRole(DomainContracts.AdminRole))
+            return BadRequest(new { error = "Use a member account to register. Administrators manage the programme instead." });
 
         if (body.StartDate is not DateTimeOffset start || body.RegistrationClosesAt is not DateTimeOffset close)
             return BadRequest(new { error = "Refresh the programme to confirm its start and registration deadline." });

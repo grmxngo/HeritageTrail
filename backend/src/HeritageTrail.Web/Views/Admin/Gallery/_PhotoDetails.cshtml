@@ -1,0 +1,41 @@
+@*
+    Caption, kind and link of a gallery photograph. The add form and the edit form share these fields.
+*@
+@model AdminGalleryEdit
+<div class="form-grid">
+    <div class="field">
+        <label for="caption">Caption</label>
+        <input type="text" id="caption" name="caption" value="@Model.Item.Caption" maxlength="160" required />
+    </div>
+    <div class="field">
+        <label for="refType">What it shows</label>
+        <select id="refType" name="refType">
+            <option value="site" selected="@(Model.Item.RefType != "event")">A heritage site</option>
+            <option value="event" selected="@(Model.Item.RefType == "event")">A programme</option>
+        </select>
+    </div>
+    <div class="field">
+        <label for="refTarget">Linked site or programme (optional)</label>
+        <select id="refTarget" name="refTarget">
+            <option value="">None — general gallery photograph</option>
+            @if (Model.Sites.Count > 0)
+            {
+                <optgroup label="Heritage sites">
+                    @foreach (var s in Model.Sites)
+                    {
+                        <option value="site:@s.Id" selected="@(Model.Item.RefType == "site" && Model.Item.RefId == s.Id)">@s.Name</option>
+                    }
+                </optgroup>
+            }
+            @if (Model.Events.Count > 0)
+            {
+                <optgroup label="Programmes">
+                    @foreach (var e in Model.Events)
+                    {
+                        <option value="event:@e.Id" selected="@(Model.Item.RefType == "event" && Model.Item.RefId == e.Id)">@e.Title</option>
+                    }
+                </optgroup>
+            }
+        </select>
+    </div>
+</div>

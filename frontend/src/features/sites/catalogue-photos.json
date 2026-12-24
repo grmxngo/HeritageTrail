@@ -14,14 +14,14 @@
   "petra": [
     {"index": 2, "alt": "Two tiers of columns carved into the sandstone at Petra", "focus": "50% 24%"},
     {"index": 3, "alt": "Camels beneath the tombs of Petra"},
-    {"index": 1, "alt": "Rock-cut tombs at the base of the cliff"},
+    {"index": 1, "alt": "The columns and broken pediment of the Treasury, carved into the cliff"},
     {"index": 0, "alt": "A broad sweep of pale sandstone hills"}
   ],
   "machu-picchu": [
     {"index": 0, "alt": "Machu Picchu in a shaft of sunlight below the peaks", "focus": "46% 27%", "mobile": "42% 45%"},
-    {"index": 3, "alt": "A stone path descending towards the ruins"},
-    {"index": 2, "alt": "Inca buildings following the crest of the ridge"},
-    {"index": 1, "alt": "Clouds over the mountain and terraces"}
+    {"index": 1, "alt": "Machu Picchu in a black-and-white photograph by Hiram Bingham, with fallen trees among the ruins", "focus": "42% 50%"},
+    {"index": 2, "alt": "The Intihuatana, a carved stone with an upright block"},
+    {"index": 3, "alt": "A stone path descending towards the ruins"}
   ],
   "taj-mahal": [
     {"index": 3, "alt": "The Taj Mahal reflected in the long garden pool", "focus": "50% 19%"},
@@ -48,8 +48,8 @@
     {"index": 0, "alt": "Gilded decoration on a historic pistol", "contain": true}
   ],
   "acropolis-museum": [
-    {"index": 2, "alt": "The Acropolis framed by the museum’s glass walls", "focus": "52% 50%", "mobile": "54% 50%"},
     {"index": 0, "alt": "The museum surrounded by the neighbourhoods of Athens"},
+    {"index": 2, "alt": "The Acropolis framed by the museum’s glass walls"},
     {"index": 3, "alt": "The temples on the rock opposite the museum"},
     {"index": 1, "alt": "Pottery arranged on glass shelves"}
   ],
@@ -97,21 +97,21 @@
   ],
   "sigiriya": [
     {"index": 0, "alt": "Sigiriya rising out of the forest", "focus": "44% 38%", "mobile": "35% 50%"},
-    {"index": 3, "alt": "The rock under a bank of cloud"},
     {"index": 2, "alt": "A straight path through the gardens from high above"},
-    {"index": 1, "alt": "The stairway through the Lion Gate at Sigiriya"}
+    {"index": 1, "alt": "The stairway through the Lion Gate at Sigiriya"},
+    {"index": 3, "alt": "The rock under a bank of cloud"}
   ],
   "ephesus": [
     {"index": 0, "alt": "The two-storey façade of the Library of Celsus", "focus": "52% 10%", "mobile": "45% 50%"},
+    {"index": 3, "alt": "Brick arches beside the ruins"},
     {"index": 2, "alt": "Rows of seats in the theatre of Ephesus"},
-    {"index": 1, "alt": "A carved relief above an arch"},
-    {"index": 3, "alt": "Brick arches beside the ruins"}
+    {"index": 1, "alt": "A carved relief above an arch"}
   ],
   "hue-imperial-city": [
     {"index": 0, "alt": "Ngọ Môn and its roofed pavilion at Huế", "focus": "50% 54%", "mobile": "35% 50%"},
-    {"index": 1, "alt": "Bronze vessels in the courtyard of the Nine Dynastic Urns"},
+    {"index": 3, "alt": "The furnished interior of Diên Thọ Palace"},
     {"index": 2, "alt": "The decorated Hiển Nhơn Gate above the moat"},
-    {"index": 3, "alt": "The furnished interior of Diên Thọ Palace"}
+    {"index": 1, "alt": "Bronze vessels in the courtyard of the Nine Dynastic Urns"}
   ],
   "himeji-castle": [
     {"index": 0, "alt": "The white keep above Himeji’s stone ramparts", "focus": "50% 25%", "mobile": "34% 50%"},

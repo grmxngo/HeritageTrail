@@ -1,0 +1,106 @@
+/* The full-size photograph on a dark ground, with its caption below. */
+/* Reserve the gutter when the grid stops scrolling behind the viewer. */
+html:has(.dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background: #101c18; }
+.dialog {
+  --focus-ring: var(--gold);
+  width: min(1480px, 96vw);
+  max-width: 100%;
+  max-height: 95svh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--on-accent);
+}
+.dialog::backdrop {
+  background: #101c18;
+}
+.viewer {
+  position: relative;
+  padding-inline: clamp(.5rem, 2vw, 2rem);
+  overflow: clip;
+}
+.frame {
+  height: clamp(120px, 95svh - 11.5rem, 76svh);
+  margin-inline: 4.5rem;
+}
+/* While the picture moves between the page and the viewer it passes over the edges. */
+.dialog[data-flying], .dialog[data-flying] .viewer { overflow: visible; }
+.picture {
+  position: relative;
+  height: 100%;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+}
+.picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.picture img[hidden], .unavailable { display: none; }
+.picture:has(img:last-of-type[hidden]) .unavailable {
+  display: block;
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--ink);
+  color: white;
+  padding: .5rem;
+  text-align: center;
+}
+.picture img:last-of-type { opacity: 0; transition: opacity .2s; }
+.picture img[data-ready=true] { opacity: 1; }
+.picture:has([data-ready=true]) img:first-child { visibility: hidden; transition: visibility 0s .2s; }
+.toolbar, .controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.toolbar {
+  padding-bottom: .65rem;
+  color: var(--gold);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+.dialog button {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--on-dark-border);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 1.45rem;
+  line-height: 1;
+}
+.caption { min-height: 6.25rem; text-align: center; padding-top: 1rem; overflow-wrap: anywhere; }
+.caption a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-small); color: var(--gold); text-underline-offset: .2em; }
+.caption p { margin: auto; font: clamp(1.25rem, 1.85vw, 1.8rem)/1.2 var(--font-display); }
+.caption a:hover { text-decoration-thickness: 2px; }
+@media (min-width: 761px) {
+  .controls button { position: absolute; top: calc(50% - 2.75rem); }
+  .controls button:first-child { left: 2vw; }
+  .controls button:last-child { right: 2vw; }
+}
+@media (max-width: 760px) {
+  .frame { margin-inline: 0; height: clamp(130px, min(86vw, 65svh), 95svh - 12rem); }
+  .caption { min-height: 7rem; }
+}
+.dialog button:hover {
+  background: var(--on-dark-border);
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .picture[data-direction="1"] {--from:14px;animation:change var(--motion-base) var(--ease-out)}
+  .picture[data-direction="-1"] {--from:-14px;animation:change var(--motion-base) var(--ease-out)}
+  .dialog button {transition:background-color var(--motion-base)}
+}
+@keyframes change {
+  from {opacity:.7;transform:translateX(var(--from))}
+  to {opacity:1;transform:none}
+}

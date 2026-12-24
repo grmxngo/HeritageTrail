@@ -11,10 +11,10 @@ export default function NotFound() {
     <section className={styles.emptyState} aria-labelledby="not-found-title">
       <span className={styles.contours} aria-hidden="true" />
       <MotionMark variant="static" className={styles.mark} />
-      <p className="eyebrow">404 · Page not found</p>
-      <h1 id="not-found-title" className={styles.title}>Page not found.</h1>
+      <p className="eyebrow">Error 404</p>
+      <h1 id="not-found-title" className={styles.title}>Page not found</h1>
       <p className={`lede ${styles.description}`}>
-        This page may have moved. Explore the sites to find your way back.
+        This page may have moved, or the address may be mistyped.
       </p>
       <div className={styles.actions}>
         <Link href="/" className="btn">Back to home</Link>

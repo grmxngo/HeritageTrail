@@ -21,6 +21,9 @@ public static class AssetRules
     /// <summary>Largest upload accepted: 5 MB.</summary>
     public const int MaxBytes = 5 * 1024 * 1024;
 
+    /// <summary>Smallest photograph that still looks sharp on a page, whichever way it is turned.</summary>
+    public const int MinLongSide = 640, MinShortSide = 400;
+
     /// <summary>Pixel budget (24 megapixels) that keeps decoding memory bounded.</summary>
     private const long MaxPixels = 24_000_000;
 
@@ -66,6 +69,8 @@ public static class AssetRules
         var info = codec.Info;
         if (info.Width <= 0 || info.Height <= 0 || info.Width > 8192 || info.Height > 8192 || (long)info.Width * info.Height > MaxPixels)
             return (null, "Image dimensions must be at most 8192 pixels per side and 24 megapixels.");
+        if (Math.Max(info.Width, info.Height) < MinLongSide || Math.Min(info.Width, info.Height) < MinShortSide)
+            return (null, $"This image is {info.Width} × {info.Height} pixels and would look blurred. Choose one of at least {MinLongSide} × {MinShortSide}.");
         if (codec.FrameCount > 1) return (null, "Upload a still image, not an animation.");
 
         // 6. Decode every pixel. A truncated or damaged file fails here instead of producing a broken image.

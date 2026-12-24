@@ -25,7 +25,7 @@ public sealed class ContentTests(TestAppFactory factory) : IntegrationTest(facto
                 using var image = await _client.GetAsync(path);
                 Assert.Equal(HttpStatusCode.OK, image.StatusCode);
             }
-            else Assert.Matches("^/images/(about|sites)/", path);
+            else Assert.Matches("^/images/(about|sites|events)/", path);
         }
         using var missing = await _client.GetAsync("/api/v1/about/unknown");
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
@@ -79,7 +79,7 @@ public sealed class ContentTests(TestAppFactory factory) : IntegrationTest(facto
     {
         await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var before = await _client.GetStringAsync("/api/v1/contact");
-        var token = await Http.TokenAsync(_client, "/admin/contact");
+        var token = await Http.TokenAsync(_client, "/admin/contact/details");
         using var response = await _client.PostAsync("/admin/contact", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token, ["phone"] = "", ["note"] = "", ["address"] = address, ["email"] = email
@@ -94,11 +94,11 @@ public sealed class ContentTests(TestAppFactory factory) : IntegrationTest(facto
     [Fact]
     public async Task SaveContact_StaleForm_PreventsOverwriteAndDuplicate()
     {
-        const string path = "/admin/contact";
+        const string path = "/admin/contact/details";
         await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var original = await _db.ContactInfos.Find(_ => true).SingleAsync();
         var token = await Http.TokenAsync(_client, path);
-        Task<HttpResponseMessage> Save(string address) => _client.PostAsync(path, new FormUrlEncodedContent(
+        Task<HttpResponseMessage> Save(string address) => _client.PostAsync("/admin/contact", new FormUrlEncodedContent(
             new Dictionary<string, string>
             {
                 ["__RequestVerificationToken"] = token, ["revision"] = "0",
@@ -106,7 +106,7 @@ public sealed class ContentTests(TestAppFactory factory) : IntegrationTest(facto
             }));
         try
         {
-            using var partial = await _client.PostAsync(path, new FormUrlEncodedContent(new Dictionary<string, string>
+            using var partial = await _client.PostAsync("/admin/contact", new FormUrlEncodedContent(new Dictionary<string, string>
             {
                 ["__RequestVerificationToken"] = token, ["revision"] = "0", ["address"] = "Incomplete office",
                 ["email"] = "office@example.test", ["phone"] = ""
@@ -161,6 +161,45 @@ public sealed class ContentTests(TestAppFactory factory) : IntegrationTest(facto
         {
             await _db.AboutPages.ReplaceOneAsync(x => x.Id == original.Id, original);
         }
+    }
+
+    [Fact]
+    public async Task ContactMessage_Handled_MovesBelowTheWaitingOnes_AndCanBeUndone()
+    {
+        var marker = Guid.NewGuid().ToString("N");
+        ContactMessage Message(string name, int daysAgo) =>
+            new() { Name = name + marker, Email = marker + "@example.test", Message = "Hello", CreatedAt = DateTime.UtcNow.AddDays(-daysAgo) };
+        var (oldest, newest) = (Message("oldest", 3), Message("newest", 1));
+        await _db.ContactMessages.InsertManyAsync([newest, oldest]);
+        try
+        {
+            await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
+            var waiting = await _db.ContactMessages.CountDocumentsAsync(m => m.HandledAt == null);
+            async Task<bool> OldestFirst()
+            {
+                var page = await _client.GetStringAsync("/admin/contact");
+                return page.IndexOf(oldest.Name, StringComparison.Ordinal) < page.IndexOf(newest.Name, StringComparison.Ordinal);
+            }
+            async Task Mark(string handled) => await _client.PostAsync($"/admin/contact/messages/{oldest.Id}/handled",
+                new FormUrlEncodedContent(new Dictionary<string, string>
+                {
+                    ["__RequestVerificationToken"] = await Http.TokenAsync(_client, "/admin/contact"), ["handled"] = handled
+                }));
+            Task<DateTime?> Handled() => _db.ContactMessages.Find(m => m.Id == oldest.Id).Project(m => m.HandledAt).SingleAsync();
+
+            Assert.True(await OldestFirst());
+            await Mark("true");
+            var first = await Handled();
+            Assert.NotNull(first);
+            Assert.False(await OldestFirst());
+            Assert.Equal(waiting - 1, await _db.ContactMessages.CountDocumentsAsync(m => m.HandledAt == null));
+            await Mark("true");
+            Assert.Equal(first, await Handled());
+            await Mark("false");
+            Assert.Null(await Handled());
+            Assert.True(await OldestFirst());
+        }
+        finally { await _db.ContactMessages.DeleteManyAsync(m => m.Email == marker + "@example.test"); }
     }
 
     [Fact]

@@ -1,6 +1,8 @@
 using System.Security.Claims;
+using HeritageTrail.Web.Application.Accounts;
 using HeritageTrail.Web.Application.Authentication;
 using HeritageTrail.Web.Application.Common;
+using HeritageTrail.Web.Application.Events;
 using HeritageTrail.Web.Hosting.Authentication;
 using HeritageTrail.Web.Models;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -17,11 +19,19 @@ public sealed class AuthApiController : ControllerBase
 {
     private readonly AuthService _auth;
     private readonly LoginThrottle _throttle;
+    private readonly PasswordService _passwords;
+    private readonly AccountService _account;
+    private readonly ProgrammeOperations _programmes;
 
-    public AuthApiController(AuthService auth, LoginThrottle throttle)
+    /// <summary>The services are supplied by dependency injection.</summary>
+    public AuthApiController(AuthService auth, LoginThrottle throttle, PasswordService passwords,
+        AccountService account, ProgrammeOperations programmes)
     {
         _auth = auth;
         _throttle = throttle;
+        _passwords = passwords;
+        _account = account;
+        _programmes = programmes;
     }
 
     /// <summary>Body of a registration request: personal details and occupation.</summary>
@@ -55,8 +65,8 @@ public sealed class AuthApiController : ControllerBase
             body.Organization?.Length > FieldLimits.Max("/register", "organization"))
             return BadRequest(new { error = "One or more account fields exceed the allowed length." });
 
-        if (body.Password.Length < 8)
-            return BadRequest(new { error = "Password must be at least 8 characters." });
+        if (PasswordService.Problem(body.Password) is { } problem)
+            return BadRequest(new { error = problem });
 
         var (user, error) = await _auth.RegisterAsync(
             body.Name, body.Email, body.Password, body.Phone, body.Address, occupation, body.Organization);
@@ -79,6 +89,8 @@ public sealed class AuthApiController : ControllerBase
         var user = await _auth.ValidateAsync(email, body?.Password ?? "");
         if (user is null) return Unauthorized(new { error = "Invalid email or password." });
         _throttle.Succeeded(email, address);
+        if (AuthService.LockMessage(user) is { } locked)
+            return StatusCode(StatusCodes.Status403Forbidden, new { error = locked });
 
         await SignInAsync(user);
         return Ok(new { user.Id, user.Name, user.Email, user.Role });
@@ -99,8 +111,51 @@ public sealed class AuthApiController : ControllerBase
     {
         var id = User.FindFirstValue(ClaimTypes.NameIdentifier);
         var session = id is null ? null : await _auth.SessionAsync(id);
-        return session is null ? Unauthorized(new { error = "Not signed in." }) : Ok(session);
+        if (session is null) return Unauthorized(new { error = "Not signed in." });
+        var hasNews = session.Role switch
+        {
+            DomainContracts.CoordinatorRole => await _programmes.HasNewsAsync(session.Id),
+            DomainContracts.MemberRole => await _account.HasNewsAsync(session.Id),
+            _ => false
+        };
+        return Ok(new { session.Id, session.Name, session.Email, session.Role, session.HasAvatar, session.ProfileVersion, hasNews });
     }
+
+    /// <summary>Body of a "forgot password" request.</summary>
+    public sealed record ForgotPasswordRequest(string? Email);
+
+    /// <summary>Body of the form behind the link: the code from the mail and the new password.</summary>
+    public sealed record ResetPasswordRequest(string? Code, string? Password);
+
+    /// <summary>POST /api/v1/auth/forgot-password — sends a link. The answer never tells whether the account exists.</summary>
+    [HttpPost("api/v1/auth/forgot-password")]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest? body)
+    {
+        if (!InputRules.IsEmail(body?.Email)) return BadRequest(new { error = "Enter a valid email address." });
+        if (!_passwords.MailConfigured)
+            return StatusCode(StatusCodes.Status503ServiceUnavailable,
+                new { error = "We cannot send mail at the moment. Please write to us through the contact page." });
+        if (!_throttle.TryBegin("forgot", HttpContext.Connection.RemoteIpAddress?.ToString())) return TooMany();
+
+        await _passwords.SendLinkAsync(body!.Email!);
+        return Ok(new { ok = true });
+    }
+
+    /// <summary>POST /api/v1/auth/reset-password — sets the new password and signs the member in.</summary>
+    [HttpPost("api/v1/auth/reset-password")]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest? body)
+    {
+        if (PasswordService.Problem(body?.Password) is { } problem) return BadRequest(new { error = problem });
+
+        var user = await _passwords.ResetAsync(body!.Code ?? "", body.Password!);
+        if (user is null)
+            return BadRequest(new { error = "This link has expired or was already used. Ask for a new one." });
+        await SignInAsync(user);
+        return Ok(new { user.Id, user.Name, user.Email, user.Role });
+    }
+
+    private ObjectResult TooMany() => StatusCode(StatusCodes.Status429TooManyRequests,
+        new { error = "Too many attempts. Try again in five minutes." });
 
     /// <summary>Writes the sign-in cookie for <paramref name="user"/> (see MemberSession).</summary>
     private Task SignInAsync(User user) => MemberSession.SignInAsync(HttpContext, user);

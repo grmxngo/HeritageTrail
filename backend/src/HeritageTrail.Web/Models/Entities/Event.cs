@@ -70,25 +70,51 @@ public sealed class Event : RevisionedDocument
     [JsonIgnore, BsonIgnore]
     public DateTime CheckInOpensAt => RegistrationClosesAt.AddMinutes(-30);
 
-    public bool CanCheckIn(DateTime now) => CurrentStep == 0 && now >= CheckInOpensAt && now < EndDate;
-    public bool CanStart(DateTime now, long present) =>
-        CurrentStep == 0 && Itinerary.Count > 0 && now >= RegistrationClosesAt && now < EndDate && present >= Minimum;
+    /// <summary>Set by the coordinator or an admin. It closes attendance until an admin reopens the programme.</summary>
+    [BsonIgnore]
+    public bool Finished => FinishedAt.HasValue;
 
-    [BsonIgnore, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public ProgrammeProgress? Progress { get; set; }
+    /// <summary>Members who registered and withdrew again, so that nobody waits for them at the meeting point.</summary>
+    [BsonIgnoreIfNull, JsonIgnore]
+    public List<Withdrawal>? Withdrawals { get; set; }
 
-    public ProgrammeProgress ProgressFor(long registered, long? present = null) =>
-        new(registered, Minimum, Capacity, CurrentStep, FinishedAt.HasValue, present);
+    /// <summary>What an admin last changed about the day or the place, for the members who had registered before.</summary>
+    [BsonIgnoreIfNull, JsonIgnore]
+    public ScheduleChange? Change { get; set; }
+
+    /// <summary>Set once by an admin. The programme stays visible, so the people who registered can read why.</summary>
+    [BsonIgnoreIfNull, JsonIgnore]
+    public DateTime? CancelledAt { get; set; }
+
+    /// <summary>Why it was cancelled, in the words that members read.</summary>
+    [BsonIgnoreIfNull, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CancelReason { get; set; }
+
+    [BsonIgnore]
+    public bool Cancelled => CancelledAt.HasValue;
+
+    /// <summary>Over: finished or cancelled by a person, or past its published end.</summary>
+    public bool HasEnded(DateTime now) => Finished || Cancelled || EndDate < now;
+    /// <summary>The published end has passed, but nobody has closed the attendance.</summary>
+    public bool WaitsForFinish(DateTime now) => !Finished && !Cancelled && EndDate < now;
+    public bool CanCancel(DateTime now) => !HasEnded(now);
+
+    // Late arrivals can be checked in until someone finishes the programme.
+    public bool CanCheckIn(DateTime now) => !Finished && !Cancelled && now >= CheckInOpensAt;
+    public bool CanFinish(DateTime now) => !Finished && !Cancelled && now >= StartDate;
 
     // Internal operations are separate from the public guide credit.
     [JsonIgnore, BsonIgnoreIfNull]
     public string? CoordinatorId { get; set; }
-    [JsonIgnore]
-    public int Minimum { get; set; } = 1;
+    /// <summary>Who led it before, so that this person reads on their page who took over.</summary>
     [JsonIgnore, BsonIgnoreIfNull]
-    public int? Capacity { get; set; }
-    [JsonIgnore, BsonIgnoreIfDefault]
-    public int CurrentStep { get; set; }
+    public string? PreviousCoordinatorId { get; set; }
+    /// <summary>When the coordinator last looked at the programme. Null: not since it was given to them.</summary>
+    [JsonIgnore, BsonIgnoreIfNull]
+    public DateTime? CoordinatorSeenAt { get; set; }
+    /// <summary>The coordinator has not yet seen the programme, or its latest change of time or place.</summary>
+    [JsonIgnore, BsonIgnore]
+    public bool CoordinatorUnaware => CoordinatorId is not null && (CoordinatorSeenAt is null || Change?.At > CoordinatorSeenAt);
     [JsonIgnore, BsonIgnoreIfNull]
     public DateTime? FinishedAt { get; set; }
 
@@ -96,7 +122,8 @@ public sealed class Event : RevisionedDocument
     public string? PosterUrl { get; set; }
 }
 
-public sealed record ProgrammeProgress(long Registered, int Minimum, int? Capacity, int CurrentStep, bool Finished,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? Present);
+public sealed record Withdrawal(string UserId, DateTime At);
+
+public sealed record ScheduleChange(DateTime At, string Text);
 
 public sealed record SiteSummary(string Name, string Slug, string Location, List<string> Images);

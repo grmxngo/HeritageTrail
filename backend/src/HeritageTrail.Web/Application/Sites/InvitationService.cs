@@ -14,6 +14,12 @@ public sealed class InvitationService(
     /// <summary>Invitations one member may send in any 24 hours, so the mailbox cannot be used for spam.</summary>
     public const int DailyLimit = 20;
 
+    /// <summary>A send takes seconds. After this long an unconfirmed one is history and blocks nothing any more.</summary>
+    public static readonly TimeSpan SendWindow = TimeSpan.FromMinutes(10);
+
+    /// <summary>The same friend can be invited to the same place again after this long.</summary>
+    public static readonly TimeSpan RepeatAfter = TimeSpan.FromDays(7);
+
     /// <summary>Body of the "invite a friend" request: recipient and identity seen when composing.</summary>
     public sealed record InviteRequest(string Email, string ExpectedMemberId, Guid OperationId);
 
@@ -47,7 +53,7 @@ public sealed class InvitationService(
 
         // The committed record is also the exclusive send claim. A crash between SMTP
         // acceptance and acknowledgement leaves an honest unconfirmed state. Never
-        // repeat an uncertain provider call, even on a fresh tab with a new request ID.
+        // repeat an uncertain provider call by itself. The member may do so once the send window has passed.
         var key = memberId + ":" + body.OperationId.ToString("N");
         var invitation = new Invitation
         {
@@ -59,7 +65,7 @@ public sealed class InvitationService(
             if (status == DomainContracts.MailAccepted) return Ok(new { ok = true, delivery = status });
             if (status == DomainContracts.MailFailed)
                 return Unavailable(new { error = "Could not deliver the invitation email right now. Please try again shortly.", delivery = status });
-            return Unavailable(new { error = "Delivery is unconfirmed. Check invitation history or contact staff before sending again.", delivery = status });
+            return Unavailable(new { error = "We could not confirm that this email was sent. You can send it again in ten minutes.", delivery = status });
         }
         var prior = await db.CatalogueWriteAsync<OperationResult?>(async session =>
         {
@@ -70,9 +76,16 @@ public sealed class InvitationService(
                     return BadRequest(new { error = "Invitation details changed. Review the recipient." });
                 return Result(existing.Status);
             }
+            var sending = DateTime.UtcNow - SendWindow;
             if (await db.Invitations.Find(session, i => i.SiteId == site.Id && i.FromUserId == memberId &&
-                i.ToEmail == friend && i.Status == DomainContracts.MailUnconfirmed).AnyAsync())
+                i.ToEmail == friend && i.Status == DomainContracts.MailUnconfirmed && i.SentAt > sending).AnyAsync())
                 return Result(DomainContracts.MailUnconfirmed);
+            // The friend already has this mail. A second one looks like spam.
+            var recent = DateTime.UtcNow - RepeatAfter;
+            var sent = await db.Invitations.Find(session, i => i.SiteId == site.Id && i.FromUserId == memberId &&
+                i.ToEmail == friend && i.Status == DomainContracts.MailAccepted && i.SentAt > recent).FirstOrDefaultAsync();
+            if (sent is not null)
+                return BadRequest(new { error = $"You already invited {friend} to {site.Name} on {sent.SentAt.ToString("d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)}." });
             var since = DateTime.UtcNow.AddDays(-1);
             if (await db.Invitations.CountDocumentsAsync(session, i => i.FromUserId == memberId && i.SentAt > since) >= DailyLimit)
                 return BadRequest(new { error = $"You can send {DailyLimit} invitations a day. Try again tomorrow." });

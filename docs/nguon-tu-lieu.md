@@ -29,7 +29,7 @@ Tư liệu: <https://smarthistory.org/angkor-wat/>
 Tư liệu: <https://www.visitpetra.jo/en/Trail/1>
 
 - `/images/sites/petra/img0.jpg`: Berthold Werner, CC BY 3.0, <https://commons.wikimedia.org/wiki/File:Petra_Jordan_BW_0.jpg>
-- `/images/sites/petra/img1.jpg`: Berthold Werner, Public domain, <https://commons.wikimedia.org/wiki/File:Petra_Jordan_BW_34.JPG>
+- `/images/sites/petra/img1.jpg`: Vyacheslav Argenberg, CC BY 4.0, <https://commons.wikimedia.org/wiki/File:Al-Khazneh_(The_Treasury)_2,_Petra,_Jordan.jpg>
 - `/images/sites/petra/img2.jpg`: Diego Delso, CC BY-SA 3.0, <https://commons.wikimedia.org/wiki/File:The_Monastery,_Petra,_Jordan7.jpg>
 - `/images/sites/petra/img3.jpg`: Diego Delso, CC BY-SA 3.0, <https://commons.wikimedia.org/wiki/File:Camels_in_front_of_the_tombs,_Petra,_Jordan.jpg>
 
@@ -38,8 +38,8 @@ Tư liệu: <https://www.visitpetra.jo/en/Trail/1>
 Tư liệu: <https://whc.unesco.org/en/list/274/>
 
 - `/images/sites/machu-picchu/img0.jpg`: Martin St-Amant (S23678), CC BY-SA 3.0, <https://commons.wikimedia.org/wiki/File:80_-_Machu_Picchu_-_Juin_2009_-_edit.2.jpg>
-- `/images/sites/machu-picchu/img1.jpg`: Martin St-Amant (S23678), CC BY-SA 3.0, <https://commons.wikimedia.org/wiki/File:80_-_Machu_Picchu_-_Juin_2009_-_edit.jpg>
-- `/images/sites/machu-picchu/img2.jpg`: Diego Delso, CC BY-SA 4.0, <https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Per%C3%BA,_2015-07-30,_DD_37.jpg>
+- `/images/sites/machu-picchu/img1.jpg`: Hiram Bingham III, Public domain, <https://commons.wikimedia.org/wiki/File:Machu_Picchu.png>
+- `/images/sites/machu-picchu/img2.jpg`: Alesegura, CC BY-SA 4.0, <https://commons.wikimedia.org/wiki/File:Intihuatana_in_Machu_Picchu.jpg>
 - `/images/sites/machu-picchu/img3.jpg`: Diego Delso, CC BY-SA 4.0, <https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Per%C3%BA,_2015-07-30,_DD_39.JPG>
 
 ## Taj Mahal

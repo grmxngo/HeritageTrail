@@ -1,9 +1,9 @@
 'use client';
 import styles from './InterestButton.module.css';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { fetchInterest, setInterest, type InterestStatus } from '@/lib/api';
+import { fetchInterest, setInterest } from '@/lib/api';
 import { ApiError, isUnauthorized } from '@/lib/api/http';
 import { untilStart } from '../lib/event-status';
 import { signInUrl } from '@/features/auth/lib/auth-return';
@@ -13,29 +13,48 @@ interface Props {
   startDate: string;
   closesAt: string;
   attendanceVersion: number;
-  full: boolean;
-  deadline?: ReactNode;
-  onUpdate: (result: InterestStatus) => void;
+  /** The programme is over: it has ended, or its coordinator has finished it. */
+  over: boolean;
+  /** Where and when to come, for a member who takes part. */
+  meeting: string;
+  /** Adds the programme to a calendar. */
+  calendar: string;
 }
 
-export default function InterestButton({ slug, startDate, closesAt, attendanceVersion, onUpdate, full, deadline }: Props) {
+// A visitor who pressed Register interest has to log in first. The press is kept for that long, in this tab only.
+const PRESSED = 'ht-register-interest';
+const rememberPress = (slug: string) => {
+  try { sessionStorage.setItem(PRESSED, JSON.stringify({ slug, at: Date.now() })); } catch { /* the button is still there after login */ }
+};
+function takePress(slug: string) {
+  try {
+    const press = JSON.parse(sessionStorage.getItem(PRESSED) ?? 'null');
+    if (press?.slug !== slug) return false;
+    sessionStorage.removeItem(PRESSED);
+    return Date.now() - press.at < 30 * 60_000;
+  } catch { return false; }
+}
+
+export default function InterestButton({ slug, startDate, closesAt, attendanceVersion, over, meeting, calendar }: Props) {
   const router = useRouter();
   // A null state requires a read before the next change.
   const [interested, setInterested] = useState<boolean | null>(null);
   const [checkedIn, setCheckedIn] = useState(false);
+  const [staff, setStaff] = useState(false);
+  const [coordinator, setCoordinator] = useState<string | null>(null);
   const writing = useRef(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   const [serverClosed, setServerClosed] = useState(false);
-  const [closed, setClosed] = useState(false);
+  const [closed, setClosed] = useState(over);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     function checkStart() {
       clearTimeout(timer);
       const remaining = untilStart(closesAt);
-      setClosed(remaining <= 0);
+      setClosed(over || remaining <= 0);
       if (remaining > 0) timer = setTimeout(checkStart, Math.min(remaining, 2_147_483_647));
     }
     checkStart();
@@ -44,7 +63,7 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', checkStart);
     };
-  }, [closesAt]);
+  }, [closesAt, over]);
 
   // Retry failed reads when the network comes back. A lost write still needs explicit confirmation.
   useEffect(() => {
@@ -79,10 +98,13 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
           router.refresh();
           return;
         }
+        // The page groups its text by this, so it is read again.
+        if (!over && result.finished) router.refresh();
         setServerClosed(result.registrationClosed === true);
         setInterested(result.interested);
         setCheckedIn(!!result.checkedIn);
-        onUpdate(result);
+        setStaff(!!result.staff);
+        setCoordinator(result.coordinator ?? null);
         timer = setTimeout(refresh, 8000);
       } catch {
         if (!active || writing.current) return;
@@ -99,11 +121,11 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [slug, startDate, closesAt, attendanceVersion, router, busy, error, onUpdate]);
+  }, [slug, startDate, closesAt, attendanceVersion, over, router, busy, error]);
 
   // Send the action named on this button, even if another tab has already performed it.
-  async function onChangeInterest() {
-    if (busy || interested === null) return;
+  async function change(next: boolean, resumed = false) {
+    if (busy) return;
     if (untilStart(closesAt) <= 0) {
       setClosed(true);
       return;
@@ -112,11 +134,13 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
     setBusy(true);
     setError('');
     try {
-      const result = await setInterest(slug, !interested, startDate, closesAt, attendanceVersion);
+      const result = await setInterest(slug, next, startDate, closesAt, attendanceVersion);
       setInterested(result.interested);
-      onUpdate(result);
     } catch (err) {
       if (isUnauthorized(err)) {
+        // Back without logging in: the button waits for a new press.
+        if (resumed) return;
+        rememberPress(slug);
         router.push(signInUrl('/events/' + slug));
         return;
       }
@@ -131,6 +155,12 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
     }
   }
 
+  const resume = useRef(change);
+  resume.current = change;
+  useEffect(() => {
+    if (interested === false && !over && takePress(slug)) void resume.current(true, true);
+  }, [interested, over, slug]);
+
   if (interested === null && error) {
     return (
       <div className={styles.control}>
@@ -142,28 +172,24 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
     );
   }
 
-  if (checkedIn) return <p className={styles.status} role="status">✓ You’re checked in</p>;
+  const instructions = meeting + (coordinator ? ` ${coordinator} will meet you there.` : '');
+  if (checkedIn) return <p className={styles.control} role="status">{over ? 'You attended this programme.' : 'You are checked in.'}</p>;
+  if (staff && !interested) return <p className={styles.control}><a className="text-link" href="/coordinator">Open your programmes</a></p>;
   if (closed || serverClosed) return (
-    <p role="status" className={styles.status}>
-      Registration closed.{interested === true && ' Your interest is saved.'}
+    <p className={styles.control} role="status">
+      Registration closed.{interested && !over && ' You are registered. ' + instructions}
     </p>
   );
-  if (full && interested === false) return <p className={styles.status} role="status">Programme full</p>;
 
   return (
     <div className={styles.control}>
-      {interested === true && (
-        <span className={styles.status}>You’re registered</span>
-      )}
-      <button
-        type="button"
-        className={interested ? 'btn btn-ghost' : 'btn'}
-        onClick={onChangeInterest}
-        disabled={busy || interested === null}
-      >
-        {interested === null ? 'Checking…' : interested ? 'Withdraw interest' : 'Register interest'}
-        {interested !== null && deadline}
-      </button>
+      {interested && <p role="status">You are registered. {instructions}</p>}
+      <div className={styles.actions}>
+        <button type="button" className={interested ? 'btn btn-ghost' : 'btn'} onClick={() => change(!interested)} disabled={busy || interested === null}>
+          {interested === null ? 'Checking…' : interested ? 'Withdraw interest' : 'Register interest'}
+        </button>
+        <a className="text-link" href={calendar} target="_blank" rel="noopener noreferrer">Add to Google Calendar</a>
+      </div>
     </div>
   );
 }

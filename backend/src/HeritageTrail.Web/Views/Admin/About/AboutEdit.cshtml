@@ -1,9 +1,10 @@
 @*
     Edit one About us page: GET /admin/about/{slug} shows this form;
     POST /admin/about/{slug} (AdminAboutController.AboutSave) receives it.
-    The title and the text can be changed; the address (slug) is fixed so the public link keeps working.
+    The title, the text and the picture can be changed; the address (slug) is fixed so the public link keeps working.
 *@
 @model AdminAboutEdit
+@inject PublicationMedia Catalogue
 @{
     var aboutPage = Model.Page;
     ViewData["Title"] = "Edit " + aboutPage.Title.ToLowerInvariant();
@@ -13,7 +14,7 @@
     <a href="/admin/about">← Back to About pages</a>
 </div>
 
-<form method="post" action="/admin/about/@aboutPage.Slug" class="stack admin-form">
+<form method="post" action="/admin/about/@aboutPage.Slug" enctype="multipart/form-data" class="stack admin-form">
     @Html.AntiForgeryToken()
     <input type="hidden" name="revision" value="@aboutPage.Revision" />
     @if (Context.Response.StatusCode == StatusCodes.Status409Conflict)
@@ -22,6 +23,10 @@
     }
 
     <partial name="_FormErrors" />
+    @if (!ViewData.ModelState.IsValid && Context.Request.Form.Files.Any(file => file.Length > 0))
+    {
+        <p class="hint">Select your upload again before saving. Browsers clear file selections after a failed submission.</p>
+    }
 
     <div class="field">
         <label asp-for="Page.Title"></label>
@@ -31,7 +36,28 @@
         <label asp-for="Page.Content"></label>
         @* One paragraph per line on the public page. *@
         <textarea asp-for="Page.Content" rows="12" required></textarea>
-        <small class="hint">One paragraph per line.</small>
+        <small class="hint">One paragraph per line. The first one also introduces the page on About us. To make a card, write a line as Title | Label | Text | site address, for example Site guides | To read | Each guide follows one place. | petra. The site address is optional and adds its photograph and a link.</small>
+    </div>
+
+    @if (!string.IsNullOrEmpty(aboutPage.HeroImage))
+    {
+        <div class="poster-preview">
+            <img class="thumb thumb-large" src="@MediaPaths.Thumb(aboutPage.HeroImage)" alt="Current picture" width="160" height="120" />
+            <label class="check"><input type="checkbox" name="removeImage" value="true" checked="@Model.RemoveImage" /> <span>Remove the current picture</span></label>
+        </div>
+    }
+    <div class="field">
+        <label for="photo">Upload a new picture</label>
+        <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,.webp" class="file-input" />
+        <small class="hint">JPG, PNG or WebP, up to 5 MB.</small>
+    </div>
+    <div class="field">
+        <label for="imageUrl">… or image address</label>
+        <input type="text" id="imageUrl" name="imageUrl" value="@Model.ImageUrl" list="catalogue-photos" placeholder="/images/sites/petra/img0.jpg" maxlength="500" />
+        <datalist id="catalogue-photos">
+            @foreach (var path in Catalogue.Photos) { <option value="@path"></option> }
+        </datalist>
+        <small class="hint">Choose a photograph already in the library, or leave both empty to keep the current one.</small>
     </div>
 
     <div class="action-row">

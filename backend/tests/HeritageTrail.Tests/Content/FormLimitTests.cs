@@ -145,7 +145,7 @@ public sealed class FormLimitTests(TestAppFactory factory) : IntegrationTest(fac
         Assert.Equal(HttpStatusCode.OK, await SendAsync("/contact", body));
         var saved = await _db.ContactMessages.Find(m => m.OperationId == id.ToString("N")).SingleAsync();
         Assert.Equal(text, saved.Message);
-        var page = await (await _factory.AdminAsync()).GetStringAsync("/admin/contact");
+        var page = await (await _factory.AdminAsync()).GetStringAsync("/admin/contact/details");
         Assert.DoesNotContain("<script>alert(1)", page);
     }
 

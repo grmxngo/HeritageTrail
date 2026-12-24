@@ -1,0 +1,113 @@
+{
+  "Members": [
+    {
+      "Name": "Nguyễn Thu Hà",
+      "Email": "ha.nguyen@example.com",
+      "Occupation": "Teacher",
+      "Organization": "A secondary school in Đà Nẵng",
+      "DaysAgo": 41
+    },
+    {
+      "Name": "Lê Hoàng Nam",
+      "Email": "nam.le@example.com",
+      "Occupation": "Architecture student",
+      "DaysAgo": 33
+    },
+    {
+      "Name": "Emma Clarke",
+      "Email": "emma.clarke@example.com",
+      "Occupation": "Librarian",
+      "DaysAgo": 26
+    },
+    {
+      "Name": "Marco Bianchi",
+      "Email": "marco.bianchi@example.com",
+      "Occupation": "Photographer",
+      "DaysAgo": 15
+    },
+    {
+      "Name": "Priya Nair",
+      "Email": "priya.nair@example.com",
+      "Occupation": "Software developer",
+      "DaysAgo": 6
+    }
+  ],
+  "Queries": [
+    {
+      "Member": "ha.nguyen@example.com",
+      "Subject": "Bringing a class to the temple walk",
+      "Message": "I teach grade 8 and would like to bring twelve students to the temple walk at Angkor. Can I register for the whole group?",
+      "Reply": "Each person needs their own account, so that we know who is coming. Please ask the students to cover their shoulders and to bring water.",
+      "DaysAgo": 20
+    },
+    {
+      "Member": "marco.bianchi@example.com",
+      "Subject": "Tripod at the Colosseum",
+      "Message": "Can I bring a small tripod to the Colosseum Night Walk?",
+      "Reply": "The Colosseum decides what may be brought in, so please ask them before the evening.",
+      "DaysAgo": 9
+    },
+    {
+      "Member": "nam.le@example.com",
+      "Subject": "Old plans of the palace in Huế",
+      "Message": "The guide says that the emperor's own rooms are gone. Do you know where I could find drawings of that part of the palace?",
+      "DaysAgo": 4
+    },
+    {
+      "Member": "emma.clarke@example.com",
+      "Subject": "A book about Stonehenge",
+      "Message": "Is there a book you would suggest before the landscape walk? I would like to put it on display in our library.",
+      "DaysAgo": 2
+    }
+  ],
+  "Messages": [
+    {
+      "Name": "Tom Becker",
+      "Email": "tom.becker@example.com",
+      "Message": "I read your page about Ephesus before our trip. Without it we would not have known that there used to be a harbour.",
+      "DaysAgo": 17
+    },
+    {
+      "Name": "Yuki Mori",
+      "Email": "yuki.mori@example.com",
+      "Message": "I was surprised to read that Kinkaku-ji dates from 1955. Could you add a photograph of the older building?",
+      "DaysAgo": 8
+    },
+    {
+      "Name": "Phương Anh",
+      "Email": "phuong.anh@example.com",
+      "Message": "Do you plan to add Hội An? It would go well with the guide to Huế.",
+      "DaysAgo": 3
+    }
+  ],
+  "Interests": [
+    {
+      "Programme": "temple-walk-angkor",
+      "Members": [
+        "ha.nguyen@example.com",
+        "nam.le@example.com",
+        "priya.nair@example.com"
+      ]
+    },
+    {
+      "Programme": "colosseum-night-walk",
+      "Members": [
+        "marco.bianchi@example.com",
+        "emma.clarke@example.com"
+      ]
+    },
+    {
+      "Programme": "petra-by-night",
+      "Members": [
+        "marco.bianchi@example.com"
+      ]
+    },
+    {
+      "Programme": "sunrise-walk-machu-picchu",
+      "Members": [
+        "priya.nair@example.com",
+        "nam.le@example.com"
+      ]
+    }
+  ]
+}

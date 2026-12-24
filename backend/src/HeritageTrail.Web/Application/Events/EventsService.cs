@@ -31,26 +31,14 @@ public sealed class EventsService : ApplicationService
         var now = _clock.GetUtcNow().UtcDateTime;
         var filter = all
             ? Builders<Event>.Filter.Empty
-            : (Builders<Event>.Filter.Gte(e => e.StartDate, now) | Builders<Event>.Filter.Gt(e => e.EndDate, now));
+            : (Builders<Event>.Filter.Gte(e => e.StartDate, now) | Builders<Event>.Filter.Gt(e => e.EndDate, now))
+                & Builders<Event>.Filter.Eq(e => e.FinishedAt, null) & Builders<Event>.Filter.Eq(e => e.CancelledAt, null);
         if (!string.IsNullOrWhiteSpace(type))
             filter &= Builders<Event>.Filter.Eq(e => e.Type, type);
 
         // 3. Read in start order, so the page shows the next programme first.
         var items = await _db.Events.Find(filter).SortBy(e => e.StartDate).ToListAsync();
-        await PopulateProgress(_db, items);
         return Ok(new { upcoming = !all, count = items.Count, items });
-    }
-
-    internal static async Task PopulateProgress(IHeritageTrailDb db, List<Event> items)
-    {
-        if (items.Count == 0) return;
-        var ids = items.Select(e => e.Id).ToArray();
-        var counts = await db.Interests.Aggregate().Match(i => ids.Contains(i.EventId))
-            .Group(i => i.EventId, group => new { Id = group.Key, Count = group.Count() })
-            .ToListAsync();
-        var registered = counts.ToDictionary(c => c.Id, c => c.Count);
-        foreach (var item in items)
-            item.Progress = item.ProgressFor(registered.GetValueOrDefault(item.Id));
     }
 
     /// <summary>Returns one programme by its slug, for the programme detail page.</summary>
@@ -64,25 +52,11 @@ public sealed class EventsService : ApplicationService
                 .Project(s => new SiteSummary(s.Name, s.Slug, s.Location, s.Images))
                 .FirstOrDefaultAsync();
         }
-        ev.Progress = await Attendance(ev, _db.Interests.Aggregate());
         return Ok(ev);
     }
 
-    // Both totals must describe the same set of registrations. Never project participant identities.
-    private static async Task<ProgrammeProgress> Attendance(Event ev, IAggregateFluent<EventInterest> interests)
-    {
-        var counts = await interests.Match(i => i.EventId == ev.Id)
-            .Group(i => i.EventId, group => new
-            {
-                Registered = group.LongCount(),
-                // A new registration omits CheckedInAt. Undoing check-in stores an explicit null.
-                Present = group.Sum(i => (i.CheckedInAt ?? DateTime.MinValue) != DateTime.MinValue ? 1L : 0L)
-            }).FirstOrDefaultAsync();
-        return ev.ProgressFor(counts?.Registered ?? 0, counts?.Present ?? 0);
-    }
-
-    // Read the public counts and the caller's own status from the same point in time.
-    public Task<OperationResult> GetInterest(string slug, string? memberId) =>
+    /// <summary>The caller's own status. How many people registered or came is not public.</summary>
+    public Task<OperationResult> GetInterest(string slug, string? memberId, bool admin = false) =>
         _db.SnapshotAsync<OperationResult>(async session =>
         {
             var ev = await _db.Events.Find(session, e => e.Slug == slug).FirstOrDefaultAsync();
@@ -90,13 +64,15 @@ public sealed class EventsService : ApplicationService
 
             var mine = memberId is null ? null : await _db.Interests
                 .Find(session, i => i.EventId == ev.Id && i.UserId == memberId).FirstOrDefaultAsync();
-            var progress = await Attendance(ev, _db.Interests.Aggregate(session));
-            var photos = await _db.Gallery.Find(session, g => g.RefType == "event" && g.RefId == ev.Id)
-                .Project(g => new { g.Id, g.Caption, g.ImageUrl, g.Step }).ToListAsync();
+            // Only the people who take part learn who will meet them.
+            var coordinator = mine is null || ev.CoordinatorId is null ? null
+                : await _db.Users.Find(session, u => u.Id == ev.CoordinatorId).Project(u => u.Name).FirstOrDefaultAsync();
             return Ok(new
             {
-                interested = mine != null, checkedIn = mine?.CheckedInAt != null,
-                progress, photos,
+                interested = mine != null, coordinator,
+                // People who run the programme do not register for it.
+                staff = admin || (memberId is not null && ev.CoordinatorId == memberId), checkedIn = mine?.CheckedInAt != null,
+                ev.Finished,
                 ev.StartDate, ev.RegistrationClosesAt, ev.AttendanceVersion,
                 registrationClosed = ev.RegistrationClosesAt <= _clock.GetUtcNow().UtcDateTime
             });
@@ -109,6 +85,8 @@ public sealed class EventsService : ApplicationService
             // Use the stored date for eligibility. If staff moved the walk, ask the visitor to review it.
             var ev = await _db.Events.Find(session, e => e.Slug == slug).FirstOrDefaultAsync();
             if (ev is null) return NotFound(new { error = $"Event '{slug}' not found" });
+            if (interested && ev.CoordinatorId == memberId) return BadRequest(new { error = "You coordinate this programme, so you do not need to register." });
+            if (ev.Cancelled) return BadRequest(new { error = "This programme has been cancelled." });
             if (ev.RegistrationClosesAt <= _clock.GetUtcNow().UtcDateTime)
                 return BadRequest(new { error = "Registration has closed for this programme." });
             if (expectedStart != ev.StartDate || expectedClose != ev.RegistrationClosesAt)
@@ -118,13 +96,8 @@ public sealed class EventsService : ApplicationService
                 return BadRequest(new { error = "The programme changed. Review the venue, times and itinerary before continuing." });
 
             var pair = Builders<EventInterest>.Filter.Where(i => i.EventId == ev.Id && i.UserId == memberId);
-            if (ev.CurrentStep != 0)
-                return BadRequest(new { error = "This programme has already started." });
             if (!interested && await _db.Interests.Find(session, pair & Builders<EventInterest>.Filter.Ne(i => i.CheckedInAt, null)).AnyAsync())
                 return BadRequest(new { error = "You have checked in. Ask the coordinator to undo check-in first." });
-            if (interested && ev.Capacity is int limit && !await _db.Interests.Find(session, pair).AnyAsync()
-                && await _db.Interests.Find(session, i => i.EventId == ev.Id).CountDocumentsAsync() >= limit)
-                return BadRequest(new { error = "This programme is full." });
             bool changed;
             if (interested)
             {
@@ -141,9 +114,12 @@ public sealed class EventsService : ApplicationService
             }
             // A change to the set of people invalidates a staff decision, even for a same-count swap.
             if (changed)
+            {
+                var left = (ev.Withdrawals ?? []).Where(w => w.UserId != memberId);
+                if (!interested) left = left.Append(new Withdrawal(memberId, _clock.GetUtcNow().UtcDateTime));
                 await _db.Events.UpdateOneAsync(session, e => e.Id == ev.Id,
-                    Builders<Event>.Update.Inc(e => e.Revision, 1));
-            var progress = await Attendance(ev, _db.Interests.Aggregate(session));
-            return Ok(new { interested, progress });
+                    Builders<Event>.Update.Set(e => e.Withdrawals, left.ToList()).Inc(e => e.Revision, 1));
+            }
+            return Ok(new { interested });
         });
 }

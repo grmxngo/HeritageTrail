@@ -35,15 +35,10 @@ test('the catalogue describes every seed photo exactly once', () => {
 });
 
 test('the homepage and stored covers reference published photographs', () => {
-  const home = read('../src/features/home/home-art.json');
+  const featured = read('../src/features/home/featured.json');
   for (const site of sites) assert.ok(site.Images.includes(site.CoverImage), site.Slug);
-  assert.ok(images.get(home.siteSlug).includes(home.hero.source));
-  for (const crop of [home.hero.desktop, home.hero.mobile]) {
-    assert.ok(readFileSync(new URL('../public' + crop, import.meta.url)).length > 0);
-  }
-  const slugs = [home.siteSlug, ...home.featured];
-  assert.equal(new Set(slugs).size, slugs.length);
-  for (const slug of slugs) assert.ok(images.has(slug), slug);
+  assert.equal(new Set(featured).size, featured.length);
+  for (const slug of featured) assert.ok(images.has(slug), slug);
 });
 
 test('uploads keep the same image and preview after a move, including legacy URLs', () => {

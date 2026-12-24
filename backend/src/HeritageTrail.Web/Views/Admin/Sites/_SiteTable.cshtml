@@ -9,6 +9,7 @@
 }
 else
 {
+    <partial name="_ListFilter" model='"places"' />
     <table class="table records" role="table">
         <thead role="rowgroup">
             <tr role="row">
@@ -16,7 +17,6 @@ else
                 <th role="columnheader" scope="col">Name</th>
                 <th role="columnheader" scope="col">Category</th>
                 <th role="columnheader" scope="col">Location</th>
-                <th role="columnheader" scope="col">Programmes</th>
                 <th role="columnheader" scope="col" class="actions">Actions</th>
             </tr>
         </thead>
@@ -37,8 +37,7 @@ else
                     </td>
                     <td role="cell"><a class="row-title" href="/admin/sites/@s.Id/edit">@s.Name</a></td>
                     <td role="cell" data-label="Category">@s.Category</td>
-                    <td role="cell" data-label="Location">@s.Location <small class="muted">@(s.CountryCode ?? "Country needs review")</small></td>
-                    <td role="cell" data-label="Programmes">@programmes</td>
+                    <td role="cell" data-label="Location">@s.Location@if (s.CountryCode is null) { <small>Country needs review</small> }</td>
                     <td role="cell" class="actions">
                         <a href="/admin/sites/@s.Id/edit">Edit</a>
                         <a href="@(SiteConfig.PublicSiteUrl)/sites/@s.Slug">View</a>

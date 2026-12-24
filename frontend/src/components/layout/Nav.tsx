@@ -1,6 +1,5 @@
 'use client';
 // Primary public site header with responsive navigation drawer.
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import Icon from '@/components/brand/Icon';
@@ -70,20 +69,20 @@ export default function Nav({ user }: { user: CurrentUser | null }) {
       }}
     >
       <div className="head-in">
-        <Link prefetch={false} href="/" className="wordmark" aria-label="HeritageTrail home" onClick={close}>
+        <a href="/" className="wordmark" aria-label="HeritageTrail home" onClick={close}>
           {pathname === '/' ? <MotionMark className="home-mark" /> : <BrandMark />} HeritageTrail
-        </Link>
+        </a>
 
         <nav ref={links} id="primary-navigation" className={open ? 'nav nav-open' : 'nav'} aria-label="Main navigation">
           {menus.map(([href, label]) => (
-            <Link prefetch={false}
+            <a
               key={href}
               href={href}
               onClick={close}
               aria-current={href === current ? 'page' : undefined}
             >
               {label}
-            </Link>
+            </a>
           ))}
           <a
             href={portal.href}
@@ -91,18 +90,18 @@ export default function Nav({ user }: { user: CurrentUser | null }) {
             onClick={close}
             aria-current={pathname === portal.href ? 'page' : undefined}
           >
-            {portal.label}
+            {portal.label}{user?.hasNews && pathname !== portal.href && <> <span className="new-mark">New</span></>}
           </a>
           {!signedIn && (
-            <Link prefetch={false} href="/login" className="nav-mobile-only" onClick={close}
-              aria-current={pathname === '/login' ? 'page' : undefined}>Log in</Link>
+            <a href="/login" className="nav-mobile-only" onClick={close}
+              aria-current={pathname === '/login' ? 'page' : undefined}>Log in</a>
           )}
         </nav>
 
         <div className={user ? 'nav-actions member-actions' : 'nav-actions'}>
           {user && <AccountMenu user={user} onOpen={close} />}
           {!signedIn && (
-            <Link prefetch={false} href="/login" aria-current={pathname === '/login' ? 'page' : undefined} onClick={close}>Log in</Link>
+            <a href="/login" aria-current={pathname === '/login' ? 'page' : undefined} onClick={close}>Log in</a>
           )}
           <button
             className="nav-toggle btn btn-ghost"

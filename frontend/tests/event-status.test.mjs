@@ -17,12 +17,10 @@ test('the end boundary and completed programmes enter the archive', () => {
     assert.equal(eventStatus(event, Date.parse(time)), 'past');
   }
 });
-test('a coordinator can start at meeting time and finish before the scheduled end', () => {
-  const running = { ...event, progress: { currentStep: 1, finished: false } };
-  assert.equal(eventStatus(running, Date.parse('2026-12-03T08:50:00Z')), 'ongoing');
-  assert.equal(eventStatus(running, Date.parse(event.endDate)), 'past');
-  const done = { ...event, progress: { currentStep: 4, finished: true } };
-  assert.equal(eventStatus(done, Date.parse('2026-12-03T10:00:00Z')), 'past');
+test('a programme its coordinator has finished is past before the scheduled end', () => {
+  const now = Date.parse('2026-12-03T10:00:00Z');
+  assert.equal(eventStatus({ ...event, finished: true }, now), 'past');
+  assert.equal(eventStatus({ ...event, finished: false }, now), 'ongoing');
 });
 test('offset timestamps describe the same programme state', () => {
   const local = { startDate: '2026-12-03T16:00:00+07:00', endDate: '2026-12-03T18:00:00+07:00' };
@@ -38,10 +36,18 @@ test('groups each programme once and leaves the source list in its original orde
   const older = at('07:00', '08:00');
   const input = [later, older, event, next, recent];
   const groups = groupEvents(input, Date.parse(event.startDate));
-  assert.deepEqual(groups, { ongoing: [event], upcoming: [next, later], past: [recent, older] });
+  assert.deepEqual(groups, { ongoing: [event], upcoming: [next, later], cancelled: [], past: [recent, older] });
   assert.deepEqual(input, [later, older, event, next, recent]);
 });
 
+
+test('a cancelled programme is neither coming nor held, whatever its time', () => {
+  const cancelled = { ...event, cancelled: true };
+  for (const now of [0, Date.parse(event.startDate), Date.parse(event.endDate) + 1]) {
+    assert.deepEqual(groupEvents([cancelled], now), { ongoing: [], upcoming: [], cancelled: [cancelled], past: [] });
+    assert.deepEqual(eventHighlights(groupEvents([cancelled], now)), []);
+  }
+});
 
 test('home changes status at the exact start and end', () => {
   const start = Date.parse(event.startDate);

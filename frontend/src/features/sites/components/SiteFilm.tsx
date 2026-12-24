@@ -4,10 +4,11 @@ import Icon from '@/components/brand/Icon';
 import { useState } from 'react';
 import { media } from '@/lib/media';
 import type { filmDetails } from '../lib/films';
-import styles from './SiteStory.module.css';
+import styles from './SiteFilm.module.css';
 
 type Props = { path: string; name: string; film: ReturnType<typeof filmDetails> };
 
+// Shows a still picture first. The film is loaded only when the visitor presses play.
 export default function SiteFilm({ path, name, film }: Props) {
   const subtitles = film?.kind === 'subtitles';
   const poster = film ? media(path.replace(/\.webm$/, '.webp')) : undefined;

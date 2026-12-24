@@ -1,6 +1,5 @@
 using HeritageTrail.Web.Application.Abstractions;
 using HeritageTrail.Web.Application.Common;
-using HeritageTrail.Web.Application.Media;
 using HeritageTrail.Web.Models;
 using HeritageTrail.Web.Models.ViewModels;
 using MongoDB.Bson;
@@ -8,148 +7,178 @@ using MongoDB.Driver;
 
 namespace HeritageTrail.Web.Application.Events;
 
-public sealed class ProgrammeOperations(IHeritageTrailDb db, TimeProvider clock, ImageUploadService uploads, AssetCleanup cleanup)
+public sealed class ProgrammeOperations(IHeritageTrailDb db, TimeProvider clock)
 {
-    public Task<List<Event>> AssignedAsync(string actor) =>
-        db.Events.Find(e => e.CoordinatorId == actor).SortBy(e => e.StartDate).ToListAsync();
+    private const string Cancelled = "The programme has been cancelled.";
+
+    /// <summary>Length of the reason that members read.</summary>
+    public const int MinReason = 5, MaxReason = 300;
+
+    /// <summary>The coordinator's programmes, and those that somebody else has taken over and that are still to come.</summary>
+    public async Task<List<AssignedProgramme>> AssignedAsync(string actor)
+    {
+        var now = clock.GetUtcNow().UtcDateTime;
+        var programmes = await db.Events.Find(e => e.CoordinatorId == actor ||
+                (e.PreviousCoordinatorId == actor && e.CoordinatorId != null && e.FinishedAt == null && e.CancelledAt == null && e.EndDate > now))
+            .SortBy(e => e.StartDate).ToListAsync();
+        var ids = programmes.Select(e => e.Id).ToList();
+        var registered = await db.Interests.Find(i => ids.Contains(i.EventId)).Project(i => new { i.EventId, i.CreatedAt }).ToListAsync();
+        var others = programmes.Select(e => e.CoordinatorId).Where(id => id != actor).ToList();
+        var names = (await db.Users.Find(u => others.Contains(u.Id)).Project(u => new { u.Id, u.Name }).ToListAsync()).ToDictionary(u => u.Id, u => u.Name);
+        return [.. programmes.Select(e => e.CoordinatorId == actor
+            ? new AssignedProgramme(e, News(e, registered.Where(i => i.EventId == e.Id).Select(i => i.CreatedAt)), null)
+            : new AssignedProgramme(e, null, names.GetValueOrDefault(e.CoordinatorId!)))];
+    }
+
+    /// <summary>Whether the coordinator's list has something they have not seen.</summary>
+    public async Task<bool> HasNewsAsync(string actor) => (await AssignedAsync(actor)).Exists(p => p.News is not null);
+
+    // What happened since the coordinator last opened the programme, in a few words.
+    private static string? News(Event ev, IEnumerable<DateTime> registered)
+    {
+        if (ev.Finished) return null;
+        if (ev.CoordinatorSeenAt is not { } seen) return "New";
+        if (ev.CancelledAt > seen) return "Just cancelled";
+        var joined = registered.Count(at => at > seen);
+        var left = (ev.Withdrawals ?? []).Count(w => w.At > seen);
+        var parts = new[] { ev.Change?.At > seen ? "Time or place changed" : "", joined > 0 ? $"{joined} new" : "", left > 0 ? $"{left} withdrew" : "" };
+        return parts.All(p => p.Length == 0) ? null : string.Join(", ", parts.Where(p => p.Length > 0));
+    }
 
     // A coordinator sees only assigned events. No personal contact information is sent to the roster.
-    public Task<ProgrammeDesk?> DeskAsync(string id, string actor, bool admin) =>
+    // since: an open page asks again with the moment its visit began, so what is new stays marked until they leave.
+    public async Task<ProgrammeDesk?> DeskAsync(string id, string actor, bool admin, DateTime? since = null)
+    {
+        var desk = await ReadAsync(id, actor, admin, since);
+        if (desk is null || admin) return desk;
+        var ev = desk.Programme;
+        // Written only when there is something new, so that an open page does not keep writing.
+        if (ev.CoordinatorId == actor && (ev.CoordinatorSeenAt is null || await db.Interests.Find(i => i.EventId == id && i.CreatedAt > ev.CoordinatorSeenAt).AnyAsync()
+            || ev.Change?.At > ev.CoordinatorSeenAt || ev.CancelledAt > ev.CoordinatorSeenAt || ev.Withdrawals?.Exists(w => w.At > ev.CoordinatorSeenAt) == true))
+            await db.Events.UpdateOneAsync(e => e.Id == id && e.CoordinatorId == actor,
+                Builders<Event>.Update.Set(e => e.CoordinatorSeenAt, desk.Now));
+        return desk;
+    }
+
+    /// <summary>A coordinator who opens a programme that somebody else now leads is told so.</summary>
+    public Task<bool> TakenOverAsync(string id, string actor) =>
+        db.Events.Find(e => e.Id == id && e.PreviousCoordinatorId == actor).AnyAsync();
+
+    private Task<ProgrammeDesk?> ReadAsync(string id, string actor, bool admin, DateTime? since) =>
         db.SnapshotAsync<ProgrammeDesk?>(async session =>
         {
+            var now = clock.GetUtcNow().UtcDateTime;
             var ev = await db.Events.Find(session, e => e.Id == id).FirstOrDefaultAsync();
             if (ev is null || (!admin && ev.CoordinatorId != actor)) return null;
             var members = await db.Interests.Find(session, i => i.EventId == id).SortBy(i => i.CreatedAt).ToListAsync();
-            var ids = members.Select(i => i.UserId).ToArray();
+            var withdrawn = ev.Withdrawals ?? [];
+            var seen = admin ? null : since ?? ev.CoordinatorSeenAt;
+            var ids = members.Select(i => i.UserId).Concat(withdrawn.Select(w => w.UserId)).ToArray();
             var names = await db.Users.Find(session, u => ids.Contains(u.Id))
-                .Project(u => new { u.Id, u.Name }).ToListAsync();
-            var byId = names.ToDictionary(u => u.Id, u => u.Name);
-            var roster = members.Select(i => new AttendanceRow(i.Id, byId.GetValueOrDefault(i.UserId, "Unknown member"),
-                i.CheckedInAt.HasValue)).ToList();
-            var coordinators = admin ? await db.Users.Find(session, u => u.Role == DomainContracts.CoordinatorRole)
+                .Project(u => new { u.Id, u.Name, Locked = u.LockedAt != null }).ToListAsync();
+            var byId = names.ToDictionary(u => u.Id);
+            var roster = members.Select(i => new AttendanceRow(i.Id, byId.GetValueOrDefault(i.UserId)?.Name ?? "Unknown member",
+                i.CheckedInAt.HasValue, byId.GetValueOrDefault(i.UserId)?.Locked == true, i.CreatedAt > seen)).ToList();
+            var coordinators = admin ? await db.Users.Find(session, u => u.Role == DomainContracts.CoordinatorRole && u.LockedAt == null)
                 .SortBy(u => u.Name).Project(u => new CoordinatorOption(u.Id, u.Name, u.Email)).ToListAsync() : [];
-            var photos = await db.ProgrammePhotos.Find(session, p => p.EventId == id).SortBy(p => p.Step)
-                .Project(p => new PhotoReview(p.Id, p.Step, p.Caption)).ToListAsync();
-            return new ProgrammeDesk(ev, roster, coordinators, photos, clock.GetUtcNow().UtcDateTime);
+            return new ProgrammeDesk(ev, roster, coordinators, now,
+                [.. withdrawn.Where(w => byId.ContainsKey(w.UserId)).OrderByDescending(w => w.At).Select(w => new WithdrawnRow(byId[w.UserId].Name, w.At, w.At > seen))], seen);
         });
 
-    public Task<EditResult> AssignAsync(string id, long revision, string coordinator, int minimum, int capacity) =>
+    /// <summary>Puts one coordinator in charge of a programme that is not finished.</summary>
+    public Task<EditResult> AssignAsync(string id, string coordinator) =>
         db.CatalogueWriteAsync(async session =>
         {
             var ev = await db.Events.Find(session, e => e.Id == id).FirstOrDefaultAsync();
             if (ev is null) return EditResult.Missing;
-            if (ev.Revision != revision || ev.FinishedAt != null) return EditResult.Conflict;
+            if (ev.Finished) return EditResult.Error("The programme is already finished.");
+            if (ev.Cancelled) return EditResult.Error(Cancelled);
             if (!ObjectId.TryParse(coordinator, out _) ||
-                !await db.Users.Find(session, u => u.Id == coordinator && u.Role == DomainContracts.CoordinatorRole).AnyAsync())
+                !await db.Users.Find(session, u => u.Id == coordinator && u.Role == DomainContracts.CoordinatorRole && u.LockedAt == null).AnyAsync())
                 return EditResult.Error("Choose a current coordinator.");
-            var count = await db.Interests.Find(session, i => i.EventId == id).CountDocumentsAsync();
-            if (minimum < 1 || capacity < minimum || capacity < count)
-                return EditResult.Error("Minimum must be positive. Capacity must cover the minimum and all registrations.");
-            if (ev.CurrentStep > 0 && (minimum != ev.Minimum || capacity != ev.Capacity))
-                return EditResult.Error("Group limits are locked after departure.");
-            var update = Builders<Event>.Update.Set(e => e.CoordinatorId, coordinator)
-                .Set(e => e.Minimum, minimum).Set(e => e.Capacity, capacity).Inc(e => e.Revision, 1);
-            await db.Events.UpdateOneAsync(session, e => e.Id == id, update);
-            return EditResult.Notice("Programme assignment saved.");
+            if (ev.CoordinatorId != coordinator)
+            {
+                // Whoever leads the programme is not on its own list of participants.
+                await db.Interests.DeleteOneAsync(session, i => i.EventId == id && i.UserId == coordinator);
+                await db.Events.UpdateOneAsync(session, e => e.Id == id, Builders<Event>.Update
+                    .Set(e => e.CoordinatorId, coordinator).Set(e => e.PreviousCoordinatorId, ev.CoordinatorId)
+                    .Unset(e => e.CoordinatorSeenAt).Inc(e => e.Revision, 1));
+            }
+            return EditResult.Notice("Coordinator saved. They see the programme on their page.");
         });
 
-    // Validate the assignment and revision again inside the same transaction as every staff change.
-    private Task<EditResult> ChangeAsync(string id, string actor, long revision,
-        Func<IClientSessionHandle, Event, Task<EditResult>> change) =>
+    /// <summary>
+    /// Checks one person in, or takes it back. The page may be out of date: somebody else registering must not
+    /// stop the coordinator, so only this registration has to exist. An admin can stand in for an absent coordinator.
+    /// </summary>
+    public Task<EditResult> CheckAsync(string id, string actor, bool admin, string registration, bool present) =>
         db.CatalogueWriteAsync(async session =>
         {
-            var ev = await db.Events.Find(session, e => e.Id == id && e.CoordinatorId == actor).FirstOrDefaultAsync();
-            if (ev is null) return EditResult.Missing;
-            if (ev.Revision != revision || ev.FinishedAt != null) return EditResult.Conflict;
-            var result = await change(session, ev);
-            if (result.Outcome == Outcome.Success)
+            var ev = await db.Events.Find(session, e => e.Id == id).FirstOrDefaultAsync();
+            if (ev is null || (!admin && ev.CoordinatorId != actor)) return EditResult.Missing;
+            var now = clock.GetUtcNow().UtcDateTime;
+            if (ev.Finished) return EditResult.Error("The programme is finished. Attendance can no longer change.");
+            if (ev.Cancelled) return EditResult.Error(Cancelled);
+            if (!ev.CanCheckIn(now)) return EditResult.Error("Check-in is not open yet.");
+            var person = await db.Interests.Find(session, i => i.Id == registration && i.EventId == id).FirstOrDefaultAsync();
+            if (person is null) return EditResult.Error("This person has withdrawn their interest.");
+            // Pressing the button twice keeps the first arrival time.
+            if (person.CheckedInAt.HasValue != present)
+            {
+                await db.Interests.UpdateOneAsync(session, i => i.Id == registration,
+                    Builders<EventInterest>.Update.Set(i => i.CheckedInAt, present ? now : (DateTime?)null));
+                // Attendance locks the programme, so an edit form that is already open must become out of date.
                 await db.Events.UpdateOneAsync(session, e => e.Id == id, Builders<Event>.Update.Inc(e => e.Revision, 1));
-            return result;
-        });
-
-    public Task<EditResult> CheckAsync(string id, string actor, long revision, string registration, bool present) =>
-        ChangeAsync(id, actor, revision, async (session, ev) =>
-        {
-            var now = clock.GetUtcNow().UtcDateTime;
-            if (!ev.CanCheckIn(now))
-                return EditResult.Error("Check-in is closed. Refresh the programme to see the attendance window.");
-            var result = await db.Interests.UpdateOneAsync(session, i => i.Id == registration && i.EventId == id,
-                Builders<EventInterest>.Update.Set(i => i.CheckedInAt, present ? now : (DateTime?)null));
-            return result.MatchedCount == 1
-                ? EditResult.Notice(present ? "Checked in." : "Check-in undone.") : EditResult.Missing;
-        });
-
-    public Task<EditResult> AdvanceAsync(string id, string actor, long revision) =>
-        ChangeAsync(id, actor, revision, async (session, ev) =>
-        {
-            var now = clock.GetUtcNow().UtcDateTime;
-            if (ev.CurrentStep == 0)
-            {
-                var present = await db.Interests.Find(session, i => i.EventId == id && i.CheckedInAt != null).CountDocumentsAsync();
-                if (!ev.CanStart(now, present))
-                    return EditResult.Error("Check the meeting time, itinerary and minimum attendance before starting.");
             }
-            var done = ev.CurrentStep == ev.Itinerary.Count;
-            var update = done ? Builders<Event>.Update.Set(e => e.FinishedAt, now)
-                : Builders<Event>.Update.Inc(e => e.CurrentStep, 1);
-            await db.Events.UpdateOneAsync(session, e => e.Id == id, update);
-            return EditResult.Notice(done ? "Programme complete. Photos are ready for review." : "Current stop updated.");
+            return EditResult.Notice(present ? "Checked in." : "Check-in undone.");
         });
 
-    public async Task<EditResult> SubmitAsync(string id, string actor, long revision, string caption, IFormFile photo)
-    {
-        if (!await db.Events.Find(e => e.Id == id && e.CoordinatorId == actor).AnyAsync()) return EditResult.Missing;
-        if (string.IsNullOrWhiteSpace(caption) || caption.Trim().Length > 160)
-            return EditResult.Error("Enter a caption of up to 160 characters.");
-        var (image, error) = await AssetRules.PrepareAsync(photo);
-        if (image is null) return EditResult.Error(error!);
-        return await ChangeAsync(id, actor, revision, async (session, ev) =>
+    /// <summary>
+    /// Finishes a programme that has started. An admin can do it too, so an absent coordinator cannot leave it open.
+    /// </summary>
+    public Task<EditResult> FinishAsync(string id, string actor, bool admin) =>
+        db.CatalogueWriteAsync(async session =>
         {
-            if (ev.CurrentStep == 0) return EditResult.Error("Start the programme first.");
-            await db.ProgrammePhotos.InsertOneAsync(session, new ProgrammePhoto
-            {
-                EventId = id, SubmittedBy = actor, Step = ev.CurrentStep, Caption = caption.Trim(), WebP = image.Bytes
-            });
-            return EditResult.Notice("Photo submitted for review.");
+            var ev = await db.Events.Find(session, e => e.Id == id).FirstOrDefaultAsync();
+            if (ev is null || (!admin && ev.CoordinatorId != actor)) return EditResult.Missing;
+            if (ev.Finished) return EditResult.Error("The programme is already finished.");
+            if (ev.Cancelled) return EditResult.Error(Cancelled);
+            var now = clock.GetUtcNow().UtcDateTime;
+            if (!ev.CanFinish(now)) return EditResult.Error("The programme can be finished once it has started.");
+            await db.Events.UpdateOneAsync(session, e => e.Id == id,
+                Builders<Event>.Update.Set(e => e.FinishedAt, now).Inc(e => e.Revision, 1));
+            return EditResult.Notice("Programme finished.");
         });
-    }
 
-    public Task<ProgrammePhoto?> PreviewAsync(string id, string photo) =>
-        db.ProgrammePhotos.Find(p => p.EventId == id && p.Id == photo).FirstOrDefaultAsync()!;
-
-    public async Task<EditResult> ReviewAsync(string id, string photo, bool publish)
-    {
-        var pending = await PreviewAsync(id, photo);
-        if (pending is null) return EditResult.Missing;
-        if (!await db.Events.Find(e => e.Id == id && e.FinishedAt != null).AnyAsync())
-            return EditResult.Error("Finish the programme before reviewing photos.");
-
-        string? url = null;
-        if (publish)
+    /// <summary>Takes back a finish that was pressed by mistake. Attendance stays as it was and can be corrected.</summary>
+    public Task<EditResult> ReopenAsync(string id) =>
+        db.CatalogueWriteAsync(async session =>
         {
-            // Only approved bytes reach the public store. A retry always owns a fresh upload key.
-            var image = new PreparedImage($"{Guid.NewGuid():N}.webp", pending.WebP);
-            var stored = await uploads.SavePreparedAsync(image);
-            if (stored.Url is null) return EditResult.Error(stored.Error!);
-            url = stored.Url;
-        }
-        var result = await db.CatalogueWriteAsync(async session =>
-        {
-            if (!await db.Events.Find(session, e => e.Id == id && e.FinishedAt != null).AnyAsync())
-                return EditResult.Missing;
-            var removed = await db.ProgrammePhotos.DeleteOneAsync(session, p => p.Id == photo && p.EventId == id);
-            if (removed.DeletedCount == 0) return EditResult.Conflict;
-            if (url != null)
-            {
-                await cleanup.PublishAsync(session, url);
-                await db.Gallery.InsertOneAsync(session, new GalleryItem
-                {
-                    RefId = id, RefType = "event", ImageUrl = url, Caption = pending.Caption, Step = pending.Step
-                });
-            }
-            return EditResult.Notice(publish ? "Photo published to Gallery." : "Photo declined and removed.");
+            var reopened = await db.Events.UpdateOneAsync(session, e => e.Id == id && e.FinishedAt != null,
+                Builders<Event>.Update.Unset(e => e.FinishedAt).Inc(e => e.Revision, 1));
+            return reopened.MatchedCount == 1 ? EditResult.Notice("Programme reopened. Correct the attendance, then finish it again.")
+                : EditResult.Error("The programme is not finished.");
         });
-        if (result.Outcome != Outcome.Success) await cleanup.DiscardAsync(url);
-        return result;
-    }
+
+    /// <summary>
+    /// Cancels a programme that is not over. Registrations stay, so every member who registered still finds it
+    /// in their account, with the reason.
+    /// </summary>
+    public Task<EditResult> CancelAsync(string id, string? reason) =>
+        db.CatalogueWriteAsync(async session =>
+        {
+            var words = (reason ?? "").Trim().ReplaceLineEndings(" ");
+            if (words.Length is < MinReason or > MaxReason)
+                return EditResult.Error($"Write a reason of {MinReason} to {MaxReason} characters. Members will read it.");
+            var ev = await db.Events.Find(session, e => e.Id == id).FirstOrDefaultAsync();
+            if (ev is null) return EditResult.Missing;
+            if (ev.Cancelled) return EditResult.Error(Cancelled);
+            var now = clock.GetUtcNow().UtcDateTime;
+            if (!ev.CanCancel(now)) return EditResult.Error("The programme is over and can no longer be cancelled.");
+            // The attendance version makes an open programme page read the change before anybody registers.
+            await db.Events.UpdateOneAsync(session, e => e.Id == id, Builders<Event>.Update
+                .Set(e => e.CancelledAt, now).Set(e => e.CancelReason, words)
+                .Inc(e => e.Revision, 1).Inc(e => e.AttendanceVersion, 1));
+            return EditResult.Notice("Programme cancelled. Members see the reason on its page and in their account.");
+        });
 }

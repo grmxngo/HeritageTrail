@@ -26,29 +26,59 @@ public sealed class SitesService(IHeritageTrailDb db) : ApplicationService
         // 2. Build one MongoDB filter by combining the parts that were supplied. "filter &= …" joins the
         //    conditions with AND; an untouched Empty filter matches every document.
         var filter = Builders<HeritageSite>.Filter.Empty;
+        var categories = directory || !string.IsNullOrWhiteSpace(category) || !string.IsNullOrWhiteSpace(q)
+            ? await db.Categories.Find(FilterDefinition<Category>.Empty).ToListAsync() : [];
+        // An address saved before a rename still finds the category.
+        if (!categories.Any(c => c.Name == category))
+            category = categories.Find(c => c.FormerNames.Contains(category ?? ""))?.Name ?? category;
         if (!string.IsNullOrWhiteSpace(category))
             filter &= Builders<HeritageSite>.Filter.Eq(s => s.Category, category);
         if (associated is not null)
             filter &= Builders<HeritageSite>.Filter.Eq(s => s.IsAssociated, associated.Value);
         if (q?.Contains('\0') == true) return BadRequest(new { error = "Invalid search character." });
-        if (!string.IsNullOrWhiteSpace(q)) filter &= SiteSearch.Filter(q);
+        var chosen = filter;
+        if (!string.IsNullOrWhiteSpace(q)) filter &= SiteSearch.Filter(q, categories);
 
-        // 3. Clamp the paging numbers, then read the total count and one page of items in alphabetical order.
+        // 3. Clamp the paging numbers, then read the total count and one page of items: alphabetical, or the best match first in a search.
         var paging = InputRules.Pagination(page, pageSize);
         page = paging.Page;
         pageSize = paging.Size;
         var total = await db.Sites.CountDocumentsAsync(filter);
-        var items = await db.Sites.Find(filter)
-            .SortBy(s => s.Name).ThenBy(s => s.Id)
-            .Skip(paging.Skip)
-            .Limit(pageSize)
-            .ToListAsync();
+        if (total == 0 && !string.IsNullOrWhiteSpace(q))
+        {
+            filter = chosen & SiteSearch.Filter(q, categories, guide: true);
+            total = await db.Sites.CountDocumentsAsync(filter);
+        }
+        var items = string.IsNullOrWhiteSpace(q)
+            ? await db.Sites.Find(filter).SortBy(s => s.Name).ThenBy(s => s.Id).Skip(paging.Skip).Limit(pageSize).ToListAsync()
+            : await BestMatches(filter, q, paging.Skip, pageSize);
 
         if (!directory) return Ok(new { total, page, pageSize, items });
 
-        var categories = await db.Categories.Find(FilterDefinition<Category>.Empty).ToListAsync();
-        return Ok(new { total, page, pageSize, items, categories });
+        return Ok(new { total, page, pageSize, items, categories, category, suggestions = total == 0 ? await Closest(q) : [] });
     }
+
+    // Orders the names first and then reads only the page that is shown.
+    private async Task<List<HeritageSite>> BestMatches(FilterDefinition<HeritageSite> filter, string q, int skip, int size)
+    {
+        var found = await db.Sites.Find(filter).SortBy(s => s.Name).ThenBy(s => s.Id)
+            .Project(s => new { s.Id, s.Name, s.Location, s.Category }).ToListAsync();
+        var ids = found.OrderBy(s => SiteSearch.Rank(q, s.Name, s.Location, s.Category)).Skip(skip).Take(size).Select(s => s.Id).ToList();
+        var sites = await db.Sites.Find(s => ids.Contains(s.Id)).ToListAsync();
+        return [.. sites.OrderBy(s => ids.IndexOf(s.Id))];
+    }
+
+    // A search that finds nothing is often a typing mistake: offer the closest names.
+    private async Task<IEnumerable<SiteSuggestion>> Closest(string? q)
+    {
+        if (string.IsNullOrWhiteSpace(q)) return [];
+        var sites = await db.Sites.Find(FilterDefinition<HeritageSite>.Empty).SortBy(s => s.Name)
+            .Project(s => new { s.Name, s.Slug, s.SearchText }).ToListAsync();
+        return sites.Select(s => (Site: new SiteSuggestion(s.Name, s.Slug), Distance: SiteSearch.Distance(q, s.SearchText ?? SiteSearch.Fold(s.Name))))
+            .Where(s => s.Distance is not null).OrderBy(s => s.Distance).Take(3).Select(s => s.Site);
+    }
+
+    public sealed record SiteSuggestion(string Name, string Slug);
 
     /// <summary>Returns one site by its slug, for the site detail page.</summary>
     public async Task<OperationResult> Get(string slug, bool guide = false)
@@ -78,6 +108,7 @@ public sealed class SitesService(IHeritageTrailDb db) : ApplicationService
         return Ok(await SiteEvents(site.Id));
     }
 
+    // The programmes that take place at one site.
     private Task<List<Event>> SiteEvents(string id) =>
         db.Events.Find(e => e.SiteId == id).SortBy(e => e.StartDate).ToListAsync();
 }

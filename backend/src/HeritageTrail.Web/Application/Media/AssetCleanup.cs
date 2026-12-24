@@ -8,8 +8,12 @@ namespace HeritageTrail.Web.Application.Media;
 /// <summary>Store deletion work in MongoDB. Object storage is never called in a retried transaction.</summary>
 public sealed class AssetCleanup(IHeritageTrailDb db, StorageConfig config, IAssetStore store, ILogger<AssetCleanup> logger)
 {
+    // Only files uploaded by staff may ever be deleted. The supplied catalogue is never touched.
     private bool Managed(string url) => config.UploadKey(url) is not null;
 
+    /// <summary>
+    /// Registers an upload before its file is written, so a file that is never used can be found and removed.
+    /// </summary>
     public async Task<string> StageAsync(string key)
     {
         var url = StorageConfig.UploadRoot + key;
@@ -22,6 +26,7 @@ public sealed class AssetCleanup(IHeritageTrailDb db, StorageConfig config, IAss
         return url;
     }
 
+    /// <summary>Marks an upload as used. It runs in the same transaction as the record that shows the picture.</summary>
     public async Task PublishAsync(IClientSessionHandle session, string url)
     {
         var result = await db.AssetDeletions.DeleteOneAsync(session, x => x.Id == url && x.Staged);
@@ -29,6 +34,7 @@ public sealed class AssetCleanup(IHeritageTrailDb db, StorageConfig config, IAss
             throw new InvalidOperationException("The staged upload has expired. Upload the file again.");
     }
 
+    // A file may be shared, so every place that can show it is checked.
     private async Task<bool> ReferencedAsync(IClientSessionHandle session, string url) =>
         await db.Gallery.Find(session, g => g.ImageUrl == url).AnyAsync() ||
         await db.Sites.Find(session, s => s.Images.Contains(url) || s.Video == url || s.ExplainerVideo == url).AnyAsync() ||
@@ -45,6 +51,7 @@ public sealed class AssetCleanup(IHeritageTrailDb db, StorageConfig config, IAss
             !new Uri(config.PublicBase + "/").IsBaseOf(uri);
     }
 
+    /// <summary>Queues a replaced file for deletion, unless another record still shows it.</summary>
     public async Task RetireAsync(IClientSessionHandle session, string? url)
     {
         if (url is null || !Managed(url) ||
@@ -62,6 +69,7 @@ public sealed class AssetCleanup(IHeritageTrailDb db, StorageConfig config, IAss
         await DrainAsync();
     }
 
+    /// <summary>Deletes the queued files. A failed deletion stays in the queue and is tried again.</summary>
     public async Task DrainAsync(CancellationToken token = default)
     {
         try
@@ -103,6 +111,7 @@ public sealed class AssetCleanup(IHeritageTrailDb db, StorageConfig config, IAss
 
 public sealed class AssetCleanupWorker(AssetCleanup cleanup) : BackgroundService
 {
+    /// <summary>Empties the queue every ten seconds while the server runs.</summary>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(10));

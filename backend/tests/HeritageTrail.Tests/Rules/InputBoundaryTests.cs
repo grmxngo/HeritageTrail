@@ -205,7 +205,7 @@ public sealed class InputBoundaryTests
     public void Timeline_CompleteRows_KeepTheirOrder(string? text, int count)
     {
         var result = new SiteInput { TimelineText = text }.ParseHistory(out var rows, out var quote);
-        Assert.Equal(Outcome.Success, result.Outcome);
+        Assert.Empty(result);
         Assert.Equal(count, rows.Count);
         Assert.Null(quote);
         if (text?.Contains("separator") == true) Assert.Equal("Text | with a separator", rows[0].Text);
@@ -219,8 +219,9 @@ public sealed class InputBoundaryTests
     public void Timeline_IncompleteRow_NamesTheLine(string text, int line)
     {
         var result = new SiteInput { TimelineText = text }.ParseHistory(out _, out _);
-        Assert.Equal(nameof(SiteInput.TimelineText), result.Field);
-        Assert.Contains($"line {line} ", result.Message);
+        var problem = Assert.Single(result);
+        Assert.Equal(nameof(SiteInput.TimelineText), problem.Field);
+        Assert.Contains($"line {line} ", problem.Message);
     }
 
     [Theory]
@@ -231,7 +232,7 @@ public sealed class InputBoundaryTests
     public void Quotation_NeedsItsSource(string text, bool valid)
     {
         var result = new SiteInput { QuoteText = text }.ParseHistory(out _, out var quote);
-        Assert.Equal(valid, result.Outcome == Outcome.Success);
+        Assert.Equal(valid, result.Count == 0);
         Assert.Equal(valid, quote is { Text: "Stone remembers", Source: "Local saying" });
     }
 

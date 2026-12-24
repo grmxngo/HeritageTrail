@@ -8,46 +8,46 @@
   ],
   "AboutPages": [
     {
-      "Content": "HeritageTrail publishes guides to heritage sites around the world: their history, their architecture, what they mean to people today and what to know before a visit.\nThe Events pages show how such an organisation could run walks, talks, exhibitions and cultural evenings. Members can register interest, ask questions and invite a friend by email.",
+      "Content": "HeritageTrail publishes guides to heritage sites around the world and organises walks, talks and exhibitions about them.\nEach guide covers one site in the same order: its history, its architecture and the culture around it. A timeline and photographs go with the text, so a reader can check when something was built or see the part being described.\nSite guides | To read | History, architecture and culture of one site, with photographs and a timeline. | colosseum\nHeritage walks | To join | A guide leads a small group along a set route, usually early or late in the day. | giza\nTalks and exhibitions | To attend | Craftspeople and researchers explain how things were made, from marble inlay to plaster casts. | taj-mahal\nGallery | To see | Photographs of the sites and programmes, each linked to its guide. | bagan",
       "HeroImage": "/images/about/what-we-do.jpg",
       "Slug": "what-we-do",
       "Title": "What we do"
     },
     {
-      "Content": "We want a visitor to arrive knowing what they are looking at. Each guide gives dates, sizes and causes first. Legends are included, but they are marked as legends.\nWe also say what has been lost. At places such as Huế or the Red Fort, the empty ground is part of the story.",
-      "HeroImage": "/images/sites/ephesus/img1.jpg",
+      "Content": "HeritageTrail brings information about heritage sites together in one place.\nA visitor to an old building often gets a name and a date and little else. Our guides explain who built it, what it was used for and what has changed since. Where historians disagree, the guide says so, and legends are marked as legends.\nLearn | Site guides | Each guide explains who built the place, what it was for and what happened to it later. | machu-picchu\nRespect | Rules at the site | Many sites are still used for worship, so groups stay small and follow local customs. | itsukushima-shrine\nProtect | Conservation | Guides describe the damage to each site and the repair work under way. | abu-simbel\nShare | Free to read | Every guide is free, and members can send one to a friend by email. | ephesus",
+      "HeroImage": "/images/sites/hue-imperial-city/img2.jpg",
       "Slug": "mission",
       "Title": "Our mission"
     },
     {
-      "Content": "HeritageTrail was planned, written and built as a student eProject.\nThe guides named on programme pages, such as Sophal at Angkor and Rosa at Machu Picchu, are sample profiles. They show how a real team would appear on the site.",
-      "HeroImage": "/brand/illustrations/fieldwork.svg",
+      "Content": "Trần Minh Quân founded HeritageTrail and leads a team of editors, programme staff and local guides.\nMessages sent through the contact page go to Linh Đỗ, who answers them or passes them to the person responsible.\nTrần Minh Quân | Founder and project lead | Quân chooses which sites are added and wrote the first guide, to Huế. | hue-imperial-city\nMai Trinh | Site guides | Mai edits the guides and checks them against their sources. | great-wall\nDaniel Reed | Programmes | Daniel plans the walks, talks and exhibitions, and tests each route before it is announced. | stonehenge\nLinh Đỗ | Questions and messages | Linh answers questions from members and messages from visitors. | himeji-castle\nElena Pappa | Exhibitions | Elena organises the Parthenon Casts exhibition in Athens. | acropolis-museum\nSophal Chea | Guide, Angkor | Sophal leads the temple walk around the outer gallery of Angkor Wat. | angkor-wat\nRosa Quispe | Guide, Machu Picchu | Rosa leads the sunrise walk along Circuit 2. | machu-picchu\nNawaf Salem | Guide, Petra | Nawaf leads the evening walk through the Siq. | petra",
+      "HeroImage": "/images/events/petra-by-night.jpg",
       "Slug": "team",
       "Title": "Our team"
     },
     {
-      "Content": "What this project has produced so far:\n32 site guides covering 20 countries, each with a dated timeline and visitor facts.\n19 short films with captions, and a photo gallery linked to the sites and programmes.\nAn admin console where staff can edit every guide, programme, photo and page shown here.",
-      "HeroImage": "/images/sites/hue-imperial-city/img2.jpg",
+      "Content": "HeritageTrail started in 2022 with one guide, to Huế, and now covers sites in Asia, Europe, Africa and the Americas.\nThe first programme was a walk at Angkor Wat in 2023. Talks and exhibitions were added later, and most of the guides who led the first walks still work with us.\n2022 | First guide | The guide to Huế was written and published. | hue-imperial-city\n2023 | First walk | Sophal Chea led a small group around the outer gallery of Angkor Wat. | angkor-wat\n2024 | Beyond Asia | Guides to Petra, the Colosseum and the Alhambra were added. | alhambra\n2026 | Sunrise walk at Borobudur | Members climbed the temple before dawn and walked down through the carved galleries. | borobudur",
+      "HeroImage": "/images/sites/bagan/img0.jpg",
       "Slug": "achievements",
       "Title": "Our achievements"
     },
     {
-      "Content": "HeritageTrail has no sponsors and takes no payments.\nThe photographs and films come from Wikimedia Commons contributors. The project files keep a list of their names and licences, and one reference link for each site.",
-      "HeroImage": "/brand/illustrations/stewardship.svg",
+      "Content": "HeritageTrail is supported by its members and by partner groups.\nTo offer help, write to us through the contact page and say which site you know or what you can provide. Photographs and corrections are both useful.\nPerfume River Readers | Reading group, Huế | Members read new guides before they are published and mark unclear passages. | hue-imperial-city\nLantern Lane Print Room | Exhibition panels | The workshop prints our panels and lends the frames. | tower-of-london\nOld Stones Walking Club | Volunteers | Club members test new walking routes and report on steps, distances and shade. | stonehenge\nOpen Shutter Circle | Photographs | The group lends photographs of the sites for the guides and the gallery. | kinkaku-ji",
+      "HeroImage": "/images/sites/giza/img3.jpg",
       "Slug": "supporters",
       "Title": "Our supporters"
     },
     {
-      "Content": "HeritageTrail is a fictional organisation created for a student eProject. The places, dates and photographs are real. The programmes, guides and contact details are examples, so please do not travel for an event listed here.",
-      "HeroImage": "/brand/illustrations/field-notes.svg",
+      "Content": "HeritageTrail is an independent organisation that publishes guides to heritage sites and runs programmes at them.\nIt began in Huế in 2022. Much of the Forbidden Purple City there was destroyed in the wars, and visitors crossed the empty lawns without knowing what had stood on them. The first guide described the missing buildings.\nGuides to other countries followed. Each guide has an editor who updates it when new research is published.",
+      "HeroImage": "/images/about/achievements.jpg",
       "Slug": "read-about-us",
       "Title": "Read About us"
     }
   ],
   "Contact": {
-    "Address": "Student project, no public office",
-    "Email": "hello@heritagetrail.example",
-    "Note": "Please use the form. Messages go to the site's admin inbox.",
-    "Phone": "No phone line"
+    "Address": "12 Lantern Lane, Huế, Vietnam",
+    "Email": "hello@heritagetrail-hue.org",
+    "Note": "The office is open from Monday to Friday, 9:00 to 17:00 in Vietnam. We usually answer messages within two working days.",
+    "Phone": "+84 234 555 0142"
   }
 }

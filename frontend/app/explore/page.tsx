@@ -1,11 +1,10 @@
+import Stage from '@/components/stage/Stage';
+import { Sections } from '@/components/stage/parts';
 import PublicationImage from '@/components/ui/PublicationImage';
-import Link from 'next/link';
-import PageHeader from '@/components/ui/PageHeader';
+import { coverImage } from '@/features/sites/lib/cover-image';
+import { siteKey, stagePhotos } from '@/features/sites/lib/stage-photos';
 import { fetchAllSites, fetchCategories } from '@/lib/api';
-import { imageProps } from '@/lib/media';
-import { sitePhotos } from '@/features/sites/lib/site-photos';
-import { OTHER_LOCATIONS_NOTE } from '@/features/sites/lib/other-locations';
-import styles from './page.module.css';
+import { thumbnailProps } from '@/lib/media';
 
 export const metadata = {
   title: 'Explore',
@@ -14,54 +13,39 @@ export const metadata = {
 };
 export const dynamic = 'force-dynamic';
 
+// Explore (/explore): every place as one line, by type. Finding a place by name is the work of Heritage Sites.
 export default async function ExplorePage() {
   const [{ items }, categories] = await Promise.all([fetchAllSites(), fetchCategories()]);
-  // One chapter for each category. A place marked as "other heritage location" appears once, in its own chapter.
-  const chapters = categories.map(category => ({
-    title: category.name, id: 'kind-' + category.id, note: '',
-    sites: items.filter(site => !site.isAssociated && site.category === category.name),
-  })).filter(chapter => chapter.sites.length);
-  const associated = items.filter(site => site.isAssociated);
-  if (associated.length) chapters.push({
-    title: 'Other heritage locations', id: 'associated', note: OTHER_LOCATIONS_NOTE, sites: associated,
-  });
+  // A place marked as "other heritage location" appears once, in the last group, with its own photograph.
+  const groups = [
+    ...categories.map(({ id, name }) => ({
+      id: 'kind-' + id, title: name, short: name, thumbs: false,
+      sites: items.filter(site => !site.isAssociated && site.category === name),
+    })),
+    { id: 'associated', title: 'Other heritage locations', short: 'Other locations', thumbs: true, sites: items.filter(site => site.isAssociated) },
+  ].filter(group => group.sites.length);
+  const photos = Object.assign({}, ...groups.flatMap(group => group.sites.map(site => stagePhotos(site, 1))));
 
-  return <div>
-    <PageHeader title="Explore" />
-    <p className="lede">Browse by type of place, or <Link href="/sites">search by name or country</Link>.</p>
-    {!chapters.length && <p>No sites available.</p>}
-    {chapters.map(({ title, id, note, sites }, i) => {
-      const lead = sites.find(site => site.images.length) || sites[0];
-      // A long list gets a second photograph, so the column beside it is not left empty.
-      const pictured = sites.length > 8 ? [lead, sites[Math.floor(sites.length / 2)]] : [lead];
-      const photos = pictured.flatMap(site => {
-        // Prefer the architecture photograph and fall back to any remaining view.
-        const [cover, history, architecture] = sitePhotos(site);
-        const photo = architecture ?? history ?? cover;
-        return photo ? [{ site, photo }] : [];
-      });
-      return <section key={id} id={id} className={styles.chapter} aria-labelledby={id + '-title'}>
-        {photos.length > 0 && <div className={styles.photos}>
-          {photos.map(({ site, photo }, at) => <figure key={site.id} className={styles.photo}>
-            <Link prefetch={false} href={'/sites/' + site.slug} tabIndex={-1} aria-hidden="true">
-              <PublicationImage {...imageProps(photo.src)} alt="" fill
-                sizes="(max-width: 800px) 100vw, 50vw" priority={i === 0 && at === 0} />
-            </Link>
-            <figcaption>{site.name}{photo.alt && <span> · {photo.alt}</span>}</figcaption>
-          </figure>)}
-        </div>}
-        <div className={styles.copy}>
+  return (
+    <Stage photos={photos} open>
+      <h1>Explore</h1>
+      {!items.length && <p>No sites available.</p>}
+      <Sections label="Types of place" items={groups.map(({ id, short }) => ({ id, name: short }))} />
+      {groups.map(({ id, title, thumbs, sites }) => (
+        <section key={id} id={id} className="place-list" aria-labelledby={id + '-title'}>
           <h2 id={id + '-title'}>{title}</h2>
-          {note && <p>{note}</p>}
-          <div className={styles.places}>
-            {[lead, ...sites.filter(site => site.id !== lead.id)].map(site => (
-              <Link prefetch={false} key={site.id} href={'/sites/' + site.slug}>
-                <span>{site.name}<small>{site.isAssociated && site.category + ' · '}{site.location}</small></span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>;
-    })}
-  </div>;
+          {sites.map(site => {
+            const cover = coverImage(site);
+            return (
+              <a key={site.id} href={'/sites/' + site.slug} data-step="" data-photo={siteKey(site.slug)}>
+                {thumbs && cover && <span className="thumb"><PublicationImage {...thumbnailProps(cover)} alt="" fill sizes="104px" /></span>}
+                <span className="name">{site.name}</span>
+                <small>{site.location}</small>
+              </a>
+            );
+          })}
+        </section>
+      ))}
+    </Stage>
+  );
 }

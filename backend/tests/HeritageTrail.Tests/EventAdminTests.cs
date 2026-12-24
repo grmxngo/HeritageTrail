@@ -144,4 +144,40 @@ public sealed class EventAdminTests(TestAppFactory factory) : IntegrationTest(fa
         Assert.Contains("Choose the time zone of the venue", await resp.BodyAsync());
         Assert.Equal(before, await _db.Events.CountDocumentsAsync(FilterDefinition<Event>.Empty));
     }
+
+    [Fact]
+    public async Task SaveEvent_UnchangedWithBrowserLineBreaks_KeepsVisitorsRegistration()
+    {
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
+        async Task<Event> SaveAsync(Event? saved)
+        {
+            // Browsers send every line break of a text area as CRLF.
+            var resp = await _client.PostAsync("/admin/events", new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["__RequestVerificationToken"] = await Http.TokenAsync(_client, "/admin/events/new"),
+                ["Input.Id"] = saved?.Id ?? "",
+                ["Input.Revision"] = saved?.Revision.ToString() ?? "",
+                ["Input.Title"] = "Two Paragraph Walk",
+                ["Input.Slug"] = "two-paragraph-walk",
+                ["Input.Type"] = "walk",
+                ["Input.Description"] = "First paragraph.\r\nSecond paragraph.",
+                ["Input.StartDate"] = "2030-01-05T19:30",
+                ["Input.EndDate"] = "2030-01-05T21:00",
+                ["Input.TimeZone"] = "Europe/Rome",
+                ["Input.ItineraryText"] = "Meet at the gate",
+                ["Input.Venue"] = "South entrance",
+                ["Input.SiteId"] = "",
+                ["Input.MeetingTime"] = "",
+                ["Input.GuideName"] = ""
+            }));
+            Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+            return await _db.Events.Find(e => e.Slug == "two-paragraph-walk").SingleAsync();
+        }
+
+        var first = await SaveAsync(null);
+        Assert.Equal("First paragraph.\nSecond paragraph.", first.Description);
+        var second = await SaveAsync(first);
+        Assert.True(second.Revision > first.Revision);
+        Assert.Equal(first.AttendanceVersion, second.AttendanceVersion);
+    }
 }

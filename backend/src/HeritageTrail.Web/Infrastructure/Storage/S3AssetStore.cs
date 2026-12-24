@@ -10,6 +10,7 @@ namespace HeritageTrail.Web.Infrastructure.Storage;
 /// <summary>Use authenticated bucket operations. Only a verified absence completes a cleanup job.</summary>
 public sealed class S3AssetStore(IAmazonS3 client, StorageConfig config) : IAssetStore
 {
+    /// <summary>Downloads a file and checks its type and its content.</summary>
     public async Task<bool> VerifyAsync(string key, string contentType, string? expectedHash)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
@@ -34,6 +35,7 @@ public sealed class S3AssetStore(IAmazonS3 client, StorageConfig config) : IAsse
         return codec.GetPixels(bitmap.Info, bitmap.GetPixels()) == SkiaSharp.SKCodecResult.Success;
     }
 
+    /// <summary>Stores a checked picture and returns its address.</summary>
     public async Task<string> SaveAsync(PreparedImage image)
     {
         using var stream = new MemoryStream(image.Bytes);
@@ -47,6 +49,7 @@ public sealed class S3AssetStore(IAmazonS3 client, StorageConfig config) : IAsse
         return StorageConfig.UploadRoot + image.Key;
     }
 
+    /// <summary>Deletes an uploaded file and confirms that it is gone.</summary>
     public async Task DeleteAsync(string? url)
     {
         if (url is null || config.UploadKey(url) is not { } key)

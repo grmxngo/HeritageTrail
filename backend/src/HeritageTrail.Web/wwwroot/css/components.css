@@ -33,8 +33,7 @@
 }
 
 .btn-primary:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
+    background: var(--ink);
 }
 
 /* Secondary actions (Cancel, Search, New …). */
@@ -45,8 +44,21 @@
 }
 
 .btn-ghost:hover {
-    border-color: var(--accent);
-    color: var(--accent);
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+}
+
+/* An action with serious consequences (Lock account). */
+.btn-danger {
+    border-color: var(--danger);
+    color: var(--danger);
+    background: var(--surface-raised);
+}
+
+.btn-danger:hover {
+    background: var(--danger);
+    color: var(--bg);
 }
 
 .action-row {
@@ -81,14 +93,12 @@ form.stack {
     margin: 0;
 }
 
-/* Sign-in form: uppercase labels in the small face. */
+/* Sign-in form: labels in the small face. */
 form.form-mono label {
     display: grid;
     gap: var(--space-2xs);
     font-family: var(--font-body);
-    font-size: var(--fs-micro);
-    letter-spacing: .08em;
-    text-transform: uppercase;
+    font-size: var(--fs-small);
     color: var(--ink-muted);
 }
 
@@ -194,8 +204,8 @@ select.input-validation-error {
 }
 
 .inline-form input {
-    width: auto;
-    flex: 1 1 14rem;
+    width: 14rem;
+    flex: 1 1 auto;
     min-width: 0;
 }
 
@@ -205,15 +215,15 @@ select.input-validation-error {
     border-collapse: collapse;
     font-size: var(--fs-small);
     background: var(--surface-raised);
+    overflow-wrap: break-word; /* never split a word across lines */
 }
 
 .table th {
     text-align: left;
     font-family: var(--font-body);
     font-size: var(--fs-micro);
-    font-weight: 500;
-    letter-spacing: .1em;
-    text-transform: uppercase;
+    font-weight: 600;
+    white-space: nowrap;
     color: var(--ink-muted);
     padding: var(--space-sm);
     border-bottom: 1px solid var(--border);
@@ -229,9 +239,12 @@ select.input-validation-error {
 .table tbody tr:focus-within { box-shadow: inset 3px 0 var(--accent); }
 @media (prefers-reduced-motion: no-preference) {
     .table tbody tr { transition: background-color var(--motion-fast) var(--ease); }
-    .field-error:not(:empty), [role="alert"], [role="status"] { animation: feedback .18s ease-out; }
+    .field-error:not(:empty), [role="alert"], [role="status"] { animation: feedback var(--motion-base) var(--ease-out); }
 }
 @keyframes feedback { from { opacity: .5; } to { opacity: 1; } }
+
+/* Meeting time and time zone go under the start time, so the table fits a laptop screen. */
+.table .nobr small { display: block; }
 
 /* The last column holds the row's links and delete form; they never wrap. */
 .table .actions { white-space: nowrap; }
@@ -246,6 +259,9 @@ select.input-validation-error {
     font-weight: 600;
     text-decoration: none;
 }
+
+/* A long name without spaces wraps instead of pushing the table off a phone screen. */
+td.row-title { overflow-wrap: anywhere; }
 
 a.row-title:hover {
     color: var(--accent);
@@ -265,6 +281,7 @@ a.row-title:hover {
 }
 
 .inline-del:hover { text-decoration: underline; }
+.inline-del.quiet { color: inherit; text-decoration: underline; }
 
 .inline-del:disabled {
     color: var(--ink-muted);
@@ -280,6 +297,7 @@ a.row-title:hover {
 /* Small square-cropped images in lists and edit forms. */
 .thumb {
     display: block;
+    max-width: none;
     width: 72px;
     height: 54px;
     object-fit: cover;
@@ -301,8 +319,6 @@ a.row-title:hover {
     border-radius: var(--radius-pill);
     font-family: var(--font-body);
     font-size: var(--fs-micro);
-    letter-spacing: .08em;
-    text-transform: uppercase;
     line-height: 1.4;
 }
 

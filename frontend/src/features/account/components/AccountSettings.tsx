@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import RequiredInput from '@/components/ui/RequiredInput';
 import { useFormValidation } from '@/components/ui/useFormValidation';
@@ -8,6 +8,7 @@ import { changePassword, saveAvatar, updateProfile, type AccountData } from '@/l
 import { isUnauthorized } from '@/lib/api/http';
 import { FIELD_LIMITS } from '@/lib/field-limits';
 import { validatePassword, validateRequired } from '@/lib/validation';
+import AccountDialog from './AccountDialog';
 import Avatar, { AccountIcon } from './Avatar';
 import styles from './AccountSettings.module.css';
 
@@ -20,13 +21,12 @@ const optionalFields = [
   ['address', 'Address', 'street-address'],
 ] as const;
 
-const titles = { profile: 'Edit personal details', password: 'Change password', photo: 'Profile photo' };
+const titles = { profile: 'Edit details', password: 'Change password', photo: 'Profile photo' };
 type Editor = keyof typeof titles;
 
 export default function AccountSettings({ profile, onSaved }: Props) {
   const [draft, setDraft] = useState<{ kind: Editor; original: Profile }>();
   const [notice, setNotice] = useState('');
-  const dialog = useRef<HTMLDialogElement>(null);
   const router = useRouter();
 
   function open(kind: Editor) {
@@ -34,19 +34,17 @@ export default function AccountSettings({ profile, onSaved }: Props) {
     // Keep the revision the user saw, including across background account refreshes.
     setDraft({ kind, original: profile });
   }
-  useEffect(() => { if (draft) dialog.current?.showModal(); }, [draft]);
   function close(message = '') {
-    dialog.current?.close();
     setDraft(undefined);
     setNotice(message);
     if (message) router.refresh();
   }
   return (
-    <>
+    <header className={styles.head}>
       <div className={styles.identity}>
         <button type="button" className={styles.camera} onClick={() => open('photo')}
           title="Change profile photo" aria-label="Change profile photo" aria-haspopup="dialog">
-          <Avatar user={profile} size={68} /><span><AccountIcon name="camera" /></span>
+          <Avatar user={profile} size={76} /><span><AccountIcon name="camera" /></span>
         </button>
         <div>
           <h1>{profile.name}</h1>
@@ -55,22 +53,15 @@ export default function AccountSettings({ profile, onSaved }: Props) {
       </div>
       <div className={styles.settings}>
         {(['profile', 'password'] as const).map(kind =>
-          <button type="button" className={styles.toggle} key={kind} aria-haspopup="dialog" onClick={() => open(kind)}>
-            <AccountIcon name={kind === 'profile' ? 'edit' : 'lock'} />{titles[kind]}
+          <button type="button" className="btn btn-ghost" key={kind} aria-haspopup="dialog" onClick={() => open(kind)}>
+            {titles[kind]}
           </button>)}
       </div>
       {notice && <p role="status" className="form-notice">{notice}</p>}
-      <dialog ref={dialog} className={styles.dialog} aria-labelledby="editor-title"
-        onCancel={event => {
-          event.preventDefault();
-          if (!dialog.current?.querySelector('form[aria-busy=true]')) close();
-        }}>
-        {draft && <>
-          <h2 id="editor-title">{titles[draft.kind]}</h2>
-          <SettingsForm profile={draft.original} onSaved={onSaved} kind={draft.kind} close={close} />
-        </>}
-      </dialog>
-    </>
+      <AccountDialog title={draft ? titles[draft.kind] : ''} open={!!draft} onClose={() => close()}>
+        {draft && <SettingsForm profile={draft.original} onSaved={onSaved} kind={draft.kind} close={close} />}
+      </AccountDialog>
+    </header>
   );
 }
 
@@ -119,12 +110,11 @@ function SettingsForm({ profile, onSaved, kind, close }: Props & {
           currentPassword: () => validateRequired(currentPassword, 'Current password'),
           newPassword: () => validateRequired(newPassword, 'New password') || validatePassword(newPassword, 8)
             || (currentPassword === newPassword ? 'Choose a different password.' : undefined),
-          confirmPassword: () => value('confirmPassword') !== newPassword ? 'The passwords do not match.' : undefined,
         })) return;
         setBusy(true);
         await changePassword({ currentPassword, newPassword, expectedEmail });
         form.reset();
-        close('Password changed. Your other sessions have been signed out.');
+        close('Password changed. Your other devices are logged out.');
       } else {
         const name = value('name').trim();
         const occupation = value('occupation').trim();
@@ -138,7 +128,7 @@ function SettingsForm({ profile, onSaved, kind, close }: Props & {
           organization: value('organization').trim(), phone: value('phone').trim(), address: value('address').trim(),
         });
         await onSaved();
-        close('Personal details saved.');
+        close('Your details are saved.');
       }
     } catch (err) {
       if (isUnauthorized(err)) router.replace('/login');
@@ -154,9 +144,6 @@ function SettingsForm({ profile, onSaved, kind, close }: Props & {
 
   return (
     <form className={styles.form} method="post" onSubmit={submit} noValidate aria-busy={busy}>
-      <button className={styles.close} aria-label="Close dialog" type="button" disabled={busy} onClick={() => close()}>
-        <AccountIcon name="close" />
-      </button>
       {kind === 'photo' ? <>
         <div className={styles.preview}>
           {preview && !removing
@@ -181,13 +168,10 @@ function SettingsForm({ profile, onSaved, kind, close }: Props & {
             onClick={() => { setError(''); setRemoving(true); }}>Remove photo</button>}
         </>}
       </> : password ? <>
-        <p className={styles.hint}>Use at least 8 characters. Changing your password signs you out on other devices.</p>
         <input type="hidden" name="username" autoComplete="username" value={profile.email} />
         <RequiredInput {...required('currentPassword')} label="Current password" type="password"
           autoComplete="current-password" maxLength={FIELD_LIMITS.login.password} />
-        <RequiredInput {...required('newPassword')} label="New password" type="password"
-          autoComplete="new-password" minLength={8} maxLength={limits.password} />
-        <RequiredInput {...required('confirmPassword')} label="Confirm new password" type="password"
+        <RequiredInput {...required('newPassword')} label="New password, 8 characters or more" type="password"
           autoComplete="new-password" minLength={8} maxLength={limits.password} />
       </> : <>
         <RequiredInput {...required('name')} label="Name" autoComplete="name"
@@ -206,7 +190,7 @@ function SettingsForm({ profile, onSaved, kind, close }: Props & {
       {error && <p role="alert" className="form-error">{error}</p>}
       <div className={styles.actions}>
         <button type="submit" className="btn" disabled={!ready || busy || (kind === 'photo' && !removing && !preview)}>
-          {busy ? 'Saving…' : password ? 'Update password' : removing ? 'Confirm removal' : kind === 'photo' ? 'Save photo' : 'Save changes'}
+          {busy ? 'Saving…' : password ? 'Save password' : removing ? 'Confirm removal' : kind === 'photo' ? 'Save photo' : 'Save changes'}
         </button>
         <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => close()}>Cancel</button>
       </div>

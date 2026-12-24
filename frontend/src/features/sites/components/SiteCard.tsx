@@ -2,20 +2,19 @@ import PublicationImage from '@/components/ui/PublicationImage';
 import { mediaThumb } from '@/lib/media';
 import type { SiteSummary } from '@/lib/api';
 import { coverImage } from '../lib/cover-image';
+import { siteKey } from '../lib/stage-photos';
 
-// showCategory is off where the heading above the cards already names the category.
-export default function SiteCard({ site, text, showCategory = true }: { site: SiteSummary; text?: string; showCategory?: boolean }) {
+// A place as a photograph, its name and where it is. The photograph opens into the guide.
+export default function SiteCard({ site }: { site: SiteSummary }) {
   const cover = coverImage(site);
-  // A document navigation keeps filtered results and Back reliable across dynamic site routes.
-  return <a href={`/sites/${site.slug}`} className="site-card">
-    <div className="card-media">
-      {/* A site without any photograph shows a quiet placeholder instead of a broken image. */}
-      {cover ? <PublicationImage src={mediaThumb(cover)} unoptimized alt="" fill /> : <span className="image-placeholder">Photograph unavailable</span>}
-    </div>
-    <div className="card-body">
-      <p className="card-kicker">{showCategory && `${site.category} · `}{site.location}</p>
-      <h3 className="card-title">{site.name}</h3>
-      {text && <p>{text}</p>}
-    </div>
-  </a>;
+  return (
+    <a href={'/sites/' + site.slug} className="site-card" data-photo={siteKey(site.slug)}>
+      <span className="carry zoom">
+        {/* A site without any photograph shows a quiet placeholder instead of a broken image. */}
+        {cover ? <PublicationImage src={mediaThumb(cover)} unoptimized alt="" fill /> : <span className="image-placeholder">Photograph unavailable</span>}
+      </span>
+      <span className="name">{site.name}</span>
+      <small>{site.location}</small>
+    </a>
+  );
 }

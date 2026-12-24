@@ -6,10 +6,12 @@ namespace HeritageTrail.Web.Controllers.Admin;
 
 public sealed class AdminQueriesController(AdminQueriesService service) : AdminControllerBase("Queries")
 {
+    /// <summary>Lists the questions of the members.</summary>
     [HttpGet("/admin/queries")]
     public async Task<IActionResult> Queries() =>
         View(await service.ListAsync());
 
+    /// <summary>Saves the reply to one question. If someone else replied first, the draft is shown again.</summary>
     [HttpPost("/admin/queries/{id}/reply")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> QueryReply(string id, string? reply, [FromForm] long? revision)

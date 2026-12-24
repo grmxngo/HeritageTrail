@@ -4,22 +4,32 @@
   top: 0;
   background: var(--bg);
 }
-.head-in { min-height: 76px; padding-block: var(--space-sm); flex-wrap: nowrap; }
+.head-in { min-height: calc(var(--head-height) - 1px); /* and the line below it */ flex-wrap: nowrap; }
 .wordmark { font-size: var(--fs-h3); gap: var(--space-sm); letter-spacing: -.045em; }
 .wordmark svg { flex-shrink: 0; }
 
-.wordmark .home-mark { width: 48px; height: 48px; flex-shrink: 0; }
+.wordmark .home-mark { width: 40px; height: 40px; flex-shrink: 0; }
 
-/* Menu entries: a comfortable touch target, a rule that is transparent until hovered, a soft colour change. */
+/* Menu entries: a comfortable touch target, a rule that grows in on hover, a soft colour change. */
 .nav { width: auto; gap: var(--space-md); font-size: var(--fs-small); }
 .nav a {
   display: flex;
   align-items: center;
   min-height: 44px;
-  border-bottom: 2px solid transparent;
   transition: color var(--motion-base) var(--ease);
 }
-.nav .nav-register { padding: var(--space-xs) var(--space-md); font-size: var(--fs-micro); letter-spacing: .05em; }
+.nav .nav-register {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 0;
+  border-radius: var(--radius-pill);
+}
+.nav .nav-register:hover,
+.nav .nav-register:focus-visible {
+  background: var(--ink);
+  color: var(--on-accent);
+}
+.nav .nav-register { padding: var(--space-xs) var(--space-md); font-size: var(--fs-small); }
 .nav .nav-register[aria-current=page] { color: var(--on-accent); border-color: transparent; }
 .nav .nav-mobile-only { display: none; }
 .nav-actions { gap: var(--space-sm); }
@@ -32,35 +42,26 @@
 }
 
 /* Footer line */
-.site-foot { border-radius: 0; padding-top: var(--space-2xl); }
-.foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md); }
-.foot-base a { color: inherit; }
 
-/* Buttons lift slightly on hover */
-.btn { transition: transform var(--motion-base) var(--ease), filter var(--motion-base) var(--ease); }
-.btn:hover { transform: translateY(-2px); }
+/* Buttons answer the pointer with a colour change only; pressing one shrinks it a little (see the end of this file). */
+.btn, .nav .nav-register {
+  transition: background-color var(--motion-base) var(--ease), color var(--motion-base) var(--ease),
+    border-color var(--motion-base) var(--ease), transform var(--motion-fast) var(--ease);
+}
 
-/* The same photograph zoom for keyboard focus as for hover. */
-.site-card:focus-visible .card-media img { transform: scale(1.035); }
 .section-head h2 { text-wrap: balance; }
 
 /* Follow the available width in text units, including text-only zoom. */
 .site-head, .site-foot { container-type: inline-size; }
 .site-foot { overflow-wrap: anywhere; }
-.foot-in > div { min-width: 0; }
-@container (max-width: 60rem) {
-  .foot-in { grid-template-columns: 1fr 1fr; }
-  .foot-in > div:first-child { grid-column: 1/-1; }
-}
 @container (max-width: 24rem) {
-  .foot-in { grid-template-columns: 1fr; }
   .site-foot .wordmark { font-size: 1rem; }
 }
 @container (max-width: 72rem) {
   .nav { gap: var(--space-sm); }
 }
 @container (max-width: 60rem) {
-  .head-in { flex-wrap: wrap; min-height: 70px; gap: 0 var(--space-sm); }
+  .head-in { flex-wrap: wrap; gap: 0 var(--space-sm); }
   .wordmark { flex: 1; }
   .nav-actions { order: 2; margin-left: auto; }
   .nav-toggle { display: inline-flex !important; min-height: 44px; padding: var(--space-xs) var(--space-sm); }
@@ -72,7 +73,6 @@
   .nav .nav-register { justify-content: center; }
 }
 @container (max-width: 40rem) {
-  .head-in { min-height: 64px; padding-block: .45rem; }
   .wordmark { font-size: 1.4rem; }
   .wordmark svg, .wordmark .home-mark { width: 28px; height: 36px; }
   .nav-actions > a { display: none; }
@@ -98,9 +98,9 @@
 .nav a:not(.nav-register):is(:hover,:focus-visible,[aria-current=page])::after {transform:scaleX(1)}
 .site-foot a:not(.wordmark):is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:.25em}
 @media (prefers-reduced-motion:no-preference) {
-  .nav a::after {transition:transform .3s var(--ease-out)}
-  .nav-open {animation:open-menu .23s var(--ease-out)}
-  .btn:active {transform:scale(.98)}
+  .nav a::after {transition:transform var(--motion-slow) var(--ease-out)}
+  .nav-open {animation:open-menu var(--motion-base) var(--ease-out)}
+  .btn:active, .nav .nav-register:active {transform:scale(.98)}
 }
 @keyframes open-menu {
   from {clip-path:inset(0 0 75% 0);opacity:.5}
@@ -108,5 +108,8 @@
 }
 @media (max-height: 480px) {
   .site-head { position: relative; }
-  .head-in { padding-block: .4rem; min-height: 60px; }
 }
+
+/* A short page still ends at the bottom of the window. */
+body:has(> .site-foot) { display: flex; flex-direction: column; min-height: 100svh; }
+body:has(> .site-foot) > main { flex: 1 0 auto; }

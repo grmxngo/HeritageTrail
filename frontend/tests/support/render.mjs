@@ -11,6 +11,10 @@ registerHooks({
     return next(url, context);
   },
 });
+// Pages ask for the login cookie. Outside a request there is none.
+const headers = require.resolve('next/headers');
+require(headers);
+require.cache[headers].exports = { cookies: async () => ({ get: () => undefined, has: () => false }) };
 const { AppRouterContext } = require('next/dist/shared/lib/app-router-context.shared-runtime');
 const { PathnameContext, SearchParamsContext } = require('next/dist/shared/lib/hooks-client-context.shared-runtime');
 

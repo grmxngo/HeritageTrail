@@ -40,20 +40,15 @@ export type SiteSummary = Pick<Site,
   'id' | 'slug' | 'name' | 'category' | 'isAssociated' | 'location' | 'images' | 'coverImage'>;
 
 /** A programme (walk, cultural activity, exhibition or awareness talk). Dates are UTC ISO strings. */
-export interface ProgrammeProgress {
-  registered: number;
-  present?: number;
-  minimum: number;
-  capacity?: number | null;
-  currentStep: number;
-  finished: boolean;
-}
-
 export interface InterestStatus {
   interested: boolean;
   checkedIn?: boolean;
-  progress?: ProgrammeProgress;
-  photos?: (Pick<GalleryItem, 'id' | 'caption' | 'imageUrl'> & { step?: number | null })[];
+  /** Who will meet the group. Sent only to a member who takes part. */
+  coordinator?: string | null;
+  /** An admin, or the programme's own coordinator: they do not register. */
+  staff?: boolean;
+  /** Closed by the coordinator or an admin. */
+  finished?: boolean;
   startDate?: string;
   registrationClosesAt?: string;
   registrationClosed?: boolean;
@@ -61,7 +56,11 @@ export interface InterestStatus {
 }
 
 export interface EventItem {
-  progress?: ProgrammeProgress;
+  /** Closed by the coordinator or an admin. */
+  finished?: boolean;
+  /** Cancelled by an admin, for the reason below. */
+  cancelled?: boolean;
+  cancelReason?: string;
   id: string;
   title: string;
   slug: string;
@@ -106,7 +105,9 @@ export interface GalleryItem {
 
 export interface ContactInfo { id: string; address: string; phone: string; email: string; note: string; }
 
-export interface CurrentUser { id: string; name: string; email: string; role: string; hasAvatar?: boolean; profileVersion?: number; }
+export interface CurrentUser { id: string; name: string; email: string; role: string; hasAvatar?: boolean; profileVersion?: number;
+  /** Staff or members did something this person has not seen yet. */
+  hasNews?: boolean; }
 
 export interface MemberQuery {
   id: string;
@@ -115,6 +116,7 @@ export interface MemberQuery {
   /** "Open" until the admin replies, then "Answered". */
   status: string;
   reply?: string | null;
+  repliedAt?: string | null;
   createdAt: string;
 }
 
@@ -144,6 +146,13 @@ export interface AccountData {
     address?: string | null;
   };
   checkedInEventIds: string[];
+  /** What changed about a programme after the member registered, by programme id. */
+  changes: Record<string, string>;
+  /** Who will meet the group, by programme id. */
+  coordinators: Record<string, string>;
+  /** When the member last looked, and the ids of the programmes and queries that changed since. */
+  seenAt: string;
+  fresh: string[];
   events: EventItem[];
   queries: MemberQuery[];
   invitations: AccountInvitation[];
@@ -153,8 +162,5 @@ export interface RegisterBody {
   name: string;
   email: string;
   password: string;
-  phone?: string;
-  address?: string;
   occupation: string;
-  organization?: string;
 }

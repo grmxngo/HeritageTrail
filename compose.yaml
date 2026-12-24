@@ -5,9 +5,11 @@ x-public-urls: &public-urls
   HT_PUBLIC_URL: ${HT_PUBLIC_URL:-http://127.0.0.1:3200}
   HT_S3_PUBLIC: ${HT_S3_PUBLIC:-http://127.0.0.1:9200/heritagetrail}
 
+# "unless-stopped": after a crash or a restart of Docker Desktop the services come back by themselves.
 services:
   mongo:
     image: mongo:8.0
+    restart: unless-stopped
     command: ["--replSet", "heritage", "--bind_ip_all"]
     volumes:
       - ./docker/mongo-ready.js:/mongo-ready.js:ro
@@ -20,6 +22,7 @@ services:
 
   storage:
     image: rustfs/rustfs:1.0.7
+    restart: unless-stopped
     entrypoint: ["/bin/sh", "/init/start-storage.sh"]
     environment:
       RUSTFS_VOLUMES: /data
@@ -62,6 +65,7 @@ services:
 
   api:
     image: ${COMPOSE_PROJECT_NAME}-api:local
+    restart: unless-stopped
     build:
       context: .
       dockerfile: docker/Dockerfile.api
@@ -93,6 +97,7 @@ services:
 
   web:
     image: ${COMPOSE_PROJECT_NAME}-web:local
+    restart: unless-stopped
     build:
       context: .
       dockerfile: docker/Dockerfile.web

@@ -1,0 +1,34 @@
+@*
+    Edit one photograph: GET /admin/gallery/{id}/edit shows this form; POST /admin/gallery/{id}
+    (AdminGalleryController.GallerySave) receives it. To change the picture itself, remove it and add another.
+*@
+@model AdminGalleryEdit
+@{
+    ViewData["Title"] = "Edit photograph";
+    var item = Model.Item;
+}
+<div class="section-head">
+    <h1>Edit photograph</h1>
+    <a href="/admin/gallery">← Back to gallery</a>
+</div>
+
+<form method="post" action="/admin/gallery/@item.Id" class="stack admin-form">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="revision" value="@item.Revision" />
+    @if (Context.Response.StatusCode == StatusCodes.Status409Conflict)
+    {
+        <a href="/admin/gallery/@item.Id/edit" target="_blank" rel="noopener">Open latest version in a new tab</a>
+    }
+
+    <partial name="_FormErrors" />
+
+    <div class="poster-preview">
+        <img class="thumb thumb-large" src="@MediaPaths.Thumb(item.ImageUrl)" alt="Photograph being edited" width="160" height="120" />
+    </div>
+    <partial name="~/Views/Admin/Gallery/_PhotoDetails.cshtml" model="Model" />
+
+    <div class="action-row">
+        <button class="btn btn-primary" type="submit" disabled="@(Context.Response.StatusCode >= 400)">Save</button>
+        <a class="btn btn-ghost" href="/admin/gallery">Cancel</a>
+    </div>
+</form>

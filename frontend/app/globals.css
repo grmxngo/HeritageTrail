@@ -1,7 +1,8 @@
+/* Styles shared by every public page. The order matters: later files refine earlier ones. */
 @import '../../shared/brand/tokens.css';
 @import '../src/styles/fonts.css';
 @import '../src/styles/base.css';
 @import '../src/styles/forms.css';
-@import '../src/styles/visual.css';
 @import '../src/styles/shell.css';
 @import '../src/styles/motion.css';
+@import '../src/styles/stage.css';

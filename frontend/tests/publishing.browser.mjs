@@ -135,7 +135,7 @@ test('publication through the staff forms and the public site', async t => {
     const site = await read(path);
     const photo = site.images.find(p => p !== site.coverImage);
     await editor.goto(api + '/admin/sites/' + site.id + '/edit');
-    assert.equal(await field('Slug').isEditable(), false);
+    assert.equal(await field('Slug').getAttribute('type'), 'hidden');
     await field('Name').fill('Topkapi Courtyards');
     await editor.locator('[name="Input.CoverImage"][value="' + photo + '"]').check();
     await submit(302);

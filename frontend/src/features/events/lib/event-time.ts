@@ -17,6 +17,7 @@ const LOCALE = 'en-GB';
 // Creating a formatter is expensive, so there is one per zone, made once and reused.
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
+// One formatter for all parts of a date. The parts are picked out below.
 function build(zone: string): Intl.DateTimeFormat {
   return new Intl.DateTimeFormat(LOCALE, {
     timeZone: zone,
@@ -48,6 +49,7 @@ function formatter(zone: string): Intl.DateTimeFormat {
   return fmt;
 }
 
+// Splits an instant into the date and time parts shown at the venue.
 export function eventClock(iso: string, timeZone?: string): EventClock {
   const parts: Record<string, string> = {};
   for (const part of formatter(timeZone || 'UTC').formatToParts(new Date(iso))) parts[part.type] = part.value;
@@ -62,11 +64,13 @@ export function eventClock(iso: string, timeZone?: string): EventClock {
   };
 }
 
+// Reads "5 Jan 2027".
 export function eventDate(iso: string, timeZone?: string): string {
   const clock = eventClock(iso, timeZone);
   return `${clock.day} ${clock.month} ${clock.year}`;
 }
 
+// Reads "Tue, 5 Jan 2027, 19:30".
 export function eventDateTime(iso: string, timeZone?: string): string {
   const clock = eventClock(iso, timeZone);
   return `${clock.weekday}, ${clock.day} ${clock.month} ${clock.year}, ${clock.time}`;

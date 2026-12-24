@@ -17,12 +17,15 @@ type ContactField = 'name' | 'email' | 'message';
 export default function ContactForm() {
   // 'sending' disables the button; 'sent' shows the confirmation line.
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [sentFrom, setSentFrom] = useState('');
   const submission = useSubmission();
   const [error, setError] = useState('');
   const { ready, fieldErrors, clearField, validate } = useFormValidation<ContactField>();
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // The earlier confirmation is not about this message.
+    setStatus('idle');
     const form = e.currentTarget;
     const data = new FormData(form);
     const name = String(data.get('name') || '');
@@ -44,6 +47,7 @@ export default function ContactForm() {
       await sendContactMessage(name.trim(), email.trim(), message.trim(), submission.key(name.trim(), email.trim(), message.trim()));
       submission.complete();
       form.reset();
+      setSentFrom(email.trim());
       setStatus('sent');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not send the message.');
@@ -55,7 +59,7 @@ export default function ContactForm() {
     <form method="post" onSubmit={onSubmit} noValidate className={styles.form}>
       <noscript>Enable JavaScript to use this form.</noscript>
       {error ? <p className="form-error" role="alert">{error}</p> : null}
-      {status === 'sent' ? <p className="form-notice" role="status">Message sent. We reply within two working days.</p> : null}
+      {status === 'sent' ? <p className="form-notice" role="status">Message sent. We will answer by email to {sentFrom}.</p> : null}
       <RequiredInput name="name" label="Name"
         maxLength={FIELD_LIMITS.contact.name} autoComplete="name"
         errorId="contact-name-error" error={fieldErrors.name} onChange={() => clearField('name')} />

@@ -7,18 +7,23 @@ namespace HeritageTrail.Web.Controllers.Admin;
 
 public sealed class AdminSitesController(AdminSitesService service) : AdminControllerBase("Sites")
 {
+    /// <summary>Lists the main heritage sites.</summary>
     [HttpGet("/admin/sites")]
     public async Task<IActionResult> Sites() => View(await service.ListAsync(associated: false));
 
+    /// <summary>Lists the "other heritage locations".</summary>
     [HttpGet("/admin/locations")]
     public async Task<IActionResult> Locations() => View(await service.ListAsync(associated: true));
 
+    /// <summary>Opens an empty form for a main site.</summary>
     [HttpGet("/admin/sites/new")]
     public async Task<IActionResult> SiteNew() => View("SiteEdit", await service.FormAsync());
 
+    /// <summary>The same form with "other heritage location" already ticked.</summary>
     [HttpGet("/admin/locations/new")]
     public async Task<IActionResult> LocationNew() => View("SiteEdit", await service.FormAsync(associated: true));
 
+    /// <summary>Opens the form with the saved site.</summary>
     [HttpGet("/admin/sites/{id}/edit")]
     public async Task<IActionResult> SiteEdit(string id)
     {
@@ -28,6 +33,7 @@ public sealed class AdminSitesController(AdminSitesService service) : AdminContr
         return View("SiteEdit", await service.FormAsync(SiteInput.FromSite(item)));
     }
 
+    /// <summary>Creates or updates a site. A refused form is shown again with what was typed.</summary>
     [HttpPost("/admin/sites")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SiteSave([FromForm] SiteInput input)
@@ -38,6 +44,7 @@ public sealed class AdminSitesController(AdminSitesService service) : AdminContr
             nameof(input.ExplainerVideo), nameof(input.TimelineText), nameof(input.QuoteText),
             nameof(input.GuideName), nameof(input.Lat), nameof(input.Lon),
             nameof(input.IsAssociated));
+        AddProblems(await service.CheckAsync(input));
         if (!ModelState.IsValid) return View("SiteEdit", await service.FormAsync(input));
 
         var result = await service.SaveAsync(input);
