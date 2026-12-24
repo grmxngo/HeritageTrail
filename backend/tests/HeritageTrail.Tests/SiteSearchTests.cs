@@ -57,11 +57,29 @@ public sealed class SiteSearchTests(TestAppFactory factory) : IntegrationTest(fa
     [InlineData("Africa", "abu-simbel,giza")]
     [InlineData("south america", "machu-picchu,rapa-nui")]
     [InlineData("oceania", "")]
+    [InlineData("Huế, Việt Nam", "hue-imperial-city")]
+    [InlineData("Istanbul, Turkey", "hagia-sophia,topkapi-palace")]
+    [InlineData("Hagia Sophia Turkey", "hagia-sophia")]
+    [InlineData("temples in Asia", "angkor-wat,bagan,borobudur,itsukushima-shrine,kinkaku-ji")]
+    [InlineData("temples in Africa", "abu-simbel")]
+    [InlineData("the Great Wall of China", "great-wall")]
     public async Task Search_CountryOrText_ReturnsExactMatches(string query, string expected)
     {
         using var json = Json(await _client.GetStringAsync("/api/v1/sites?q=" + Uri.EscapeDataString(query)));
         var slugs = json.RootElement.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("slug").GetString()).Order();
         Assert.Equal(expected, string.Join(",", slugs));
+    }
+
+    [Fact]
+    public async Task Search_TypeInAContinent_ListsThatTypeThere()
+    {
+        var museums = await _db.Sites.Find(s => s.Category == "Museums").ToListAsync();
+        using var json = Json(await _client.GetStringAsync("/api/v1/sites?pageSize=50&q=museums%20in%20Europe"));
+        var found = json.RootElement.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("slug").GetString()).ToList();
+        Assert.Contains("british-museum", found);
+        Assert.Contains("acropolis-museum", found);
+        Assert.DoesNotContain("palace-of-versailles", found);
+        Assert.All(museums.Where(s => s.CountryCode is "GB" or "GR" or "FR" or "IT"), s => Assert.Contains(s.Slug, found));
     }
 
     [Theory]
@@ -176,6 +194,7 @@ public sealed class SiteSearchTests(TestAppFactory factory) : IntegrationTest(fa
     [InlineData("colloseum", "colosseum")]
     [InlineData("angkor watt", "angkor-wat")]
     [InlineData("stonehege", "stonehenge")]
+    [InlineData("hagia sofia turkey", "hagia-sophia")]
     [InlineData("qqqqqqqq", "")]
     [InlineData("zz", "")]
     [InlineData("-", "")]

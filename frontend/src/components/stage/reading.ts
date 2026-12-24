@@ -11,6 +11,7 @@ const mark = (element: HTMLElement, name: string, on: boolean) => {
 
 export function followReader(stage: HTMLElement, show: (photo: string) => void) {
   const panel = stage.querySelector<HTMLElement>('.panel')!;
+  const frame = stage.querySelector<HTMLElement>('.frame')!;
   const row = stage.querySelector<HTMLElement>('.sections');
   const open = stage.hasAttribute('data-open');
   const first = stage.dataset.first ?? '';
@@ -39,6 +40,11 @@ export function followReader(stage: HTMLElement, show: (photo: string) => void) 
   function read() {
     queued = 0;
     const height = window.innerHeight, small = phone();
+    // Where the browser does not tie these two to scrolling itself (reduced motion, Firefox), they change here.
+    if (!open) {
+      mark(frame, 'data-reading', window.scrollY > height * .2);
+      mark(frame, 'data-beside', window.scrollY + 64 >= topOf(panel));
+    }
     // On a phone the photograph covers the upper part of the screen.
     const upper = Math.max(small ? .52 : 0, .3);
     const progress = Math.max(0, Math.min(1, (window.scrollY + 64 - topOf(panel)) / Math.max(1, panel.offsetHeight - height + 64)));

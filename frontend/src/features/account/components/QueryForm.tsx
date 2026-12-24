@@ -104,9 +104,12 @@ export default function QueryForm({ memberId, onSent }: { memberId: string; onSe
           ></textarea>
           {fieldErrors.message ? <p id="query-message-error" className="field-error">{fieldErrors.message}</p> : null}
         </div>
-        <button type="submit" className="btn" disabled={!ready || busy}>
-          {busy ? 'Sending…' : 'Send query'}
-        </button>
+        <div className={styles.actions}>
+          <button type="submit" className="btn" disabled={!ready || busy}>
+            {busy ? 'Sending…' : 'Send query'}
+          </button>
+          <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setOpen(false)}>Cancel</button>
+        </div>
       </form>
       </AccountDialog>
     </>

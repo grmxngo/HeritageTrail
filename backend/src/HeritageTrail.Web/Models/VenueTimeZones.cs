@@ -22,6 +22,8 @@ public static class VenueTimeZones
         ("America/Merida", "Yucatán · Mexico"),
         ("Asia/Amman", "Amman · Jordan"),
         ("Asia/Colombo", "Colombo · Sri Lanka"),
+        // Windows files Vietnam under Bangkok, so its own zone is named here.
+        ("Asia/Ho_Chi_Minh", "Ho Chi Minh City · Vietnam"),
         ("Asia/Jakarta", "Jakarta · Indonesia"),
         ("Asia/Kolkata", "Kolkata · India"),
         ("Asia/Phnom_Penh", "Phnom Penh · Cambodia"),

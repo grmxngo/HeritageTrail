@@ -67,7 +67,7 @@ export default function LoginPanel({ destination, draft = 'invitation', resume, 
           type="password" autoComplete="current-password" maxLength={FIELD_LIMITS.login.password}
           errorId="login-password-error" error={fieldErrors.password} onChange={() => clearField('password')} />
         <button type="submit" className="btn" disabled={!ready || busy}>
-          {busy ? 'Signing in…' : 'Log in'}
+          {busy ? 'Logging in…' : 'Log in'}
         </button>
       </form>
 

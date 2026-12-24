@@ -51,7 +51,7 @@
             <ul class="todo">
                 @foreach (var ev in Model.Unfinished)
                 {
-                    <li><a href="/coordinator/@ev.Id">@ev.Title</a><span class="muted">Ended @VenueTimeZones.Local(ev.EndDate, ev.TimeZone).ToString("dd MMM yyyy")@(ev.CoordinatorId is null ? ", no coordinator" : "")</span></li>
+                    <li><a href="/coordinator/@ev.Id">@ev.Title</a><span class="muted">Ended @VenueTimeZones.Local(ev.EndDate, ev.TimeZone).ToString("d MMM yyyy")@(ev.CoordinatorId is null ? ", no coordinator" : "")</span></li>
                 }
             </ul>
         }
@@ -63,7 +63,7 @@
         <ul class="todo">
             @foreach (var ev in Model.NextProgrammes)
             {
-                <li><a href="/coordinator/@ev.Id">@ev.Title</a><span class="muted">@VenueTimeZones.Local(ev.StartDate, ev.TimeZone).ToString("dd MMM yyyy")@(ev.CoordinatorId is null ? ", no coordinator" : "")</span></li>
+                <li><a href="/coordinator/@ev.Id">@ev.Title</a><span class="muted">@VenueTimeZones.Local(ev.StartDate, ev.TimeZone).ToString("d MMM yyyy")@(ev.CoordinatorId is null ? ", no coordinator" : "")</span></li>
             }
         </ul>
     </section>

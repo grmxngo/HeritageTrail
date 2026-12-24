@@ -217,7 +217,7 @@ public sealed class InvitationTests(TestAppFactory factory, ITestOutputHelper lo
         var member = "quota-" + Guid.NewGuid().ToString("N");
         var email = UniqueEmail();
         var today = Enumerable.Range(0, InvitationService.DailyLimit).Select(_ =>
-            new Invitation { FromUserId = member, ToEmail = UniqueEmail(), OperationId = Guid.NewGuid().ToString("N") }).ToList();
+            new Invitation { FromUserId = member, ToEmail = UniqueEmail(), OperationId = Guid.NewGuid().ToString("N"), Status = DomainContracts.MailAccepted }).ToList();
         await _db.Invitations.InsertManyAsync(today);
         try
         {
@@ -226,6 +226,11 @@ public sealed class InvitationTests(TestAppFactory factory, ITestOutputHelper lo
             Task<OperationResult> Send() => service.Invite("petra", new(email, member, Guid.NewGuid()), member, "Reader");
             Assert.Equal(Outcome.Invalid, (await Send()).Outcome);
             Assert.DoesNotContain(_factory.Mail.Messages, x => x.To == email);
+
+            // One that never left does not count.
+            await _db.Invitations.UpdateOneAsync(i => i.Id == today[1].Id, Builders<Invitation>.Update.Set(i => i.Status, DomainContracts.MailFailed));
+            Assert.Equal(Outcome.Success, (await Send()).Outcome);
+            await _db.Invitations.UpdateManyAsync(i => i.FromUserId == member && i.ToEmail == email, Builders<Invitation>.Update.Set(i => i.ToEmail, UniqueEmail()));
 
             // Yesterday's invitations no longer count.
             await _db.Invitations.UpdateOneAsync(i => i.Id == today[0].Id,

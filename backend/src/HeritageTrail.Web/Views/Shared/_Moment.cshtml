@@ -3,4 +3,4 @@
     browser, because the server (for example in Docker) may run in another one.
 *@
 @model (DateTime At, bool WithTime)
-<time datetime="@Model.At.ToUniversalTime().ToString("O")" data-moment="@(Model.WithTime ? "time" : "date")">@Model.At.ToUniversalTime().ToString(Model.WithTime ? "dd MMM yyyy HH:mm 'UTC'" : "dd MMM yyyy")</time>
+<time datetime="@Model.At.ToUniversalTime().ToString("O")" data-moment="@(Model.WithTime ? "time" : "date")">@Model.At.ToUniversalTime().ToString(Model.WithTime ? "d MMM yyyy HH:mm 'UTC'" : "d MMM yyyy")</time>

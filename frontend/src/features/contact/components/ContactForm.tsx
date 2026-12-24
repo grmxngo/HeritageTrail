@@ -24,8 +24,9 @@ export default function ContactForm() {
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    // The earlier confirmation is not about this message.
+    // The earlier answer is not about this message.
     setStatus('idle');
+    setError('');
     const form = e.currentTarget;
     const data = new FormData(form);
     const name = String(data.get('name') || '');
@@ -36,10 +37,7 @@ export default function ContactForm() {
       name: () => validateRequired(name, 'Name'),
       email: () => validateEmail(email),
       message: () => validateRequired(message, 'Message'),
-    })) {
-      setError('Please check the highlighted fields below.');
-      return;
-    }
+    })) return;
 
     setStatus('sending');
     setError('');

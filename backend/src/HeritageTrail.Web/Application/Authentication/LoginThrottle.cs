@@ -6,6 +6,7 @@ namespace HeritageTrail.Web.Application.Authentication;
 /// </summary>
 /// <remarks>
 /// The address is part of the key so that a stranger's failures cannot lock the administrator out elsewhere.
+/// <see cref="Hosting.Authentication.VisitorAddress"/> finds it behind the web server.
 /// </remarks>
 public sealed class LoginThrottle(TimeProvider clock)
 {

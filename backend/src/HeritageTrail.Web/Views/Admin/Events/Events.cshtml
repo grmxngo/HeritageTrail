@@ -9,7 +9,7 @@
     var counts = Model.InterestCounts;
     var now = DateTime.UtcNow;
 }
-<div class="section-head" data-programme-watch="@string.Join(",", events.Select(e => $"{e.Id}:{e.Revision}"))"
+<div class="section-head" data-programme-watch="@string.Join(",", events.Select(e => $"{e.Id}:{e.Version}"))"
      data-summary="Programmes updated.">
     <h1>Programmes</h1>
     <a class="btn btn-primary" href="/admin/events/new">+ New programme</a>
@@ -46,7 +46,7 @@ else
                     <td role="cell"><a class="row-title" href="/coordinator/@ev.Id">@ev.Title</a></td>
                     <td role="cell" data-label="Start" class="nobr">
                         @* The stored UTC instant is shown in the venue's clock time, next to its zone. *@
-                        @VenueTimeZones.Local(ev.StartDate, ev.TimeZone).ToString("dd MMM yyyy HH:mm")
+                        @VenueTimeZones.Local(ev.StartDate, ev.TimeZone).ToString("d MMM yyyy HH:mm")
                         @if (ev.MeetingDate is { } meeting)
                         {
                             <small>Meet @VenueTimeZones.Local(meeting, ev.TimeZone).ToString("HH:mm")</small>
@@ -67,7 +67,7 @@ else
                             <form method="post" action="/admin/events/@ev.Id/delete" class="inline-form"
                                   data-confirm="Delete the programme “@ev.Title”? This detaches linked gallery photos. This cannot be undone.">
                                 @Html.AntiForgeryToken()
-                                <input type="hidden" name="revision" value="@ev.Revision" />
+                                <input type="hidden" name="revision" value="@ev.Version" />
                                 <button class="inline-del" type="submit" aria-label="Delete @ev.Title">Delete</button>
                             </form>
                         }

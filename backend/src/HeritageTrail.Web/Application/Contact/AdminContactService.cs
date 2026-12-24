@@ -31,6 +31,8 @@ public sealed class AdminContactService(IHeritageTrailDb db)
             return EditResult.Error("Address and email are required.");
         if (cleanAddress.Length > 200 || cleanPhone.Length > 40 || cleanNote.Length > 200)
             return EditResult.Error("Address, phone, or note exceeds the allowed length.");
+        if (cleanPhone.Length > 0 && cleanPhone.Count(char.IsAsciiDigit) < 5)
+            return EditResult.Error("Enter a valid phone number, or leave it empty.");
         if (!InputRules.IsEmail(cleanEmail))
             return EditResult.Error("Enter a valid email address.");
 

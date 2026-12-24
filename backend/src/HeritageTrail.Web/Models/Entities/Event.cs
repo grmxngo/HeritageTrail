@@ -82,6 +82,24 @@ public sealed class Event : RevisionedDocument
     [BsonIgnoreIfNull, JsonIgnore]
     public ScheduleChange? Change { get; set; }
 
+    /// <summary>Every such change, so that a later one does not hide an earlier one from somebody who has not read it.</summary>
+    [BsonIgnoreIfNull, JsonIgnore]
+    public List<ScheduleChange>? Changes { get; set; }
+
+    [BsonIgnore, JsonIgnore]
+    public List<ScheduleChange> AllChanges => Changes ?? (Change is null ? [] : [Change]);
+
+    /// <summary>What the day and the place were at that moment, where they differ from now. Null when nothing changed.</summary>
+    public string? ChangesSince(DateTime moment)
+    {
+        var later = AllChanges.Where(c => c.At > moment).ToList();
+        // The oldest one names what the reader knew. If the programme went back to that, name what came between.
+        string? First(string start, string now) => later.Where(c => c.Text.StartsWith(start, StringComparison.Ordinal))
+            .OrderBy(c => c.At).FirstOrDefault(c => c.Text != now)?.Text;
+        var parts = new[] { First(ScheduleChange.Time, ScheduleChange.OldTime(this)), First(ScheduleChange.Place, ScheduleChange.OldPlace(this)) };
+        return parts.All(p => p is null) ? null : string.Join(' ', parts.Where(p => p is not null));
+    }
+
     /// <summary>Set once by an admin. The programme stays visible, so the people who registered can read why.</summary>
     [BsonIgnoreIfNull, JsonIgnore]
     public DateTime? CancelledAt { get; set; }
@@ -124,6 +142,13 @@ public sealed class Event : RevisionedDocument
 
 public sealed record Withdrawal(string UserId, DateTime At);
 
-public sealed record ScheduleChange(DateTime At, string Text);
+public sealed record ScheduleChange(DateTime At, string Text)
+{
+    public const string Time = "The time changed.", Place = "The meeting point changed.";
+
+    public static string OldTime(Event ev) => $"{Time} It was " + VenueTimeZones.Local(ev.RegistrationClosesAt, ev.TimeZone)
+        .ToString("d MMM yyyy, HH:mm", System.Globalization.CultureInfo.InvariantCulture) + ".";
+    public static string OldPlace(Event ev) => $"{Place} It was {ev.Venue}.";
+}
 
 public sealed record SiteSummary(string Name, string Slug, string Location, List<string> Images);

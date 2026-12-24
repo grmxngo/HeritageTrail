@@ -166,10 +166,12 @@ try {
   assert.equal(counts(target), before);
   console.log('PASS identical document and index fingerprints before and after boot in', before.split('\n').length, 'collections');
   assert.equal(await status(web + '/events'), 200);
-  assert.deepEqual(await request(member, '/account'), account);
+  // The moment of the last visit moves with every reading.
+  const steady = ({ seenAt, ...rest }) => rest;
+  assert.deepEqual(steady(await request(member, '/account')), steady(account));
   const login = await browser.newContext();
   await request(login, '/auth/login', credentials);
-  assert.deepEqual(await request(login, '/account'), account);
+  assert.deepEqual(steady(await request(login, '/account')), steady(account));
   assert.ok((await request(login, '/gallery')).some(x => x.id === keep.id && x.imageUrl === keep.imageUrl));
   await admin.goto(api + '/admin/gallery');
   assert.equal(hash(await readBytes(api + keep.imageUrl)), beforeHash);

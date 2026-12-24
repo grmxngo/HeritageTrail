@@ -46,7 +46,7 @@ public sealed class AdminCategoriesService(IHeritageTrailDb db)
     /// <param name="name">The new name.</param>
     public Task<EditResult> RenameAsync(string id, string? original, string? name)
     {
-        var trimmed = (name ?? "").Trim();
+        var trimmed = Clean(name);
         if (CheckName(trimmed) is { } invalid) return Task.FromResult(invalid);
 
         return db.CatalogueWriteAsync(async session =>
@@ -58,7 +58,7 @@ public sealed class AdminCategoriesService(IHeritageTrailDb db)
             // Changing only upper and lower case is allowed, so the category itself is left out of the check.
             if (categories.Any(c => c.Id != id && string.Equals(c.Name, trimmed, StringComparison.OrdinalIgnoreCase)))
                 return EditResult.Error($"The category \"{trimmed}\" already exists.");
-            if (trimmed == category.Name) return EditResult.Notice("Category renamed.");
+            if (trimmed == Clean(category.Name)) return EditResult.Notice("Category renamed.");
 
             await db.Categories.UpdateOneAsync(session, c => c.Id == id,
                 Builders<Category>.Update.Set(c => c.Name, trimmed)
@@ -70,10 +70,13 @@ public sealed class AdminCategoriesService(IHeritageTrailDb db)
         });
     }
 
+    // One keyboard sends an accented letter as one character, another as two. The database counts them as the same name.
+    private static string Clean(string? name) => (name ?? "").Normalize().Trim();
+
     /// <summary>Adds a category. Names are compared without regard to upper and lower case.</summary>
     public async Task<EditResult> AddAsync(string name)
     {
-        var trimmed = (name ?? "").Trim();
+        var trimmed = Clean(name);
         if (CheckName(trimmed) is { } invalid) return invalid;
 
         var existing = await db.Categories.Find(FilterDefinition<Category>.Empty).Project(c => c.Name).ToListAsync();

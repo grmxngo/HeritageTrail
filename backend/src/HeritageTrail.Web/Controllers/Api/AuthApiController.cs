@@ -81,7 +81,7 @@ public sealed class AuthApiController : ControllerBase
     public async Task<IActionResult> Login([FromBody] LoginRequest? body)
     {
         var email = body?.Email ?? "";
-        var address = HttpContext.Connection.RemoteIpAddress?.ToString();
+        var address = VisitorAddress.Of(HttpContext);
         if (!_throttle.TryBegin(email, address))
             return StatusCode(StatusCodes.Status429TooManyRequests,
                 new { error = "Too many failed attempts. Try again in five minutes." });
@@ -135,7 +135,7 @@ public sealed class AuthApiController : ControllerBase
         if (!_passwords.MailConfigured)
             return StatusCode(StatusCodes.Status503ServiceUnavailable,
                 new { error = "We cannot send mail at the moment. Please write to us through the contact page." });
-        if (!_throttle.TryBegin("forgot", HttpContext.Connection.RemoteIpAddress?.ToString())) return TooMany();
+        if (!_throttle.TryBegin("forgot", VisitorAddress.Of(HttpContext))) return TooMany();
 
         await _passwords.SendLinkAsync(body!.Email!);
         return Ok(new { ok = true });

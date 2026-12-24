@@ -42,7 +42,7 @@
  <use href="#shrine" transform="translate(399 176) scale(.7)"/><use href="#shrine" transform="translate(480 176) scale(.7)"/>
  <use href="#shrine" transform="translate(440 176) scale(1.15)"/>
  <g fill="#485541" font-family="Georgia,serif" font-size="14" text-anchor="middle">
-  <text x="191" y="135">West</text><text x="438" y="21">Angkor Wat</text>
+  <text x="256" y="131">West</text><text x="438" y="21">Angkor Wat</text>
   <text x="610" y="156">East</text><text x="440" y="287" letter-spacing="2">OUTER GALLERY</text>
   <text x="81" y="43">Moat</text>
   <text x="28" y="22">N</text><path d="M28 28l-7 28 7-6 7 6Z"/>

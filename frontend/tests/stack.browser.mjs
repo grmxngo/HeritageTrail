@@ -31,7 +31,7 @@ test('private avatar survives reload and the account menu works on mobile', asyn
   await page.keyboard.press('Escape');
   assert.ok(await button('Account menu').evaluate(el => el === document.activeElement));
   const avatar = button('Change profile photo');
-  const image = await avatar.screenshot();
+  const image = await page.screenshot();
   await avatar.click();
   await page.locator('#avatar').setInputFiles({ name: 'test.png', mimeType: 'image/png', buffer: image });
   await button('Save photo').click();
@@ -85,10 +85,11 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
   await visitor.locator('#occupation').fill('Student');
   await register.click();
   await visitor.waitForURL(web + programme);
-  await visitor.getByRole('button', { name: 'Register interest' }).waitFor();
+  // The press before login is carried out now.
+  await visitor.getByRole('button', { name: 'Withdraw interest' }).waitFor();
   await visitor.goto(web + '/account');
   await visitor.getByRole('heading', { name: 'Test member' }).waitFor();
-  await visitor.locator('header a[href="/account"]').waitFor();
+  await visitor.locator('header').getByRole('link', { name: 'Account' }).waitFor();
 
   // Expire an actual session after the form opens. Login must never replay a POST.
   const site = '/sites/machu-picchu';
@@ -109,7 +110,7 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
   await visitor.locator('#invite-email').waitFor();
   assert.equal(await visitor.locator('#invite-email').inputValue(), recipient);
   assert.equal(await visitor.evaluate(() => document.activeElement.id), 'invite-email');
-  await visitor.locator('header a[href="/account"]').waitFor();
+  await visitor.locator('header').getByRole('link', { name: 'Account' }).waitFor();
   assert.equal(sends.length, 1);
   assert.equal((await sends[0].response()).status(), 401);
 
@@ -119,7 +120,6 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
   assert.equal((await sends[1].response()).status(), 503);
 
   await visitor.locator('main a[href="' + programme + '"]').first().click();
-  await visitor.getByRole('button', { name: 'Register interest' }).click();
   await visitor.getByRole('button', { name: 'Withdraw interest' }).click();
   await visitor.getByRole('button', { name: 'Register interest' }).waitFor();
   await visitor.reload();
@@ -146,7 +146,7 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
   await query.locator('button[type=submit]').click();
   await admin.getByText('At the visitor centre.', { exact: false }).first().waitFor();
   await visitor.reload();
-  await visitor.getByText('Reply: At the visitor centre.').waitFor();
+  await visitor.getByText('At the visitor centre.').waitFor();
   await admin.getByRole('alert').filter({ hasText: 'email notification could not be sent' }).waitFor();
 
   const other = await browser.newPage();
@@ -203,7 +203,7 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
 
   const row = admin.locator('.gallery-item').filter({ hasText: id });
   await row.getByRole('button', { name: 'Delete' }).click();
-  await admin.locator('dialog.question[open]').getByRole('button').last().click();
+  await admin.locator('dialog.question[open]').getByRole('button', { name: 'Delete' }).click();
   await admin.getByRole('status').filter({ hasText: 'Image removed' }).waitFor();
   assert.equal(await row.count(), 0);
   const removed = await visitor.request.get(web + '/backend' + uploaded.imageUrl);
@@ -337,7 +337,7 @@ test('two tabs, rejected edits and a reschedule preserve the intended data', asy
   await save('events', 302);
   assert.ok(!(await read(path)).posterUrl);
   await register(visitor).click();
-  await visitor.locator('aside time').first().filter({ hasText: '2001' }).waitFor();
+  await visitor.getByRole('region', { name: 'Date, place and registration' }).locator('time', { hasText: '2001' }).waitFor();
   await register(visitor).waitFor({ state: 'detached' });
   assert.equal((await read('/account')).events.length, 0);
 });

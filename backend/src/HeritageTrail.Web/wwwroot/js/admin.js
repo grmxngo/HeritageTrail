@@ -16,7 +16,10 @@ document.addEventListener('submit', event => {
   event.preventDefault();
   held = { form, button: event.submitter };
   question.querySelector('p').textContent = form.dataset.confirm;
-  question.querySelector('.btn-primary').textContent = event.submitter?.textContent.trim() || 'Continue';
+  const yes = question.querySelector('[value=yes]');
+  yes.textContent = event.submitter?.textContent.trim() || 'Continue';
+  // What cannot be undone keeps the warning colour of the button that asked.
+  yes.className = event.submitter?.matches('.inline-del, .btn-danger') ? 'btn btn-danger' : 'btn btn-primary';
   question.returnValue = '';
   question.showModal();
 });
@@ -28,11 +31,32 @@ question.addEventListener('close', () => {
 
 // Browsers stop at the first empty field. Show every problem of a content form at once, before anything is sent,
 // so chosen files are kept. The server checks the same rules again.
+// A form that is too heavy never reaches the server, so its files are weighed before it is sent.
+const MB = 1024 * 1024;
+const { maxFile, maxRequest } = document.body.dataset;
+function weigh(field) {
+  const files = [...field.files];
+  const heavy = files.find(file => file.size > maxFile);
+  const total = files.reduce((sum, file) => sum + file.size, 0);
+  field.setCustomValidity(heavy ? `${heavy.name} is ${(heavy.size / MB).toFixed(1)} MB. Choose a photograph of ${maxFile / MB} MB or smaller.`
+    // The rest of the form needs a little room too.
+    : total > maxRequest - MB ? `These photographs are ${Math.round(total / MB)} MB together. Add at most ${Math.floor(maxRequest / MB) - 1} MB at a time.` : '');
+}
+
 for (const form of document.querySelectorAll('.admin-form')) {
   form.noValidate = true;
+  // A message goes away once its field is right.
+  form.addEventListener('input', ({ target: field }) => {
+    if (field.type === 'file') weigh(field);
+    const message = field.name && form.querySelector('.field-error[data-valmsg-for="' + field.name + '"]');
+    if (!message?.textContent || !field.validity.valid) return;
+    message.textContent = '';
+    field.setAttribute('aria-invalid', 'false');
+  });
   form.addEventListener('submit', event => {
     const invalid = [];
     for (const field of form.elements) {
+      if (field.type === 'file') weigh(field);
       let message = field.name && form.querySelector('.field-error[data-valmsg-for="' + field.name + '"]');
       if (!message && field.willValidate && !field.checkValidity()) {
         message = document.createElement('span');
@@ -45,6 +69,7 @@ for (const form of document.querySelectorAll('.admin-form')) {
         // The browser's own message would follow the language of the browser.
         const label = field.labels?.[0]?.textContent.trim() || 'This field';
         if (message) message.textContent = field.validity.valueMissing ? field.dataset.valRequired || label + ' is required.'
+          : field.validity.customError ? field.validationMessage
           : field.validity.tooShort ? `${label} must be at least ${field.minLength} characters.`
           : field.validity.rangeUnderflow || field.validity.rangeOverflow ? `${label} must be between ${field.min} and ${field.max}.`
           : label + ' is not valid.';
@@ -55,6 +80,23 @@ for (const form of document.querySelectorAll('.admin-form')) {
     event.preventDefault();
     invalid[0].closest('details')?.setAttribute('open', '');
     invalid[0].focus();
+  });
+}
+
+// ---- Replies -------------------------------------------------------------------------------------------
+// Sending one reply loads the page again, and a session can end while somebody writes. What is typed stays in this
+// tab until the page shows it as the saved reply.
+for (const box of document.querySelectorAll('.reply-form textarea')) {
+  const key = 'ht-' + box.id;
+  const draft = sessionStorage.getItem(key);
+  if (draft?.trim() === box.defaultValue.trim()) sessionStorage.removeItem(key);
+  else if (draft) {
+    box.value = draft;
+    box.closest('details').open = true;
+  }
+  box.addEventListener('input', () => {
+    if (box.value.trim()) sessionStorage.setItem(key, box.value);
+    else sessionStorage.removeItem(key);
   });
 }
 
@@ -77,7 +119,7 @@ function showTimes() {
   for (const moment of document.querySelectorAll('time[data-moment]')) {
     const at = new Date(moment.dateTime);
     const two = value => String(value).padStart(2, '0');
-    moment.textContent = two(at.getDate()) + ' ' + at.toLocaleString('en-US', { month: 'short' }) + ' ' + at.getFullYear()
+    moment.textContent = at.getDate() + ' ' + at.toLocaleString('en-US', { month: 'short' }) + ' ' + at.getFullYear()
       + (moment.dataset.moment === 'time' ? ' ' + two(at.getHours()) + ':' + two(at.getMinutes()) : '');
   }
 }
@@ -238,5 +280,9 @@ if (watched) {
 (function () {
     const menu = document.querySelector(".admin-side nav");
     const open = menu?.querySelector(".on");
-    if (open) menu.scrollLeft = open.offsetLeft - menu.offsetLeft;
+    if (!open) return;
+    // The labels change width when their font arrives. Part of the entry before it shows that the row slides.
+    const show = () => { menu.scrollLeft = open.offsetLeft - menu.offsetLeft - 40; };
+    show();
+    document.fonts.ready.then(show);
 })();

@@ -112,13 +112,13 @@ public sealed class EventsService : ApplicationService
                 // Withdrawal is complete even if the row was already removed.
                 changed = (await _db.Interests.DeleteOneAsync(session, pair)).DeletedCount != 0;
             }
-            // A change to the set of people invalidates a staff decision, even for a same-count swap.
+            // A change to the set of people invalidates a deletion under review, even for a same-count swap.
             if (changed)
             {
                 var left = (ev.Withdrawals ?? []).Where(w => w.UserId != memberId);
                 if (!interested) left = left.Append(new Withdrawal(memberId, _clock.GetUtcNow().UtcDateTime));
                 await _db.Events.UpdateOneAsync(session, e => e.Id == ev.Id,
-                    Builders<Event>.Update.Set(e => e.Withdrawals, left.ToList()).Inc(e => e.Revision, 1));
+                    Builders<Event>.Update.Set(e => e.Withdrawals, left.ToList()).Inc(e => e.Activity, 1));
             }
             return Ok(new { interested });
         });

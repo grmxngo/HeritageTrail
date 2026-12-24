@@ -79,10 +79,10 @@ public sealed class ProgrammeOperations(IHeritageTrailDb db, TimeProvider clock)
             var seen = admin ? null : since ?? ev.CoordinatorSeenAt;
             var ids = members.Select(i => i.UserId).Concat(withdrawn.Select(w => w.UserId)).ToArray();
             var names = await db.Users.Find(session, u => ids.Contains(u.Id))
-                .Project(u => new { u.Id, u.Name, Locked = u.LockedAt != null }).ToListAsync();
+                .Project(u => new { u.Id, u.Name, u.LockedAt }).ToListAsync();
             var byId = names.ToDictionary(u => u.Id);
             var roster = members.Select(i => new AttendanceRow(i.Id, byId.GetValueOrDefault(i.UserId)?.Name ?? "Unknown member",
-                i.CheckedInAt.HasValue, byId.GetValueOrDefault(i.UserId)?.Locked == true, i.CreatedAt > seen)).ToList();
+                i.CheckedInAt.HasValue, byId.GetValueOrDefault(i.UserId)?.LockedAt is not null, i.CreatedAt > seen)).ToList();
             var coordinators = admin ? await db.Users.Find(session, u => u.Role == DomainContracts.CoordinatorRole && u.LockedAt == null)
                 .SortBy(u => u.Name).Project(u => new CoordinatorOption(u.Id, u.Name, u.Email)).ToListAsync() : [];
             return new ProgrammeDesk(ev, roster, coordinators, now,

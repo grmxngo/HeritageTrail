@@ -37,7 +37,7 @@ public sealed class EventScheduleTests(TestAppFactory factory, ITestOutputHelper
         var reader = new EventsService(_db, TimeProvider.System);
         var ev = await Publish(staff);
         var viewed = await staff.ListAsync();
-        var reviewedVersion = viewed.Events.Single(e => e.Id == ev.Id).Revision;
+        var reviewedVersion = viewed.Events.Single(e => e.Id == ev.Id).Version;
         var displayed = viewed.InterestCounts.GetValueOrDefault(ev.Id);
         Assert.Equal(0, displayed);
         var response = await reader.SetInterest(ev.Slug, await TestMemberIdAsync(), true, ev.StartDate, ev.RegistrationClosesAt, ev.AttendanceVersion);
@@ -122,8 +122,36 @@ public sealed class EventScheduleTests(TestAppFactory factory, ITestOutputHelper
         Assert.Equal($"The meeting point changed. It was {ev.Venue}.", await Told(early));
         Assert.Null(await Told(late));
         await Edit(form => { form.EndDate = form.EndDate!.Replace("2030-", "2031-"); form.StartDate = form.StartDate!.Replace("2030-", "2031-"); });
+        // The second change does not hide the first.
         Assert.StartsWith("The time changed. It was ", await Told(early));
         Assert.Contains("2030", await Told(early));
+        Assert.EndsWith($" The meeting point changed. It was {ev.Venue}.", await Told(early));
+        // Another move still names the day that the member had registered for.
+        await Edit(form => { form.EndDate = form.EndDate!.Replace("2031-04-10", "2031-04-12"); form.StartDate = form.StartDate!.Replace("2031-04-10", "2031-04-12"); });
+        Assert.Contains("10 Apr 2030", await Told(early));
+        Assert.DoesNotContain("2031", await Told(early));
+        // Back at the first place, the member reads which one came between.
+        await Edit(form => form.Venue = ev.Venue);
+        Assert.EndsWith("The meeting point changed. It was South gate.", await Told(early));
+        Assert.Null(await Told(late));
+    }
+
+    [Fact]
+    public async Task OpenEditForm_SurvivesWhatMembersDo_ButNotAnotherEdit()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var staff = scope.ServiceProvider.GetRequiredService<AdminEventsService>();
+        var visitor = new EventsService(_db, TimeProvider.System);
+        var ev = await Publish(staff);
+        EventInput Open(Event from) { var form = EventInput.FromEvent(from); form.Description += " Bring water."; return form; }
+        var open = Open(ev);
+        var member = await TestMemberIdAsync();
+        foreach (var interested in new[] { true, false, true })
+            Assert.Equal(Outcome.Success, (await visitor.SetInterest(ev.Slug, member, interested, ev.StartDate, ev.RegistrationClosesAt, ev.AttendanceVersion)).Outcome);
+        Assert.NotEqual(ev.Version, (await staff.FindAsync(ev.Id))!.Version);
+        Assert.Equal(Outcome.Success, (await staff.SaveAsync(open)).Outcome);
+        Assert.True(await _db.Interests.Find(i => i.EventId == ev.Id && i.UserId == member).AnyAsync());
+        Assert.Equal(EditResult.Conflict, await staff.SaveAsync(open));
     }
 
     [Fact]
@@ -137,9 +165,9 @@ public sealed class EventScheduleTests(TestAppFactory factory, ITestOutputHelper
             service.SetInterest(ev.Slug, id, value, ev.StartDate, ev.RegistrationClosesAt, ev.AttendanceVersion);
         var first = await TestMemberIdAsync();
         Assert.Equal(Outcome.Success, (await Choose(first, true)).Outcome);
-        var reviewed = (await staff.FindAsync(ev.Id))!.Revision;
+        var reviewed = (await staff.FindAsync(ev.Id))!.Version;
         await Choose(first, true);
-        Assert.Equal(reviewed, (await staff.FindAsync(ev.Id))!.Revision);
+        Assert.Equal(reviewed, (await staff.FindAsync(ev.Id))!.Version);
         await Choose(first, false);
         await Choose(ObjectId.GenerateNewId().ToString(), true);
         Assert.NotEqual(Outcome.Success, (await staff.DeleteAsync(ev.Id, reviewed)).Outcome);
@@ -147,9 +175,9 @@ public sealed class EventScheduleTests(TestAppFactory factory, ITestOutputHelper
         var current = await staff.FindAsync(ev.Id);
         Assert.NotNull(current);
         // Even a fresh review cannot remove a programme that somebody registered for.
-        Assert.NotEqual(Outcome.Success, (await staff.DeleteAsync(ev.Id, current.Revision)).Outcome);
+        Assert.NotEqual(Outcome.Success, (await staff.DeleteAsync(ev.Id, current.Version)).Outcome);
         await _db.Interests.DeleteManyAsync(x => x.EventId == ev.Id);
-        Assert.Equal(Outcome.Success, (await staff.DeleteAsync(ev.Id, current.Revision)).Outcome);
+        Assert.Equal(Outcome.Success, (await staff.DeleteAsync(ev.Id, current.Version)).Outcome);
     }
 
     [Theory]

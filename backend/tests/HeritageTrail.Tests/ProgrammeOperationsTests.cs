@@ -197,7 +197,7 @@ public sealed class ProgrammeOperationsTests(TestAppFactory factory) : Integrati
 
         // Members registered, so it cannot simply disappear, and only an admin can cancel, with a reason.
         Assert.DoesNotContain($"/admin/events/{ev.Id}/delete", await admin.GetStringAsync("/admin/events"));
-        await Post(admin, "/admin/events", $"/admin/events/{ev.Id}/delete", ("revision", (await State()).Revision.ToString()));
+        await Post(admin, "/admin/events", $"/admin/events/{ev.Id}/delete", ("revision", (await State()).Version.ToString()));
         await Post(coordinator, path, path + "/cancel", ("reason", "I would rather stay home"));
         await Post(admin, path, path + "/cancel", ("reason", "  no  "));
         await Post(admin, path, path + "/cancel", ("reason", new string('x', ProgrammeOperations.MaxReason + 1)));
@@ -264,6 +264,10 @@ public sealed class ProgrammeOperationsTests(TestAppFactory factory) : Integrati
         // A locked member stays on the list, with a mark.
         await _db.Interests.InsertOneAsync(new EventInterest { EventId = ev.Id, UserId = id });
         Assert.Contains("account locked", await admin.GetStringAsync(desk));
+        // Unlocking removes the field instead of emptying it.
+        await Post(admin, "/admin/members/" + id, $"/admin/members/{id}/unlock");
+        Assert.Null((await _db.Users.Find(u => u.Id == id).SingleAsync()).LockedAt);
+        Assert.DoesNotContain("account locked", await admin.GetStringAsync(desk));
         Assert.NotNull(person);
     }
 

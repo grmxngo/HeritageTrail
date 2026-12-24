@@ -72,7 +72,7 @@
     <ul class="todo">
         @foreach (var ev in Model.Coordinates)
         {
-            <li><a href="/coordinator/@ev.Id">@ev.Title</a><span class="muted">@VenueTimeZones.Local(ev.StartDate, ev.TimeZone).ToString("dd MMM yyyy")</span></li>
+            <li><a href="/coordinator/@ev.Id">@ev.Title</a><span class="muted">@VenueTimeZones.Local(ev.StartDate, ev.TimeZone).ToString("d MMM yyyy")</span></li>
         }
     </ul>
 }
@@ -91,7 +91,7 @@ else
             {
                 <tr role="row">
                     <td role="cell" class="row-title"><a href="/coordinator/@ev.Id">@ev.Title</a></td>
-                    <td role="cell" data-label="Starts" class="nobr">@VenueTimeZones.Local(ev.StartDate, ev.TimeZone).ToString("dd MMM yyyy HH:mm")</td>
+                    <td role="cell" data-label="Starts" class="nobr">@VenueTimeZones.Local(ev.StartDate, ev.TimeZone).ToString("d MMM yyyy HH:mm")</td>
                     <td role="cell" data-label="Venue">@ev.Venue</td>
                 </tr>
             }

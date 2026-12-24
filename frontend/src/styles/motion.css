@@ -7,7 +7,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .cards > *, .rise {
+    .cards > * {
       animation: rise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 9rem;

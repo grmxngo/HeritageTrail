@@ -42,8 +42,8 @@ test('concurrent browsing, exact HTTP limits, rendered throttling and natural re
   });
   t.diagnostic('All 60 journeys completed in ' + (Date.now() - start) + ' ms');
 
-  // The remaining 240 reads must fit. Use guest requests so no account is changed.
-  await concurrent(240, 20, async () => assert.equal((await request(session)).status, 401));
+  // Each page above costs one read. The remaining 300 must fit. Use guest requests so no account is changed.
+  await concurrent(300, 20, async () => assert.equal((await request(session)).status, 401));
   await concurrent(100, 12, async () => assert.equal((await request(write, 'POST')).status, 401));
   const blocked = await Promise.all([
     request(session), request(write, 'POST'), request(directory), request(guide), request(web + '/about'),

@@ -1,6 +1,6 @@
 /* The full-size photograph on a dark ground, with its caption below. */
 /* Reserve the gutter when the grid stops scrolling behind the viewer. */
-html:has(.dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background: #101c18; }
+html:has(.dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background: var(--night); }
 .dialog {
   --focus-ring: var(--gold);
   width: min(1480px, 96vw);
@@ -15,7 +15,7 @@ html:has(.dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background
   color: var(--on-accent);
 }
 .dialog::backdrop {
-  background: #101c18;
+  background: var(--night);
 }
 .viewer {
   position: relative;
@@ -23,7 +23,7 @@ html:has(.dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background
   overflow: clip;
 }
 .frame {
-  height: clamp(120px, 95svh - 11.5rem, 76svh);
+  height: clamp(120px, 95svh - 12rem, 76svh);
   margin-inline: 4.5rem;
 }
 /* While the picture moves between the page and the viewer it passes over the edges. */
@@ -47,13 +47,13 @@ html:has(.dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background
   position: absolute;
   inset: auto 0 0;
   background: var(--ink);
-  color: white;
+  color: var(--on-accent);
   padding: .5rem;
   text-align: center;
 }
-.picture img:last-of-type { opacity: 0; transition: opacity .2s; }
+.picture img:last-of-type { opacity: 0; transition: opacity var(--motion-base); }
 .picture img[data-ready=true] { opacity: 1; }
-.picture:has([data-ready=true]) img:first-child { visibility: hidden; transition: visibility 0s .2s; }
+.picture:has([data-ready=true]) img:first-child { visibility: hidden; transition: visibility 0s var(--motion-base); }
 .toolbar, .controls {
   display: flex;
   align-items: center;
@@ -61,7 +61,7 @@ html:has(.dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background
   gap: .5rem;
 }
 .toolbar {
-  padding-bottom: .65rem;
+  padding-block: .5rem .65rem; /* room for the focus ring */
   color: var(--gold);
   font-size: var(--fs-small);
   font-variant-numeric: tabular-nums;

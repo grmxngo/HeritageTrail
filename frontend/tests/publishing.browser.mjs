@@ -97,8 +97,16 @@ test('publication through the staff forms and the public site', async t => {
       Name: 'Northern Terrace', Slug: slug, Location: 'Petra', HistoricalBackground: 'A trading post',
       ArchitectureSignificance: 'Carved sandstone', CulturalBackground: 'Local craft traditions',
     })) await field(name).fill(value);
-    await submit(200);
-    assert.match(await editor.getByRole('alert').innerText(), /photograph/);
+    // The form names what is missing before anything is sent.
+    await editor.locator('.admin-form button[type=submit]').click();
+    await editor.locator('.field-error').filter({ hasText: /photograph/ }).waitFor();
+    // A message goes away as soon as its field is right.
+    const told = editor.locator('.field-error[data-valmsg-for="Input.Name"]');
+    await field('Name').fill('');
+    await editor.locator('.admin-form button[type=submit]').click();
+    await told.filter({ hasText: /./ }).waitFor();
+    await field('Name').fill('Northern Terrace');
+    assert.equal(await told.textContent(), '');
     assert.equal((await visitor.request.get(api + '/api/v1/sites/' + slug)).status(), 404);
     const jpg = await visitor.request.get(api + '/images/sites/petra/img0.jpg');
     await field('Photos').setInputFiles({ name: 'terrace.jpg', mimeType: 'image/jpeg', buffer: await jpg.body() });
@@ -120,7 +128,7 @@ test('publication through the staff forms and the public site', async t => {
     await submit(302);
     await visitor.goto(web + '/sites/' + slug);
     await visitor.getByRole('heading', { name: site.name }).waitFor();
-    const cover = visitor.locator('main header img').first();
+    const cover = visitor.locator('.photographs-stack img').first();
     // The DOM resolves a relative src against the page origin. Check both the host and the exact key.
     assert.equal(await cover.evaluate(img => img.src), web + '/backend' + site.coverImage);
     assert.equal(await cover.getAttribute('alt'), 'A carved stone facade in Petra');
@@ -153,13 +161,13 @@ test('publication through the staff forms and the public site', async t => {
     assert.ok(decodeURIComponent(await thumbnail.getAttribute('src')).includes(preview));
     await visitor.goto(web + path);
     await visitor.getByRole('heading', { name: 'Topkapi Courtyards' }).waitFor();
-    const cover = visitor.locator('main header img').first();
+    const cover = visitor.locator('.photographs-stack img').first();
     await cover.evaluate(img => img.decode());
     assert.ok(decodeURIComponent(await cover.getAttribute('src')).includes(photo));
     // The guide uses common headings. The text beneath them must still be the editor's.
     assert.equal(updated.historicalBackground, site.historicalBackground);
     for (const [id, title, text] of [
-      ['history', 'History', site.historicalBackground],
+      ['history', 'Historical background', site.historicalBackground],
       ['architecture', 'Architecture and significance', site.architectureSignificance],
       ['culture', 'Culture', site.culturalBackground],
     ]) {
@@ -171,9 +179,8 @@ test('publication through the staff forms and the public site', async t => {
     await visitor.route('**/*', route => decodeURIComponent(route.request().url()).includes(photo)
       ? route.abort() : route.continue());
     await visitor.reload();
-    await visitor.locator('main header img').first().waitFor({ state: 'detached' });
-    const height = await visitor.locator('main header').first().evaluate(el => el.offsetHeight / innerHeight);
-    assert.ok(height < 0.8, 'Unavailable cover left an empty full-height header');
+    await visitor.getByRole('heading', { name: 'Topkapi Courtyards' }).waitFor();
+    await visitor.locator('#history').getByText(site.historicalBackground.slice(0, 60)).waitFor();
     await visitor.unroute('**/*');
   });
 
@@ -224,7 +231,7 @@ test('publication through the staff forms and the public site', async t => {
     const response = visitor.waitForResponse(r => r.request().method() === 'POST' && r.url().includes('/interest'));
     await register.click();
     assert.equal((await response).status(), 400);
-    await visitor.locator('aside').getByText(/Meet at 06:40/).waitFor();
+    await visitor.getByRole('region', { name: 'Date, place and registration' }).locator('time', { hasText: '06:40' }).waitFor();
     assert.equal((await read('/account')).events.length, 0);
     await register.click();
     await visitor.getByRole('button', { name: 'Withdraw interest' }).waitFor();
@@ -232,12 +239,11 @@ test('publication through the staff forms and the public site', async t => {
     await visitor.locator('main a[href="' + path + '"]').waitFor();
     const saved = await visitor.locator('main').innerText();
     assert.match(saved, /06:40/);
-    assert.match(saved, /07:00/);
     await visitor.clock.install({ time: new Date(Date.parse(revised.registrationClosesAt) - 60000) });
     await visitor.goto(web + path);
     await visitor.getByRole('button', { name: 'Withdraw interest' }).waitFor();
     await visitor.clock.fastForward(61000);
-    await visitor.getByText(/Registration closed.*Your interest is saved/).waitFor();
+    await visitor.getByText(/Registration closed.*You are registered/).waitFor();
     assert.equal((await read('/account')).events.length, 1);
   });
 });

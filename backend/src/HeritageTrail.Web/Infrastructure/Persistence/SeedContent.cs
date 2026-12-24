@@ -118,7 +118,7 @@ internal sealed record SeedContent(Category[] Categories, HeritageSite[] Sites, 
                 UserId = memberIds[entry.Member], Subject = entry.Subject, Message = entry.Message, Reply = entry.Reply,
                 Status = entry.Reply is null ? DomainContracts.QueryOpen : DomainContracts.QueryAnswered,
                 CreatedAt = now.AddDays(-entry.DaysAgo),
-                RepliedAt = entry.Reply is null ? null : now.AddDays(1 - entry.DaysAgo)
+                RepliedAt = entry.Reply is null ? null : now.AddDays(-entry.DaysAgo / 2.0)
             })],
             [.. file.Messages.Select(entry => new ContactMessage
             {

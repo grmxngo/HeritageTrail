@@ -173,9 +173,9 @@ public sealed class DeletionRecoveryTests(TestAppFactory factory) : IntegrationT
                 var current = await admin.FindAsync(ev.Id);
                 Assert.NotNull(current);
                 // A registered programme can only be cancelled. It can be deleted once nobody is registered.
-                Assert.NotEqual(Outcome.Success, (await admin.DeleteAsync(ev.Id, current.Revision)).Outcome);
+                Assert.NotEqual(Outcome.Success, (await admin.DeleteAsync(ev.Id, current.Version)).Outcome);
                 await _db.Interests.DeleteManyAsync(x => x.EventId == ev.Id);
-                Assert.Equal(Outcome.Success, (await admin.DeleteAsync(ev.Id, current.Revision)).Outcome);
+                Assert.Equal(Outcome.Success, (await admin.DeleteAsync(ev.Id, current.Version)).Outcome);
             }
             else Assert.Equal(Outcome.Success, (await remove).Outcome);
             Assert.Contains((await save).Outcome, new[] { Outcome.Success, Outcome.Missing });

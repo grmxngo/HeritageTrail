@@ -43,8 +43,8 @@ public sealed class AccountService : ApplicationService
         var checkedInEventIds = interests.Where(i => i.CheckedInAt.HasValue).Select(i => i.EventId).ToList();
 
         // Only a member who registered before the change has to hear about it.
-        var changes = events.Where(e => Changed(e, interests))
-            .ToDictionary(e => e.Id, e => e.Change!.Text);
+        var changes = events.Select(e => (e.Id, Text: e.ChangesSince(interests.First(i => i.EventId == e.Id).CreatedAt)))
+            .Where(e => e.Text is not null).ToDictionary(e => e.Id, e => e.Text);
 
         // 3. Queries and invitations, newest first; resolve site names so invitations show human-readable places.
         var queries = await _db.Queries.Find(q => q.UserId == memberId).SortByDescending(q => q.CreatedAt).ToListAsync();

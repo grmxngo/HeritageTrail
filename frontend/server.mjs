@@ -27,9 +27,11 @@ class PageResponse extends ServerResponse {
   }
 }
 
-const server = createServer({ ServerResponse: PageResponse }, (req, res) =>
-  responses.run(res, () => handle(req, res))
-).listen(port, hostname);
+const server = createServer({ ServerResponse: PageResponse }, (req, res) => {
+  // The API counts wrong passwords per visitor. A browser cannot choose its own address.
+  req.headers['x-forwarded-for'] = req.socket.remoteAddress;
+  return responses.run(res, () => handle(req, res));
+}).listen(port, hostname);
 
 // This custom entry point owns the HTTP listener. Drain requests before closing Next.
 function shutdown() {

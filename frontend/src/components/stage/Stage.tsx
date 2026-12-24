@@ -49,7 +49,8 @@ export default function Stage({ photos, first = Object.keys(photos)[0], cover, o
   }, []);
 
   return (
-    <div className="stage" ref={root} data-open={open ? '' : undefined} data-form={form ? '' : undefined} data-first={first}>
+    <div className="stage" ref={root} data-open={open ? '' : undefined} data-form={form ? '' : undefined} data-first={first}
+      data-plain={first && photos[first] ? undefined : ''}>
       <div className="frame" ref={frame}>
         <div className="photographs-stack">
           {layers.map((key, at) => photos[key] && (

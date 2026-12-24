@@ -119,6 +119,21 @@ public sealed class EventAdminTests(TestAppFactory factory) : IntegrationTest(fa
         Assert.Contains("value=\"2030-01-05T21:00\"", form);
     }
 
+    // Each operating system lists other zones. The form must keep the saved one, or the next save moves the programme.
+    [Fact]
+    public async Task EditEvent_ZoneOutsideTheList_StaysSelected()
+    {
+        const string zone = "Asia/Istanbul";
+        Assert.DoesNotContain(zone, VenueTimeZones.Others());
+        Assert.True(VenueTimeZones.TryResolve(zone, out _));
+        var id = (await _db.Events.Find(e => e.Slug == "temple-walk-angkor").SingleAsync()).Id;
+        await _db.Events.UpdateOneAsync(e => e.Id == id, Builders<Event>.Update.Set(e => e.TimeZone, zone));
+
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
+        var form = await _client.GetStringAsync($"/admin/events/{id}/edit");
+        Assert.Matches($"<option[^>]*(selected[^>]*value=\"{zone}\"|value=\"{zone}\"[^>]*selected)", form);
+    }
+
     [Fact]
     public async Task SaveEvent_UnknownTimeZone_RejectsRequest()
     {

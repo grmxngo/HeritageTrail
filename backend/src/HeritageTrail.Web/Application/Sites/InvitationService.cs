@@ -87,10 +87,10 @@ public sealed class InvitationService(
             if (sent is not null)
                 return BadRequest(new { error = $"You already invited {friend} to {site.Name} on {sent.SentAt.ToString("d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)}." });
             var since = DateTime.UtcNow.AddDays(-1);
-            if (await db.Invitations.CountDocumentsAsync(session, i => i.FromUserId == memberId && i.SentAt > since) >= DailyLimit)
+            if (await db.Invitations.CountDocumentsAsync(session, i => i.FromUserId == memberId && i.SentAt > since && i.Status != DomainContracts.MailFailed) >= DailyLimit)
                 return BadRequest(new { error = $"You can send {DailyLimit} invitations a day. Try again tomorrow." });
             var claimed = await db.Sites.UpdateOneAsync(session, Builders<HeritageSite>.Filter.Eq(s => s.Id, site.Id) & EditRevision.Matches<HeritageSite>(site.Revision),
-                Builders<HeritageSite>.Update.Inc(s => s.Revision, 1));
+                Builders<HeritageSite>.Update.Inc(s => s.Activity, 1));
             if (claimed.MatchedCount == 0)
                 return BadRequest(new { error = "The site changed. Reload it to review the invitation." });
             await db.Invitations.InsertOneAsync(session, invitation);

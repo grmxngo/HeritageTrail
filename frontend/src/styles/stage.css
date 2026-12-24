@@ -12,7 +12,7 @@
   view-transition-name: photo;
 }
 .photographs-stack, .photograph-kept { position: absolute; inset: 0; }
-.photograph-kept { background-size: cover; translate: calc(var(--shift, 0%) * -1) 0; pointer-events: none; }
+.photograph-kept { background-size: cover; pointer-events: none; }
 .photographs-stack img {
   position: absolute;
   inset: 0;
@@ -21,11 +21,14 @@
   object-fit: cover;
   opacity: 0;
   scale: 1.045;
-  translate: calc(var(--shift, 0%) * -1) 0;
   transition: opacity var(--motion-slower) var(--ease), scale var(--motion-photo) var(--ease);
 }
 .photographs-stack img[data-on] { opacity: 1; scale: 1; }
 .photographs-stack img[data-held] { filter: grayscale(1); }
+/* Beside the text only the left half shows, so the photograph moves over to keep its subject in view. */
+@media (min-width: 801px) and (min-height: 481px) {
+  :is(.stage[data-open] .frame, .frame[data-half], .frame[data-beside]) :is(img, .photograph-kept) { translate: calc(var(--shift, 0%) * -1) 0; }
+}
 .panel {
   position: relative;
   z-index: 2;
@@ -34,11 +37,17 @@
   padding: 0 var(--gutter) 12svh clamp(1.5rem, 5vw, 6rem);
   background: var(--bg);
 }
+.stage:not([data-open]) .frame { background: var(--forest); } /* the title stays readable until its photograph is there */
 .stage:not([data-open]) .panel { margin-top: -4.75rem; } /* the first line shows under the photograph */
 .stage[data-open] .panel { margin-top: calc(-1 * var(--view)); min-height: var(--view); }
 .frame[data-half] { width: 50%; }
 .frame[data-half] .photographs-stack { width: 200%; }
-.frame[data-half] .cover { visibility: hidden; }
+.frame:is([data-half], [data-reading]) .cover { visibility: hidden; }
+
+/* Without any photograph the title stands on a low band and the text below it in the middle. */
+.stage[data-plain] .frame { position: relative; top: 0; height: auto; }
+.stage[data-plain] .cover { position: relative; min-height: min(40svh, 24rem); padding-top: clamp(3rem, 12svh, 7rem); background: none; animation: none; visibility: visible; }
+.stage[data-plain] .panel { width: auto; max-width: calc(35rem + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter) var(--space-xl); }
 
 /* The title lies on the photograph and leaves as reading starts. */
 .cover {
@@ -150,7 +159,8 @@ a:is(:hover, :focus-visible) > .name { text-decoration-color: currentColor; }
 .place-list a[data-on] .name { translate: .7rem 0; }
 .place-list .thumb { flex: none; position: relative; align-self: center; width: 6.5rem; height: 4.4rem; overflow: hidden; }
 .place-list .thumb img { object-fit: cover; }
-.place-list .thumb + .name { flex: 1; align-self: center; }
+.place-list .thumb + .name { flex: 1; }
+.place-list .thumb ~ * { align-self: center; }
 
 /* Programmes: when, what and where */
 .programme-list { margin-top: var(--space-md); }
@@ -233,7 +243,7 @@ a:is(:hover, :focus-visible) > .name { text-decoration-color: currentColor; }
 .route-content:has(.next-page:last-child) + *, main:has(.stage) + .site-foot { margin-top: 0; }
 
 @media (min-width: 801px) and (max-width: 1200px) {
-  .sections { gap: .65rem; font-size: .8rem; }
+  .sections { gap: .65rem; font-size: var(--fs-micro); }
   .sections b, .place-list small { display: none; }
 }
 
@@ -248,7 +258,6 @@ a:is(:hover, :focus-visible) > .name { text-decoration-color: currentColor; }
   .stage[data-open] .panel { margin-top: 0; min-height: 0; }
   .stage[data-form] { --low: 22svh; }
   .stage[data-form] .frame { position: relative; top: 0; }
-  .photographs-stack img, .photograph-kept { translate: 0 0; }
   .sections { top: calc(var(--head-height) + var(--low)); gap: 1.15rem; }
   .sections b { display: none; }
   .chapter { max-width: none; padding-top: 2.6rem; scroll-margin-top: calc(var(--head-height) + var(--low) + 30px); }
@@ -273,7 +282,8 @@ a:is(:hover, :focus-visible) > .name { text-decoration-color: currentColor; }
 @media (prefers-reduced-motion: no-preference) {
   /* Tied to scrolling by the browser itself; it costs no script. */
   @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
-    .stage:not([data-open]) .frame:not([data-half]) :is(img, .photograph-kept) { animation: photo-aside linear both; animation-timeline: scroll(root); /* once the text covers most of its right side */ animation-range: calc(var(--view) * .5) var(--view); }
+    .stage:not([data-open]) .frame:not([data-half]) :is(img, .photograph-kept) { animation: photo-aside linear both; animation-timeline: scroll(root); /* only once the text has covered the right half, or the moving photograph would bare its edge */ animation-range: calc(var(--view) - 4.75rem) calc(var(--view) * 1.35); }
+    .frame[data-reading]:not([data-half]) .cover { visibility: visible; } /* the animation hides it */
     .cover { animation: cover-leaves linear both; animation-timeline: scroll(root); animation-range: 3svh 36svh; }
     @media (max-width: 800px) {
       .stage:not([data-open]) .frame:not([data-half]) :is(img, .photograph-kept) { animation-name: photo-lower; animation-range: 0 44svh; }
@@ -286,7 +296,7 @@ a:is(:hover, :focus-visible) > .name { text-decoration-color: currentColor; }
   /* Moving between pages: the photograph opens and the pressed name becomes the title. */
   @view-transition { navigation: auto; }
 }
-@keyframes photo-aside { from { translate: 0 0; } }
+@keyframes photo-aside { from { translate: 0 0; } to { translate: calc(var(--shift, 0%) * -1) 0; } }
 @keyframes photo-lower { to { translate: 0 calc((var(--tall) - var(--low)) / 2); } }
 @keyframes cover-leaves { to { opacity: 0; visibility: hidden; } }
 

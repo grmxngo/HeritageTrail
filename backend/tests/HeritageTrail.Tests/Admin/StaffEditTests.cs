@@ -1,5 +1,6 @@
 using System.Net;
 using HeritageTrail.Web.Application.Sites;
+using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Models;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Driver;
@@ -112,6 +113,22 @@ public sealed class StaffEditTests(TestAppFactory factory) : IntegrationTest(fac
             Assert.Equal(category.Name.ToUpperInvariant(), (await _db.Sites.Find(s => s.Id == linked.Id).SingleAsync()).Category);
         }
         finally { await RemoveAsync(category); }
+    }
+
+    [Fact]
+    public async Task CategoryRename_SameNameTypedWithSeparateAccents_ChangesNothing()
+    {
+        var category = new Category { Name = "Đền thờ " + Guid.NewGuid().ToString("N")[..6] };
+        await _db.Categories.InsertOneAsync(category);
+        try
+        {
+            var service = new AdminCategoriesService(_db);
+            var result = await service.RenameAsync(category.Id, category.Name, category.Name.Normalize(System.Text.NormalizationForm.FormD));
+            Assert.Equal(Outcome.Success, result.Outcome);
+            Assert.NotEqual(Outcome.Success, (await service.AddAsync(category.Name.Normalize(System.Text.NormalizationForm.FormD))).Outcome);
+            Assert.Equal(category.Name, (await _db.Categories.Find(c => c.Id == category.Id).SingleAsync()).Name);
+        }
+        finally { await _db.Categories.DeleteOneAsync(c => c.Id == category.Id); }
     }
 
     [Fact]

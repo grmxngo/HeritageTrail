@@ -195,11 +195,12 @@
     align-items: center;
     gap: var(--space-md);
     min-height: 44px;
+    padding-block: var(--space-xs);
     border-top: 1px solid var(--border);
     font-size: var(--fs-small);
 }
 
-.todo .muted { flex: none; }
+.todo .muted { flex: none; max-width: 60%; }
 
 .list-filter { max-width: 24rem; margin-bottom: var(--space-md); }
 .list-filter input { width: 100%; }
@@ -361,7 +362,7 @@
 }
 
 /* The reply form. An open query shows it at once, without the line that opens it. */
-.reply summary { min-height: 44px; display: flex; align-items: center; color: var(--accent); font-size: var(--fs-small); cursor: pointer; }
+.reply summary { min-height: 44px; display: flex; align-items: center; color: var(--accent); font-size: var(--fs-small); text-decoration: underline; cursor: pointer; }
 .reply[open] summary { display: none; }
 
 .reply-form {
@@ -473,10 +474,11 @@
     .records .actions a, .records .actions button, .records td[data-label] a {
         display: inline-flex;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
         min-width: 44px;
         min-height: 44px;
     }
+    .records .actions :is(.inline-form, form) button { justify-content: flex-end; }
 }
 
 .admin-main, .query-card, .query-head, .section-head {
@@ -516,6 +518,7 @@
 .programme-list h2 { margin: 0 0 var(--space-2xs); font-size: var(--fs-h3); }
 .programme-list h2 a { color: var(--ink); text-decoration: none; }
 .programme-list h2 a:hover { text-decoration: underline; }
+.programme-list .status { flex: none; max-width: 50%; }
 .programme-list p { margin: 0; font-size: var(--fs-small); }
 .records-list .btn { min-width: 7.5rem; }
 .records-list span { min-width: 0; overflow-wrap: anywhere; }
@@ -523,6 +526,7 @@
 .attendance-count { margin: var(--space-lg) 0 var(--space-md); font-size: var(--fs-h3); font-family: var(--font-display); }
 .attendance { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-lg) var(--space-xl); align-items: start; }
 .attendance h2 { font-size: var(--fs-h3); }
+.attendance + p { margin-top: var(--space-md); }
 .attendance + .attendance { margin-top: var(--space-lg); }
 .finish-row { margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--border); }
 .search-form label { align-self: center; font-size: var(--fs-small); font-weight: 600; }

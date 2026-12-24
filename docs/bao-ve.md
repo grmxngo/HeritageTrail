@@ -31,7 +31,7 @@
 | `shared` | Chia sẻ giới hạn trường, quy ước dữ liệu và nhận diện giữa hai giao diện. | [Hợp đồng dữ liệu](../shared/contracts) và [màu, chữ, khoảng cách](../shared/brand/tokens.css) |
 | `docker` | Chạy web, API, MongoDB và RustFS. MongoDB lưu bản ghi và đường dẫn. RustFS lưu tệp. | [Compose](../compose.yaml) và [cách API đọc ảnh, phim](../backend/src/HeritageTrail.Web/Hosting/CatalogueMedia.cs) |
 
-**Tự đối chiếu.** So sánh trang Angkor Wat với [JSON của cùng địa điểm](http://127.0.0.1:3200/backend/api/v1/sites/angkor-wat?guide=true). Trường `site` là địa điểm, `events` là hoạt động tại đó, `related` là tối đa ba gợi ý cùng loại. Ảnh liên quan trong Gallery được tải riêng. Trình duyệt dùng đường dẫn `/backend`. Khi dựng trang trên máy chủ, Next.js gọi thẳng API.
+**Tự đối chiếu.** So sánh trang Angkor Wat với [JSON của cùng địa điểm](http://127.0.0.1:3200/backend/api/v1/sites/angkor-wat?guide=true). Trường `site` là địa điểm, `events` là hoạt động tại đó, `related` là tối đa ba gợi ý cùng loại. Trình duyệt dùng đường dẫn `/backend`. Khi dựng trang trên máy chủ, Next.js gọi thẳng API.
 
 <details>
 <summary>Vì sao đặt tên và chia tệp như vậy?</summary>
@@ -102,14 +102,11 @@ npm exec --yes --package=c8@10.1.3 -- c8 --all --include 'src/**/*.ts' --include
 
 ## Các quyết định sửa ngày 22/12/2026
 
-- **Vì sao trang chủ không còn hai liên kết trong ảnh bìa?** Chúng dẫn tới đúng hai mục nằm ngay bên dưới. Ảnh bìa giờ chỉ có một nút chính, "Browse all sites".
-- **Vì sao địa điểm nổi bật không trùng chương trình?** Trước đây Angkor và Petra hiện hai lần trên cùng trang chủ. [Trang chủ](../frontend/app/page.tsx) đẩy nơi đã có ảnh ở mục chương trình xuống cuối hàng chờ.
+- **Vì sao trang chủ không còn hai liên kết trong ảnh bìa?** Chúng dẫn tới đúng hai mục nằm ngay bên dưới. Ảnh bìa giờ chỉ có ô tìm địa điểm.
 - **Vì sao bỏ nút "Full history"?** Người đọc vào trang địa điểm để đọc phần đó, nên không giấu nó sau một lần bấm.
-- **Chống dò mật khẩu thế nào?** [LoginThrottle](../backend/src/HeritageTrail.Web/Application/Authentication/LoginThrottle.cs) khóa cặp tài khoản và địa chỉ mạng trong 5 phút sau 10 lần sai. Bộ đếm nằm trong bộ nhớ, nên khởi động lại API sẽ xóa nó.
+- **Chống dò mật khẩu thế nào?** [LoginThrottle](../backend/src/HeritageTrail.Web/Application/Authentication/LoginThrottle.cs) khóa cặp tài khoản và địa chỉ mạng trong 5 phút sau 10 lần sai, nên người khác gõ sai ở máy khác không khóa được chủ tài khoản. Máy chủ web ghi địa chỉ thật của người dùng cho API ([VisitorAddress](../backend/src/HeritageTrail.Web/Hosting/Authentication/VisitorAddress.cs)). Bộ đếm nằm trong bộ nhớ, nên khởi động lại API sẽ xóa nó.
 - **Mỗi thành viên mời được bao nhiêu người?** Tối đa 20 lời mời trong 24 giờ, để hộp thư gửi đi không bị dùng làm công cụ spam.
 - **"Other heritage locations" khác gì mục Palaces, Museums?** Theo đề, đó là các nơi có liên kết với tổ chức, nên được giới thiệu thành một mục riêng. Người quản trị đánh dấu bằng ô chọn trong trang sửa địa điểm.
-- **Vì sao mục "Before you visit" không ghi năm UNESCO hay kích thước?** Những thứ đó đã có trong phần lịch sử và dòng thời gian. Mục này chỉ giữ lời khuyên để đi thăm, nên không lặp lại.
-- **Vì sao không dùng mũi tên và nhãn chữ hoa?** Chúng chỉ để trang trí. Liên kết chữ giờ có gạch chân, tên địa điểm gạch chân khi rê chuột, còn mũi tên chỉ dùng cho nút trước và sau.
 - **Tổ chức có thật không?** Không. Đề bài yêu cầu làm web cho một tổ chức, nên tên tổ chức, nhân sự, liên hệ và chương trình là dữ liệu giả định. Địa điểm di sản là thật. [Nguồn tư liệu và ảnh](nguon-tu-lieu.md) ghi phần chữ nào đã được đối chiếu.
-- **Quên mật khẩu hoạt động thế nào?** [PasswordService](../backend/src/HeritageTrail.Web/Application/Authentication/PasswordService.cs) gửi một liên kết dùng một lần, hết hạn sau một giờ. Cơ sở dữ liệu chỉ lưu bản băm của mã. Câu trả lời giống nhau dù email có tài khoản hay không, để không ai dò được danh sách thành viên. Đổi mật khẩu xong thì các thiết bị khác bị đăng xuất.
+- **Quên mật khẩu hoạt động thế nào?** [PasswordService](../backend/src/HeritageTrail.Web/Application/Authentication/PasswordService.cs) gửi một liên kết dùng một lần, hết hạn sau một giờ. Cơ sở dữ liệu chỉ lưu bản băm của mã. Câu trả lời ở đây giống nhau dù email có tài khoản hay không. Riêng trang Register có báo email đã được dùng, để người đó biết mà đăng nhập. Đổi mật khẩu xong thì các thiết bị khác bị đăng xuất.
 - **Chuyển động trên trang dùng để làm gì?** Ảnh đứng yên bên cạnh và đổi theo đoạn đang đọc, xem [Stage](../frontend/src/components/stage/Stage.tsx). Bấm vào một nơi thì chính ảnh đó mở thành trang tiếp theo, Back thì khép lại đúng chỗ cũ, xem [page-transitions](../frontend/src/components/stage/page-transitions.ts). [Các cột ảnh trong Gallery](../frontend/src/features/gallery/components/GalleryColumns.tsx) chạy ngược chiều như ròng rọc. Màu, cỡ chữ và thời lượng chuyển động lấy từ một chỗ là [tokens.css](../shared/brand/tokens.css). Khi máy bật chế độ giảm chuyển động thì mọi thứ đứng yên.

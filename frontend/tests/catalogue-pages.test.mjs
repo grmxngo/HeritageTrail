@@ -7,6 +7,12 @@ import { decode, renderPage, route, structuredData, visibleText } from './suppor
 import { programmes, sites } from './support/seed.mjs';
 import { sitePhotos } from '../src/features/sites/lib/site-photos.ts';
 
+test('a step of a programme of several days names its day', () => {
+  assert.deepEqual(itineraryStep('2027-03-10 07:30 — Meet at the gate.'), { time: '10 Mar, 07:30', text: 'Meet at the gate.' });
+  assert.deepEqual(itineraryStep('07:30 - Meet at the gate.'), { time: '07:30', text: 'Meet at the gate.' });
+  assert.deepEqual(itineraryStep('Bring water.'), { text: 'Bring water.' });
+});
+
 const tidy = text => text.replace(/\s+/g, ' ').trim();
 const transport = mock.method(globalThis, 'fetch', async url => {
   const [, , , kind, slug] = new URL(url).pathname.split('/');

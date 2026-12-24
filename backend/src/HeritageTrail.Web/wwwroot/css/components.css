@@ -25,6 +25,9 @@
                 color var(--motion-fast) var(--ease);
 }
 
+/* Waiting for its moment, or for the answer of the server. */
+.btn:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; transform: none; }
+
 /* The one primary action of a page (Save, Add, Log in). */
 .btn-primary {
     background: var(--accent);
@@ -83,10 +86,11 @@ form.stack {
     align-content: start;
 }
 
-.field label {
+.field label, form.stack > label {
     font-size: var(--fs-small);
     color: var(--ink-muted);
 }
+form.stack > label textarea { display: block; margin-top: var(--space-2xs); }
 
 .field .hint {
     display: block;
@@ -102,6 +106,7 @@ input[type="tel"],
 input[type="url"],
 input[type="number"],
 input[type="datetime-local"],
+input[type="time"],
 input:not([type]),
 textarea,
 select {
@@ -252,7 +257,7 @@ select.input-validation-error {
 }
 
 /* A long name without spaces wraps instead of pushing the table off a phone screen. */
-td.row-title { overflow-wrap: anywhere; }
+td.row-title { overflow-wrap: break-word; }
 
 a.row-title:hover {
     color: var(--accent);

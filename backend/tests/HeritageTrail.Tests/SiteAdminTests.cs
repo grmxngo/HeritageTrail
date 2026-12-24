@@ -88,7 +88,7 @@ public sealed class SiteAdminTests(TestAppFactory factory) : IntegrationTest(fac
                 Assert.Equal(address, site.Slug);
                 var token = await Http.TokenAsync(_client, "/admin/sites/new");
                 await _client.PostAsync($"/admin/sites/{site.Id}/delete", new FormUrlEncodedContent(new Dictionary<string, string>
-                    { ["__RequestVerificationToken"] = token, ["revision"] = site.Revision.ToString() }));
+                    { ["__RequestVerificationToken"] = token, ["revision"] = site.Version.ToString() }));
                 Assert.False(await _db.Sites.Find(s => s.Id == site.Id).AnyAsync());
             }
 
@@ -274,12 +274,12 @@ public sealed class SiteAdminTests(TestAppFactory factory) : IntegrationTest(fac
         await _client.PostAsync($"/admin/sites/{site.Id}/delete",
             new FormUrlEncodedContent(new Dictionary<string, string>
             {
-                ["__RequestVerificationToken"] = token
+                ["__RequestVerificationToken"] = token, ["revision"] = site.Version.ToString()
             }));
 
         Assert.NotNull(await _db.Sites.Find(s => s.Id == site.Id).FirstOrDefaultAsync());
         var page = await _client.GetStringAsync("/admin/sites");
-        Assert.Contains("Cannot delete", page);
+        Assert.Contains("programmes still take place at this site", page);
         Assert.Contains(site.Name, page);
     }
 

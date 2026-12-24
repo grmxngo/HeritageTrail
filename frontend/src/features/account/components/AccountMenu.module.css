@@ -40,7 +40,7 @@
 }
 .who { border-bottom: 1px solid var(--border); margin-bottom: .25rem; overflow-wrap: anywhere; }
 .who > div { min-width: 0; }
-.who small { display: block; color: var(--ink-muted); font-size: .8rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.who small { display: block; color: var(--ink-muted); font-size: var(--fs-micro); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .root .panel button { border-top: 1px solid var(--border); margin-top: .25rem; color: var(--accent-alt); }
 .root .panel :is(a,button):hover { background: var(--surface); }
 @container (max-width:60rem) { .panel { right: -3rem; width: min(18rem, 80vw); } }

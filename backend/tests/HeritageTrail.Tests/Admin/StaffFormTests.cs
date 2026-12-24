@@ -164,6 +164,7 @@ public sealed class StaffFormTests(TestAppFactory factory) : IntegrationTest(fac
     [InlineData("201", "a@b.co", "", "", "exceeds the allowed length")]
     [InlineData("1 Street", "a@b.co", "41", "", "exceeds the allowed length")]
     [InlineData("1 Street", "a@b.co", "", "201", "exceeds the allowed length")]
+    [InlineData("1 Street", "office@example.test", "abc", "", "phone number")]
     public async Task ContactDetails_InvalidValue_KeepsThePublishedDetails(string address, string email, string phone, string note, string message)
     {
         // A bare number stands for a text of that length.

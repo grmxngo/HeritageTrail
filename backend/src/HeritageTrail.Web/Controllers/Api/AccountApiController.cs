@@ -94,7 +94,7 @@ public sealed class AccountApiController : ApiControllerBase
         if (email is null || body.ExpectedEmail != email)
             return Conflict(new { error = "Your signed-in account changed. Reload before continuing." });
 
-        var address = HttpContext.Connection.RemoteIpAddress?.ToString();
+        var address = VisitorAddress.Of(HttpContext);
         if (!throttle.TryBegin(email, address))
             return StatusCode(429, new { error = "Too many failed attempts. Try again in five minutes." });
         var verified = await auth.ValidateAsync(email, body.CurrentPassword);
@@ -102,7 +102,7 @@ public sealed class AccountApiController : ApiControllerBase
             return BadRequest(new { error = "The current password is incorrect." });
         throttle.Succeeded(email, address);
         var updated = await auth.ChangePasswordAsync(verified, body.NewPassword);
-        if (updated is null) return Conflict(new { error = "Your password changed. Sign in again." });
+        if (updated is null) return Conflict(new { error = "Your password changed. Log in again." });
         await MemberSession.SignInAsync(HttpContext, updated);
         return Ok(new { ok = true });
     }

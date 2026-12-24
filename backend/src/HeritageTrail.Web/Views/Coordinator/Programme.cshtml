@@ -15,16 +15,16 @@
     var present = Model.Roster.Count(r => r.Present);
     // Two people can share a name. Only then does the row need something more to tell them apart.
     var shared = Model.Roster.CountBy(r => r.Name).Where(n => n.Value > 1).Select(n => n.Key).ToHashSet();
-    string Local(DateTime time) => VenueTimeZones.Local(time, ev.TimeZone).ToString("dd MMM yyyy HH:mm");
+    string Local(DateTime time) => VenueTimeZones.Local(time, ev.TimeZone).ToString("d MMM yyyy HH:mm");
     var groups = ev.Cancelled ? [(Name: "Registered", Rows: Model.Roster.OrderBy(r => r.Name).ToList())] : new[]
     {
         (Name: ev.Finished ? "Did not attend" : "Not checked in", Rows: Model.Roster.Where(r => !r.Present).OrderBy(r => r.Name).ToList()),
         (Name: ev.Finished ? "Attended" : "Checked in", Rows: Model.Roster.Where(r => r.Present).OrderBy(r => r.Name).ToList())
     };
 }
-<div class="section-head" data-programme-watch="@ev.Revision-@canCheck-@canFinish" data-summary="The programme was updated." data-visit="@Model.Seen?.ToUniversalTime().ToString("O")">
+<div class="section-head" data-programme-watch="@ev.Version-@canCheck-@canFinish" data-summary="The programme was updated." data-visit="@Model.Seen?.ToUniversalTime().ToString("O")">
     <h1>@ev.Title</h1>
-    <a href="@(admin ? "/admin/events" : "/coordinator")">← @(admin ? "Programmes" : "My programmes")</a>
+    <a href="@(admin ? "/admin/events" : "/coordinator")">← Back to @(admin ? "programmes" : "my programmes")</a>
 </div>
 <p>
     Meet @Local(ev.RegistrationClosesAt) · @ev.Venue ·
@@ -60,9 +60,9 @@
     }
 }
 
-@if (Model.Seen is not null && ev.Change?.At > Model.Seen)
+@if (Model.Seen is { } seen && ev.ChangesSince(seen) is { } changed)
 {
-    <p class="notice">@ev.Change.Text <span class="new-mark">New</span></p>
+    <p class="notice">@changed <span class="new-mark">New</span></p>
 }
 @if (ev.WaitsForFinish(Model.Now) && count > 0)
 {
@@ -147,6 +147,6 @@
         <label>Reason, shown to members
             <textarea name="reason" rows="2" required minlength="@ProgrammeOperations.MinReason" maxlength="@ProgrammeOperations.MaxReason"></textarea>
         </label>
-        <div class="action-row"><button class="btn btn-ghost">Cancel programme</button></div>
+        <div class="action-row"><button class="btn btn-danger">Cancel programme</button></div>
     </form>
 }

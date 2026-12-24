@@ -3,7 +3,7 @@ import styles from './RouteMap.module.css';
 // This drawing only describes the west causeway walk at Angkor Wat. Other programmes have no map.
 const landmarks = [/west causeway/i, /outer gallery/i, /second gallery/i, /causeway/i];
 const legs = [
-  'M103 195Q200 261 277 261H498Q567 261 567 210V145',
+  'M36 151H112Q136 151 146 176Q180 261 277 261H498Q567 261 567 210V145',
   'M567 145Q570 110 518 110H406Q355 110 348 152',
   'M348 152C325 173 240 151 166 151',
 ];

@@ -13,7 +13,7 @@ public sealed class AdminEventsController(AdminEventsService service) : AdminCon
 
     /// <summary>Opens an empty form. The time zone starts at UTC and can be changed.</summary>
     [HttpGet("/admin/events/new")]
-    public async Task<IActionResult> EventNew() => View("EventEdit", await service.FormAsync(new EventInput { TimeZone = "UTC" }));
+    public async Task<IActionResult> EventNew() => View("EventEdit", await service.FormAsync(new EventInput()));
 
     /// <summary>Lists the members interested in one programme.</summary>
     [HttpGet("/admin/events/{id}/interested")]

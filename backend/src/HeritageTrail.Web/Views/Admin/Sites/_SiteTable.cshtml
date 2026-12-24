@@ -44,7 +44,7 @@ else
                         <form method="post" action="/admin/sites/@s.Id/delete" class="inline-form"
                               data-confirm="Delete “@s.Name”? Invitation history for this place and unused uploads will be deleted. Linked gallery photos will lose their site link. This cannot be undone.">
                             @Html.AntiForgeryToken()
-                            <input type="hidden" name="revision" value="@s.Revision" />
+                            <input type="hidden" name="revision" value="@s.Version" />
                             <button class="inline-del" type="submit" aria-label="Delete @s.Name"
                                     disabled="@(programmes > 0 ? "disabled" : null)"
                                     title="@(programmes > 0 ? Model.DeleteBlockedReason : null)">Delete</button>

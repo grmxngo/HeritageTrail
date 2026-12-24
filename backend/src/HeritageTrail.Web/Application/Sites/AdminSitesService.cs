@@ -241,7 +241,7 @@ public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService up
         site.Images.Cast<string?>().Append(site.Video).Append(site.ExplainerVideo).Distinct();
 
     /// <summary>Deletes a site. The result also says which of the two lists it was in, so the admin returns there.</summary>
-    public async Task<(bool Associated, EditResult Result)> DeleteAsync(string id, long? revision)
+    public async Task<(bool Associated, EditResult Result)> DeleteAsync(string id, long? version)
     {
         var result = await db.CatalogueWriteAsync(async session =>
         {
@@ -253,15 +253,14 @@ public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService up
             var sending = DateTime.UtcNow - InvitationService.SendWindow;
             if (await db.Invitations.Find(session, i => i.SiteId == id && i.Status == DomainContracts.MailUnconfirmed && i.SentAt > sending).AnyAsync())
                 return (site.IsAssociated, EditResult.Error("An invitation to this place is still being sent. Try again in ten minutes."));
-            var target = Builders<HeritageSite>.Filter.Eq(s => s.Id, id) & EditRevision.Matches<HeritageSite>(revision);
-            var deleted = await db.Sites.FindOneAndDeleteAsync(session, target);
-            if (deleted is null) return (site.IsAssociated, EditResult.Error("Cannot delete a changed site. Review the latest version."));
-            await db.RetireAddressAsync(session, "/sites/" + deleted.Slug);
+            if (site.Version != version) return (site.IsAssociated, EditResult.Error("Cannot delete a changed site. Review the latest version."));
+            await db.Sites.DeleteOneAsync(session, s => s.Id == id);
+            await db.RetireAddressAsync(session, "/sites/" + site.Slug);
             await db.Gallery.UpdateManyAsync(session, g => g.RefType == "site" && g.RefId == id,
                 Builders<GalleryItem>.Update.Unset(g => g.RefId));
             await db.Invitations.DeleteManyAsync(session, i => i.SiteId == id);
-            foreach (var url in Assets(deleted)) await cleanup.RetireAsync(session, url);
-            return (deleted.IsAssociated, EditResult.Notice(deleted.IsAssociated ? "Location deleted." : "Site deleted."));
+            foreach (var url in Assets(site)) await cleanup.RetireAsync(session, url);
+            return (site.IsAssociated, EditResult.Notice(site.IsAssociated ? "Location deleted." : "Site deleted."));
         });
         await cleanup.DrainAsync();
         return result;

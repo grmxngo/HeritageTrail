@@ -27,7 +27,7 @@ public sealed class EventInput
 
     /// <summary>Optional URL identifier; generated from the title when left empty.</summary>
     [StringLength(160)]
-    [Display(Name = "Address (optional)")]
+    [Display(Name = "Web address (optional)")]
     public string? Slug { get; set; }
 
     [Required(ErrorMessage = "Choose one of the four programme types.")]

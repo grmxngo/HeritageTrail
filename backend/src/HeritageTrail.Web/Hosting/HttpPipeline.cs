@@ -1,6 +1,7 @@
 using HeritageTrail.Web.Configuration;
 using Microsoft.Extensions.FileProviders;
 using Serilog;
+using Serilog.Events;
 
 namespace HeritageTrail.Web.Hosting;
 
@@ -102,7 +103,10 @@ public static class HttpPipeline
                          .AllowCredentials());
 
         // 8. One compact log line per finished request.
-        app.UseSerilogRequestLogging();
+        // A visitor who leaves before a picture has arrived is not a fault of the server.
+        app.UseSerilogRequestLogging(options => options.GetLevel = (context, _, error) =>
+            error is OperationCanceledException && context.RequestAborted.IsCancellationRequested ? LogEventLevel.Debug
+            : error is not null || context.Response.StatusCode > 499 ? LogEventLevel.Error : LogEventLevel.Information);
 
         // 9. Authentication reads the sign-in cookie and fills User; authorization enforces [Authorize].
         app.UseAuthentication();

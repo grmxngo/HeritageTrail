@@ -25,7 +25,7 @@ public sealed class SiteInput
 
     /// <summary>Optional URL identifier such as "angkor-wat"; generated from the name when left empty.</summary>
     [StringLength(120)]
-    [Display(Name = "Address (optional)")]
+    [Display(Name = "Web address (optional)")]
     public string? Slug { get; set; }
 
     [Required(ErrorMessage = "Choose a category.")]

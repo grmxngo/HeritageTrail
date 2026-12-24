@@ -558,6 +558,41 @@ test('a photograph opens into the guide and Back returns to the same place', asy
   assert.deepEqual(errors, []);
 });
 
+test('with reduced motion the cover fills the page and leaves before the text reaches it', async t => {
+  for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
+    const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
+    t.after(() => page.close());
+    await navigate(page, origin + '/');
+    const photograph = () => page.locator('.photographs-stack img[data-on]').last().evaluate(img => {
+      const box = img.getBoundingClientRect();
+      return [Math.round(box.left), Math.round(box.right)];
+    });
+    assert.deepEqual(await photograph(), [0, viewport.width]);
+    assert.equal(await page.locator('.cover').isVisible(), true);
+    await page.evaluate(() => scrollTo(0, innerHeight * 1.2));
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.cover')).visibility === 'hidden');
+    // The visible part beside or above the text is always covered by the photograph.
+    const [left, right] = await photograph();
+    assert.ok(left <= 0 && right >= viewport.width / 2, `${left} to ${right}`);
+  }
+});
+
+test('the moving cover never bares its edge above the text', async t => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' });
+  t.after(() => page.close());
+  await navigate(page, origin + '/');
+  for (const part of [.3, .45, .6, .75, .9, 1.1]) {
+    await page.evaluate(part => scrollTo({ top: innerHeight * part, behavior: 'instant' }), part);
+    await page.waitForTimeout(100);
+    const { right, panel, head } = await page.evaluate(() => ({
+      right: document.querySelector('.photographs-stack img[data-on]').getBoundingClientRect().right,
+      panel: document.querySelector('.panel').getBoundingClientRect().top,
+      head: document.querySelector('.site-head').getBoundingClientRect().bottom,
+    }));
+    assert.ok(panel <= head + 1 || right >= 1439, `at ${part}: photograph ends at ${right}, text starts at ${panel}`);
+  }
+});
+
 test('the cover, search form and featured places work before hydration', async t => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   t.after(() => page.close());

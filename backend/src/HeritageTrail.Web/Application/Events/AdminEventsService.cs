@@ -248,10 +248,14 @@ public sealed class AdminEventsService(IHeritageTrailDb db, ImageUploadService u
         // Members who registered for another day or place read what it was in their account.
         var was = new List<string>();
         if (saved is not null && (saved.StartDate != startUtc || saved.RegistrationClosesAt != (meetingUtc ?? startUtc)))
-            was.Add("The time changed. It was " + VenueTimeZones.Local(saved.RegistrationClosesAt, saved.TimeZone)
-                .ToString("d MMM yyyy, HH:mm", System.Globalization.CultureInfo.InvariantCulture) + ".");
-        if (saved is not null && saved.Venue != input.Venue?.Trim()) was.Add($"The meeting point changed. It was {saved.Venue}.");
-        if (was.Count > 0) update = update.Set(e => e.Change, new ScheduleChange(DateTime.UtcNow, string.Join(' ', was)));
+            was.Add(ScheduleChange.OldTime(saved));
+        if (saved is not null && saved.Venue != input.Venue?.Trim()) was.Add(ScheduleChange.OldPlace(saved));
+        if (was.Count > 0)
+        {
+            var at = DateTime.UtcNow;
+            update = update.Set(e => e.Change, new ScheduleChange(at, string.Join(' ', was)))
+                .Set(e => e.Changes, [.. saved!.AllChanges, .. was.Select(text => new ScheduleChange(at, text))]);
+        }
 
         // Keep the current poster unless the editor explicitly removes it or uploads a replacement.
         var changePoster = id is null || input.RemovePoster || uploadedPoster is not null;
@@ -290,17 +294,17 @@ public sealed class AdminEventsService(IHeritageTrailDb db, ImageUploadService u
     }
 
     /// <summary>Deletes a programme that nobody registered for. One with registrations is cancelled instead, so nobody loses it without a word.</summary>
-    public async Task<EditResult> DeleteAsync(string id, long? revision)
+    public async Task<EditResult> DeleteAsync(string id, long? version)
     {
         var result = await db.CatalogueWriteAsync(async session =>
         {
-            var target = Builders<Event>.Filter.Eq(e => e.Id, id) & EditRevision.Matches<Event>(revision);
             if (await db.Events.Find(session, e => e.Id == id && e.FinishedAt != null).AnyAsync())
                 return EditResult.Error("Cannot delete a programme that is finished.");
             if (await db.Interests.Find(session, i => i.EventId == id).AnyAsync())
                 return EditResult.Error("Cannot delete a programme that members registered for. Cancel it instead, so they can read why.");
-            var ev = await db.Events.FindOneAndDeleteAsync(session, target);
-            if (ev is null) return EditResult.Error("Cannot delete a changed programme. Review the latest version.");
+            var ev = await db.Events.Find(session, e => e.Id == id).FirstOrDefaultAsync();
+            if (ev is null || ev.Version != version) return EditResult.Error("Cannot delete a changed programme. Review the latest version.");
+            await db.Events.DeleteOneAsync(session, e => e.Id == id);
             await db.RetireAddressAsync(session, "/events/" + ev.Slug);
             await db.Gallery.UpdateManyAsync(session, g => g.RefType == "event" && g.RefId == ev.Id,
                 Builders<GalleryItem>.Update.Unset(g => g.RefId));

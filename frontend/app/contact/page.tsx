@@ -1,6 +1,6 @@
 // Contact us (/contact): the message form, then the phone, email and address of the office.
 // The admin edits the details. Until they have been saved once the API answers 404, and the form stands alone.
-import Details from '@/components/stage/Details';
+import Details, { type Detail } from '@/components/stage/Details';
 import ContactForm from '@/features/contact/components/ContactForm';
 import styles from '@/features/contact/components/ContactPage.module.css';
 import type { ContactInfo } from '@/lib/api/contracts';
@@ -28,7 +28,7 @@ export default async function ContactPage() {
       <section aria-label="Write to us"><ContactForm /></section>
       <section aria-label="Contact details">
         {info ? <Details items={[
-          ['Phone', <a key="phone" href={'tel:' + info.phone.replace(/[^+\d]/g, '')}>{info.phone}</a>],
+          ...(info.phone ? [['Phone', <a key="phone" href={'tel:' + info.phone.replace(/[^+\d]/g, '')}>{info.phone}</a>] satisfies Detail] : []),
           ['Email', <a key="email" href={'mailto:' + info.email}>{info.email}</a>],
           ['Address', <>{info.address}{info.note && <small>{info.note}</small>}</>],
         ]} /> : <p>We’re updating our office details. Please use the form.</p>}

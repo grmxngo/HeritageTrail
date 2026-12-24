@@ -9,12 +9,13 @@
 @model AdminEventEdit
 @{
     var input = Model.Input;
+    var others = VenueTimeZones.Others();
     var back = Model.IsNew ? "/admin/events" : "/coordinator/" + input.Id;
     ViewData["Title"] = Model.IsNew ? "New programme" : "Edit programme";
 }
 <div class="section-head">
     <h1>@(Model.IsNew ? "New programme" : "Edit programme")</h1>
-    <a href="@back">← Back</a>
+    <a href="@back">← Back to @(Model.IsNew ? "programmes" : "the programme")</a>
 </div>
 
 @* The form can send a poster file, so it uses the multipart encoding. *@
@@ -94,14 +95,20 @@
             </div>
             <div class="field">
                 <label asp-for="Input.TimeZone"></label>
-                <select asp-for="Input.TimeZone">
+                <select asp-for="Input.TimeZone" required>
+                    @if (string.IsNullOrWhiteSpace(input.TimeZone)) { <option value="">Choose the time zone of the venue</option> }
                     @* The zones of the seeded venues come first with a readable label; the rest follow sorted. *@
+                    @if (!string.IsNullOrWhiteSpace(input.TimeZone) && VenueTimeZones.Common.All(z => z.Id != input.TimeZone) && !others.Contains(input.TimeZone))
+                    {
+                        @* The lists differ between computers. Without its own zone here, a saved programme would move to another one. *@
+                        <option value="@input.TimeZone">@input.TimeZone</option>
+                    }
                     @foreach (var (id, label) in VenueTimeZones.Common)
                     {
                         <option value="@id">@label (@id)</option>
                     }
                     <optgroup label="Other time zones">
-                        @foreach (var id in VenueTimeZones.Others())
+                        @foreach (var id in others)
                         {
                             <option value="@id">@id</option>
                         }

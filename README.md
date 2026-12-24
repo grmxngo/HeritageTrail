@@ -23,7 +23,7 @@ Ba vai trò dùng chung trang đăng nhập. Thành viên vào **Account**, qu�
 
 ## Bản trên máy có chạy được không?
 
-Mở Docker Desktop ở chế độ Linux containers. Chạy lệnh trong thư mục chứa [compose.yaml](compose.yaml).
+Cần [Docker Desktop](https://www.docker.com/products/docker-desktop/) bản mới, ở chế độ Linux containers. Các cổng 3200 (web), 5382 (API), 9200 và 9201 (kho ảnh) phải còn trống. Chạy lệnh trong thư mục chứa [compose.yaml](compose.yaml).
 
 ~~~sh
 docker compose ps -a
@@ -72,6 +72,7 @@ Bản cài mới dùng `admin@heritagetrail.local` nếu chưa đặt `HT_ADMIN_
 | Dấu hiệu | Kiểm tra trước |
 |---|---|
 | Không mở được trang | `docker compose logs --tail 50 web api`. Mở `/healthz` trên cổng 5382 và kiểm tra `status: ok`. |
+| Lệnh cài dừng ngay ở `storage-init` | `docker compose logs --tail 50 storage-init`. Thường là thiếu `docker/storage/media-v3.zip`. Chép tệp vào rồi chạy lại lệnh cài. |
 | Có nội dung nhưng mất ảnh | `docker compose logs --tail 50 storage storage-init`. Kiểm tra lần tải đầu và `HT_S3_PUBLIC`. Nếu tải bị ngắt, khôi phục kết nối rồi chạy lại lệnh cài tương ứng. |
 | Gặp HTTP 429 | Đợi theo `Retry-After`. Không tự gửi lại thao tác lưu khi chưa rõ kết quả. |
 | Lưu gặp HTTP 409 | Giữ nội dung vừa nhập, mở lại bản mới nhất rồi đối chiếu trước khi lưu. |

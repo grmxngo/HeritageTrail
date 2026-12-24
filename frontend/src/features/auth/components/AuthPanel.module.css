@@ -1,6 +1,6 @@
 /* Login and registration forms. */
 .panel {max-width:34rem}
-.title + * { margin-top: var(--space-md); }
+.panel .title { margin-bottom: var(--space-md); }
 .intro { margin-bottom: var(--space-md); color: var(--ink-muted); }
 .form { display: grid; gap: clamp(.65rem, 1.6svh, 1rem); }
 .alternate { margin-top: var(--space-lg); font-size: var(--fs-small); color: var(--ink-muted); }
@@ -8,7 +8,7 @@
 /* Low screens: less space, so the button stays in view. */
 @media (max-height: 680px) {
   .form { gap: .5rem; }
-  .title + * { margin-top: .65rem; }
+  .panel .title { margin-bottom: .65rem; }
 }
 /* The login form shown inside another page after a session has expired. */
 .inline { max-width: 30rem; }

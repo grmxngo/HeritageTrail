@@ -130,14 +130,41 @@ public static class SiteSearch
         var filter = Builders<HeritageSite>.Filter;
         var folded = Fold(query);
         if (folded.Length == 0) return filter.Where(_ => false);
-        // A full country name means that country only: "Oman" must not find a Roman site.
-        if (folded.Length > 3 && Country(folded) is { } country) return filter.Eq(s => s.CountryCode, country);
-
-        if (Continents.TryGetValue(folded, out var codes)) return filter.In(s => s.CountryCode, codes);
-
         // Every word must match, in any order, so "petra jordan" and "taj-mahal" both find their site.
-        var words = Words(folded);
-        return words.Count == 0 ? filter.Where(_ => false) : filter.And(words.Select(word => Word(word, categories ?? [], guide)));
+        FilterDefinition<HeritageSite> All(List<string> words) =>
+            words.Count == 0 ? filter.Where(_ => false) : filter.And(words.Select(word => Word(word, categories ?? [], guide)));
+
+        var (codes, rest) = Region(folded);
+        if (codes is null) return All(Words(folded));
+        // A full country name means that country only: "Oman" must not find a Roman site.
+        var there = filter.In(s => s.CountryCode, codes);
+        if (rest.Count == 0) return there;
+        // "Museums in Europe". A name may hold a country too, so a place with all the words is found as well.
+        return guide ? there & All(rest) : (there & All(rest)) | All(Words(folded));
+    }
+
+    // The country or continent named in a folded search, and the other words. The longest name wins: "Papua New Guinea".
+    private static (string[]? Codes, List<string> Words) Region(string folded)
+    {
+        var parts = folded.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries);
+        for (var size = Math.Min(parts.Length, 6); size > 0; size--)
+            for (var at = 0; at + size <= parts.Length; at++)
+            {
+                var name = string.Join(' ', parts[at..(at + size)]);
+                var codes = Continents.GetValueOrDefault(name) ?? (name.Length > 3 && Country(name) is { } country ? [country] : null);
+                if (codes is null) continue;
+                var rest = Words(string.Join(' ', [.. parts[..at], .. parts[(at + size)..]]));
+                rest.RemoveAll(LinkingWords.Contains);
+                return (codes, rest);
+            }
+        return (null, Words(folded));
+    }
+
+    // What a search asks for besides a country. A country alone stays what it is.
+    private static List<string> Asked(string query)
+    {
+        var folded = Fold(query);
+        return Region(folded).Words is { Count: > 0 } rest ? rest : Words(folded);
     }
 
     private static readonly char[] Breaks = [' ', '-', ','];
@@ -156,7 +183,7 @@ public static class SiteSearch
     /// <summary>How well a found site answers the search. The lowest number comes first.</summary>
     public static int Rank(string query, string name, string location, string category)
     {
-        var words = Words(Fold(query));
+        var words = Asked(query);
         var asked = string.Join(' ', words);
         var called = string.Join(' ', Words(Fold(name)));
         if (called == asked) return 0;
@@ -183,7 +210,7 @@ public static class SiteSearch
     /// <summary>How far a search without a result is from this site: 0 is the same, null is not a likely typing mistake.</summary>
     public static int? Distance(string query, string searchText)
     {
-        var asked = Words(Fold(query));
+        var asked = Asked(query);
         if (asked.Count == 0) return null;
         var fields = searchText.Split('\n');
         // "Machupicchu" and "tajmahl" miss a space, so the names are compared without spaces too.

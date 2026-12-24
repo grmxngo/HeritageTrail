@@ -1,4 +1,0 @@
-/* Newsreader for headings, Manrope for text. The files are stored with the site, so no other server is contacted. */
-@font-face{font-family:Newsreader;src:url('/brand/fonts/newsreader.woff2') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}
-@font-face{font-family:Newsreader;src:url('/brand/fonts/newsreader-italic.woff2') format('woff2');font-style:italic;font-weight:200 800;font-display:swap}
-@font-face{font-family:Manrope;src:url('/brand/fonts/manrope.woff2') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}

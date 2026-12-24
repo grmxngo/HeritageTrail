@@ -45,6 +45,17 @@ public sealed class AssetRulesTests
         if (!accepted) Assert.Contains($"{width} × {height}", error);
     }
 
+    [Theory]
+    [InlineData(192, 192, true)]
+    [InlineData(500, 500, true)]
+    [InlineData(600, 191, false)]
+    public async Task ProfilePhoto_NeedsOnlyTheSizeItIsKeptIn(int width, int height, bool accepted)
+    {
+        var (image, error) = await AssetRules.PrepareAsync(File(Image(SKEncodedImageFormat.Png, width, height), "me.png"), avatar: true);
+        Assert.Equal(accepted, image is not null);
+        if (!accepted) Assert.Contains("192 × 192", error);
+    }
+
     [Fact]
     public async Task NormalizeImage_InvalidFile_RejectsUpload()
     {

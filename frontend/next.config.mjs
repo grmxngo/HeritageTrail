@@ -45,6 +45,8 @@ const config = {
     imageSizes: [16, 32, 48, 64, 96, 128, 160, 256, 320, 384],
     formats: ['image/webp'],
   },
+  // Photographs pass through here to the API, which refuses a request over 30 MB itself.
+  experimental: { middlewareClientMaxBodySize: 30_000_000 },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
