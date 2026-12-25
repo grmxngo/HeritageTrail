@@ -26,6 +26,9 @@ public static class MemberSession
     /// </summary>
     public static async Task ValidateAsync(CookieValidatePrincipalContext context)
     {
+        // The error page has to open while the database is down. It holds nothing private.
+        if (context.Request.Path.StartsWithSegments("/error")) return;
+
         var db = context.HttpContext.RequestServices.GetRequiredService<IHeritageTrailDb>();
         var id = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
         var role = context.Principal?.FindFirstValue(ClaimTypes.Role);

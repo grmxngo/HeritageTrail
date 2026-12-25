@@ -22,7 +22,7 @@ for (const status of [400, 401, 403, 404, 405, 408, 409, 410, 413, 415, 422, 429
     test(`HTTP ${status} with ${kind} gives a plain message`, async () => {
       const error = await failure(client(() => new Response(body, { status }))('/x'));
       assert.equal(error.status, status);
-      assert.equal(error.message, `Request failed (${status}).`);
+      assert.equal(error.message, status >= 500 ? 'Cannot reach the server. Please try again.' : `Request failed (${status}).`);
     });
   }
 }

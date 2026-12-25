@@ -2,13 +2,7 @@
 // Root-level error boundary rendered when the root layout itself fails.
 import { useEffect } from 'react';
 
-export default function GlobalError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
   useEffect(() => {
     if (error.digest) console.error('Global error digest:', error.digest);
   }, [error]);
@@ -24,7 +18,7 @@ export default function GlobalError({
           <p style={{ fontFamily: 'Manrope, Segoe UI, sans-serif', lineHeight: 1.65 }}>Please try again in a moment. Your account and saved data have not been changed.</p>
           <button
             type="button"
-            onClick={reset}
+            onClick={() => window.location.reload()}
             style={{ padding: '0.75rem 1.5rem', background: '#344c3c', color: '#ffffff', border: 0, borderRadius: '999px', fontFamily: 'Manrope, Segoe UI, sans-serif', fontWeight: 600, cursor: 'pointer' }}
           >
             Try again

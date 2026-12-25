@@ -58,7 +58,7 @@ export function createApiClient(base: string, fetcher: typeof fetch = fetch) {
         ? detail.error
         : typeof detail?.title === 'string'
           ? detail.title
-          : `Request failed (${response.status}).`;
+          : response.status >= 500 ? 'Cannot reach the server. Please try again.' : `Request failed (${response.status}).`;
       throw new ApiError(response.status, message, typeof detail?.delivery === 'string' ? detail.delivery : undefined,
         response.headers.get('Retry-After'));
     }
