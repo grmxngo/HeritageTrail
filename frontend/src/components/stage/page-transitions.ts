@@ -13,6 +13,12 @@ export function pageTransitions() {
   const read = (): Saved => { try { return JSON.parse(sessionStorage.getItem(STORE) ?? '{}'); } catch { return {}; } };
   const save = (value: Saved) => { try { sessionStorage.setItem(STORE, JSON.stringify(value)); } catch { /* storage is optional */ } };
   const name = (element: Element | null | undefined, value: string) => { if (element instanceof HTMLElement) element.style.viewTransitionName = value; };
+  // The next-page photograph has a shade of its own, which becomes the shade of the cover.
+  const shade = (link?: Element | null) => {
+    if (!link?.matches('.next-page')) return;
+    name(document.querySelector('.cover'), 'none');
+    name(link, 'cover');
+  };
   const samePage = (link: HTMLAnchorElement, url: URL) => link.origin === url.origin && link.pathname === url.pathname;
   const wide = () => innerWidth > 800;
   let pressed: HTMLAnchorElement | null = null;
@@ -36,6 +42,7 @@ export function pageTransitions() {
     if (own) {
       name(frame, 'none');
       name(own, 'photo');
+      shade(link);
       state.shown = link?.dataset.photo;
       const image = own.querySelector('img');
       if (image && state.shown) state.seen[state.shown] ??= { src: image.currentSrc || image.src, focus: 'background-position:50% 50%' };
@@ -81,6 +88,7 @@ export function pageTransitions() {
     if (half && frame) frame.dataset.half = '';
     const own = back && link?.querySelector('.carry');
     if (own) { name(frame, 'none'); name(own, 'photo'); }
+    if (own) shade(link);
     name(back ? link?.querySelector('.name') : document.querySelector('.cover h1'), 'title');
     root.classList.toggle('same-photograph', !!wanted && wanted === state.shown);
     root.classList.toggle('going-back', back);

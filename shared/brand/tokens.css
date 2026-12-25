@@ -65,8 +65,9 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --motion-loading: 1200ms;
-  --motion-page: 700ms; /* a photograph opening into the next page */
-  --motion-photo: 900ms; /* a photograph settling in its frame */
+  --motion-page: 700ms; /* the line of a route */
+  --motion-photo: 800ms; /* one photograph giving way to another, or moving in its frame */
+  --ease-photo: cubic-bezier(.4, 0, .3, 1); /* starts and ends softly */
   --photo-zoom: scale(1.03); /* the one hover movement for photographs that link somewhere */
 
   --z-nav: 40;

@@ -511,6 +511,30 @@ test('the pinned photograph follows the text and the pointer, on the homepage, E
   }
 });
 
+test('the photograph changes while the reader is still scrolling, and nothing dark shows in between', async t => {
+  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  t.after(() => page.close());
+  await navigate(page, origin + '/sites/petra');
+  await page.locator('.photographs-stack img[data-on]').waitFor();
+  const seen = await page.evaluate(async () => {
+    const end = document.querySelector('#culture').getBoundingClientRect().top + scrollY - 200;
+    const during = new Set();
+    let least = 1;
+    while (scrollY < end) {
+      scrollBy({ top: 12, behavior: 'instant' });
+      await new Promise(requestAnimationFrame);
+      const layers = [...document.querySelectorAll('.photographs-stack img')];
+      const cover = 1 - layers.reduce((rest, image) => rest * (1 - getComputedStyle(image).opacity), 1);
+      least = Math.min(least, cover);
+      const shown = layers.filter(image => image.matches('[data-on]')).at(-1);
+      if (shown) during.add(shown.dataset.key);
+    }
+    return { during: [...during], least };
+  });
+  for (const key of ['petra:0', 'petra:1', 'petra:2']) assert.ok(seen.during.includes(key), key + ' never came: ' + seen.during);
+  assert.ok(seen.least > .99, 'the frame showed through at ' + seen.least);
+});
+
 test('the photograph waits while the list scrolls under a resting pointer, then shows the place there', async t => {
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   t.after(() => page.close());

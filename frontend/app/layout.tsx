@@ -33,6 +33,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
+      {/* The page before stays on screen until this one is parsed down to the footer, or a slow first answer would show an empty page. */}
+      <head><link rel="expect" href="#site-foot" blocking="render" /></head>
       <body>
         <script dangerouslySetInnerHTML={{ __html: `(${pageTransitions})()` }} />
         <PublicShell>{children}</PublicShell>

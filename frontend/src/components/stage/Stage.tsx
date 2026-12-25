@@ -1,9 +1,13 @@
 'use client';
 
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { getImageProps } from 'next/image';
 import PublicationImage from '@/components/ui/PublicationImage';
 import { coverSizes, imageProps } from '@/lib/media';
 import { followReader } from './reading';
+
+// A little longer than --motion-photo.
+const FADE = 850;
 
 // One photograph of a stage. "held" shows it without colour: a programme that is over.
 export type StagePhoto = { src: string; alt: string; focus?: string; held?: boolean };
@@ -29,7 +33,11 @@ export default function Stage({ photos, first = Object.keys(photos)[0], cover, o
   const root = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const kept = useRef<HTMLDivElement>(null);
-  const [layers, setLayers] = useState(first && photos[first] ? [first] : []);
+  // The photographs in the frame, in the order they came. Those above the current one fade out again.
+  const start = first && photos[first] ? [first] : [];
+  const [{ layers, current }, setStack] = useState({ layers: start, current: first });
+  // Loaded and decoded, so ready to appear.
+  const [drawn, setDrawn] = useState(start);
   const known = useRef(photos);
   known.current = photos;
 
@@ -39,24 +47,46 @@ export default function Stage({ photos, first = Object.keys(photos)[0], cover, o
     started.current = true;
     // The reader has already moved on from the photograph the page opened with.
     if (kept.current?.dataset.key && kept.current.dataset.key !== key) window.setTimeout(() => kept.current?.removeAttribute('style'), 500);
-    if (known.current[key]) setLayers(now => now.at(-1) === key ? now : [...now.filter(item => item !== key).slice(-2), key]);
+    if (known.current[key]) setStack(now => ({ layers: now.layers.includes(key) ? now.layers : [...now.layers.slice(-5), key], current: key }));
   }, []);
-  useEffect(() => followReader(root.current!, show), [show]);
+  // The next photographs load before the reader reaches them.
+  const ahead = useRef(new Map<string, HTMLImageElement>());
+  const prepare = useCallback((keys: string[]) => {
+    for (const key of keys) {
+      const photo = known.current[key];
+      if (!photo || ahead.current.has(key)) continue;
+      const image = new Image(), { sizes, srcSet, src } = getImageProps({ ...imageProps(photo.src), alt: '', fill: true, sizes: coverSizes }).props;
+      if (srcSet) Object.assign(image, { sizes, srcset: srcSet });
+      image.src = src;
+      image.decode().catch(() => { /* the frame loads it again when it is wanted */ });
+      ahead.current.set(key, image);
+    }
+  }, []);
+  useEffect(() => followReader(root.current!, show, prepare), [show, prepare]);
   useEffect(() => { frame.current!.dataset.live = 'true'; }, []);
 
-  // Once the wanted photograph is up, the ones below it can go.
-  const settled = useCallback((key: string) => {
-    if (started.current || kept.current?.dataset.key === key) kept.current?.removeAttribute('style');
-    window.setTimeout(() => setLayers(now => now.at(-1) === key ? [key] : now), 600);
-  }, []);
+  const ready = useCallback((key: string) => setDrawn(now => now.includes(key) ? now : [...now, key]), []);
+  // Once the wanted photograph has faded in, the others can go.
+  const up = !!current && drawn.includes(current);
+  useEffect(() => {
+    if (!up) return;
+    if (started.current || kept.current?.dataset.key === current) kept.current?.removeAttribute('style');
+    const timer = window.setTimeout(() => {
+      setStack(now => now.layers.length > 1 ? { layers: [current], current } : now);
+      setDrawn(now => now.length > 1 ? [current] : now);
+    }, FADE);
+    return () => window.clearTimeout(timer);
+  }, [current, up]);
+  const at = layers.indexOf(current ?? '');
 
   return (
     <div className="stage" ref={root} data-open={open ? '' : undefined} data-form={form ? '' : undefined} data-chapters={chapters ? '' : undefined} data-first={first}
       data-plain={first && photos[first] ? undefined : ''}>
       <div className="frame" ref={frame}>
         <div className="photographs-stack">
-          {layers.map((key, at) => photos[key] && (
-            <Photograph key={key} name={key} photo={photos[key]} first={key === first} top={at === layers.length - 1} settled={settled} />
+          {layers.map((key, order) => photos[key] && (
+            <Photograph key={key} name={key} photo={photos[key]} first={key === first} ready={ready}
+              on={drawn.includes(key) && (order <= at || !up)} />
           ))}
           {/* Filled by page-transitions.ts while the page opens. */}
           <div className="photograph-kept" ref={kept} aria-hidden="true" suppressHydrationWarning />
@@ -74,26 +104,26 @@ const shift = (focus = '50%') => Math.max(0, Math.min(50, parseFloat(focus) - 25
 // The same for a photograph enlarged by a quarter, which can move a tenth of its width without baring an edge.
 const aside = (focus = '50%') => Math.max(-11, Math.min(11, 37.5 - 1.25 * parseFloat(focus))) + '%';
 
-function Photograph({ name, photo, first, top, settled }: {
-  name: string; photo: StagePhoto; first: boolean; top: boolean; settled: (key: string) => void;
+function Photograph({ name, photo, first, on, ready }: {
+  name: string; photo: StagePhoto; first: boolean; on: boolean; ready: (key: string) => void;
 }) {
   const image = useRef<HTMLImageElement>(null);
-  const [on, setOn] = useState(first);
   const style = { objectPosition: photo.focus, '--shift': shift(photo.focus), '--aside': aside(photo.focus) } as CSSProperties;
 
-  const ready = useCallback(() => {
+  const loaded = useCallback(() => {
     const element = image.current;
     if (!element?.naturalWidth) return;
     // Loaded is not yet drawable. Without this wait a slow computer fades to an empty frame.
-    element.decode().catch(() => { /* shown as soon as the browser can */ }).then(() => setOn(true));
+    // The two frames let the browser draw it transparent first, or it would appear at once.
+    element.decode().catch(() => { /* shown as soon as the browser can */ })
+      .then(() => requestAnimationFrame(() => requestAnimationFrame(() => ready(name))));
     const remember = (window as { rememberPhotograph?: (key: string, src: string, css: string) => void }).rememberPhotograph;
     remember?.(name, element.currentSrc, `background-position:${photo.focus ?? '50% 50%'};--shift:${shift(photo.focus)}`);
-  }, [name, photo.focus]);
+  }, [name, photo.focus, ready]);
   // A cached photograph may be complete before React listens.
-  useEffect(() => { if (image.current?.complete) ready(); }, [ready]);
-  useEffect(() => { if (on && top) settled(name); }, [on, top, name, settled]);
+  useEffect(() => { if (image.current?.complete) loaded(); }, [loaded]);
 
   return <PublicationImage {...imageProps(photo.src)} ref={image} fill alt={photo.alt} sizes={coverSizes} style={style}
     data-key={name} data-on={on ? '' : undefined} data-held={photo.held ? '' : undefined}
-    priority={first} fetchPriority={first ? 'high' : undefined} loading={first ? undefined : 'eager'} onLoad={ready} />;
+    priority={first} fetchPriority={first ? 'high' : undefined} loading={first ? undefined : 'eager'} onLoad={loaded} />;
 }

@@ -3,7 +3,7 @@ import BrandMark from '@/components/brand/BrandMark';
 
 export default function Footer() {
   return (
-    <footer className="site-foot">
+    <footer id="site-foot" className="site-foot">
       <div className="foot-in">
         <span className="wordmark"><BrandMark />HeritageTrail</span>
         <nav aria-label="Footer">

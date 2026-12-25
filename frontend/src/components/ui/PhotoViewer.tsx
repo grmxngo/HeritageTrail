@@ -1,7 +1,7 @@
 'use client';
 // One photograph at full size, for the gallery and for the photographs of a site. It grows out of the thumbnail
 // that was pressed and returns to it. The page that uses it keeps which photograph is open.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { media, mediaThumb } from '@/lib/media';
 import { motionTiming, reducedMotion } from '@/lib/motion';
 import { useHorizontalSwipe } from './useHorizontalSwipe';
@@ -25,7 +25,9 @@ interface Props {
 
 /** Loads the full photograph as soon as a visitor points at its thumbnail, so that it opens sharp. */
 export function prepare(imageUrl: string) {
-  new Image().src = media(imageUrl);
+  const image = new Image();
+  image.src = media(imageUrl);
+  image.decode().catch(() => { /* the viewer says so when it cannot be shown */ });
 }
 
 // The picture as it lies on the page: moved, scaled down and cut to the frame of the thumbnail.
@@ -51,6 +53,8 @@ export default function PhotoViewer({ photos, index, onChange, onClose, thumbnai
   const closeButton = useRef<HTMLButtonElement>(null);
   const direction = useRef(0);
   const closing = useRef(false);
+  // The photograph that was open fades out under the next one.
+  const [leaving, setLeaving] = useState<ViewerPhoto | null>(null);
   const swipe = useHorizontalSwipe(step);
 
   // Plays the movement between the thumbnail and the open picture; the rest of the viewer fades with it.
@@ -81,12 +85,17 @@ export default function PhotoViewer({ photos, index, onChange, onClose, thumbnai
     // Only the first appearance opens the viewer. Changing the photograph keeps it open.
   }, []);
 
+  // Both neighbours are ready before a button is pressed.
+  useEffect(() => {
+    for (const by of [1, -1]) prepare(photos[(index + by + photos.length) % photos.length].imageUrl);
+  }, [photos, index]);
+
   // Moves to the next or previous photograph and starts again at the end.
   function step(by: number) {
     if (closing.current || photos.length < 2) return;
     direction.current = by;
     const next = (index + by + photos.length) % photos.length;
-    prepare(photos[(next + by + photos.length) % photos.length].imageUrl);
+    setLeaving(reducedMotion() ? null : selected);
     onChange(photos[next].id);
   }
 
@@ -122,15 +131,18 @@ export default function PhotoViewer({ photos, index, onChange, onClose, thumbnai
           <button ref={closeButton} type="button" aria-label="Close" onClick={close}>×</button>
         </div>
         <div ref={picture} className={styles.frame}>
-          {/* A new element per photograph, so the previous one is never shown while the next one loads.
-              It exists only while the viewer is open: the full photograph is not downloaded before that. */}
-          <div className={styles.picture} key={selected.id} data-direction={direction.current} {...swipe}>
-            <img src={mediaThumb(selected.imageUrl)} alt="" onError={event => { event.currentTarget.hidden = true; }} />
-            <img src={media(selected.imageUrl)} alt={selected.caption} decoding="async"
-              onLoad={event => { event.currentTarget.dataset.ready = 'true'; }}
-              onError={event => { event.currentTarget.hidden = true; }} />
-            <span role="status" className={styles.unavailable}>Full photograph unavailable</span>
-          </div>
+          {/* A new element per photograph, over its preview while it loads. The keys let the leaving one keep its element. */}
+          {[leaving, selected].map(photo => photo && (photo !== leaving || photo.id !== selected.id) && (
+            <div className={styles.picture} key={photo.id} data-direction={photo === leaving ? undefined : direction.current}
+              data-leaving={photo === leaving ? '' : undefined} aria-hidden={photo === leaving || undefined}
+              onAnimationEnd={() => { if (photo === leaving) setLeaving(null); }} {...swipe}>
+              <img src={mediaThumb(photo.imageUrl)} alt="" onError={event => { event.currentTarget.hidden = true; }} />
+              <img src={media(photo.imageUrl)} alt={photo.caption} decoding="async"
+                onLoad={event => { event.currentTarget.dataset.ready = 'true'; }}
+                onError={event => { event.currentTarget.hidden = true; }} />
+              <span role="status" className={styles.unavailable}>Full photograph unavailable</span>
+            </div>
+          ))}
         </div>
         <div className={styles.caption} aria-live="polite" data-around>
           <p>{selected.caption}</p>

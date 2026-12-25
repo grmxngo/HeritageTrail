@@ -9,7 +9,7 @@ const mark = (element: HTMLElement, name: string, on: boolean) => {
   else element.removeAttribute(name);
 };
 
-export function followReader(stage: HTMLElement, show: (photo: string) => void) {
+export function followReader(stage: HTMLElement, show: (photo: string) => void, prepare: (photos: string[]) => void) {
   const panel = stage.querySelector<HTMLElement>('.panel')!;
   const frame = stage.querySelector<HTMLElement>('.frame')!;
   const row = stage.querySelector<HTMLElement>('.sections');
@@ -17,13 +17,16 @@ export function followReader(stage: HTMLElement, show: (photo: string) => void) 
   const first = stage.dataset.first ?? '';
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   let steps: Marked[] = [], texts: Marked[] = [], years: Marked[] = [], parts: (Marked & { link: HTMLElement })[] = [];
-  let queued = 0, waiting = 0, scrolled = -Infinity, chosen: HTMLElement | null = stage.querySelector<HTMLElement>('[data-kept]');
+  let queued = 0, waiting = 0, wanted = '', scrolled = -Infinity, chosen: HTMLElement | null = stage.querySelector<HTMLElement>('[data-kept]');
   let kept = !!chosen;
 
   const list = (selector: string) => [...stage.querySelectorAll<HTMLElement>(selector)].filter(item => item.offsetParent);
   // In a list the photograph waits until scrolling rests: one fade after another makes some computers stutter.
-  const want = (photo?: string) => {
+  // Elsewhere it changes while the reader scrolls.
+  const want = (photo = '') => {
+    if (!open && photo === wanted) return;
     window.clearTimeout(waiting);
+    wanted = photo;
     if (photo) waiting = window.setTimeout(show, open && performance.now() - scrolled < 600 ? 400 : 90, photo);
   };
 
@@ -60,6 +63,8 @@ export function followReader(stage: HTMLElement, show: (photo: string) => void) 
     if (open) current ??= steps[0];
     if (chosen) current = steps.find(step => step.element.contains(chosen)) ?? current;
     for (const step of steps) mark(step.element, 'data-on', step === current);
+    const at = current ? steps.indexOf(current) : -1;
+    prepare(steps.slice(Math.max(0, at - 1), at + 3).flatMap(step => step.element.dataset.photo ?? []));
     years.forEach((year, at) => {
       const passed = years[at + 1]?.top <= line;
       mark(year.element, 'data-on', year.top <= line && !passed);

@@ -23,14 +23,15 @@ html:has(.dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background
   overflow: clip;
 }
 .frame {
+  position: relative;
   height: clamp(120px, 95svh - 12rem, 76svh);
   margin-inline: 4.5rem;
 }
 /* While the picture moves between the page and the viewer it passes over the edges. */
 .dialog[data-flying], .dialog[data-flying] .viewer { overflow: visible; }
 .picture {
-  position: relative;
-  height: 100%;
+  position: absolute;
+  inset: 0;
   overflow: clip;
   touch-action: pan-y pinch-zoom;
 }
@@ -96,11 +97,11 @@ html:has(.dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background
 }
 
 @media (prefers-reduced-motion:no-preference) {
-  .picture[data-direction="1"] {--from:14px;animation:change var(--motion-base) var(--ease-out)}
-  .picture[data-direction="-1"] {--from:-14px;animation:change var(--motion-base) var(--ease-out)}
+  .picture:is([data-direction="1"], [data-direction="-1"]) {animation:change var(--motion-slower) var(--ease-photo)}
+  .picture[data-leaving] {animation:leave var(--motion-slower) var(--ease-photo) forwards;pointer-events:none}
   .dialog button {transition:background-color var(--motion-base)}
 }
+@keyframes leave { to {opacity:0} }
 @keyframes change {
-  from {opacity:.7;transform:translateX(var(--from))}
-  to {opacity:1;transform:none}
+  from {opacity:0}
 }
