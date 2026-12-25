@@ -505,9 +505,9 @@ test('the pinned photograph follows the text and the pointer, on the homepage, E
     await page.getByRole('navigation', { name: 'In this guide' }).getByRole('link', { name }).click();
     await shows(key);
     assert.equal(await page.evaluate(() => location.hash), '#' + id);
-    // The heading is not hidden under the header or the row of sections.
-    const top = await page.locator(`#${id}-title`).evaluate(item => item.getBoundingClientRect().top);
-    assert.ok(top > 110 && top < 400, name + ' at ' + top);
+    // The heading is not hidden under the header or the row of sections, and is whole on the screen.
+    const { top, bottom } = await page.locator(`#${id}-title`).evaluate(item => item.getBoundingClientRect());
+    assert.ok(top > 110 && bottom < 768, name + ' at ' + top);
   }
 });
 
@@ -590,6 +590,34 @@ test('the moving cover never bares its edge above the text', async t => {
       head: document.querySelector('.site-head').getBoundingClientRect().bottom,
     }));
     assert.ok(panel <= head + 1 || right >= 1439, `at ${part}: photograph ends at ${right}, text starts at ${panel}`);
+  }
+});
+
+test('each chapter of a guide opens on its photograph, which always fills the page beside the text', async t => {
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'no-preference' });
+    t.after(() => page.close());
+    await navigate(page, origin + '/sites/petra');
+    const seen = new Set();
+    for (const id of ['history', 'architecture', 'culture']) {
+      await page.locator(`.sections a[href="#${id}"]`).click();
+      await page.waitForFunction(id => Math.abs(document.getElementById(id).getBoundingClientRect().top - 64) < 2, id);
+      const photo = await page.locator(`#${id}`).getAttribute('data-photo');
+      await page.waitForFunction(photo => document.querySelector('.photographs-stack img:last-of-type')?.dataset.key === photo, photo);
+      seen.add(photo);
+      const [heading, bar] = await Promise.all([page.locator(`#${id}-title`).boundingBox(), page.locator('.sections').boundingBox()]);
+      assert.ok(heading.y > bar.y + bar.height && heading.y + heading.height < height, id);
+      for (let step = 0; step < 6; step++) {
+        await page.mouse.wheel(0, height / 4);
+        await page.waitForTimeout(120);
+        const edges = await page.evaluate(() => [...document.querySelectorAll('.photographs-stack img')].map(image => {
+          const { left, right } = image.getBoundingClientRect();
+          return [left, right];
+        }));
+        for (const [left, right] of edges) assert.ok(left < 1 && right > width - 1, `${id}: ${left} to ${right}`);
+      }
+    }
+    assert.equal(seen.size, 3);
   }
 });
 

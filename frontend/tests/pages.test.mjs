@@ -104,6 +104,17 @@ test('removing a featured site keeps distinct live links even in a small catalog
   }
 });
 
+test('a guide opens a chapter on a photograph only while the place has another one', async () => {
+  routes['/sites/hill-fort/events'] = [];
+  for (const [count, openings] of [[0, 0], [1, 0], [2, 1], [3, 2], [5, 3]]) {
+    const images = Array.from({ length: count }, (_, at) => `/images/sites/hill-fort/p${at}.jpg`);
+    routes['/sites/hill-fort'] = { ...site, images, coverImage: images[0], culturalBackground: 'A yearly fair.' };
+    const html = await render('sites/[slug]/', {}, site.slug);
+    assert.equal(html.split('class="opening"').length - 1, openings, count + ' photographs');
+    for (const id of ['history', 'architecture', 'culture', 'visit']) assert.equal(html.split(`id="${id}-title"`).length - 1, 1);
+  }
+});
+
 test('the homepage shows the places staff chose in their order, then others by name', async () => {
   const place = (slug, homePlace) => ({ ...site, id: slug, slug, name: slug, homePlace });
   routes['/sites'] = { items: [place('aa'), place('bb', 3), place('cc'), place('dd', 1), place('ee')], total: 5, pageSize: 10 };

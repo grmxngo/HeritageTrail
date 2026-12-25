@@ -12,15 +12,18 @@ export function hasCulture(site: Site) {
   return !!(site.culturalBackground || site.story || site.quote || (site.video && site.video !== site.explainerVideo));
 }
 
-// One section of a guide. It brings its own photograph, or the last one when the place has fewer.
+// One section of a guide. It opens on its own photograph across the page. When the place has no further photograph,
+// or the section is not a chapter of the story, the text goes on beside the last one.
 export function Chapter({ site, id, title, photo, photos, children }: {
   site: Site; id: string; title: string; photo: number; photos: number; children: ReactNode;
 }) {
+  const heading = <h2 id={id + '-title'}>{title}</h2>;
+  const opens = photo > 0 && photo < photos;
   return (
     <section className="chapter" id={id} aria-labelledby={id + '-title'} data-step=""
       data-photo={photos ? siteKey(site.slug, Math.min(photo, photos - 1)) : undefined}>
-      <h2 id={id + '-title'}>{title}</h2>
-      {children}
+      {opens && <header className="opening">{heading}</header>}
+      {photos > 1 ? <div className="text">{!opens && heading}{children}</div> : <>{heading}{children}</>}
     </section>
   );
 }

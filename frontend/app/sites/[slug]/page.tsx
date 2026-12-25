@@ -99,7 +99,7 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
         }}
       />
 
-      <Stage photos={photos} cover={<><h1>{site.name}</h1><p>{site.location}</p></>}>
+      <Stage photos={photos} chapters={count > 1} cover={<><h1>{site.name}</h1><p>{site.location}</p></>}>
         <Sections label="In this guide" title={site.name} items={[
           { id: 'history', name: 'History' },
           { id: 'architecture', name: 'Architecture' },

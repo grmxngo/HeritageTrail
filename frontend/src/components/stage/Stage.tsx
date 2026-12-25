@@ -18,12 +18,14 @@ type Props = {
   open?: boolean;
   /** A form page: the photograph is not pinned on a phone, where the keyboard needs the room. */
   form?: boolean;
+  /** Each chapter opens on a photograph across the page. Its text then covers the right half. */
+  chapters?: boolean;
   children: ReactNode;
 };
 
 // The photograph stays, the text passes it. A step in the text (data-step data-photo="key") brings its own photograph.
 // All text is in the page from the start, so nothing is lost without JavaScript.
-export default function Stage({ photos, first = Object.keys(photos)[0], cover, open = false, form = false, children }: Props) {
+export default function Stage({ photos, first = Object.keys(photos)[0], cover, open = false, form = false, chapters = false, children }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const kept = useRef<HTMLDivElement>(null);
@@ -49,7 +51,7 @@ export default function Stage({ photos, first = Object.keys(photos)[0], cover, o
   }, []);
 
   return (
-    <div className="stage" ref={root} data-open={open ? '' : undefined} data-form={form ? '' : undefined} data-first={first}
+    <div className="stage" ref={root} data-open={open ? '' : undefined} data-form={form ? '' : undefined} data-chapters={chapters ? '' : undefined} data-first={first}
       data-plain={first && photos[first] ? undefined : ''}>
       <div className="frame" ref={frame}>
         <div className="photographs-stack">
@@ -69,12 +71,15 @@ export default function Stage({ photos, first = Object.keys(photos)[0], cover, o
 // The part of the photograph that matters stays visible when the text covers the right half.
 const shift = (focus = '50%') => Math.max(0, Math.min(50, parseFloat(focus) - 25)) + '%';
 
+// The same for a photograph enlarged by a quarter, which can move a tenth of its width without baring an edge.
+const aside = (focus = '50%') => Math.max(-11, Math.min(11, 37.5 - 1.25 * parseFloat(focus))) + '%';
+
 function Photograph({ name, photo, first, top, settled }: {
   name: string; photo: StagePhoto; first: boolean; top: boolean; settled: (key: string) => void;
 }) {
   const image = useRef<HTMLImageElement>(null);
   const [on, setOn] = useState(first);
-  const style = { objectPosition: photo.focus, '--shift': shift(photo.focus) } as CSSProperties;
+  const style = { objectPosition: photo.focus, '--shift': shift(photo.focus), '--aside': aside(photo.focus) } as CSSProperties;
 
   const ready = useCallback(() => {
     const element = image.current;

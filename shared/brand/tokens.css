@@ -34,6 +34,7 @@
   --font-body: var(--font-manrope, Manrope),'Segoe UI',sans-serif;
   --fs-h1: clamp(2rem, 1.35rem + 2.9vw, 3.75rem);
   --fs-cover: clamp(2.75rem, min(8.2vw, 17svh), 9rem); /* title lying on a photograph */
+  --fs-opening: clamp(2.6rem, min(6.4vw, 14svh), 7rem); /* heading of a chapter lying on its photograph */
   --fs-place: clamp(2.6rem, 5vw, 5.6rem); /* one place at a time, on the homepage */
   --fs-section: clamp(2rem, 3.4vw, 3.75rem); /* heading of a large page section */
   --fs-row: clamp(1.5rem, 2.3vw, 2.3rem); /* title of a row in a list */

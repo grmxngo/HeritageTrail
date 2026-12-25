@@ -13,10 +13,10 @@ export function followReader(stage: HTMLElement, show: (photo: string) => void) 
   const panel = stage.querySelector<HTMLElement>('.panel')!;
   const frame = stage.querySelector<HTMLElement>('.frame')!;
   const row = stage.querySelector<HTMLElement>('.sections');
-  const open = stage.hasAttribute('data-open');
+  const open = stage.hasAttribute('data-open'), chapters = stage.hasAttribute('data-chapters');
   const first = stage.dataset.first ?? '';
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let steps: Marked[] = [], years: Marked[] = [], parts: (Marked & { link: HTMLElement })[] = [];
+  let steps: Marked[] = [], texts: Marked[] = [], years: Marked[] = [], parts: (Marked & { link: HTMLElement })[] = [];
   let queued = 0, waiting = 0, scrolled = -Infinity, chosen: HTMLElement | null = stage.querySelector<HTMLElement>('[data-kept]');
   let kept = !!chosen;
 
@@ -29,6 +29,7 @@ export function followReader(stage: HTMLElement, show: (photo: string) => void) 
 
   function measure() {
     steps = list('[data-step]').map(element => ({ element, top: topOf(element) }));
+    texts = chapters ? list('.chapter > .text').map(element => ({ element, top: topOf(element) })) : [];
     years = list('.years li').map(element => ({ element, top: topOf(element) }));
     parts = [...(row?.querySelectorAll<HTMLElement>('a') ?? [])].flatMap(link => {
       const element = document.getElementById(link.getAttribute('href')!.slice(1));
@@ -43,14 +44,17 @@ export function followReader(stage: HTMLElement, show: (photo: string) => void) 
     // Where the browser does not tie these two to scrolling itself (reduced motion, Firefox), they change here.
     if (!open) {
       mark(frame, 'data-reading', window.scrollY > height * .2);
-      mark(frame, 'data-beside', window.scrollY + 64 >= topOf(panel));
+      const middle = window.scrollY + height / 2;
+      mark(frame, 'data-beside', chapters
+        ? texts.some(({ element, top }) => top <= middle && top + element.offsetHeight >= middle)
+        : window.scrollY + 64 >= topOf(panel));
     }
     // On a phone the photograph covers the upper part of the screen.
     const upper = Math.max(small ? .52 : 0, .3);
     const progress = Math.max(0, Math.min(1, (window.scrollY + 64 - topOf(panel)) / Math.max(1, panel.offsetHeight - height + 64)));
     // The line moves down at the end, so the last steps get their turn too.
     const line = window.scrollY + height * (open ? upper + (.95 - upper) * progress
-      : (small ? .7 : .55) + .4 * Math.max(0, (progress - .85) / .15));
+      : (small && !chapters ? .7 : .55) + .4 * Math.max(0, (progress - .85) / .15));
     let current: Marked | undefined;
     for (const step of steps) if (step.top <= line) current = step;
     if (open) current ??= steps[0];
