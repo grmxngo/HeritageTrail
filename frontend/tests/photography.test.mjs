@@ -108,6 +108,7 @@ for (const [slug, originals] of images) {
         assert.equal(photo.focus, meta.focus);
         assert.equal(photo.mobile, meta.mobile);
         assert.equal(photo.contain, meta.contain);
+        assert.equal(photo.small, meta.small);
       }
     }
 

@@ -2,7 +2,7 @@ import type { Site } from '@/lib/api/contracts';
 import { coverImage } from './cover-image';
 import catalogue from '../catalogue-photos.json';
 
-export type SitePhoto = { src: string; alt?: string; focus?: string; mobile?: string; contain?: boolean };
+export type SitePhoto = { src: string; alt?: string; focus?: string; mobile?: string; contain?: boolean; small?: boolean };
 type CataloguePhoto = Omit<SitePhoto, 'src'> & { index: number };
 const originals = new Map<string, CataloguePhoto[]>(Object.entries(catalogue));
 

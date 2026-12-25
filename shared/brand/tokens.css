@@ -66,6 +66,7 @@
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --motion-loading: 1200ms;
   --motion-page: 700ms; /* the line of a route */
+  --photo-shape: 3/2; /* every small photograph that opens something */
   --motion-photo: 800ms; /* one photograph giving way to another, or moving in its frame */
   --ease-photo: cubic-bezier(.4, 0, .3, 1); /* starts and ends softly */
   --photo-zoom: scale(1.03); /* the one hover movement for photographs that link somewhere */

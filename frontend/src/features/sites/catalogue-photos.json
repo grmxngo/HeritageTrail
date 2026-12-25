@@ -31,7 +31,7 @@
   ],
   "great-wall": [
     {"index": 0, "alt": "The Great Wall following a bare mountain ridge", "focus": "70% 42%", "mobile": "72% 50%"},
-    {"index": 1, "alt": "Misty hills beyond the outer wall"},
+    {"index": 1, "alt": "Misty hills beyond the outer wall", "focus": "90% 50%"},
     {"index": 2, "alt": "A walkway between brick parapets"},
     {"index": 3, "alt": "A watchtower on the forested ridge"}
   ],
@@ -85,7 +85,7 @@
   ],
   "kinkaku-ji": [
     {"index": 3, "alt": "The Golden Pavilion beside the pond in Kyoto", "focus": "66% 55%", "mobile": "74% 50%"},
-    {"index": 4, "alt": "The remains of the Golden Pavilion after the 1950 fire", "contain": true},
+    {"index": 4, "alt": "The remains of the Golden Pavilion after the 1950 fire", "contain": true, "small": true},
     {"index": 2, "alt": "A corner of the gold upper floors above the pond"},
     {"index": 0, "alt": "The golden tiers against a wooded hillside"}
   ],
@@ -109,8 +109,8 @@
   ],
   "hue-imperial-city": [
     {"index": 0, "alt": "Ngọ Môn and its roofed pavilion at Huế", "focus": "50% 54%", "mobile": "35% 50%"},
-    {"index": 3, "alt": "The furnished interior of Diên Thọ Palace"},
-    {"index": 2, "alt": "The decorated Hiển Nhơn Gate above the moat"},
+    {"index": 3, "alt": "The furnished interior of Diên Thọ Palace", "small": true},
+    {"index": 2, "alt": "The decorated Hiển Nhơn Gate above the moat", "focus": "74% 50%"},
     {"index": 1, "alt": "Bronze vessels in the courtyard of the Nine Dynastic Urns"}
   ],
   "himeji-castle": [
@@ -139,7 +139,7 @@
   ],
   "amber-fort": [
     {"index": 0, "alt": "The hillside palace above Maota Lake", "focus": "52% 48%"},
-    {"index": 1, "alt": "An arch overlooking the palace courtyard at Amer"},
+    {"index": 1, "alt": "An arch overlooking the palace courtyard at Amer", "focus": "60% 40%"},
     {"index": 2, "alt": "Painted arches and screened upper windows of Ganesh Pol"},
     {"index": 3, "alt": "Mirror mosaics on the ceiling of the Sheesh Mahal"}
   ],
@@ -163,7 +163,7 @@
   ],
   "tower-of-london": [
     {"index": 0, "alt": "The concentric walls of the Tower beside the Thames", "focus": "50% 48%"},
-    {"index": 1, "alt": "Pale stone and turrets of the White Tower"},
+    {"index": 1, "alt": "Pale stone and turrets of the White Tower", "focus": "50% 22%"},
     {"index": 2, "alt": "The arcade of St John’s Chapel"},
     {"index": 3, "alt": "Timber-framed houses around Tower Green"}
   ],

@@ -10,11 +10,11 @@
 .row time b { display: block; font: 340 var(--fs-section)/.9 var(--font-display); letter-spacing: -.04em; }
 .row :global(.name) { grid-area: name; width: fit-content; font: 380 var(--fs-row)/1.1 var(--font-display); letter-spacing: -.03em; }
 .row small { grid-area: where; color: var(--ink-muted); font-size: var(--fs-small); }
-.row :global(.carry) { grid-area: photo; position: relative; aspect-ratio: 3/2; overflow: hidden; background: var(--surface); }
+.row :global(.carry) { grid-area: photo; position: relative; aspect-ratio: var(--photo-shape); overflow: hidden; background: var(--surface); }
 .row :global(.carry) img { object-fit: cover; }
 .row[data-past], .row[data-past] time { color: var(--ink-muted); }
 @media (max-width: 800px) {
   .row { grid-template: "date photo" auto "name photo" auto "where photo" 1fr / minmax(0, 1fr) 6.5rem; column-gap: var(--space-md); }
   .row time b { display: inline; font-size: var(--fs-row); }
-  .row :global(.carry) { align-self: start; aspect-ratio: 1; }
+  .row :global(.carry) { align-self: start; }
 }

@@ -21,7 +21,7 @@
 .imageButton img {
   width: 100%;
   height: auto;
-  aspect-ratio:4/3;object-fit:cover;display:block;
+  aspect-ratio:var(--photo-shape);object-fit:cover;display:block;
 }
 
 /* A photograph opened from further down the page comes into view below the header. */

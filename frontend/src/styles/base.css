@@ -193,7 +193,7 @@ p { max-width: 70ch; } /* lines never grow longer than a comfortable read */
 /* Cards: a photograph, a name, one line. The photograph (.carry) opens into the page. */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-lg) var(--space-md); }
 .site-card { display: block; min-width: 0; color: inherit; text-decoration: none; }
-.site-card .carry { position: relative; display: block; overflow: hidden; margin-bottom: var(--space-sm); aspect-ratio: 3/2; background: var(--surface); }
+.site-card .carry { position: relative; display: block; overflow: hidden; margin-bottom: var(--space-sm); aspect-ratio: var(--photo-shape); background: var(--surface); }
 .site-card .carry img { object-fit: cover; }
 .site-card .name { display: block; width: fit-content; font: 400 var(--fs-h3)/1.15 var(--font-display); letter-spacing: -.02em; }
 .site-card small { color: var(--ink-muted); font-size: var(--fs-small); }
