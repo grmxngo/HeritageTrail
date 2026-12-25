@@ -284,6 +284,45 @@ public sealed class SiteAdminTests(TestAppFactory factory) : IntegrationTest(fac
     }
 
     [Fact]
+    public async Task HomepagePlaces_FifthIsRefusedAndAFreedPositionIsReused()
+    {
+        await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
+        var token = await Http.TokenAsync(_client, "/admin/sites/new");
+        var form = SiteForm(token, "Homepage Tower", "homepage-tower", "Test City");
+        form["Input.ImagesCsv"] = "/images/sites/petra/img0.jpg";
+        form["Input.ShowOnHomepage"] = "true";
+        var second = await _db.Sites.Find(s => s.HomePlace == 2).SingleAsync();
+        try
+        {
+            var refused = await (await _client.PostAsync("/admin/sites", new FormUrlEncodedContent(form))).BodyAsync();
+            Assert.Contains("The homepage is full: Itsukushima", refused);
+            Assert.Contains(second.Name, refused);
+            Assert.False(await _db.Sites.Find(s => s.Slug == "homepage-tower").AnyAsync());
+
+            await _db.Sites.UpdateOneAsync(s => s.Id == second.Id, Builders<HeritageSite>.Update.Set(s => s.HomePlace, null));
+            Assert.Equal(HttpStatusCode.Redirect, (await _client.PostAsync("/admin/sites", new FormUrlEncodedContent(form))).StatusCode);
+            var tower = await _db.Sites.Find(s => s.Slug == "homepage-tower").SingleAsync();
+            Assert.Equal(2, tower.HomePlace);
+            Assert.Contains("On homepage, number 2", await _client.GetStringAsync("/admin/sites"));
+
+            // Saving again keeps the position; clearing the box frees it.
+            form["Input.Id"] = tower.Id;
+            foreach (var (value, place) in new (string, int?)[] { ("true", 2), ("false", null) })
+            {
+                form["Input.Revision"] = (await _db.Sites.Find(s => s.Id == tower.Id).SingleAsync()).Revision.ToString();
+                form["Input.ShowOnHomepage"] = value;
+                Assert.Equal(HttpStatusCode.Redirect, (await _client.PostAsync("/admin/sites", new FormUrlEncodedContent(form))).StatusCode);
+                Assert.Equal(place, (await _db.Sites.Find(s => s.Id == tower.Id).SingleAsync()).HomePlace);
+            }
+        }
+        finally
+        {
+            await _db.Sites.DeleteOneAsync(s => s.Slug == "homepage-tower");
+            await _db.Sites.UpdateOneAsync(s => s.Id == second.Id, Builders<HeritageSite>.Update.Set(s => s.HomePlace, second.HomePlace));
+        }
+    }
+
+    [Fact]
     public async Task EditSite_AssociatedLocation_HighlightsLocations()
     {
         var location = await _db.Sites.Find(s => s.IsAssociated).FirstOrDefaultAsync();

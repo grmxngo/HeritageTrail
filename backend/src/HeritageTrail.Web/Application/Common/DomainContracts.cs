@@ -22,6 +22,7 @@ public static class DomainContracts
     public static string MailAccepted => Domain.GetProperty("mailDelivery").GetProperty("accepted").GetString()!;
     public static string MailUnconfirmed => Domain.GetProperty("mailDelivery").GetProperty("unconfirmed").GetString()!;
     public static string MailFailed => Domain.GetProperty("mailDelivery").GetProperty("failed").GetString()!;
+    public static int HomepagePlaces => Domain.GetProperty("homepagePlaces").GetInt32();
     public static IReadOnlyDictionary<string, string> EventTypes { get; } =
         Domain.GetProperty("programmeTypes").EnumerateArray().ToFrozenDictionary(
             item => item.GetProperty("code").GetString()!,

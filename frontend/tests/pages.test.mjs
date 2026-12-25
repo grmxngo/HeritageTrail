@@ -104,6 +104,15 @@ test('removing a featured site keeps distinct live links even in a small catalog
   }
 });
 
+test('the homepage shows the places staff chose in their order, then others by name', async () => {
+  const place = (slug, homePlace) => ({ ...site, id: slug, slug, name: slug, homePlace });
+  routes['/sites'] = { items: [place('aa'), place('bb', 3), place('cc'), place('dd', 1), place('ee')], total: 5, pageSize: 10 };
+  routes['/events'] = { items: [] };
+  const html = await render('');
+  const shown = [...html.matchAll(/href="\/sites\/(\w+)"/g)].map(match => match[1]);
+  assert.deepEqual([...new Set(shown)], ['dd', 'bb', 'aa', 'cc']);
+});
+
 const archived = { ...walk, id: 'old', slug: 'old', startDate: '2020-01-01T10:00Z', endDate: '2020-01-01T11:00Z' };
 const live = { ...walk, id: 'live', slug: 'live', startDate: archived.startDate };
 

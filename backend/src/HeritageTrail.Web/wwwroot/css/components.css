@@ -173,6 +173,8 @@ select.input-validation-error {
     accent-color: var(--accent);
 }
 
+.form-block > .check + .check { margin-top: var(--space-xs); }
+
 /* File chooser: lighter, so the browser's own "Choose file" control stays readable. */
 .file-input {
     padding: var(--space-xs);
@@ -240,7 +242,7 @@ select.input-validation-error {
 @keyframes feedback { from { opacity: .5; } to { opacity: 1; } }
 
 /* Meeting time and time zone go under the start time, so the table fits a laptop screen. */
-.table .nobr small { display: block; }
+.table .nobr small, .row-title + small { display: block; }
 
 /* The last column holds the row's links and delete form; they never wrap. */
 .table .actions { white-space: nowrap; }

@@ -53,7 +53,7 @@ public abstract class IntegrationTest(TestAppFactory factory) : IDisposable
         ["Input.CulturalBackground"] = "Local festival", ["Input.Story"] = "", ["Input.FactsText"] = "",
         ["Input.Video"] = "", ["Input.ExplainerVideo"] = "", ["Input.GuideName"] = "",
         ["Input.TimelineText"] = "", ["Input.QuoteText"] = "", ["Input.Lat"] = "", ["Input.Lon"] = "",
-        ["Input.IsAssociated"] = "false"
+        ["Input.IsAssociated"] = "false", ["Input.ShowOnHomepage"] = "false"
     };
 
     protected static JsonDocument Json(string body) => JsonDocument.Parse(body);

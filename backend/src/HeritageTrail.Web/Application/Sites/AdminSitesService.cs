@@ -71,6 +71,9 @@ public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService up
         if (id is null && SiteInput.SplitList(input.ImagesCsv).Count == 0 && input.Photos?.Any(x => x.Length > 0) != true)
             problems.Add(EditResult.Invalid(nameof(input.Photos), "At least one photograph is required."));
 
+        if (input.ShowOnHomepage && FullHomepage(await db.Sites.Find(s => s.HomePlace != null && s.Id != id).ToListAsync()) is { } full)
+            problems.Add(full);
+
         var latitudeOk = TryParseCoordinate(input.Lat, 90, out var latitude);
         var longitudeOk = TryParseCoordinate(input.Lon, 180, out var longitude);
         if (!latitudeOk)
@@ -81,6 +84,11 @@ public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService up
             problems.Add(EditResult.Invalid(latitude is null ? nameof(input.Lat) : nameof(input.Lon), "Enter both latitude and longitude, or leave both empty."));
         return problems;
     }
+
+    // The refusal names the chosen places, because they can be in either of the two admin lists.
+    private static EditResult? FullHomepage(List<HeritageSite> others) => others.Count < DomainContracts.HomepagePlaces ? null
+        : EditResult.Invalid(nameof(SiteInput.ShowOnHomepage),
+            $"The homepage is full: {string.Join(", ", others.OrderBy(s => s.HomePlace).Select(s => s.Name))}. Take one of them off first.");
 
     /// <summary>Checks the form, stores new photographs, then creates or updates the site.</summary>
     public async Task<EditResult> SaveAsync(SiteInput input)
@@ -210,13 +218,23 @@ public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService up
                 var selectedCategory = await db.Categories.Find(session, c => c.Name == category).FirstOrDefaultAsync();
                 if (selectedCategory is null)
                     return EditResult.Invalid(nameof(input.Category), "Choose an existing category.");
+                // A site keeps its position. A newly chosen one takes the first free position.
+                int? place = null;
+                if (input.ShowOnHomepage)
+                {
+                    var chosen = await db.Sites.Find(session, s => s.HomePlace != null).ToListAsync();
+                    var others = chosen.Where(s => s.Id != id).ToList();
+                    if (FullHomepage(others) is { } full) return full;
+                    place = chosen.Find(s => s.Id == id)?.HomePlace ??
+                        Enumerable.Range(1, DomainContracts.HomepagePlaces).First(n => others.TrueForAll(s => s.HomePlace != n));
+                }
                 var links = new[] { InputRules.CleanOptional(input.Video), InputRules.CleanOptional(input.ExplainerVideo) };
                 foreach (var link in links.Concat(id is null ? images.Except(savedNow) : []))
                     if (!await cleanup.CanAttachAsync(session, link))
                         return EditResult.Error("This upload is no longer available. Choose another file.");
 
                 var previous = await db.Sites.FindOneAndUpdateAsync(session,
-                    target, update.Set(s => s.CategoryId, selectedCategory.Id), new FindOneAndUpdateOptions<HeritageSite> { IsUpsert = id is null });
+                    target, update.Set(s => s.CategoryId, selectedCategory.Id).Set(s => s.HomePlace, place), new FindOneAndUpdateOptions<HeritageSite> { IsUpsert = id is null });
                 if (id is not null && previous is null)
                     return await db.Sites.Find(session, item => item.Id == id).AnyAsync()
                         ? EditResult.Conflict : EditResult.Missing;

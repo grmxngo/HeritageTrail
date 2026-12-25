@@ -21,6 +21,7 @@ public static class SeedService
         await db.EnsureIndexesAsync();
         if (config.SeedMode == "None")
         {
+            await UpgradeHomepageAsync(db, env);
             await UpgradeSearchAsync(db, env, logger);
             return;
         }
@@ -38,6 +39,7 @@ public static class SeedService
         if (interrupted != null || await db.Users.Find(FilterDefinition<User>.Empty).AnyAsync())
         {
             await UpgradePublicationAsync(db, env);
+            await UpgradeHomepageAsync(db, env);
             await UpgradeSearchAsync(db, env, logger);
             // Upgrade only the original About placeholders, preserving staff edits and custom images.
             foreach (var page in SeedContent.AboutDefaults(env))
@@ -100,6 +102,23 @@ public static class SeedService
                     .Set(s => s.Region, region)
                     .Set(s => s.SearchText, SiteSearch.Text(site.Name, site.Location, code, region)).Inc(s => s.Revision, 1));
         }
+    }
+
+    // Older versions kept the homepage places in the website's source. Copy them once: afterwards every
+    // site has the field, so a later choice, or an empty one, survives a restart.
+    private static async Task UpgradeHomepageAsync(MongoContext db, IWebHostEnvironment env)
+    {
+        // An ordinary start writes nothing.
+        if (await db.Sites.Find(Builders<HeritageSite>.Filter.Exists(s => s.HomePlace)).AnyAsync()) return;
+        await db.CatalogueWriteAsync(async session =>
+        {
+            await db.Sites.UpdateManyAsync(session, FilterDefinition<HeritageSite>.Empty,
+                Builders<HeritageSite>.Update.Set(s => s.HomePlace, null));
+            foreach (var original in SeedContent.SiteDefaults(env).Where(s => s.HomePlace is not null))
+                await db.Sites.UpdateOneAsync(session, s => s.Slug == original.Slug,
+                    Builders<HeritageSite>.Update.Set(s => s.HomePlace, original.HomePlace));
+            return true;
+        });
     }
 
     // Only backfill recognizable, untouched seed rows. User edits and cleared meetings must survive restart.

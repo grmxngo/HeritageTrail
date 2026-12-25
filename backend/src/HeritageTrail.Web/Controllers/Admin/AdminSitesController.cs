@@ -43,7 +43,7 @@ public sealed class AdminSitesController(AdminSitesService service) : AdminContr
             nameof(input.Story), nameof(input.FactsText), nameof(input.Video),
             nameof(input.ExplainerVideo), nameof(input.TimelineText), nameof(input.QuoteText),
             nameof(input.GuideName), nameof(input.Lat), nameof(input.Lon),
-            nameof(input.IsAssociated));
+            nameof(input.IsAssociated), nameof(input.ShowOnHomepage));
         AddProblems(await service.CheckAsync(input));
         if (!ModelState.IsValid) return View("SiteEdit", await service.FormAsync(input));
 

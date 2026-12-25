@@ -108,6 +108,9 @@ public sealed class SiteInput
     /// <summary>True when the entry belongs to "Other heritage locations" instead of "Sites".</summary>
     public bool IsAssociated { get; set; }
 
+    /// <summary>True when the site is one of the "Featured places" of the homepage.</summary>
+    public bool ShowOnHomepage { get; set; }
+
     /// <summary>
     /// Fills a form from a stored site: the "edit" form opens with exactly the values that are in the database.
     /// </summary>
@@ -140,7 +143,8 @@ public sealed class SiteInput
         GuideName = site.GuideName,
         Lat = site.Lat?.ToString(CultureInfo.InvariantCulture),
         Lon = site.Lon?.ToString(CultureInfo.InvariantCulture),
-        IsAssociated = site.IsAssociated
+        IsAssociated = site.IsAssociated,
+        ShowOnHomepage = site.HomePlace is not null
     };
 
     /// <summary>Splits a comma-separated list and drops empty entries and surrounding spaces.</summary>

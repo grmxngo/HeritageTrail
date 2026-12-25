@@ -7,10 +7,10 @@ import ProgrammeList, { programmePhotos } from '@/features/events/components/Pro
 import ScheduleNotice from '@/features/events/components/ScheduleNotice';
 import { loadSchedule } from '@/features/events/lib/load-schedule';
 import { eventHighlights } from '@/features/events/lib/event-status';
-import { fetchCategories } from '@/lib/api';
+import { fetchCategories, type Site } from '@/lib/api';
 import { thumbnailProps } from '@/lib/media';
 import { siteKey, stagePhotos } from '@/features/sites/lib/stage-photos';
-import featured from '@/features/home/featured.json';
+import { HOMEPAGE_PLACES } from '@/lib/domain-contracts';
 import styles from '@/features/home/components/Home.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -22,9 +22,9 @@ const WAYS = [['history', 'History'], ['architecture', 'Architecture'], ['cultur
 export default async function Home() {
   const [{ sites: { items }, groups, notice, nextChange }, categories] = await Promise.all([loadSchedule(), fetchCategories().catch(() => [])]);
   const photographed = items.filter(site => site.images.length);
-  // The chosen places first, then others, so the page stays full when staff remove one.
-  const rank = (slug: string) => (featured.includes(slug) ? featured.indexOf(slug) : featured.length);
-  const places = [...photographed].sort((a, b) => rank(a.slug) - rank(b.slug)).slice(0, featured.length);
+  // The places chosen by staff first, then others in order of name, so the page stays full.
+  const rank = (site: Site) => site.homePlace ?? HOMEPAGE_PLACES + 1;
+  const places = [...photographed].sort((a, b) => rank(a) - rank(b)).slice(0, HOMEPAGE_PLACES);
   const types = categories.flatMap(({ id, name }) => {
     const site = photographed.find(item => item.category === name && !item.isAssociated);
     return site ? [{ id, name, site }] : [];

@@ -27,6 +27,8 @@ export interface Site {
   facts: string[];
   video?: string;
   isAssociated: boolean;
+  /** Position among the featured places of the homepage, when staff chose the site. */
+  homePlace?: number | null;
   explainerVideo?: string;
   timeline: TimelinePoint[];
   quote?: Epigraph;

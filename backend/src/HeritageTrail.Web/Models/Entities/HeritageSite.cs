@@ -72,6 +72,9 @@ public sealed class HeritageSite : RevisionedDocument
     /// </summary>
     public bool IsAssociated { get; set; }
 
+    /// <summary>Position among the "Featured places" of the homepage, from 1; null when staff did not choose the site.</summary>
+    public int? HomePlace { get; set; }
+
     /// <summary>Dated milestones shown as "A living history".</summary>
     public List<TimelinePoint> Timeline { get; set; } = new();
 

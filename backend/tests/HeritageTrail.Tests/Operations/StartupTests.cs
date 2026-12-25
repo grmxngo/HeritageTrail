@@ -98,6 +98,33 @@ public sealed class StartupTests(TestAppFactory factory) : IntegrationTest(facto
     });
 
     [Theory]
+    [InlineData("Once")]
+    [InlineData("None")]
+    public Task Upgrade_OlderCatalogue_ReceivesTheHomepagePlacesOnce(string mode) => WithDatabaseAsync(async (db, start) =>
+    {
+        await start("Once");
+        var original = await HomepageAsync(db);
+        Assert.Equal(["itsukushima-shrine", "petra", "hue-imperial-city", "angkor-wat"], original);
+        var revisions = await db.Sites.Find(_ => true).SortBy(s => s.Id).Project(s => s.Revision).ToListAsync();
+        await db.Sites.UpdateManyAsync(_ => true, Builders<HeritageSite>.Update.Unset(s => s.HomePlace));
+
+        await start(mode);
+        Assert.Equal(original, await HomepageAsync(db));
+        Assert.Equal(revisions, await db.Sites.Find(_ => true).SortBy(s => s.Id).Project(s => s.Revision).ToListAsync());
+
+        // Neither a smaller choice nor an empty one is filled again.
+        await db.Sites.DeleteOneAsync(s => s.Slug == "petra");
+        await start(mode);
+        Assert.Equal(["itsukushima-shrine", "hue-imperial-city", "angkor-wat"], await HomepageAsync(db));
+        await db.Sites.DeleteManyAsync(s => s.HomePlace != null);
+        await start(mode);
+        Assert.Empty(await HomepageAsync(db));
+    });
+
+    private static Task<List<string>> HomepageAsync(MongoContext db) =>
+        db.Sites.Find(s => s.HomePlace != null).SortBy(s => s.HomePlace).Project(s => s.Slug).ToListAsync();
+
+    [Theory]
     [InlineData("short", "admin@heritagetrail.local")]
     [InlineData("long-enough-password", "not-an-email")]
     public Task FirstStart_WeakAdministrator_StopsBeforeAnythingIsSaved(string password, string email) =>

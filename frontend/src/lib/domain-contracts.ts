@@ -8,4 +8,5 @@ export const MEDIA_PREFIXES = {
   thumbs: domain.thumbsPrefix,
   thumbnailRoots: domain.thumbnailFolders.map(folder => domain.imagesPrefix + folder),
 } as const;
+export const HOMEPAGE_PLACES = domain.homepagePlaces;
 export const EVENT_TYPE_DEFS = domain.programmeTypes;

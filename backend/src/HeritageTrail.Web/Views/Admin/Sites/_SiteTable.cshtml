@@ -35,7 +35,7 @@ else
                             <span class="empty">No image</span>
                         }
                     </td>
-                    <td role="cell"><a class="row-title" href="/admin/sites/@s.Id/edit">@s.Name</a></td>
+                    <td role="cell"><a class="row-title" href="/admin/sites/@s.Id/edit">@s.Name</a>@if (s.HomePlace is { } place) { <small>On homepage, number @place</small> }</td>
                     <td role="cell" data-label="Category">@s.Category</td>
                     <td role="cell" data-label="Location">@s.Location@if (s.CountryCode is null) { <small>Country needs review</small> }</td>
                     <td role="cell" class="actions">

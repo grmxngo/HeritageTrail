@@ -234,6 +234,12 @@
             <input asp-for="Input.IsAssociated" />
             <span>Other heritage location, listed in its own section</span>
         </label>
+        <label class="check">
+            <input asp-for="Input.ShowOnHomepage" />
+            <span>Show on homepage</span>
+        </label>
+        <small class="hint">The homepage features up to @DomainContracts.HomepagePlaces places. If fewer are chosen, others fill it in order of name.</small>
+        <span asp-validation-for="Input.ShowOnHomepage" class="field-error"></span>
     </div>
 
     <div class="action-row">
