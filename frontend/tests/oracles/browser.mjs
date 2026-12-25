@@ -156,6 +156,8 @@ export async function renderedFonts(page, cfg) {
 
 export async function keyboard(page) {
   await page.evaluate(() => { document.activeElement?.blur(); scrollTo({ top: 0, behavior: 'instant' }); });
+  // The links on a cover come back a moment after the page is at its top again.
+  await page.waitForFunction(() => { const cover = document.querySelector('.cover'); return !cover || getComputedStyle(cover).visibility === 'visible'; });
   const candidates = await page.evaluate(() => {
     return [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[tabindex]')].flatMap((el, i) => {
       el.setAttribute('data-audit-focus', String(i));

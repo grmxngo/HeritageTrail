@@ -105,7 +105,7 @@ jobs:
         run: node --test frontend/tests/rate-limit.stack.mjs
       - name: Verify navigation, member and admin actions, mail failures and object storage
         working-directory: frontend
-        run: node --test --test-concurrency=1 tests/navigation.browser.mjs tests/members.browser.mjs tests/stack.browser.mjs tests/visitor.browser.mjs && node --test tests/publishing.browser.mjs
+        run: node --test --test-concurrency=1 tests/navigation.browser.mjs tests/members.browser.mjs tests/stack.browser.mjs tests/visitor.browser.mjs tests/passwords.browser.mjs tests/account.browser.mjs && node --test tests/publishing.browser.mjs
       - name: Exercise interrupted removal and restore on isolated volumes
         if: github.event_name == 'workflow_dispatch'
         run: node frontend/tests/recovery.mjs
