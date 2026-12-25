@@ -91,7 +91,9 @@ export function followReader(stage: HTMLElement, show: (photo: string) => void, 
   const enter = (event: PointerEvent | FocusEvent) => {
     if ('pointerType' in event && event.pointerType === 'touch') return;
     const link = linkOf(event);
-    if (link) { chosen = link; kept = false; want(link.dataset.photo); read(); }
+    if (!link) return;
+    kept = false;
+    if (link !== chosen) { chosen = link; want(link.dataset.photo); read(); }
   };
   const leave = (event: PointerEvent | FocusEvent) => {
     const link = linkOf(event);
@@ -119,7 +121,8 @@ export function followReader(stage: HTMLElement, show: (photo: string) => void, 
   const controller = new AbortController(), { signal } = controller;
   window.addEventListener('scroll', scroll, { passive: true, signal });
   for (const type of ['wheel', 'touchmove', 'keydown', 'pointermove'] as const) window.addEventListener(type, release, { passive: true, signal });
-  stage.addEventListener('pointerover', enter, { signal });
+  // While a page scrolls, its links pass under a resting pointer. Only a list follows them; elsewhere the pointer has to move.
+  stage.addEventListener(open ? 'pointerover' : 'pointermove', enter, { passive: true, signal });
   stage.addEventListener('pointerout', leave, { signal });
   stage.addEventListener('focusin', enter, { signal });
   stage.addEventListener('focusout', leave, { signal });

@@ -76,12 +76,28 @@ for (const form of document.querySelectorAll('.admin-form')) {
       } else if (message) message.textContent = '';
       if (message) field.setAttribute('aria-invalid', String(!field.validity.valid));
     }
-    if (!invalid.length) return;
+    if (!invalid.length) {
+      // Photographs take a few seconds. Say so, and take no second press.
+      const { submitter } = event;
+      if (event.defaultPrevented || !submitter) return;
+      submitter.dataset.label = submitter.textContent;
+      submitter.textContent = 'Saving…';
+      setTimeout(() => { submitter.disabled = true; });
+      return;
+    }
     event.preventDefault();
     invalid[0].closest('details')?.setAttribute('open', '');
     invalid[0].focus();
   });
 }
+
+// Back may show the page as it was left.
+addEventListener('pageshow', ({ persisted }) => {
+  if (persisted) for (const button of document.querySelectorAll('.admin-form button[data-label]')) {
+    button.textContent = button.dataset.label;
+    button.disabled = false;
+  }
+});
 
 // ---- Replies -------------------------------------------------------------------------------------------
 // Sending one reply loads the page again, and a session can end while somebody writes. What is typed stays in this

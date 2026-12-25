@@ -541,12 +541,16 @@ test('a page that opens with text beside a photograph moves only the half that s
   t.after(() => page.close());
   await page.addInitScript(() => addEventListener('pagereveal', event => event.viewTransition?.ready.then(() => {
     window.moved = document.querySelector('.frame').offsetWidth;
+    // The form moves in its own layer, above the photograph, whose edge would cut through the words.
+    const layer = part => Number(getComputedStyle(document.documentElement, `::view-transition-group(${part})`).zIndex) || 0;
+    window.above = document.querySelector('.panel').style.viewTransitionName === 'text-after' && layer('text-after') > layer('photo');
   })));
   for (const from of ['/', '/sites', '/sites/petra']) {
     await navigate(page, origin + from);
     await page.getByRole('link', { name: 'Log in', exact: true }).first().click();
     await page.waitForURL('**/login*');
     assert.equal(await page.waitForFunction(() => window.moved).then(found => found.jsonValue()), 683, from);
+    assert.equal(await page.evaluate(() => window.above), true, from);
     await page.waitForFunction(() => !document.querySelector('.frame').hasAttribute('data-half'));
   }
 });
@@ -573,6 +577,35 @@ test('the photograph waits while the list scrolls under a resting pointer, then 
     return wanted && document.querySelector(`.photographs-stack img[data-on][data-key="${wanted}"]`);
   });
   assert.equal(await page.evaluate(() => window.changes.length), 1);
+});
+
+test('scrolling the homepage under a resting pointer changes the photograph once for each place', async t => {
+  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  t.after(() => page.close());
+  await navigate(page, origin + '/');
+  const links = page.locator('main article').first().locator('a[data-photo]');
+  await page.locator('main article').first().scrollIntoViewIfNeeded();
+  const { x, width } = await links.last().boundingBox();
+  await page.evaluate(() => {
+    window.seen = [];
+    new MutationObserver(changes => { for (const { target } of changes) if (target.hasAttribute('data-on')) window.seen.push(target.dataset.key); })
+      .observe(document.querySelector('.photographs-stack'), { subtree: true, attributes: true, attributeFilter: ['data-on'] });
+  });
+  await page.mouse.move(x + width / 2, 600);
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { window.seen = []; });
+  for (let step = 0; step < 24; step++) {
+    await page.mouse.wheel(0, 110);
+    await page.waitForTimeout(100);
+  }
+  await page.waitForTimeout(500);
+  const seen = await page.evaluate(() => window.seen);
+  assert.ok(seen.length >= 2, 'the photographs follow the text');
+  assert.equal(new Set(seen).size, seen.length, seen.join(' '));
+  // A pointer that moves does choose.
+  const link = page.locator('main article').last().locator('a[data-photo]').last();
+  await link.hover();
+  await page.waitForFunction(key => document.querySelector(`.photographs-stack img[data-on][data-key="${key}"]`), await link.getAttribute('data-photo'));
 });
 
 test('a photograph opens into the guide and Back returns to the same place', async t => {
@@ -626,6 +659,7 @@ test('a press or typing during a page change is never lost', async t => {
   await navigate(page, origin + '/');
   await during(explore, events, '/explore');
   await page.waitForURL(origin + '/events');
+  assert.equal(await page.locator(':focus-visible').count(), 0, 'a press draws no keyboard outline');
 });
 
 test('Back from the header link to Explore shows the homepage with its own cover', async t => {
@@ -640,6 +674,34 @@ test('Back from the header link to Explore shows the homepage with its own cover
   await page.waitForFunction(() => document.querySelector('.photographs-stack img[data-on]'));
   assert.equal(await page.locator('[data-kept]').count(), 0);
   assert.equal(await page.locator('.photographs-stack img[data-on]').last().getAttribute('data-key'), cover);
+});
+
+test('Back to a page that was scrolled shows the photograph of that place at once, and nothing lies over the text', async t => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1366, height: 768 }]) {
+    const page = await browser.newPage({ viewport });
+    t.after(() => page.close());
+    await page.addInitScript(() => addEventListener('pagereveal', event => event.viewTransition?.ready.then(() => {
+      const kept = document.querySelector('.photograph-kept');
+      const shown = [...document.querySelectorAll('.photographs-stack img[data-on]')].at(-1)?.dataset.key;
+      window.atOnce = { photo: kept.style.backgroundImage ? kept.dataset.key : shown, text: document.querySelector('.panel').style.viewTransitionName };
+    })));
+    await navigate(page, origin + '/sites/hue-imperial-city');
+    await page.evaluate(() => scrollTo(0, document.querySelector('#culture').getBoundingClientRect().bottom + scrollY - innerHeight * .9));
+    const shown = () => page.evaluate(() => [...document.querySelectorAll('.photographs-stack img[data-on]')].at(-1)?.dataset.key);
+    await page.waitForFunction(() => document.querySelectorAll('.photographs-stack img').length === 1 &&
+      document.querySelector('.photographs-stack img[data-on]')?.dataset.key !== document.querySelector('.stage').dataset.first);
+    const before = await shown();
+    if (viewport.width < 800) await page.locator('.nav-toggle').click();
+    await page.locator('a[href="/login"]').filter({ visible: true }).first().click();
+    await page.waitForURL(origin + '/login');
+    await page.waitForTimeout(1200);
+    await page.goBack();
+    const atOnce = await page.waitForFunction(() => window.atOnce).then(found => found.jsonValue());
+    assert.deepEqual(atOnce, { photo: before, text: 'text-after' });
+    await page.waitForTimeout(1500);
+    assert.equal(await shown(), before);
+    assert.equal(await page.locator('.photograph-kept[style*=background]').count(), 0);
+  }
 });
 
 test('the menu on a phone lies over the page, and the header keeps its place on short and long pages', async t => {
@@ -659,6 +721,8 @@ test('a link to the invitation marks Invite in the row of sections', async t => 
   t.after(() => page.close());
   await page.goto(origin + '/sites/petra#share');
   await page.waitForFunction(() => document.querySelector('.sections a[data-on]')?.hash === '#share');
+  await page.waitForFunction(() => document.activeElement?.matches('#share a'));
+  assert.equal(await page.locator('#share a:focus-visible').count(), 0);
 });
 
 test('with reduced motion the cover fills the page and leaves before the text reaches it', async t => {

@@ -32,8 +32,13 @@ public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService up
     {
         var categories = await db.Categories.Find(FilterDefinition<Category>.Empty).ToListAsync();
         input ??= new SiteInput { Category = categories.FirstOrDefault()?.Name ?? "", IsAssociated = associated };
+        // Said beside the box before anything is sent: a refused form loses the chosen photographs.
+        var id = InputRules.CleanOptional(input.Id);
+        var full = input.ShowOnHomepage ? null
+            : FullHomepage(await db.Sites.Find(s => s.HomePlace != null && s.Id != id).ToListAsync());
         return new AdminSiteEdit
         {
+            HomepageFull = full?.Message,
             Input = input,
             Categories = categories,
             // Keep pending removals visible and checked until a save succeeds.

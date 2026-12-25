@@ -338,6 +338,7 @@ a:is(:hover, :focus-visible) > .name { text-decoration-color: currentColor; }
   /* Moving between pages: the photograph opens and the pressed name becomes the title. */
   @view-transition { navigation: auto; }
 }
+@keyframes photo-in { from { opacity: 0; } }
 @keyframes photo-aside { from { translate: 0 0; } to { translate: calc(var(--shift, 0%) * -1) 0; } }
 @keyframes photo-lower { to { translate: 0 calc((var(--tall) - var(--low)) / 2); } }
 @keyframes cover-leaves { to { opacity: 0; visibility: hidden; } }
@@ -361,6 +362,10 @@ a:is(:hover, :focus-visible) > .name { text-decoration-color: currentColor; }
 .same-photograph::view-transition-old(photo) { animation: none; } /* below, until the new copy has loaded */
 .same-photograph::view-transition-new(photo) { animation: none; }
 .same-photograph.going-back::view-transition-new(photo) { display: none; }
+/* On a phone the two crops differ much: the new one comes softly over the old one. */
+@media (max-width: 800px) {
+  .same-photograph:not(.going-back)::view-transition-new(photo) { animation: photo-in var(--motion-slow) var(--ease); mix-blend-mode: normal; }
+}
 ::view-transition-old(title), ::view-transition-new(title) { width: auto; height: 100%; }
 ::view-transition-old(root), ::view-transition-old(text-before) { animation-duration: var(--motion-base); }
 ::view-transition-new(root), ::view-transition-new(text-after) { animation-duration: var(--motion-slower); animation-delay: var(--motion-base); animation-fill-mode: both; }

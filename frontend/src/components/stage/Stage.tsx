@@ -73,8 +73,10 @@ export default function Stage({ photos, first = Object.keys(photos)[0], cover, o
   const up = !!current && drawn.includes(current);
   useEffect(() => {
     if (!up) return;
-    if (started.current || kept.current?.dataset.key === current) kept.current?.removeAttribute('style');
+    // The same photograph stays on top until this one has faded in below it.
+    if (started.current && kept.current?.dataset.key !== current) kept.current?.removeAttribute('style');
     const timer = window.setTimeout(() => {
+      kept.current?.removeAttribute('style');
       setStack(now => now.layers.length > 1 ? { layers: [current], current } : now);
       setDrawn(now => now.length > 1 ? [current] : now);
     }, motionTiming(root.current!, '--motion-photo').duration + 50);

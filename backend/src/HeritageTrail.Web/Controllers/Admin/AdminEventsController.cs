@@ -61,7 +61,7 @@ public sealed class AdminEventsController(AdminEventsService service) : AdminCon
             return View("EventEdit", await service.FormAsync(input));
         }
 
-        TempData["Notice"] = string.IsNullOrWhiteSpace(input.Id) ? "Programme created." : "Programme updated.";
+        TempData["Notice"] = $"{input.Title?.Trim()} was {(string.IsNullOrWhiteSpace(input.Id) ? "added" : "updated")}.";
         return RedirectToAction(nameof(Events));
     }
 

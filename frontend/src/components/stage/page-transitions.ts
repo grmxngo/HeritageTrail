@@ -4,7 +4,7 @@
 //
 // The layout writes this function at the start of the <body> as text: it has to run before the first picture of a page, and a
 // separate file would hold the document back while React already starts. So it may only use what is inside it.
-type Saved = { shown?: string; left?: Record<string, string | undefined>; seen?: Record<string, { src: string; focus: string }> };
+type Saved = { shown?: string; at?: Record<string, string | undefined>; left?: Record<string, string | undefined>; seen?: Record<string, { src: string; focus: string }> };
 type Activation = { from?: { url: string }; entry?: { url: string }; navigationType?: string };
 type Swap = Event & { viewTransition?: { ready: Promise<void>; finished: Promise<void>; updateCallbackDone?: Promise<void>; skipTransition: () => void }; activation?: Activation };
 
@@ -23,10 +23,10 @@ export function pageTransitions() {
   // Only the left half of the photograph shows: always on a page that opens with text, in a guide beside a text, elsewhere
   // once the text has covered the cover. It moves as that half, or it would lie over the text until the end.
   // On a phone the text of a guide hides the photograph, which then stays out of the movement.
-  const showing = () => {
+  const showing = (): 'whole' | 'half' | 'none' => {
     const stage = document.querySelector<HTMLElement>('.stage');
     const phone = innerWidth <= 800, chapters = stage?.dataset.chapters !== undefined;
-    if (!stage || innerHeight <= 480 || (phone && !chapters)) return { part: 'whole', under: false };
+    if (!stage || innerHeight <= 480 || (phone && !chapters)) return 'whole';
     // A clear strip of photograph above or below the text still counts as whole.
     const strip = innerHeight * .12;
     const from = phone ? innerHeight / 2 : (stage.querySelector('.frame')?.getBoundingClientRect().top ?? 0) + strip;
@@ -35,14 +35,19 @@ export function pageTransitions() {
       const { top, bottom } = text.getBoundingClientRect();
       return top <= from && bottom >= to;
     });
-    return { part: !half ? 'whole' : phone ? 'none' : 'half', under: !half };
+    return !half ? 'whole' : phone ? 'none' : 'half';
   };
-  // Prepares the frame, and the text that lies over a whole photograph, which stays over it.
+  // Prepares the frame, and the text over or beside the photograph. The text stays above it, or the edge of a photograph
+  // that grows or shrinks would cut through the words.
   const settle = (frame: HTMLElement | null, text: string) => {
-    const { part, under } = showing();
+    const part = showing();
     if (part === 'half' && frame) frame.dataset.half = '';
     if (part === 'none') name(frame, 'none');
-    if (under) name(document.querySelector('.panel'), text);
+    // On a phone the text of a list passes below the photograph instead, and stays there.
+    const panel = document.querySelector('.panel');
+    const below = innerWidth <= 800 && !panel?.closest('[data-chapters]') && !!frame && panel!.getBoundingClientRect().top < frame.getBoundingClientRect().bottom - 1;
+    if (!below) name(panel, text);
+    return part;
   };
   let pressed: HTMLAnchorElement | null = null;
 
@@ -61,7 +66,8 @@ export function pageTransitions() {
     const { clientX, clientY, ctrlKey, metaKey, shiftKey, altKey } = event;
     after.then(() => {
       const target = document.elementFromPoint(clientX, clientY);
-      target?.closest<HTMLElement>('a, button, input, textarea, select')?.focus({ preventScroll: true });
+      // Focus from code draws the keyboard outline, so only a field takes it.
+      target?.closest<HTMLElement>('input, textarea, select')?.focus({ preventScroll: true });
       target?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: window, clientX, clientY, ctrlKey, metaKey, shiftKey, altKey }));
     });
   }, true);
@@ -72,8 +78,9 @@ export function pageTransitions() {
   addEventListener('pageswap', event => {
     const { viewTransition, activation } = event as Swap;
     if (activation?.entry) {
-      // Back returns to the link that was pressed here, and only to that one.
+      // Back returns to the photograph that was up, and to the link that was pressed here, only to that one.
       const state = read(), used = pressed && samePage(pressed, new URL(activation.entry.url)) ? pressed.getAttribute('href') : null;
+      state.at = { ...state.at, [location.pathname]: [...document.querySelectorAll<HTMLElement>('.photographs-stack img[data-on]')].at(-1)?.dataset.key };
       state.left = { ...state.left, [location.pathname]: used ?? undefined };
       save(state);
     }
@@ -119,7 +126,7 @@ export function pageTransitions() {
     const stage = document.querySelector<HTMLElement>('.stage');
     const frame = document.querySelector<HTMLElement>('.frame');
     const part = !back && location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    const wanted = (link || part || null)?.dataset.photo ?? stage?.dataset.first;
+    const wanted = (link || part || null)?.dataset.photo ?? (back ? state.at?.[location.pathname] : undefined) ?? stage?.dataset.first;
     const seen = wanted ? state.seen?.[wanted] : undefined;
     // The stage starts with its first photograph. Cover it with the wanted one until the page takes over.
     const keep = document.querySelector<HTMLElement>('.photograph-kept');
@@ -127,7 +134,7 @@ export function pageTransitions() {
       keep.style.cssText = `background-image:url("${seen.src}");${seen.focus}`;
       keep.dataset.key = wanted;
       // The page clears it when its own photograph is up. When it was quicker than this event, time does.
-      setTimeout(() => { if (frame?.dataset.live) keep.removeAttribute('style'); }, 1500);
+      setTimeout(() => { if (frame?.querySelector(`img[data-on][data-key="${wanted}"]`)) keep.removeAttribute('style'); }, 1500);
     }
     if (link) {
       link.dataset.kept = '';
@@ -137,10 +144,11 @@ export function pageTransitions() {
     moving = viewTransition;
     const root = document.documentElement;
     const own = back && link?.querySelector('.carry');
+    let moves: string = 'whole';
     if (own) { name(frame, 'none'); name(own, 'photo'); shade(link); }
-    else settle(frame, 'text-after');
+    else moves = settle(frame, 'text-after');
     name(back ? link?.querySelector('.name') : document.querySelector('.cover h1'), 'title');
-    root.classList.toggle('same-photograph', !!wanted && wanted === state.shown);
+    root.classList.toggle('same-photograph', moves !== 'none' && !!wanted && wanted === state.shown);
     root.classList.toggle('going-back', back);
     const finish = () => {
       if (moving === viewTransition) moving = undefined;

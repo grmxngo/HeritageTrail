@@ -19,7 +19,7 @@
     <label class="sr-only" for="member-status">Accounts</label>
     <select id="member-status" name="status">
         <option value="">All accounts</option>
-        <option value="open" selected="@(Model.Status == "open")">Open</option>
+        <option value="open" selected="@(Model.Status == "open")">Active</option>
         <option value="locked" selected="@(Model.Status == "locked")">Locked</option>
     </select>
     <button class="btn btn-ghost" type="submit">Search</button>
@@ -52,7 +52,7 @@ else
                         <td role="cell" class="row-title"><a href="/admin/members/@m.Id">@m.Name</a></td>
                         <td role="cell" data-label="Email">@m.Email</td>
                         <td role="cell" data-label="Role">@(m.Role == DomainContracts.CoordinatorRole ? "Coordinator" : "Member")</td>
-                        <td role="cell" data-label="Account"><span class="status @(m.LockedAt is null ? "status-answered" : "status-open")">@(m.LockedAt is null ? "Open" : "Locked")</span></td>
+                        <td role="cell" data-label="Account"><span class="status @(m.LockedAt is null ? "status-answered" : "status-open")">@(m.LockedAt is null ? "Active" : "Locked")</span></td>
                     </tr>
                 }
             </tbody>

@@ -26,6 +26,9 @@ public sealed class AdminSiteEdit
 
     /// <summary>True when the form creates an entry (the heading and button wording depend on it).</summary>
     public bool IsNew { get; init; }
+
+    /// <summary>Why the site cannot be added to the homepage now; null when it can, or is already there.</summary>
+    public string? HomepageFull { get; init; }
 }
 
 /// <summary>Shared table model for Admin Sites and Admin Other Heritage Locations.</summary>

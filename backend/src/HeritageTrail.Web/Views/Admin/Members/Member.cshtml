@@ -23,7 +23,7 @@
         <dl class="details">
             <dt>Role</dt><dd>@(coordinator ? "Coordinator" : "Member")</dd>
             <dt>Account</dt>
-            <dd><span class="status @(locked ? "status-open" : "status-answered")">@(locked ? "Locked" : "Open")</span></dd>
+            <dd><span class="status @(locked ? "status-open" : "status-answered")">@(locked ? "Locked" : "Active")</span></dd>
             <dt>Email</dt><dd>@user.Email</dd>
             @foreach (var (label, value) in new[] { ("Occupation", user.Occupation), ("Organisation", user.Organization), ("Phone", user.Phone), ("Address", user.Address) })
             {

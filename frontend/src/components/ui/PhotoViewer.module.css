@@ -14,6 +14,7 @@ html:has(.dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background
   background: transparent;
   color: var(--on-accent);
 }
+.dialog:focus { outline: none; }
 .dialog::backdrop {
   background: var(--night);
 }

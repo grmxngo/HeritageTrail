@@ -43,6 +43,7 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
   const [staff, setStaff] = useState(false);
   const [coordinator, setCoordinator] = useState<string | null>(null);
   const writing = useRef(false);
+  const [withdrawn, setWithdrawn] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -136,6 +137,7 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
     try {
       const result = await setInterest(slug, next, startDate, closesAt, attendanceVersion);
       setInterested(result.interested);
+      setWithdrawn(!next && !result.interested);
     } catch (err) {
       if (isUnauthorized(err)) {
         // Back without logging in: the button waits for a new press.
@@ -184,6 +186,7 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
   return (
     <div className={styles.control}>
       {interested && <p role="status">You are registered. {instructions}</p>}
+      {!interested && withdrawn && <p role="status">Your interest is withdrawn.</p>}
       <div className={styles.actions}>
         <button type="button" className={interested ? 'btn btn-ghost' : 'btn'} onClick={() => change(!interested)} disabled={busy || interested === null}>
           {interested === null ? 'Checking…' : interested ? 'Withdraw interest' : 'Register interest'}

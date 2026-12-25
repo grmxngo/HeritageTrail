@@ -91,7 +91,9 @@ export default function InviteForm({ slug, siteName, hasTicket }: { slug: string
     focusOnReturn.current = false;
     const section = document.getElementById('share');
     section?.scrollIntoView({ block: 'start', behavior: 'instant' });
-    section?.querySelector<HTMLElement>('input, a, button')?.focus({ preventScroll: true });
+    const target = section?.querySelector<HTMLElement>('input, a, button');
+    // The keyboard goes on from here. The outline would look like an error to somebody with a mouse.
+    target?.focus({ preventScroll: true, focusVisible: target.matches('input') } as FocusOptions);
   }, [session]);
 
   if (session === 'checking') return <p role="status">Checking sign-in…</p>;

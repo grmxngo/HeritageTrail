@@ -62,9 +62,7 @@ public sealed class AdminSitesController(AdminSitesService service) : AdminContr
             return View("SiteEdit", await service.FormAsync(input));
         }
 
-        TempData["Notice"] = string.IsNullOrWhiteSpace(input.Id)
-            ? (input.IsAssociated ? "Location added." : "Site created.")
-            : (input.IsAssociated ? "Location updated." : "Site updated.");
+        TempData["Notice"] = $"{input.Name?.Trim()} was {(string.IsNullOrWhiteSpace(input.Id) ? "added" : "updated")}.";
         return RedirectToAction(input.IsAssociated ? nameof(Locations) : nameof(Sites));
     }
 

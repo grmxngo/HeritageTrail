@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { AccountIcon } from './Avatar';
 import styles from './AccountSettings.module.css';
 
@@ -10,7 +10,8 @@ type Props = { title: string; open: boolean; onClose: () => void; children: Reac
 // so a question that is half written is still there when it opens again.
 export default function AccountDialog({ title, open, onClose, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  // Before the next frame, or the window would show empty for a moment while it closes.
+  useLayoutEffect(() => {
     const box = dialog.current;
     if (open && box && !box.open) {
       box.showModal();

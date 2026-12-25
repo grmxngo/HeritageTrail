@@ -294,6 +294,8 @@ public sealed class SiteAdminTests(TestAppFactory factory) : IntegrationTest(fac
         var second = await _db.Sites.Find(s => s.HomePlace == 2).SingleAsync();
         try
         {
+            // The form says so before anything is sent.
+            Assert.Contains("The homepage is full: Itsukushima", await (await _client.GetAsync("/admin/sites/new")).BodyAsync());
             var refused = await (await _client.PostAsync("/admin/sites", new FormUrlEncodedContent(form))).BodyAsync();
             Assert.Contains("The homepage is full: Itsukushima", refused);
             Assert.Contains(second.Name, refused);
@@ -330,7 +332,7 @@ public sealed class SiteAdminTests(TestAppFactory factory) : IntegrationTest(fac
 
         await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var html = await _client.GetStringAsync($"/admin/sites/{location.Id}/edit");
-        Assert.Contains("<title>Edit location", html);
+        Assert.Contains("<title>Edit " + location.Name, WebUtility.HtmlDecode(html));
         Assert.Matches("<a class=\"on\" href=\"/admin/locations\"", html);
     }
 

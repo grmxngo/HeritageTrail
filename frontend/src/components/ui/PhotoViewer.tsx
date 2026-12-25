@@ -50,7 +50,6 @@ export default function PhotoViewer({ photos, index, onChange, onClose, thumbnai
   const selected = photos[index];
   const dialog = useRef<HTMLDialogElement>(null);
   const picture = useRef<HTMLDivElement>(null);
-  const closeButton = useRef<HTMLButtonElement>(null);
   const direction = useRef(0);
   const closing = useRef(false);
   // The photograph that was open fades out under the next one.
@@ -80,7 +79,8 @@ export default function PhotoViewer({ photos, index, onChange, onClose, thumbnai
     const viewer = dialog.current;
     if (!viewer || viewer.open) return;
     viewer.showModal();
-    closeButton.current?.focus();
+    // The window itself takes the focus: a button would get an outline at the first arrow key.
+    viewer.focus();
     fly(false);
     // Only the first appearance opens the viewer. Changing the photograph keeps it open.
   }, []);
@@ -112,6 +112,7 @@ export default function PhotoViewer({ photos, index, onChange, onClose, thumbnai
   return (
     <dialog
       ref={dialog}
+      tabIndex={-1}
       className={styles.dialog}
       aria-label="Photograph viewer"
       onClick={event => { if (event.target === event.currentTarget || event.target === event.currentTarget.firstElementChild) close(); }}
@@ -128,7 +129,7 @@ export default function PhotoViewer({ photos, index, onChange, onClose, thumbnai
             <button type="button" aria-label="Previous" onClick={() => step(-1)}>←</button>
             <button type="button" aria-label="Next" onClick={() => step(1)}>→</button>
           </div>}
-          <button ref={closeButton} type="button" aria-label="Close" onClick={close}>×</button>
+          <button type="button" aria-label="Close" onClick={close}>×</button>
         </div>
         <div ref={picture} className={styles.frame}>
           {/* A new element per photograph, over its preview while it loads. The keys let the leaving one keep its element. */}

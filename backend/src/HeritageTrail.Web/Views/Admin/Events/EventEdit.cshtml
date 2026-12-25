@@ -11,10 +11,11 @@
     var input = Model.Input;
     var others = VenueTimeZones.Others();
     var back = Model.IsNew ? "/admin/events" : "/coordinator/" + input.Id;
-    ViewData["Title"] = Model.IsNew ? "New programme" : "Edit programme";
+    var heading = Model.IsNew ? "New programme" : string.IsNullOrWhiteSpace(input.Title) ? "Edit programme" : "Edit " + input.Title.Trim();
+    ViewData["Title"] = heading;
 }
 <div class="section-head">
-    <h1>@(Model.IsNew ? "New programme" : "Edit programme")</h1>
+    <h1>@heading</h1>
     <a href="@back">← Back to @(Model.IsNew ? "programmes" : "the programme")</a>
 </div>
 

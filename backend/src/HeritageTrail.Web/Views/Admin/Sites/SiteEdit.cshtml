@@ -18,7 +18,7 @@
     var listName = isLocation ? "locations" : "sites";
     var heading = Model.IsNew
         ? (isLocation ? "New location" : "New site")
-        : (isLocation ? "Edit location" : "Edit site");
+        : string.IsNullOrWhiteSpace(input.Name) ? (isLocation ? "Edit location" : "Edit site") : "Edit " + input.Name.Trim();
     ViewData["Title"] = heading;
     ViewData["AdminSection"] = listUrl;
     var saveLabel = Model.IsNew ? (isLocation ? "Add location" : "Add site") : "Save";
@@ -73,6 +73,7 @@
             <div class="field">
                 <label asp-for="Input.Location"></label>
                 <input asp-for="Input.Location" required maxlength="120" />
+                <small class="hint">Place and country, for example Hội An, Vietnam.</small>
                 <span asp-validation-for="Input.Location" class="field-error"></span>
             </div>
             <div class="field">
@@ -235,10 +236,10 @@
             <span>Other heritage location, listed in its own section</span>
         </label>
         <label class="check">
-            <input asp-for="Input.ShowOnHomepage" />
+            <input asp-for="Input.ShowOnHomepage" disabled="@(Model.HomepageFull is not null)" />
             <span>Show on homepage</span>
         </label>
-        <small class="hint">The homepage features up to @DomainContracts.HomepagePlaces places. If fewer are chosen, others fill it in order of name.</small>
+        <small class="hint">@(Model.HomepageFull ?? $"The homepage features up to {DomainContracts.HomepagePlaces} places. If fewer are chosen, others fill it in order of name.")</small>
         <span asp-validation-for="Input.ShowOnHomepage" class="field-error"></span>
     </div>
 
