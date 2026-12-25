@@ -27,7 +27,7 @@
 .form { display:grid; grid-template-columns:minmax(0, 1fr); gap:.65rem; }
 .form[hidden] { display:none; }
 .form :global(.field-label) { font-size:var(--fs-small); margin-bottom:.2rem; }
-.form input { min-width:0; width:100%; font-size:1rem; }
+.form input { min-width:0; width:100%; font-size:var(--fs-field); }
 .form :global(.field-control) { padding:.6rem .8rem; min-height:44px; }
 .hint { font-size:var(--fs-micro); color:var(--ink-muted); }
 .actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.65rem; }

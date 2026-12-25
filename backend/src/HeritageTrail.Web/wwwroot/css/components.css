@@ -127,8 +127,8 @@ textarea:focus,
 select:focus {
     outline: none;
     outline-offset: 2px;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent), 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent);
+    border-color: var(--focus-line);
+    box-shadow: var(--focus-halo);
 }
 
 @media (forced-colors: active) {

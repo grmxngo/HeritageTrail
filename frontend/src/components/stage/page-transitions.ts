@@ -20,7 +20,27 @@ export function pageTransitions() {
     name(link, 'cover');
   };
   const samePage = (link: HTMLAnchorElement, url: URL) => link.origin === url.origin && link.pathname === url.pathname;
-  const wide = () => innerWidth > 800;
+  // Only the left half of the photograph shows: always on a page that opens with text, in a guide beside a text, elsewhere
+  // once the text has covered the cover. It moves as that half, or it would lie over the text until the end.
+  // On a phone the text of a guide hides the photograph, which then stays out of the movement.
+  const showing = () => {
+    const stage = document.querySelector<HTMLElement>('.stage');
+    const phone = innerWidth <= 800, chapters = stage?.dataset.chapters !== undefined;
+    if (!stage || innerHeight <= 480 || (phone && !chapters)) return { part: 'whole', under: false };
+    const beside = chapters && [...stage.querySelectorAll('.chapter > .text')].some(text => {
+      const { top, bottom } = text.getBoundingClientRect();
+      return top < innerHeight / 2 && bottom > innerHeight / 2;
+    });
+    const half = stage.dataset.open !== undefined || (chapters ? beside : scrollY > innerHeight / 2);
+    return { part: !half ? 'whole' : phone ? 'none' : 'half', under: !half };
+  };
+  // Prepares the frame, and the text that lies over a whole photograph, which stays over it.
+  const settle = (frame: HTMLElement | null, text: string) => {
+    const { part, under } = showing();
+    if (part === 'half' && frame) frame.dataset.half = '';
+    if (part === 'none') name(frame, 'none');
+    if (under) name(document.querySelector('.panel'), text);
+  };
   let pressed: HTMLAnchorElement | null = null;
 
   addEventListener('click', event => { pressed = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null; }, true);
@@ -48,7 +68,7 @@ export function pageTransitions() {
       if (image && state.shown) state.seen[state.shown] ??= { src: image.currentSrc || image.src, focus: 'background-position:50% 50%' };
     } else {
       state.shown = shown?.dataset.key;
-      if (frame && wide() && scrollY > innerHeight / 2) frame.dataset.half = '';
+      settle(frame, 'text-before');
     }
     name(link?.querySelector('.name') ?? (activation.navigationType === 'traverse' && scrollY < innerHeight * .4
       ? document.querySelector('.cover h1') : null), 'title');
@@ -84,17 +104,15 @@ export function pageTransitions() {
     }
     if (!viewTransition) return;
     const root = document.documentElement;
-    const half = frame && wide() && scrollY > innerHeight / 2;
-    if (half && frame) frame.dataset.half = '';
     const own = back && link?.querySelector('.carry');
-    if (own) { name(frame, 'none'); name(own, 'photo'); }
-    if (own) shade(link);
+    if (own) { name(frame, 'none'); name(own, 'photo'); shade(link); }
+    else settle(frame, 'text-after');
     name(back ? link?.querySelector('.name') : document.querySelector('.cover h1'), 'title');
     root.classList.toggle('same-photograph', !!wanted && wanted === state.shown);
     root.classList.toggle('going-back', back);
     const finish = () => {
       root.classList.remove('same-photograph', 'going-back');
-      if (half) delete frame?.dataset.half;
+      delete frame?.dataset.half;
       for (const element of document.querySelectorAll<HTMLElement>('[style*=view-transition]')) element.style.viewTransitionName = '';
     };
     viewTransition.ready.catch(() => { /* a second press replaces the first */ });

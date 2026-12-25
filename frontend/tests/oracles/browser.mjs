@@ -178,7 +178,8 @@ export async function keyboard(page) {
       swatch.style.color = ring;
       const expected = swatch.style.color === 'currentcolor' ? s.color : swatch.style.color;
       return { expected, key: el.getAttribute('data-audit-focus'), html: el.outerHTML.slice(0, 200), outline: s.outlineStyle, width: parseFloat(s.outlineWidth), color: s.outlineColor,
-        shadow: s.boxShadow, visible: r.width > 0 && r.height > 0 && s.visibility !== 'hidden', obscured: center && !el.contains(center) && !center.contains(el) };
+        // The ring of a search goes around its whole shape, the field and its button.
+        shadow: s.boxShadow === 'none' && el.matches('.search input') ? getComputedStyle(el.parentElement).boxShadow : s.boxShadow, visible: r.width > 0 && r.height > 0 && s.visibility !== 'hidden', obscured: center && !el.contains(center) && !center.contains(el) };
     });
     if (!item || seen.has(item.key)) break;
     seen.add(item.key); samples.push(item);

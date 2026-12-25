@@ -55,7 +55,7 @@
 .site-head, .site-foot { container-type: inline-size; }
 .site-foot { overflow-wrap: anywhere; }
 @container (max-width: 24rem) {
-  .site-foot .wordmark { font-size: 1rem; }
+  .site-foot .wordmark { font-size: var(--fs-field); }
 }
 @container (max-width: 72rem) {
   .nav { gap: var(--space-sm); }
@@ -73,14 +73,14 @@
   .nav .nav-register { justify-content: center; }
 }
 @container (max-width: 40rem) {
-  .wordmark { font-size: 1.4rem; }
+  .wordmark { font-size: var(--fs-wordmark); }
   .wordmark svg, .wordmark .home-mark { width: 28px; height: 36px; }
   .nav-actions > a { display: none; }
   .nav-open .nav-mobile-only { display: flex; }
   .nav-open { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container (max-width: 22.5rem) {
-  .site-head .wordmark { font-size: 1.2rem; gap: var(--space-xs); }
+  .site-head .wordmark { font-size: var(--fs-wordmark-phone); gap: var(--space-xs); }
   .nav-toggle { gap: var(--space-2xs); padding-inline: var(--space-xs); }
 }
 

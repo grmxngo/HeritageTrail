@@ -2,12 +2,10 @@
 
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { getImageProps } from 'next/image';
+import { motionTiming } from '@/lib/motion';
 import PublicationImage from '@/components/ui/PublicationImage';
 import { coverSizes, imageProps } from '@/lib/media';
 import { followReader } from './reading';
-
-// A little longer than --motion-photo.
-const FADE = 850;
 
 // One photograph of a stage. "held" shows it without colour: a programme that is over.
 export type StagePhoto = { src: string; alt: string; focus?: string; held?: boolean };
@@ -74,7 +72,7 @@ export default function Stage({ photos, first = Object.keys(photos)[0], cover, o
     const timer = window.setTimeout(() => {
       setStack(now => now.layers.length > 1 ? { layers: [current], current } : now);
       setDrawn(now => now.length > 1 ? [current] : now);
-    }, FADE);
+    }, motionTiming(root.current!, '--motion-photo').duration + 50);
     return () => window.clearTimeout(timer);
   }, [current, up]);
   const at = layers.indexOf(current ?? '');

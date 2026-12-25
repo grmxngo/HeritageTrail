@@ -1,7 +1,7 @@
 /* The nearest programme, on the cover under the search. */
 .next { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .9rem; width: fit-content; min-height: 44px; margin-top: var(--space-md); padding-top: .6rem; text-decoration: none; }
 .next span { color: var(--gold); font-size: var(--fs-small); font-weight: 650; }
-.next b { font: 400 var(--fs-row)/1.15 var(--font-display); letter-spacing: -.02em; text-decoration: underline 1px rgb(255 255 255 / .5); text-underline-offset: .22em; transition: text-decoration-color var(--motion-base); }
+.next b { font: 400 var(--fs-row)/1.15 var(--font-display); letter-spacing: -.02em; text-decoration: underline 1px color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: .22em; transition: text-decoration-color var(--motion-base); }
 .next:is(:hover, :focus-visible) b { text-decoration-color: currentColor; }
 .next time { font-size: var(--fs-small); font-weight: 600; }
 

@@ -191,7 +191,8 @@ test('Contact keeps a visible focus indicator on invalid fields and in forced co
     await navigate(page, origin + '/contact');
     const name = page.locator('#name');
     await name.click();
-    const normal = await name.evaluate(el => getComputedStyle(el).borderColor);
+    const [normal, glow] = await name.evaluate(el => [getComputedStyle(el).borderColor, getComputedStyle(el).boxShadow]);
+    assert.notEqual(glow, 'none');
     await page.keyboard.press('Tab');
     assert.ok(await page.locator('#email').evaluate(el => el.matches(':focus-visible')));
 
@@ -209,7 +210,7 @@ test('Contact keeps a visible focus indicator on invalid fields and in forced co
     assert.ok(invalid.focused);
     assert.notEqual(invalid.border, normal);
     assert.equal(invalid.border, invalid.error);
-    assert.ok(invalid.shadow.includes(invalid.border));
+    assert.ok(invalid.shadow !== 'none' && invalid.shadow !== glow);
 
     await page.emulateMedia({ forcedColors: 'active' });
     assert.ok(await name.evaluate(el => {
@@ -533,6 +534,21 @@ test('the photograph changes while the reader is still scrolling, and nothing da
   });
   for (const key of ['petra:0', 'petra:1', 'petra:2']) assert.ok(seen.during.includes(key), key + ' never came: ' + seen.during);
   assert.ok(seen.least > .99, 'the frame showed through at ' + seen.least);
+});
+
+test('a page that opens with text beside a photograph moves only the half that shows', async t => {
+  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  t.after(() => page.close());
+  await page.addInitScript(() => addEventListener('pagereveal', event => event.viewTransition?.ready.then(() => {
+    window.moved = document.querySelector('.frame').offsetWidth;
+  })));
+  for (const from of ['/', '/sites', '/sites/petra']) {
+    await navigate(page, origin + from);
+    await page.getByRole('link', { name: 'Log in', exact: true }).first().click();
+    await page.waitForURL('**/login*');
+    assert.equal(await page.waitForFunction(() => window.moved).then(found => found.jsonValue()), 683, from);
+    await page.waitForFunction(() => !document.querySelector('.frame').hasAttribute('data-half'));
+  }
 });
 
 test('the photograph waits while the list scrolls under a resting pointer, then shows the place there', async t => {

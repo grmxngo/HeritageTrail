@@ -115,7 +115,7 @@ a:is(:hover, :focus-visible) > .name { text-decoration-color: currentColor; }
   align-self: center;
   margin-inline-end: auto;
   overflow: hidden;
-  font: 450 1.15rem var(--font-display);
+  font: 450 var(--fs-bar) var(--font-display);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -143,7 +143,7 @@ a:is(:hover, :focus-visible) > .name { text-decoration-color: currentColor; }
 
 /* Large rows: places on Explore, types on the homepage */
 .place-list { scroll-margin-top: calc(var(--head-height) + 40px); }
-.place-list h2 { margin: 0; padding: 2.6rem 0 .8rem; font: 650 1rem var(--font-body); letter-spacing: 0; color: var(--accent-alt); }
+.place-list h2 { margin: 0; padding: 2.6rem 0 .8rem; font: 650 var(--fs-field) var(--font-body); letter-spacing: 0; color: var(--accent-alt); }
 .place-list a {
   display: flex;
   justify-content: space-between;
@@ -344,17 +344,22 @@ a:is(:hover, :focus-visible) > .name { text-decoration-color: currentColor; }
 .site-head { view-transition-name: head; }
 ::view-transition-group(*) { animation-duration: var(--motion-photo); animation-timing-function: var(--ease-photo); }
 ::view-transition-old(photo), ::view-transition-new(photo) { animation-duration: var(--motion-photo); animation-timing-function: var(--ease-photo); }
-::view-transition-old(photo), ::view-transition-new(photo) { width: 100%; height: 100%; object-fit: cover; }
+::view-transition-old(photo), ::view-transition-new(photo) { width: 100%; height: 100%; object-fit: cover; overflow: clip; }
 /* The shade and the lines on a cover stay above the moving photograph, so it does not darken at the end. */
 ::view-transition-group(cover) { z-index: 1; }
+/* So does the first line of text under a photograph. */
+::view-transition-group(text-before), ::view-transition-group(text-after) { z-index: 1; }
 ::view-transition-group(title) { z-index: 2; }
 ::view-transition-group(head) { z-index: 3; }
-::view-transition-old(cover), ::view-transition-new(cover) { width: 100%; height: 100%; object-fit: cover; object-position: 0 100%; animation-duration: var(--motion-photo); animation-timing-function: var(--ease-photo); }
+::view-transition-old(cover), ::view-transition-new(cover) { width: 100%; height: 100%; object-fit: cover; object-position: 0 100%; overflow: clip; animation-duration: var(--motion-photo); animation-timing-function: var(--ease-photo); }
+/* Without a cover on the other page they come once the photograph is there, and go before it leaves. */
+::view-transition-old(cover):only-child { animation-duration: var(--motion-base); }
+::view-transition-new(cover):only-child { animation-duration: var(--motion-slow); animation-delay: calc(var(--motion-photo) - var(--motion-slow)); animation-fill-mode: both; }
 /* The same photograph on both sides only opens; nothing fades. */
 .same-photograph .stage .frame { background: none; } /* it would hide the old copy until the new one has loaded */
 .same-photograph::view-transition-old(photo) { animation: none; } /* below, until the new copy has loaded */
 .same-photograph::view-transition-new(photo) { animation: none; }
 .same-photograph.going-back::view-transition-new(photo) { display: none; }
 ::view-transition-old(title), ::view-transition-new(title) { width: auto; height: 100%; }
-::view-transition-old(root) { animation-duration: var(--motion-base); }
-::view-transition-new(root) { animation-duration: var(--motion-slower); animation-delay: var(--motion-base); animation-fill-mode: both; }
+::view-transition-old(root), ::view-transition-old(text-before) { animation-duration: var(--motion-base); }
+::view-transition-new(root), ::view-transition-new(text-after) { animation-duration: var(--motion-slower); animation-delay: var(--motion-base); animation-fill-mode: both; }

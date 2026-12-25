@@ -76,12 +76,12 @@ html:has(.dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background
   border-radius: 50%;
   background: transparent;
   color: inherit;
-  font-size: 1.45rem;
+  font-size: var(--fs-glyph);
   line-height: 1;
 }
 .caption { min-height: 6.25rem; text-align: center; padding-top: 1rem; overflow-wrap: anywhere; }
 .caption a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-small); color: var(--gold); text-underline-offset: .2em; }
-.caption p { margin: auto; font: clamp(1.25rem, 1.85vw, 1.8rem)/1.2 var(--font-display); }
+.caption p { margin: auto; font: var(--fs-caption)/1.2 var(--font-display); }
 .caption a:hover { text-decoration-thickness: 2px; }
 @media (min-width: 761px) {
   .controls button { position: absolute; top: calc(50% - 2.75rem); }

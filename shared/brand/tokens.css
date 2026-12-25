@@ -41,6 +41,13 @@
   --fs-h2: clamp(1.5rem, 1.15rem + 1.6vw, 2.5rem);
   --fs-h3: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
   --fs-body: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --fs-caption: clamp(1.25rem, 1.85vw, 1.8rem); /* under a photograph in the viewer */
+  --fs-glyph: 1.45rem; /* arrows and the cross of the viewer */
+  --fs-record: 1.375rem; /* name of a record in the admin console on a phone */
+  --fs-wordmark: 1.4rem;
+  --fs-wordmark-phone: 1.2rem;
+  --fs-bar: 1.15rem; /* name of the place in the bar of its sections */
+  --fs-field: 1rem; /* fields and other plain controls; smaller makes a phone zoom in */
   --fs-small: 0.875rem;
   --fs-micro: 0.8125rem;
 
@@ -66,6 +73,9 @@
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --motion-loading: 1200ms;
   --motion-page: 700ms; /* the line of a route */
+  --focus-line: color-mix(in srgb, var(--accent) 62%, var(--border)); /* the border of a field in use, still 3:1 on its background */
+  --focus-halo-invalid: 0 0 0 3px color-mix(in srgb, var(--danger) 16%, transparent);
+  --focus-halo: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); /* and the glow around it */
   --photo-shape: 3/2; /* every small photograph that opens something */
   --motion-photo: 800ms; /* one photograph giving way to another, or moving in its frame */
   --ease-photo: cubic-bezier(.4, 0, .3, 1); /* starts and ends softly */

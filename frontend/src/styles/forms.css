@@ -18,7 +18,7 @@ input, textarea, select { background: var(--surface-raised); }
   border: 1px solid var(--border);
   border-radius: var(--radius);
   color: var(--ink);
-  font-size: 1rem;
+  font-size: var(--fs-field);
 }
 
 textarea.field-control {
@@ -31,8 +31,8 @@ textarea:focus-visible,
 select:focus-visible {
   outline: none;
   outline-offset: 2px;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent), 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent);
+  border-color: var(--focus-line);
+  box-shadow: var(--focus-halo);
 }
 
 /* High contrast modes suppress shadows. */
@@ -49,7 +49,7 @@ textarea[aria-invalid="true"] {
 .field-control[aria-invalid="true"]:focus-visible,
 textarea[aria-invalid="true"]:focus-visible {
   border-color: var(--danger);
-  box-shadow: 0 0 0 1px var(--danger), 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent);
+  box-shadow: var(--focus-halo-invalid);
 }
 
 .field-error {
@@ -98,7 +98,10 @@ textarea[aria-invalid="true"]:focus-visible {
 
 /* Search: one field and its button in one shape. The homepage and Heritage Sites use it. */
 .search { display: flex; width: min(100%, 25rem); margin-top: var(--space-md); border-radius: var(--radius-pill); background: var(--parchment); color: var(--ink); --focus-ring: var(--accent-alt); }
-.search input { flex: 1; min-width: 0; min-height: 50px; padding: 0 0 0 1.3rem; border: 0; border-radius: var(--radius-pill); background: none; color: inherit; font-size: 1rem; }
+.search input { flex: 1; min-width: 0; min-height: 50px; padding: 0 0 0 1.3rem; border: 0; border-radius: var(--radius-pill); background: none; color: inherit; font-size: var(--fs-field); }
+.search input:focus-visible { box-shadow: none; }
+.search:has(input:focus-visible) { box-shadow: 0 0 0 1px var(--focus-line), var(--focus-halo); } /* around the whole shape, not half of it */
+.cover .search:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--gold); }
 .search button { min-height: 42px; margin: 4px; padding: 0 1.2rem; border: 0; border-radius: var(--radius-pill); background: var(--forest); color: var(--parchment); font-size: var(--fs-small); font-weight: 650; transition: background-color var(--motion-base); }
 .search button:hover { background: var(--accent-alt); }
 
