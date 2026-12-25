@@ -124,6 +124,15 @@ test('the homepage shows the places staff chose in their order, then others by n
   assert.deepEqual([...new Set(shown)], ['dd', 'bb', 'aa', 'cc']);
 });
 
+test('a photograph too small for the whole page stays in the row of photographs', async () => {
+  const images = [0, 2, 3, 4].map(at => `/images/sites/kinkaku-ji/img${at}.jpg`);
+  routes['/sites/kinkaku-ji'] = { ...site, slug: 'kinkaku-ji', images, coverImage: images[2], culturalBackground: 'Tea.' };
+  routes['/sites/kinkaku-ji/events'] = [];
+  const html = await render('sites/[slug]/', {}, 'kinkaku-ji');
+  assert.equal(html.split('class="opening"').length - 1, 2);
+  assert.match(html, /The remains of the Golden Pavilion after the 1950 fire/);
+});
+
 const archived = { ...walk, id: 'old', slug: 'old', startDate: '2020-01-01T10:00Z', endDate: '2020-01-01T11:00Z' };
 const live = { ...walk, id: 'live', slug: 'live', startDate: archived.startDate };
 
@@ -136,6 +145,18 @@ test('home and events put future dates first and still show a live programme', a
     assert.doesNotMatch(html, /No upcoming programmes/);
     assert.match(html, /href="\/events\/live"[\s\S]*href="\/events\/old"/);
   }
+});
+
+test('the cover of the homepage names the nearest programme to come, or nothing', async () => {
+  const later = { ...walk, id: 'later', slug: 'later', title: 'Later walk', startDate: '2099-05-01T10:00Z', endDate: '2099-05-01T11:00Z' };
+  const off = { ...walk, id: 'off', slug: 'off', title: 'Called off', startDate: '2098-01-01T10:00Z', endDate: '2098-01-01T11:00Z', cancelled: true };
+  const line = /Next programme<\/span> <b>([^<]+)<\/b>/;
+  routes['/events'] = { items: [later, off, archived, live, walk] };
+  assert.equal(line.exec(await render(''))?.[1], walk.title);
+  routes['/events'] = { items: [off, archived, live] };
+  assert.doesNotMatch(await render(''), /Next programme/);
+  routes['/events'] = new Response(null, { status: 503 });
+  assert.doesNotMatch(await render(''), /Next programme/);
 });
 
 test('a quiet calendar keeps recent visits and scopes the notice to the active filter', async () => {

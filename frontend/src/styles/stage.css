@@ -72,6 +72,10 @@
   text-wrap: balance;
 }
 .cover p { margin: var(--space-sm) 0 0; font-weight: 600; }
+/* On a phone the search and the next programme push the title up, so the shade goes higher. */
+@media (max-width: 800px) {
+  .cover:has(form) { background: linear-gradient(0deg, rgb(var(--shade), .88), rgb(var(--shade), .55) 45%, rgb(var(--shade), .4) 72%, transparent); }
+}
 
 /* The text column */
 .panel h1 { margin: 0; padding-top: clamp(2rem, 7svh, 4.5rem); }
@@ -308,7 +312,7 @@ a:is(:hover, :focus-visible) > .name { text-decoration-color: currentColor; }
 @media (max-height: 480px) {
   .frame, .stage[data-open] .frame { position: relative; top: 0; }
   .stage[data-open] .panel { margin-top: 0; }
-  .stage .panel, .stage[data-chapters] .panel { width: auto; margin: 0; }
+  .stage .panel, .stage:not([data-open]) .panel, .stage[data-chapters] .panel { width: auto; margin: 0; }
   .sections { position: static; }
   .opening { height: auto; padding-block: 2.6rem 0; color: inherit; background: none; }
   .opening h2 { text-shadow: none; max-width: none; font-size: var(--fs-section); }

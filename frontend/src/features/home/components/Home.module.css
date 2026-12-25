@@ -1,3 +1,10 @@
+/* The nearest programme, on the cover under the search. */
+.next { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .9rem; width: fit-content; min-height: 44px; margin-top: var(--space-md); padding-top: .6rem; text-decoration: none; }
+.next span { color: var(--gold); font-size: var(--fs-small); font-weight: 650; }
+.next b { font: 400 var(--fs-row)/1.15 var(--font-display); letter-spacing: -.02em; text-decoration: underline 1px rgb(255 255 255 / .5); text-underline-offset: .22em; transition: text-decoration-color var(--motion-base); }
+.next:is(:hover, :focus-visible) b { text-decoration-color: currentColor; }
+.next time { font-size: var(--fs-small); font-weight: 600; }
+
 /* Homepage: one place at a time. The others step back until it is their turn. */
 .place {
   display: flex;
@@ -19,7 +26,7 @@
 .ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); margin-top: var(--space-md); }
 .ways a { font-size: var(--fs-small); font-weight: 600; text-decoration: underline transparent 1px; text-underline-offset: .25em; transition: text-decoration-color var(--motion-base); }
 .ways a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
-.ways span { transition: opacity var(--motion-slower) var(--ease); position: relative; display: block; aspect-ratio: 4/3; margin-bottom: .5rem; }
+.ways span { transition: opacity var(--motion-slower) var(--ease); position: relative; display: block; aspect-ratio: var(--photo-shape); margin-bottom: .5rem; }
 .ways img { object-fit: cover; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .ways a:hover img { transform: var(--photo-zoom); }

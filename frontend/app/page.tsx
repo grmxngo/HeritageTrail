@@ -7,6 +7,7 @@ import ProgrammeList, { programmePhotos } from '@/features/events/components/Pro
 import ScheduleNotice from '@/features/events/components/ScheduleNotice';
 import { loadSchedule } from '@/features/events/lib/load-schedule';
 import { eventHighlights } from '@/features/events/lib/event-status';
+import { eventDate } from '@/features/events/lib/event-time';
 import { fetchCategories, type Site } from '@/lib/api';
 import { thumbnailProps } from '@/lib/media';
 import { siteKey, stagePhotos } from '@/features/sites/lib/stage-photos';
@@ -18,7 +19,7 @@ export const dynamic = 'force-dynamic';
 // The three parts of a guide that a featured place opens directly.
 const WAYS = [['history', 'History'], ['architecture', 'Architecture'], ['culture', 'Culture']] as const;
 
-// Home (/): search, four featured places, the types of place, then the next programmes.
+// Home (/): search and the next programme, four featured places, the types of place, then the next programmes.
 export default async function Home() {
   const [{ sites: { items }, groups, notice, nextChange }, categories] = await Promise.all([loadSchedule(), fetchCategories().catch(() => [])]);
   const photographed = items.filter(site => site.images.length);
@@ -31,6 +32,7 @@ export default async function Home() {
   });
   // What is coming or happening now, and the last programme held.
   const current = eventHighlights(groups).filter(item => item.status !== 'past').map(item => item.event);
+  const [next] = groups.upcoming;
   const programmes = [...current.slice(0, 3), ...groups.past.slice(0, 1)];
   const photos = {
     ...Object.assign({}, ...places.map(site => stagePhotos(site, WAYS.length + 1))),
@@ -67,6 +69,11 @@ export default async function Home() {
         <h1 id="home-title">Explore heritage sites</h1>
         <p>The history, architecture and culture of places around the world.</p>
         <HomeSearch />
+        {next && (
+          <a className={styles.next} href={'/events/' + next.slug}>
+            <span>Next programme</span> <b>{next.title}</b> <time dateTime={next.startDate}>{eventDate(next.startDate, next.timeZone)}</time>
+          </a>
+        )}
       </>}>
         <div className="section-head">
           <h2>Featured places</h2>
@@ -85,7 +92,7 @@ export default async function Home() {
                   const [key, photo] = own[at + 1] ?? own[0];
                   return (
                     <a key={id} href={`/sites/${site.slug}#${id}`} data-photo={key}>
-                      <span className="zoom"><PublicationImage {...thumbnailProps(photo.src)} alt="" fill sizes="(max-width: 800px) 30vw, 14vw" /></span>
+                      <span className="zoom"><PublicationImage {...thumbnailProps(photo.src)} alt="" fill sizes="(max-width: 800px) 30vw, 14vw" style={{ objectPosition: photo.focus }} /></span>
                       {name}
                     </a>
                   );
