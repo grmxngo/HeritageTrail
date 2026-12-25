@@ -598,6 +598,69 @@ test('a photograph opens into the guide and Back returns to the same place', asy
   assert.deepEqual(errors, []);
 });
 
+test('a press or typing during a page change is never lost', async t => {
+  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  t.after(() => page.close());
+  const middle = async selector => {
+    const box = await page.locator(selector).filter({ visible: true }).first().boundingBox();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  };
+  await navigate(page, origin + '/login');
+  const email = await middle('main input[type=email]');
+  await navigate(page, origin + '/');
+  const [login, explore, events] = [await middle('.nav-actions a[href="/login"]'), await middle('.nav a[href="/explore"]'), await middle('.nav a[href="/events"]')];
+  // The press goes where the element will be, like a hand that already knows the page.
+  const during = async (first, second, address) => {
+    await page.mouse.click(...first);
+    await page.waitForURL(origin + address);
+    await page.waitForTimeout(150);
+    await page.mouse.move(...second);
+    await page.mouse.down();
+    await page.waitForTimeout(60);
+    await page.mouse.up();
+  };
+  await during(login, email, '/login');
+  await page.waitForFunction(() => document.activeElement?.matches('input[type=email]'));
+  await page.keyboard.type('visitor@example.com');
+  assert.equal(await page.locator('main input[type=email]').inputValue(), 'visitor@example.com');
+  await navigate(page, origin + '/');
+  await during(explore, events, '/explore');
+  await page.waitForURL(origin + '/events');
+});
+
+test('Back from the header link to Explore shows the homepage with its own cover', async t => {
+  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  t.after(() => page.close());
+  await navigate(page, origin + '/');
+  const cover = await page.locator('.stage').getAttribute('data-first');
+  await page.locator('.nav a[href="/explore"]').click();
+  await page.waitForURL(origin + '/explore');
+  await page.goBack();
+  await page.waitForURL(origin + '/');
+  await page.waitForFunction(() => document.querySelector('.photographs-stack img[data-on]'));
+  assert.equal(await page.locator('[data-kept]').count(), 0);
+  assert.equal(await page.locator('.photographs-stack img[data-on]').last().getAttribute('data-key'), cover);
+});
+
+test('the menu on a phone lies over the page, and the header keeps its place on short and long pages', async t => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  t.after(() => page.close());
+  await navigate(page, origin + '/explore');
+  const top = () => page.locator('main').evaluate(main => main.getBoundingClientRect().top);
+  const before = await top();
+  await page.locator('.nav-toggle').click();
+  await page.locator('.nav-open').waitFor();
+  assert.equal(await top(), before);
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'scroll');
+});
+
+test('a link to the invitation marks Invite in the row of sections', async t => {
+  const page = await browser.newPage({ viewport: { width: 1920, height: 950 } });
+  t.after(() => page.close());
+  await page.goto(origin + '/sites/petra#share');
+  await page.waitForFunction(() => document.querySelector('.sections a[data-on]')?.hash === '#share');
+});
+
 test('with reduced motion the cover fills the page and leaves before the text reaches it', async t => {
   for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
     const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });

@@ -24,6 +24,7 @@
   transition-property: opacity, scale, translate;
 }
 .photographs-stack img[data-on] { opacity: 1; }
+.photographs-stack img[data-waiting] { transition: none; }
 .photographs-stack img[data-held] { filter: grayscale(1); }
 /* Beside the text only the left half shows, so the photograph moves over to keep its subject in view. */
 @media (min-width: 801px) and (min-height: 481px) {

@@ -90,7 +90,7 @@ export default function InviteForm({ slug, siteName, hasTicket }: { slug: string
     if (!focusOnReturn.current || session === 'checking') return;
     focusOnReturn.current = false;
     const section = document.getElementById('share');
-    section?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    section?.scrollIntoView({ block: 'start', behavior: 'instant' });
     section?.querySelector<HTMLElement>('input, a, button')?.focus({ preventScroll: true });
   }, [session]);
 

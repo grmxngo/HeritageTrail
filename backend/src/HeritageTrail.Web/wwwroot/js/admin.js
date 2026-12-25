@@ -103,11 +103,10 @@ for (const box of document.querySelectorAll('.reply-form textarea')) {
 // ---- Lists ---------------------------------------------------------------------------------------------
 const plain = text => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
 
-// The search box of a list. It appears only with JavaScript and compares the visible text of every entry.
+// The search box of a list. It compares the visible text of every entry.
 function filterList() {
   const filter = document.querySelector('.list-filter');
   if (!filter) return;
-  filter.hidden = false;
   const words = plain(filter.querySelector('input').value).split(/\s+/).filter(Boolean);
   const entries = [...document.querySelectorAll('.records tbody tr, .gallery-item, .records-list li')];
   for (const entry of entries) entry.hidden = !words.every(word => plain(entry.textContent).includes(word));

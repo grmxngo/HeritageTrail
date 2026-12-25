@@ -71,8 +71,10 @@ export function followReader(stage: HTMLElement, show: (photo: string) => void, 
       mark(year.element, 'data-done', passed);
     });
     if (parts.length) {
+      // The section right under the header and the row of links, not one that only shows further down.
+      const under = window.scrollY + 64 + row!.offsetHeight + 40;
       let part = parts[0];
-      for (const item of parts) if (current && open ? item.element.contains(current.element) : item.top <= line) part = item;
+      for (const item of parts) if (current && open ? item.element.contains(current.element) : item.top <= under) part = item;
       if (!part.link.hasAttribute('data-on')) {
         for (const item of parts) mark(item.link, 'data-on', item === part);
         row!.style.setProperty('--at', part.link.offsetLeft + 'px');

@@ -63,6 +63,11 @@ export default function Stage({ photos, first = Object.keys(photos)[0], cover, o
   useEffect(() => followReader(root.current!, show, prepare), [show, prepare]);
   useEffect(() => { frame.current!.dataset.live = 'true'; }, []);
 
+  // A first photograph that comes late fades in like the others instead of appearing at once.
+  useEffect(() => {
+    const image = frame.current!.querySelector<HTMLImageElement>('.photographs-stack img');
+    if (image && !image.complete) setDrawn([]);
+  }, []);
   const ready = useCallback((key: string) => setDrawn(now => now.includes(key) ? now : [...now, key]), []);
   // Once the wanted photograph has faded in, the others can go.
   const up = !!current && drawn.includes(current);
@@ -84,7 +89,7 @@ export default function Stage({ photos, first = Object.keys(photos)[0], cover, o
         <div className="photographs-stack">
           {layers.map((key, order) => photos[key] && (
             <Photograph key={key} name={key} photo={photos[key]} first={key === first} ready={ready}
-              on={drawn.includes(key) && (order <= at || !up)} />
+              on={drawn.includes(key) && (order <= at || !up)} waiting={!drawn.includes(key)} />
           ))}
           {/* Filled by page-transitions.ts while the page opens. */}
           <div className="photograph-kept" ref={kept} aria-hidden="true" suppressHydrationWarning />
@@ -102,8 +107,8 @@ const shift = (focus = '50%') => Math.max(0, Math.min(50, parseFloat(focus) - 25
 // The same for a photograph enlarged by a quarter, which can move a tenth of its width without baring an edge.
 const aside = (focus = '50%') => Math.max(-11, Math.min(11, 37.5 - 1.25 * parseFloat(focus))) + '%';
 
-function Photograph({ name, photo, first, on, ready }: {
-  name: string; photo: StagePhoto; first: boolean; on: boolean; ready: (key: string) => void;
+function Photograph({ name, photo, first, on, waiting, ready }: {
+  name: string; photo: StagePhoto; first: boolean; on: boolean; waiting: boolean; ready: (key: string) => void;
 }) {
   const image = useRef<HTMLImageElement>(null);
   const style = { objectPosition: photo.focus, '--shift': shift(photo.focus), '--aside': aside(photo.focus) } as CSSProperties;
@@ -122,6 +127,6 @@ function Photograph({ name, photo, first, on, ready }: {
   useEffect(() => { if (image.current?.complete) loaded(); }, [loaded]);
 
   return <PublicationImage {...imageProps(photo.src)} ref={image} fill alt={photo.alt} sizes={coverSizes} style={style}
-    data-key={name} data-on={on ? '' : undefined} data-held={photo.held ? '' : undefined}
+    data-key={name} data-on={on ? '' : undefined} data-waiting={waiting ? '' : undefined} data-held={photo.held ? '' : undefined}
     priority={first} fetchPriority={first ? 'high' : undefined} loading={first ? undefined : 'eager'} onLoad={loaded} />;
 }

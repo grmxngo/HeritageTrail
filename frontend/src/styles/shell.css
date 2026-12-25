@@ -65,7 +65,8 @@
   .wordmark { flex: 1; }
   .nav-actions { order: 2; margin-left: auto; }
   .nav-toggle { display: inline-flex !important; min-height: 44px; padding: var(--space-xs) var(--space-sm); }
-  .nav { display: none; width: 100%; order: 3; }
+  /* Over the page, so nothing below it moves. */
+  .nav { display: none; position: absolute; inset: 100% 0 auto; padding-inline: var(--gutter); background: var(--bg); border-bottom: 1px solid var(--border); }
 
   .nav-open { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs) var(--space-md);
     padding-block: var(--space-sm); max-height: calc(100dvh - 90px); overflow-y: auto; overscroll-behavior: contain; }

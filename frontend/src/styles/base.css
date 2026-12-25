@@ -1,6 +1,9 @@
 /* Reset and page */
 * { box-sizing: border-box; }
 
+/* The scroll bar keeps its place, so the header does not shift between long and short pages. */
+html { overflow-y: scroll; }
+
 :focus-visible { scroll-margin-top: 5.5rem; }
 
 body {

@@ -4,9 +4,9 @@
 //
 // The layout writes this function at the start of the <body> as text: it has to run before the first picture of a page, and a
 // separate file would hold the document back while React already starts. So it may only use what is inside it.
-type Saved = { shown?: string; seen?: Record<string, { src: string; focus: string }> };
+type Saved = { shown?: string; left?: Record<string, string | undefined>; seen?: Record<string, { src: string; focus: string }> };
 type Activation = { from?: { url: string }; entry?: { url: string }; navigationType?: string };
-type Swap = Event & { viewTransition?: { ready: Promise<void>; finished: Promise<void>; updateCallbackDone?: Promise<void> }; activation?: Activation };
+type Swap = Event & { viewTransition?: { ready: Promise<void>; finished: Promise<void>; updateCallbackDone?: Promise<void>; skipTransition: () => void }; activation?: Activation };
 
 export function pageTransitions() {
   const STORE = 'ht-photographs';
@@ -27,11 +27,14 @@ export function pageTransitions() {
     const stage = document.querySelector<HTMLElement>('.stage');
     const phone = innerWidth <= 800, chapters = stage?.dataset.chapters !== undefined;
     if (!stage || innerHeight <= 480 || (phone && !chapters)) return { part: 'whole', under: false };
-    const beside = chapters && [...stage.querySelectorAll('.chapter > .text')].some(text => {
+    // A clear strip of photograph above or below the text still counts as whole.
+    const strip = innerHeight * .12;
+    const from = phone ? innerHeight / 2 : (stage.querySelector('.frame')?.getBoundingClientRect().top ?? 0) + strip;
+    const to = phone ? innerHeight / 2 : innerHeight - strip;
+    const half = stage.dataset.open !== undefined || [...stage.querySelectorAll(chapters ? '.chapter > .text' : '.panel')].some(text => {
       const { top, bottom } = text.getBoundingClientRect();
-      return top < innerHeight / 2 && bottom > innerHeight / 2;
+      return top <= from && bottom >= to;
     });
-    const half = stage.dataset.open !== undefined || (chapters ? beside : scrollY > innerHeight / 2);
     return { part: !half ? 'whole' : phone ? 'none' : 'half', under: !half };
   };
   // Prepares the frame, and the text that lies over a whole photograph, which stays over it.
@@ -43,16 +46,43 @@ export function pageTransitions() {
   };
   let pressed: HTMLAnchorElement | null = null;
 
+  // The reader never has to wait for a movement: a press, a key or the wheel ends it. The moving picture lies over the
+  // page, so the press itself reaches only the root element. It is repeated on what is really there.
+  let moving: Swap['viewTransition'], caught: Promise<void> | undefined;
+  const end = (event: Event) => {
+    if (event.type === 'pointerdown') caught = moving?.finished;
+    moving?.skipTransition();
+  };
+  for (const type of ['pointerdown', 'keydown', 'wheel']) addEventListener(type, end, { capture: true, passive: true });
+  addEventListener('click', event => {
+    const after = caught;
+    caught = undefined;
+    if (!after || event.target !== document.documentElement) return;
+    const { clientX, clientY, ctrlKey, metaKey, shiftKey, altKey } = event;
+    after.then(() => {
+      const target = document.elementFromPoint(clientX, clientY);
+      target?.closest<HTMLElement>('a, button, input, textarea, select')?.focus({ preventScroll: true });
+      target?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: window, clientX, clientY, ctrlKey, metaKey, shiftKey, altKey }));
+    });
+  }, true);
+
   addEventListener('click', event => { pressed = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null; }, true);
 
   // Leaving: the pressed photograph, or the pinned one, is the one that opens.
   addEventListener('pageswap', event => {
     const { viewTransition, activation } = event as Swap;
+    if (activation?.entry) {
+      // Back returns to the link that was pressed here, and only to that one.
+      const state = read(), used = pressed && samePage(pressed, new URL(activation.entry.url)) ? pressed.getAttribute('href') : null;
+      state.left = { ...state.left, [location.pathname]: used ?? undefined };
+      save(state);
+    }
     if (!viewTransition) return;
-    // The admin console does not take part, so the browser cancels the movement there.
     for (const step of [viewTransition.ready, viewTransition.finished, viewTransition.updateCallbackDone]) step?.catch(() => {});
     if (!activation?.entry) return;
     const target = new URL(activation.entry.url);
+    // The admin and coordinator pages do not take part. Without this the browser reports an error there.
+    if (/^\/(admin|coordinator)(\/|$)/.test(target.pathname)) { viewTransition.skipTransition(); return; }
     const link = pressed && samePage(pressed, target) ? pressed : null;
     const frame = document.querySelector<HTMLElement>('.frame');
     const own = link?.querySelector('.carry');
@@ -83,12 +113,13 @@ export function pageTransitions() {
     if (!from) return;
     const back = activation.navigationType === 'traverse';
     const previous = new URL(from);
-    const link = back ? [...document.querySelectorAll<HTMLAnchorElement>('main a[href]')].find(a => samePage(a, previous) && a.querySelector('.name')) : null;
+    const state = read(), left = state.left?.[location.pathname];
+    const link = back && left ? [...document.querySelectorAll<HTMLAnchorElement>('main a[href]')]
+      .find(a => a.getAttribute('href') === left && samePage(a, previous) && a.querySelector('.name')) : null;
     const stage = document.querySelector<HTMLElement>('.stage');
     const frame = document.querySelector<HTMLElement>('.frame');
     const part = !back && location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
     const wanted = (link || part || null)?.dataset.photo ?? stage?.dataset.first;
-    const state = read();
     const seen = wanted ? state.seen?.[wanted] : undefined;
     // The stage starts with its first photograph. Cover it with the wanted one until the page takes over.
     const keep = document.querySelector<HTMLElement>('.photograph-kept');
@@ -103,6 +134,7 @@ export function pageTransitions() {
       stage?.dispatchEvent(new Event('ht-kept'));
     }
     if (!viewTransition) return;
+    moving = viewTransition;
     const root = document.documentElement;
     const own = back && link?.querySelector('.carry');
     if (own) { name(frame, 'none'); name(own, 'photo'); shade(link); }
@@ -111,6 +143,7 @@ export function pageTransitions() {
     root.classList.toggle('same-photograph', !!wanted && wanted === state.shown);
     root.classList.toggle('going-back', back);
     const finish = () => {
+      if (moving === viewTransition) moving = undefined;
       root.classList.remove('same-photograph', 'going-back');
       delete frame?.dataset.half;
       for (const element of document.querySelectorAll<HTMLElement>('[style*=view-transition]')) element.style.viewTransitionName = '';

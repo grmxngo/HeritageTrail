@@ -12,7 +12,11 @@ export default function AccountDialog({ title, open, onClose, children }: Props)
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const box = dialog.current;
-    if (open && !box?.open) box?.showModal();
+    if (open && box && !box.open) {
+      box.showModal();
+      // The browser would start on the close button.
+      box.querySelector<HTMLElement>('form :is(input:not([type=hidden], [type=file]), textarea)')?.focus();
+    }
     if (!open && box?.open) box.close(); // Also gives the focus back to the button that opened it.
   }, [open]);
 

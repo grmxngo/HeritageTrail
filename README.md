@@ -18,7 +18,7 @@ Ba vai trò dùng chung trang đăng nhập. Thành viên vào **Account**, qu�
 | Việc cần làm | Mở ở đâu |
 |---|---|
 | Chạy hoặc kiểm tra bản demo | Làm theo hướng dẫn bên dưới. |
-| Giải thích chức năng, tìm code và kiểm thử | [Hướng dẫn bảo vệ](docs/bao-ve.md) trong bản mã nguồn. |
+| Xem nguồn ảnh và phần chữ | [Nguồn tư liệu và ảnh](docs/photo-and-text-sources.md). |
 | Sao lưu, nâng cấp hoặc khôi phục dữ liệu | [Quy trình phục hồi](docker/Recovery.md). |
 
 ## Bản trên máy có chạy được không?

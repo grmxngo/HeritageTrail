@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Site } from '@/lib/api/contracts';
-import { Years } from '@/components/stage/parts';
+import Years from '@/components/stage/Years';
 import { siteKey } from '@/features/sites/lib/stage-photos';
 import ReadingText from '@/features/sites/components/ReadingText';
 import SiteFilm from './SiteFilm';

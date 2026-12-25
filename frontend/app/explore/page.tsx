@@ -1,5 +1,5 @@
 import Stage from '@/components/stage/Stage';
-import { Sections } from '@/components/stage/parts';
+import Sections from '@/components/stage/Sections';
 import PublicationImage from '@/components/ui/PublicationImage';
 import { coverImage } from '@/features/sites/lib/cover-image';
 import { siteKey, stagePhotos } from '@/features/sites/lib/stage-photos';

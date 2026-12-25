@@ -141,12 +141,13 @@ textarea {
     resize: vertical;
 }
 
-/* The class MVC adds to a control whose value failed validation. */
-.input-validation-error,
-input.input-validation-error,
-textarea.input-validation-error,
-select.input-validation-error {
+/* A control whose value failed validation: MVC adds the class, admin.js the attribute. Stronger than the focus colours. */
+:is(input, textarea, select):is(.input-validation-error, [aria-invalid="true"]):is(*, :focus) {
     border-color: var(--danger);
+}
+
+:is(input, textarea, select):is(.input-validation-error, [aria-invalid="true"]):focus {
+    box-shadow: var(--focus-halo-invalid);
 }
 
 /* The message under that control. */

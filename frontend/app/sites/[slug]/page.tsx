@@ -1,7 +1,8 @@
 // Site detail page (/sites/{slug}). Server-rendered dynamically so admin updates appear immediately.
 import type { Metadata } from 'next';
 import Stage from '@/components/stage/Stage';
-import { NextPage, Sections } from '@/components/stage/parts';
+import NextPage from '@/components/stage/NextPage';
+import Sections from '@/components/stage/Sections';
 import SiteStory, { Chapter, hasCulture } from '@/features/sites/components/SiteStory';
 import SitePhotographs from '@/features/sites/components/SitePhotographs';
 import { ApiError } from '@/lib/api/http';

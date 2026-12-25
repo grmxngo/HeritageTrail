@@ -5,7 +5,8 @@
 *::before,
 *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+/* The scroll bar keeps its place, so the header does not shift between long and short pages. */
+html { -webkit-text-size-adjust: 100%; overflow-y: scroll; }
 
 body {
     margin: 0;

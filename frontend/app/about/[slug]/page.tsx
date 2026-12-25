@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { NextPage, Years } from '@/components/stage/parts';
+import NextPage from '@/components/stage/NextPage';
+import Years from '@/components/stage/Years';
 import Stage, { type StagePhoto } from '@/components/stage/Stage';
 import { aboutContent, aboutKey, aboutOrder } from '@/features/about/lib/about-content';
 import { siteKey, stagePhotos } from '@/features/sites/lib/stage-photos';

@@ -203,6 +203,7 @@
 .todo .muted { flex: none; max-width: 60%; }
 
 .list-filter { max-width: 24rem; margin-bottom: var(--space-md); }
+@media (scripting: none) { .list-filter { display: none; } }
 .list-filter input { width: 100%; }
 
 /* ---- Edit forms ------------------------------------------------------------------------------------- */
