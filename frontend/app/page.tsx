@@ -91,7 +91,7 @@ export default async function Home() {
             <a className="text-link" href="/about">About us</a>
           </div>
           <p className={'lead-line ' + styles.introduction}>
-            HeritageTrail is a heritage organisation in Huế, Vietnam. It publishes free illustrated guides to sites around the world and organises walks, talks and exhibitions with local guides. Both are intended for travellers, students and general readers.
+            HeritageTrail is an independent organisation based in Huế, Vietnam. It publishes free illustrated guides to heritage sites around the world and organises walks, talks and exhibitions for travellers, students and general readers.
           </p>
           {team.length > 0 && (
             <a className={styles.team} href={'/about/' + TEAM_PAGE}>

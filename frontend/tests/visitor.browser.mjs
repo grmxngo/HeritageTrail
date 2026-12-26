@@ -125,6 +125,34 @@ test('mobile guest cancels, retries login and resumes the exact invitation witho
   assert.ok(urls.every(url => !decodeURIComponent(url).includes(recipient) && !url.includes('/invite')));
 });
 
+test('a visitor who opens the site as localhost can register, and a foreign page still cannot', async t => {
+  const local = web.replace('127.0.0.1', 'localhost');
+  const path = '/register?next=' + encodeURIComponent(site);
+  const page = await browser.newPage(mobile);
+  t.after(() => page.close());
+  await page.goto(local + path);
+  assert.equal(page.url(), web + path);
+  const data = credentials();
+  await page.locator('#name').fill(data.name);
+  await page.locator('#occupation').fill(data.occupation);
+  await loginAs(page, data);
+  await page.waitForURL(web + site);
+  await page.context().clearCookies();
+  await page.goto(local + login);
+  assert.equal(page.url(), web + login);
+  await loginAs(page, data);
+  await page.waitForURL(web + destination);
+  await page.goto(local + '/account');
+  await page.getByRole('heading', { level: 1 }).waitFor();
+  assert.equal(page.url(), web + '/account', 'the login holds under both names');
+  for (const origin of [local, 'http://foreign.example']) {
+    const refused = await fetch(web + '/backend/api/v1/auth/register', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }, body: '{}',
+    });
+    assert.equal(refused.status, 403, origin);
+  }
+});
+
 test('registration preserves the section and cancelling expired login discards the draft', async t => {
   const page = await open(t, site);
   await page.getByRole('link', { name: 'Log in to invite a friend' }).click();
