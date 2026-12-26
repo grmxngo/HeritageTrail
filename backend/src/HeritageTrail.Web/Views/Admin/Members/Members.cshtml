@@ -50,7 +50,7 @@ else
                 {
                     <tr role="row">
                         <td role="cell" class="row-title"><a href="/admin/members/@m.Id">@m.Name</a></td>
-                        <td role="cell" data-label="Email">@m.Email</td>
+                        <td role="cell" data-label="Email" class="email-cell">@m.Email</td>
                         <td role="cell" data-label="Role">@(m.Role == DomainContracts.CoordinatorRole ? "Coordinator" : "Member")</td>
                         <td role="cell" data-label="Account"><span class="status @(m.LockedAt is null ? "status-answered" : "status-open")">@(m.LockedAt is null ? "Active" : "Locked")</span></td>
                     </tr>

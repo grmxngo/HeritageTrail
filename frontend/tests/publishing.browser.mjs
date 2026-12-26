@@ -246,4 +246,24 @@ test('publication through the staff forms and the public site', async t => {
     await visitor.getByText(/Registration closed.*You are registered/).waitFor();
     assert.equal((await read('/account')).events.length, 1);
   });
+
+  await t.test('a long link or name wraps, so every action stays on the screen', async () => {
+    const word = 'x'.repeat(80), post = { headers: { origin: web } };
+    const message = 'https://maps.example/' + word;
+    assert.ok((await visitor.request.post(web + '/backend/api/v1/contact', { ...post,
+      data: { name: word, email: 'visitor@example.test', message, operationId: randomUUID() } })).ok());
+    const guest = await browser.newContext();
+    assert.ok((await guest.request.post(web + '/backend/api/v1/auth/register', { ...post,
+      data: { name: word, email: randomUUID() + '@example.test', password: randomUUID(), occupation: 'Student' } })).ok());
+    await guest.close();
+    for (const [path, last] of [['/admin/contact', 'main .actions button'], ['/admin/members', 'main .status'], ['/admin/categories', 'main .actions button']]) {
+      for (const width of [320, 1201, 1366]) {
+        await editor.setViewportSize({ width, height: 800 });
+        await editor.goto(web + path);
+        const right = await editor.locator(last).evaluateAll(items => Math.max(...items.map(item => item.getBoundingClientRect().right)));
+        assert.ok(right <= width, `${path} at ${width}px: the last action ends at ${right}px`);
+        assert.equal(await editor.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, `${path} at ${width}px`);
+      }
+    }
+  });
 });

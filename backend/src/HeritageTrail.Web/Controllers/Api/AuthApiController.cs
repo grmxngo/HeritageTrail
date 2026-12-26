@@ -47,11 +47,11 @@ public sealed class AuthApiController : ControllerBase
     public async Task<IActionResult> Register([FromBody] RegisterRequest? body)
     {
         if (body is null ||
-            string.IsNullOrWhiteSpace(body.Name) || string.IsNullOrWhiteSpace(body.Email) || string.IsNullOrWhiteSpace(body.Password))
+            InputRules.IsBlank(body.Name) || string.IsNullOrWhiteSpace(body.Email) || string.IsNullOrWhiteSpace(body.Password))
             return BadRequest(new { error = "Name, email and password are required." });
 
         var occupation = body.Occupation?.Trim();
-        if (string.IsNullOrWhiteSpace(occupation))
+        if (InputRules.IsBlank(occupation))
             return BadRequest(new { error = "Occupation is required." });
 
         if (!InputRules.IsEmail(body.Email))

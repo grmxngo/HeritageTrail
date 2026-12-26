@@ -126,6 +126,7 @@
 }
 
 .admin-side b {
+    position: relative; /* holds its words for screen readers, which would widen the page on a phone */
     float: right;
     min-width: 1.5rem;
     padding-inline: .4rem;
@@ -214,6 +215,9 @@
     border-radius: var(--radius);
     background: var(--surface-raised);
 }
+
+.admin-form > *, .admin-form .field { min-width: 0; }
+.admin-form .field { grid-template-columns: minmax(0, 1fr); }
 
 /* Save and Cancel stay in reach at the bottom of the window while a long form is scrolled. */
 .admin-form > .action-row {
@@ -382,7 +386,6 @@
 /* ---- Contact messages ------------------------------------------------------------------------------- */
 .message-cell {
     white-space: pre-wrap;
-    min-width: 16rem;
 }
 
 /* ---- Error page ------------------------------------------------------------------------------------- */
@@ -487,7 +490,7 @@
 }
 .query-head > *, .section-head > * { min-width: 0; }
 .section-head { flex-wrap: wrap; }
-.records td.message-cell { white-space: pre-wrap; }
+.records td.message-cell { white-space: pre-wrap; min-width: 13rem; }
 
 .photo-note { min-inline-size: 0; margin-inline: 0; }
 .photo-note img { width: 100%; aspect-ratio: 2/1; object-fit: cover; margin-bottom: 1rem; }

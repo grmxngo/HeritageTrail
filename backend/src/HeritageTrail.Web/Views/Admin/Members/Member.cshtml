@@ -134,7 +134,7 @@ else
             @foreach (var i in Model.Invitations)
             {
                 <tr role="row">
-                    <td role="cell">@i.ToEmail</td>
+                    <td role="cell" class="email-cell">@i.ToEmail</td>
                     <td role="cell" data-label="Place">@Model.SiteNames.GetValueOrDefault(i.SiteId, "Deleted place")</td>
                     <td role="cell" data-label="Sent" class="nobr"><partial name="_Moment" model="(i.SentAt, true)" /></td>
                     <td role="cell" data-label="Delivery">@(i.Status == DomainContracts.MailAccepted ? "Sent" : i.Status == DomainContracts.MailFailed ? "Failed" : "Not confirmed")</td>

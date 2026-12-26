@@ -840,3 +840,15 @@ test('mobile home and guide sections keep keyboard focus visible', async () => {
     } finally { await page.close(); }
   }
 });
+
+test('the account forms are in view on a low, wide window such as a projector with large type', async t => {
+  const page = await browser.newPage({ viewport: { width: 1024, height: 460 } });
+  t.after(() => page.close());
+  for (const path of ['/login', '/register', '/forgot-password']) {
+    await page.goto(origin + path);
+    const field = await page.locator('main input').first().boundingBox();
+    assert.ok(field.y + field.height < 460, `${path}: the first field ends at ${field.y + field.height}px`);
+    const photo = await page.locator('main .frame').boundingBox();
+    assert.ok(photo.x + photo.width <= field.x, `${path}: the photograph stands beside the form`);
+  }
+});

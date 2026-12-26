@@ -19,7 +19,7 @@ COPY frontend/package*.json ./
 # Resolve native production packages for the runtime platform and verify the image decoder loads.
 RUN npm ci --omit=dev --include=optional --no-audit && node -e "require('sharp')" && npm cache clean --force
 COPY --from=build --chown=node:node --exclude=cache /src/frontend/.next/ ./.next/
-COPY --from=build /src/frontend/next.config.mjs /src/frontend/server.mjs ./
+COPY --from=build /src/frontend/next.config.mjs /src/frontend/server.mjs /src/frontend/page-response.mjs ./
 COPY --from=build --chown=node:node /src/frontend/public ./public
 USER node
 ENV HOSTNAME=0.0.0.0

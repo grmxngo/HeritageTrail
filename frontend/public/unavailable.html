@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<!-- server.mjs sends this page when the API behind the staff pages does not answer. It needs nothing from the API. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Connection interrupted — HeritageTrail</title>
+  <link rel="icon" href="/brand/identity/favicon.svg">
+  <link rel="stylesheet" href="/brand/tokens.css">
+  <link rel="stylesheet" href="/brand/fonts/fonts.css">
+  <style>
+    body { margin: 0; padding: var(--space-xl) var(--space-md); background: var(--bg); color: var(--ink); font: var(--fs-body)/1.55 var(--font-body); }
+    main { max-width: 42rem; margin: 0 auto; }
+    .eyebrow { margin: 0; color: var(--accent); font-size: var(--fs-small); font-weight: 600; }
+    h1 { margin: var(--space-xs) 0 var(--space-sm); font: 400 var(--fs-h1)/1.12 var(--font-display); }
+    button { min-height: 44px; margin-top: var(--space-sm); padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font: 600 var(--fs-small) var(--font-body); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main role="alert">
+    <p class="eyebrow">Connection interrupted</p>
+    <h1>We couldn’t load this page</h1>
+    <p>The service is not answering. Please try again in a moment.</p>
+    <button type="button" onclick="location.reload()">Try again</button>
+  </main>
+</body>
+</html>

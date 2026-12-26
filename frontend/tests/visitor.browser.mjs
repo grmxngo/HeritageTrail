@@ -223,3 +223,21 @@ test('an expired invitation is discarded if inline sign-in authenticates a diffe
   assert.equal(calls.length, 1);
   assert.equal((await calls[0].response()).status(), 401);
 });
+
+test('a browser that blocks cookies is told so before an account is made', async t => {
+  const page = await browser.newPage(mobile);
+  t.after(() => page.close());
+  await page.addInitScript(() => Object.defineProperty(document, 'cookie', { get: () => '', set: () => {} }));
+  const sent = [];
+  page.on('request', request => { if (request.method() === 'POST') sent.push(request.url()); });
+  const data = credentials();
+  await page.goto(web + '/register');
+  await page.locator('#name').fill(data.name);
+  await page.locator('#occupation').fill(data.occupation);
+  await loginAs(page, data);
+  await page.getByRole('alert').filter({ hasText: 'Your browser blocks cookies' }).waitFor();
+  await page.goto(web + '/login');
+  await loginAs(page, data);
+  await page.getByRole('alert').filter({ hasText: 'Your browser blocks cookies' }).waitFor();
+  assert.deepEqual(sent, []);
+});

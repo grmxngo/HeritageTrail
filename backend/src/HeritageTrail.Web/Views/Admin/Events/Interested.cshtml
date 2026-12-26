@@ -31,7 +31,7 @@ else
                 var member = Model.Users.FirstOrDefault(u => u.Id == interest.UserId);
                 <tr role="row">
                     <td role="cell"><a href="/admin/members/@interest.UserId">@member?.Name</a></td>
-                    <td role="cell" data-label="Email">@member?.Email</td>
+                    <td role="cell" data-label="Email" class="email-cell">@member?.Email</td>
                     <td role="cell" data-label="Registered"><partial name="_Moment" model="(interest.CreatedAt, true)" /></td>
                 </tr>
             }

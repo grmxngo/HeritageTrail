@@ -16,6 +16,8 @@ import { fieldMax, FIELD_LIMITS } from '../src/lib/field-limits.ts';
 test('validateRequired rejects empty and whitespace-only values', () => {
   assert.equal(validateRequired('', 'Name'), 'Name is required.');
   assert.equal(validateRequired('   \t\n ', 'Subject'), 'Subject is required.');
+  assert.equal(validateRequired('\u200b\u200d\ufeff', 'Name'), 'Name is required.', 'zero-width characters only');
+  assert.equal(validateRequired('می\u200cخواهم', 'Name'), undefined, 'a joiner inside a word');
   assert.equal(validateRequired('  Ada Lovelace ', 'Name'), undefined);
 });
 

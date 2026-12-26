@@ -33,4 +33,13 @@ public sealed class InputRulesTests
     [InlineData("friend@example.com\r\nBcc:other@example.com", false)]
     public void ValidateEmail_MixedInputs_AcceptsOnlySafeAddresses(string email, bool expected) =>
         Assert.Equal(expected, InputRules.IsEmail(email));
+
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData(" \t", true)]
+    [InlineData("\u200b\u200d\ufeff", true)]
+    [InlineData("می\u200cخواهم", false)]
+    [InlineData("Ada", false)]
+    public void IsBlank_InvisibleCharacters_CountsAsEmpty(string? value, bool expected) =>
+        Assert.Equal(expected, InputRules.IsBlank(value));
 }

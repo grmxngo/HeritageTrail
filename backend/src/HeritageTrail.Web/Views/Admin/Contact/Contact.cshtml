@@ -28,7 +28,7 @@ else
                 {
                     <tr>
                         <td class="row-title">@m.Name</td>
-                        <td><a href="mailto:@m.Email">@m.Email</a></td>
+                        <td class="email-cell"><a href="mailto:@m.Email">@m.Email</a></td>
                         <td class="message-cell">@m.Message</td>
                         <td data-label="Received" class="nobr"><partial name="_Moment" model="(m.CreatedAt, true)" />
                             @if (m.HandledAt is not null) { <small class="status status-answered">Handled</small> }</td>

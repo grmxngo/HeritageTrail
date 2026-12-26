@@ -29,7 +29,7 @@ public sealed class ContactService : ApplicationService
     {
         // 1. All three fields are required.
         if (body is null ||
-            string.IsNullOrWhiteSpace(body.Name) || string.IsNullOrWhiteSpace(body.Email) || string.IsNullOrWhiteSpace(body.Message))
+            InputRules.IsBlank(body.Name) || string.IsNullOrWhiteSpace(body.Email) || string.IsNullOrWhiteSpace(body.Message))
             return BadRequest(new { error = "Name, email and message are all required." });
 
         // 2. The address must be well formed (this also rejects line breaks).

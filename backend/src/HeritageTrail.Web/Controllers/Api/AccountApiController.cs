@@ -64,7 +64,7 @@ public sealed class AccountApiController : ApiControllerBase
     [HttpPost("api/v1/account/profile")]
     public async Task<IActionResult> UpdateProfile([FromBody] AccountService.ProfileRequest? body)
     {
-        if (body is null || string.IsNullOrWhiteSpace(body.Name) || string.IsNullOrWhiteSpace(body.Occupation)
+        if (body is null || InputRules.IsBlank(body.Name) || InputRules.IsBlank(body.Occupation)
             || body.ProfileVersion is null or < 0)
             return BadRequest(new { error = "Name, occupation and the current profile version are required." });
         if (body.Name.Length > FieldLimits.Max("/register", "name") ||

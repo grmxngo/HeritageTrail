@@ -3,7 +3,7 @@ import styles from './AuthPanel.module.css';
 
 import { useState } from 'react';
 import { loginUser, type CurrentUser } from '@/lib/api';
-import { validateEmail, validateRequired } from '@/lib/validation';
+import { cookieProblem, validateEmail, validateRequired } from '@/lib/validation';
 import RequiredInput from '@/components/ui/RequiredInput';
 import { useFormValidation } from '@/components/ui/useFormValidation';
 import { FIELD_LIMITS } from '@/lib/field-limits';
@@ -31,6 +31,8 @@ export default function LoginPanel({ destination, draft = 'invitation', resume, 
       email: () => validateEmail(email),
       password: () => validateRequired(password, 'Password'),
     })) return;
+    const blocked = cookieProblem();
+    if (blocked) return setError(blocked);
 
     setBusy(true);
     setError('');

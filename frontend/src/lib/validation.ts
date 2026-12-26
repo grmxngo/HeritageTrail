@@ -5,9 +5,9 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export type FieldChecks<K extends string> = Record<K, () => string | undefined>;
 export type FieldErrors<K extends string = string> = Partial<Record<K, string>>;
 
-/** Checks that a required text field contains non-whitespace characters. */
+/** Checks that a required text field contains a visible character. Zero-width characters alone would show as a blank name. */
 export function validateRequired(value: string, label: string): string | undefined {
-  return value.trim().length > 0 ? undefined : `${label} is required.`;
+  return /[^\s\p{Cf}\p{Cc}]/u.test(value) ? undefined : `${label} is required.`;
 }
 
 /** Checks that an email field is non-empty and matches standard address syntax. */
@@ -23,6 +23,15 @@ export function validatePassword(value: string, minLength = 8): string | undefin
   if (!value.trim()) return 'Password is required.';
   if (value.length < minLength) return `Password must be at least ${minLength} characters.`;
   return undefined;
+}
+
+/** Says why nobody can log in here. Without cookies the server would create the session and the browser would drop it. */
+export function cookieProblem(): string {
+  // navigator.cookieEnabled stays true when a browser setting blocks cookies, so write one and read it back.
+  document.cookie = 'ht_check=1; path=/; SameSite=Lax';
+  const kept = document.cookie.includes('ht_check=1');
+  document.cookie = 'ht_check=; path=/; SameSite=Lax; max-age=0';
+  return kept ? '' : 'Your browser blocks cookies, so you cannot log in here. Allow cookies for this site, then try again.';
 }
 
 /** Runs a map of field validators and returns only the fields with error messages. */

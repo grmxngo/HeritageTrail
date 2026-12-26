@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace HeritageTrail.Web.Application.Common;
@@ -10,6 +12,12 @@ public static class InputRules
 {
     // The admin reply is validated by both the Razor form and AdminQueriesService.
     public const int MaxReplyLength = 5000;
+
+    /// <summary>
+    /// True for a text without a single visible character. A name made of zero-width characters would show as a blank row.
+    /// </summary>
+    public static bool IsBlank([NotNullWhen(false)] string? value) => value is null || value.All(c => char.IsWhiteSpace(c)
+        || char.GetUnicodeCategory(c) is UnicodeCategory.Format or UnicodeCategory.Control);
 
     public static string? CleanOptional(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
