@@ -6,7 +6,7 @@
     "Start": "07:00:00",
     "End": "09:00:00",
     "Programme": {
-      "Description": "The outer gallery of Angkor Wat is covered by one long carving. Sophal leads the group round it slowly, from the battle scenes to the dancers called apsaras, and explains who the figures are and how the scenes follow one another.\nPeople still come here to pray, so please cover your shoulders and knees. The morning warms up quickly, so bring a bottle of water.",
+      "Description": "This guided walk covers the carved reliefs in the outer gallery of Angkor Wat, from the battle scenes to the dancers called apsaras. Sophal explains the figures and the order of the scenes.\nThe temple is an active place of worship, so shoulders and knees must be covered. Drinking water is recommended.",
       "GuideName": "Sophal",
       "Itinerary": [
         "06:45 — Meet Sophal at the west causeway, just after sunrise.",
@@ -35,7 +35,7 @@
         "20:15 — Meet at the visitor centre.",
         "20:30 — Walk down the Siq by candlelight.",
         "21:00 — Sit in front of the Treasury for rababa music.",
-        "21:20 — Nawaf tells the story of the incense caravans.",
+        "21:20 — Talk by Nawaf on the incense trade.",
         "21:45 — Walk back up the Siq and finish by 22:00."
       ],
       "PosterUrl": "/images/events/petra-by-night.jpg",
@@ -53,7 +53,7 @@
     "Start": "05:30:00",
     "End": "08:30:00",
     "Programme": {
-      "Description": "The group takes the first bus up in the dark and waits near the Guardhouse for sunrise. Rosa then leads the way along Circuit 2 and explains how the terraces drain, which is why a town on such a wet mountain has stayed in place.\nYou need your own timed ticket for Circuit 2, so please book it first. The queue before dawn is cold, so bring layers.",
+      "Description": "The group takes the first bus and watches the sunrise near the Guardhouse. Rosa then leads the walk along Circuit 2 and explains the drainage system of the terraces.\nYou need your own timed ticket for Circuit 2, so please book it first. The queue before dawn is cold, so bring layers.",
       "GuideName": "Rosa",
       "Itinerary": [
         "05:30 — Meet in the first bus queue at Aguas Calientes and ride up in the dark.",
@@ -75,7 +75,7 @@
     "Start": "15:00:00",
     "End": "16:00:00",
     "Programme": {
-      "Description": "The flowers on the Taj Mahal are not painted. Each petal is a thin piece of stone, cut to shape and set into the marble. Families in Agra still do this work, and an artisan will cut and fit a small panel during a talk about who designed the building and how its garden was measured out.\nThe talk takes place in the heritage centre, so you do not need a ticket for the Taj Mahal.",
+      "Description": "The flowers on the Taj Mahal are inlaid pieces of stone, a technique that is still practised in Agra. An artisan demonstrates it during a talk about the design of the building and the layout of its garden.\nThe talk takes place in the heritage centre, so you do not need a ticket for the Taj Mahal.",
       "Itinerary": [
         "15:00 — Watch an inlay artisan cut and fit a pietra dura panel.",
         "15:15 — Who designed the Taj Mahal: what the documents of 1632 to 1653 record.",
@@ -97,7 +97,7 @@
     "Start": "19:30:00",
     "End": "21:00:00",
     "Programme": {
-      "Description": "This walk starts after the day visitors have left. It begins below the arena, in the passages where people and animals waited for the lifts, and then climbs to the seats, where the audience was placed by rank.\nThe steps are old and worn, so please wear flat shoes.",
+      "Description": "This guided walk takes place after closing time. It covers the passages below the arena, where people and animals waited for the lifts, and the seating areas, which were divided by rank.\nThe steps are old and worn, so please wear flat shoes.",
       "Itinerary": [
         "19:30 — Go in by the south entrance, after the day visitors have left.",
         "19:50 — Go down to the passages under the arena to see where the lifts worked.",
@@ -119,7 +119,7 @@
     "Start": "10:00:00",
     "End": "12:00:00",
     "Programme": {
-      "Description": "Some of the stones at Stonehenge were put back up in the twentieth century. The walk goes round the circle first and points out which ones never moved. It then crosses the grass to the Cursus and the burial mounds, because the people who built the circle used the land around it as well.\nThe plain is open and windy even on a bright day, so bring something warm and waterproof.",
+      "Description": "Some of the stones at Stonehenge were put back up in the twentieth century. The walk begins at the circle and identifies the stones that have never been moved. It continues to the Cursus and the burial mounds, which belong to the same prehistoric landscape.\nThe plain is open and windy even on a bright day, so bring something warm and waterproof.",
       "Itinerary": [
         "09:45 — Meet at the visitor centre.",
         "10:00 — Take the shuttle, or walk the 2 km to the stones.",
@@ -141,7 +141,7 @@
     "Start": "08:00:00",
     "End": "10:30:00",
     "Programme": {
-      "Description": "The pyramids were part of a larger group of buildings. This walk follows the causeway down to the Sphinx, stops at the pit where Khufu's boat was found in pieces, and ends at the cemetery of the workers who built the pyramids.\nWe stay outside throughout, and going inside Khufu's pyramid needs a separate ticket. There is little shade, so bring water and a hat.",
+      "Description": "The pyramids were part of a larger group of buildings. This walk follows the causeway down to the Sphinx, stops at the pit where Khufu's boat was found in pieces, and ends at the cemetery of the workers who built the pyramids.\nThe walk is entirely outdoors. Entry to Khufu's pyramid needs a separate ticket. There is little shade, so bring water and a hat.",
       "Itinerary": [
         "08:00 — Meet at the plateau gate and see the Great Pyramid from the north-west corner.",
         "08:45 — Walk Khafre's causeway down to the Sphinx.",
@@ -162,7 +162,7 @@
     "Start": "08:00:00",
     "End": "11:00:00",
     "Programme": {
-      "Description": "At Mutianyu the wall runs along steep ridges. The group walks from one watchtower to the next, and the guide explains how the guards passed an alarm along the line with smoke and fire.\nThe steps are steep in both directions, so wear shoes with a good grip. We meet at the shuttle gate and finish with tea at the farmstay.",
+      "Description": "At Mutianyu the wall runs along steep ridges. The group walks from one watchtower to the next, and the guide explains how the guards passed an alarm along the line with smoke and fire.\nThe steps are steep in both directions, so wear shoes with a good grip. The walk starts at the shuttle gate and finishes with tea at the farmstay.",
       "Itinerary": [
         "08:00 — Take the shuttle up from the Mutianyu gate and start at watchtower 14.",
         "08:45 — Climb the steep stretch between towers 19 and 20, with time to stop for the view.",
@@ -205,7 +205,7 @@
     "Start": "05:00:00",
     "End": "07:00:00",
     "Programme": {
-      "Description": "The group climbs Borobudur in the dark and watches the sun rise beside Mount Merapi from the top terrace. On the way down the guide explains the carved panels, which tell a story from one gallery to the next.\nYou will be given a sarong and a torch at the gate.",
+      "Description": "The group watches the sunrise over Mount Merapi from the top terrace of Borobudur. On the way down the guide explains the carved panels of the galleries.\nYou will be given a sarong and a torch at the gate.",
       "Itinerary": [
         "04:30 — Collect a sarong and a torch at the Manohara gate and walk up in the dark.",
         "05:15 — Sunrise from the top terrace, looking towards Mount Merapi.",
@@ -226,7 +226,7 @@
     "Start": "10:00:00",
     "End": "16:00:00",
     "Programme": {
-      "Description": "The Parthenon frieze is now divided between Athens, London and several other cities. In this gallery the original blocks stand beside plaster casts of the missing ones, so you can see the whole procession in order and tell which parts are elsewhere.\nDrop in at any time during opening hours with a museum ticket.",
+      "Description": "The Parthenon frieze is now divided between Athens, London and several other cities. In this gallery the original blocks stand beside plaster casts of the missing ones, so that the whole procession is shown in order.\nDrop in at any time during opening hours with a museum ticket.",
       "Itinerary": [
         "10:00 — Doors open.",
         "11:00 — A guided look at the horsemen on the west frieze.",

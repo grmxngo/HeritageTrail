@@ -20,7 +20,7 @@ public sealed class AdminAboutController(AdminAboutService service) : AdminContr
         return page is null ? NotFound() : View(new AdminAboutEdit { Page = page });
     }
 
-    /// <summary>Saves the text and the picture of one page.</summary>
+    /// <summary>Saves the text, the main picture and the pictures inside the text of one page.</summary>
     [HttpPost("/admin/about/{slug}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AboutSave(
@@ -35,7 +35,9 @@ public sealed class AdminAboutController(AdminAboutService service) : AdminContr
         page.Content = content ?? "";
         // A validation retry must keep the original revision, even when another tab has since saved.
         page.Revision = revision ?? -1;
-        var result = await service.SaveAsync(page, revision, new AboutPicture(photo, imageUrl, removeImage));
+        var result = await service.SaveAsync(page, revision, new AboutPicture(photo, imageUrl, removeImage),
+            Request.Form.Files.Where(file => file.Name.StartsWith(AboutText.PictureField))
+                .ToDictionary(file => file.Name[AboutText.PictureField.Length..]));
         if (result.Outcome == Outcome.Conflict) Response.StatusCode = StatusCodes.Status409Conflict;
         if (result.Outcome == Outcome.Missing) return NotFound();
         if (result.Outcome == Outcome.Success) return Finish(result, nameof(About));

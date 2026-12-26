@@ -111,18 +111,18 @@ for (const method of ['mouse', 'touch', 'keyboard']) {
 }
 
 for (const [width, height] of [[320, 712], [390, 844], [1366, 768]]) {
-  test(`home shows the title, the search and where the text goes on, before scrolling at ${width}x${height}`, async t => {
+  test(`home fills the first screen with its photograph, the title and the search at ${width}x${height}`, async t => {
     const page = await browser.newPage({ viewport: { width, height }, hasTouch: true });
     t.after(() => page.close());
     await navigate(page, origin + '/');
     await page.getByRole('heading', { level: 1, name: 'Explore heritage sites' }).waitFor();
     assert.equal(await page.locator('dialog[open]').count(), 0);
-    const heading = await page.getByRole('heading', { level: 2, name: 'Featured places' }).boundingBox();
+    const frame = await page.locator('.frame').boundingBox();
     const search = page.locator('#home-search');
     const field = await search.boundingBox();
     assert.equal(await page.evaluate(() => scrollY), 0);
-    assert.ok(heading.y < height, 'the next part starts on the first screen');
-    assert.ok(field.y + field.height < heading.y + heading.height);
+    assert.ok(Math.abs(frame.y + frame.height - height) < 2, 'the photograph reaches the bottom of the window');
+    assert.ok(field.y + field.height < height);
     await search.tap();
     assert.equal(await page.evaluate(() => document.activeElement.id), 'home-search');
   });

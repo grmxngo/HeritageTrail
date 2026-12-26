@@ -1,3 +1,6 @@
+using Microsoft.Extensions.DependencyInjection;
+using HeritageTrail.Web.Application.Media;
+using HeritageTrail.Web.Application.Content;
 using System.Net;
 using HeritageTrail.Web.Models;
 using MongoDB.Driver;
@@ -26,6 +29,13 @@ public sealed class ContentTests(TestAppFactory factory) : IntegrationTest(facto
                 Assert.Equal(HttpStatusCode.OK, image.StatusCode);
             }
             else Assert.Matches("^/images/(about|sites|events)/", path);
+            // Pictures named inside the text must exist too.
+            foreach (var (title, address) in AboutText.Pictures(page.GetProperty("content").GetString()!))
+            {
+                if (!address.StartsWith("/brand/")) { Assert.Contains(address, _factory.Services.GetRequiredService<PublicationMedia>().Photos); continue; }
+                using var picture = await _client.GetAsync(address);
+                Assert.True(picture.IsSuccessStatusCode, title);
+            }
         }
         using var missing = await _client.GetAsync("/api/v1/about/unknown");
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);

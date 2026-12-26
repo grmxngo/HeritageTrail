@@ -1,6 +1,7 @@
 using System.Net;
 using HeritageTrail.Web.Application.Sites;
 using HeritageTrail.Web.Application.Common;
+using HeritageTrail.Web.Application.Content;
 using HeritageTrail.Web.Models;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Driver;
@@ -17,7 +18,7 @@ public sealed class StaffEditTests(TestAppFactory factory) : IntegrationTest(fac
 
     /// <summary>Opens a staff form and sends it, with a file when one is given.</summary>
     private async Task<(HttpStatusCode Status, string Page)> PostAsync(string formPage, string action,
-        Dictionary<string, string> fields, byte[]? photo = null)
+        Dictionary<string, string> fields, byte[]? photo = null, string field = "photo")
     {
         using var staff = _factory.NewPeer();
         await Http.LoginAsync(staff, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
@@ -26,7 +27,7 @@ public sealed class StaffEditTests(TestAppFactory factory) : IntegrationTest(fac
             { new StringContent(await Http.TokenAsync(staff, formPage)), "__RequestVerificationToken" }
         };
         foreach (var (key, value) in fields) body.Add(new StringContent(value), key);
-        if (photo is not null) body.Add(new ByteArrayContent(photo), "photo", "picture.png");
+        if (photo is not null) body.Add(new ByteArrayContent(photo), field, "picture.png");
         using var response = await staff.PostAsync(action, body);
         var page = response.StatusCode == HttpStatusCode.Redirect
             ? await staff.GetStringAsync(response.Headers.Location) : await response.BodyAsync();
@@ -298,6 +299,56 @@ public sealed class StaffEditTests(TestAppFactory factory) : IntegrationTest(fac
         Assert.Contains("Select your upload again", page);
         Assert.Equal(files, _factory.Assets.Objects.Count);
         Assert.Equal(before.HeroImage, (await AboutAsync()).HeroImage);
+    }
+
+    [Fact]
+    public async Task AboutTextPicture_IsReplacedOnItsOwnLineAndTheOldUploadGoes()
+    {
+        var before = await _db.AboutPages.Find(p => p.Slug == "team").SingleAsync();
+        const string path = "/admin/about/team", portrait = "/brand/people/mai-trinh.jpg";
+        try
+        {
+            var (_, form) = await PostAsync(path, path, AboutForm(before, "not a picture"));
+            Assert.Contains($"name=\"picture:{portrait}\"", form);
+            Assert.Contains("Replace the picture of Mai Trinh", form);
+
+            await PostAsync(path, path, AboutForm(before), PixelPng, "picture:" + portrait);
+            var first = await _db.AboutPages.Find(p => p.Slug == "team").SingleAsync();
+            var uploaded = Assert.Single(AboutText.Uploads(first.Content));
+            Assert.Equal(before.Content.Replace(portrait, uploaded), first.Content);
+            Assert.True(_factory.Assets.Objects.ContainsKey(uploaded));
+
+            await PostAsync(path, path, AboutForm(first), PixelPng, "picture:" + uploaded);
+            var second = await _db.AboutPages.Find(p => p.Slug == "team").SingleAsync();
+            Assert.False(_factory.Assets.Objects.ContainsKey(uploaded));
+            Assert.True(_factory.Assets.Objects.ContainsKey(Assert.Single(AboutText.Uploads(second.Content))));
+
+            // An upload that is gone cannot come back through the text.
+            Assert.Contains("no longer available", (await PostAsync(path, path,
+                AboutForm(new AboutPage { Title = second.Title, Content = first.Content, Revision = second.Revision }))).Page);
+        }
+        finally { await _db.AboutPages.ReplaceOneAsync(p => p.Id == before.Id, before); }
+    }
+
+    [Fact]
+    public async Task AboutTextPicture_RefusedFile_ChangesNothing()
+    {
+        var before = await AboutAsync();
+        var files = _factory.Assets.Objects.Count;
+        var address = AboutText.Pictures(before.Content)[0].Address;
+        var (_, page) = await PostAsync("/admin/about/mission", "/admin/about/mission", AboutForm(before),
+            "MZ not a picture"u8.ToArray(), "picture:" + address);
+        Assert.Contains("picture.png: ", page);
+        Assert.Equal((before.Content, before.Revision), ((await AboutAsync()).Content, (await AboutAsync()).Revision));
+        Assert.Equal(files, _factory.Assets.Objects.Count);
+    }
+
+    [Fact]
+    public void AboutText_FindsPicturesOfSectionsAndCardsOnly()
+    {
+        const string text = "See /images/a.jpg\n## Walks | /images/b.jpg\r\nMai | Editor | Text | petra | /brand/c.svg\nReed | Guide | Text | petra\nPlace | /images/b.jpg";
+        Assert.Equal([new("Walks", "/images/b.jpg"), new("Mai", "/brand/c.svg"), new("Place", "/images/b.jpg")], AboutText.Pictures(text));
+        Assert.Equal(text.Replace("| /images/b.jpg", "| /images/d.jpg"), AboutText.Replace(text, "/images/b.jpg", "/images/d.jpg"));
     }
 
     // ---- Small rules

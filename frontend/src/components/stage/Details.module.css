@@ -7,6 +7,7 @@
   padding: var(--space-sm) 0;
   border-bottom: 1px solid var(--border);
 }
+.details div:has(img) { align-items: center; }
 .details dt { color: var(--ink-muted); font-size: var(--fs-small); font-weight: 600; }
 .details dd { margin: 0; }
 .details small { display: block; color: var(--ink-muted); font-size: var(--fs-small); }

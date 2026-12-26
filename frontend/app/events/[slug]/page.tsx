@@ -7,6 +7,8 @@ import Details, { type Detail } from '@/components/stage/Details';
 import NextPage from '@/components/stage/NextPage';
 import Years from '@/components/stage/Years';
 import Stage from '@/components/stage/Stage';
+import Person from '@/features/about/components/Person';
+import { teamMember } from '@/features/about/lib/team';
 import InterestButton from '@/features/events/components/InterestButton';
 import RouteMap, { hasRouteMap } from '@/features/events/components/RouteMap';
 import { eventStatus, isClosed } from '@/features/events/lib/event-status';
@@ -17,7 +19,7 @@ import { programmeStage } from '@/features/events/lib/programme-stage';
 import { siteKey, stagePhotos } from '@/features/sites/lib/stage-photos';
 import type { EventItem } from '@/lib/api/contracts';
 import { ApiError } from '@/lib/api/http';
-import { getCachedEvent, getCachedGuide } from '@/lib/api/server-cache';
+import { getCachedEvent, getCachedGuide, organisation } from '@/lib/api/server-cache';
 import { media } from '@/lib/media';
 import { PUBLIC_SITE_URL, summariseText } from '@/lib/seo';
 
@@ -61,6 +63,8 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
   const place = site && await getCachedGuide(site.slug).then(guide => guide.site).catch(() => undefined);
   const { photos, photoOf } = programmeStage(event, place);
 
+  const guide = event.guideName && teamMember((await organisation()).about, event.guideName);
+
   // Times are printed in the clock of the venue, whatever the visitor's own zone is.
   const localTime = (iso: string) => programmeTime(iso, event.startDate, event.timeZone);
   const clock = eventClock(event.startDate, event.timeZone);
@@ -83,7 +87,7 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
       ? [['Register by', eventDateTime(event.registrationClosesAt, event.timeZone)] satisfies Detail] : []),
     [event.meetingDate ? 'Meeting point' : 'Venue', over ? event.venue
       : <a key="venue" href={directions} target="_blank" rel="noopener noreferrer"><span className="sr-only">Directions to </span>{event.venue}</a>],
-    ...(event.guideName ? [['Guide', event.guideName] satisfies Detail] : []),
+    ...(event.guideName ? [['Guide', guide && guide.picture ? <Person key="guide" name={guide.title} picture={guide.picture} /> : event.guideName] satisfies Detail] : []),
   ];
   const [lead, ...more] = event.description.split('\n').map(text => text.trim()).filter(Boolean);
   const steps = event.itinerary.map((step, at) => {

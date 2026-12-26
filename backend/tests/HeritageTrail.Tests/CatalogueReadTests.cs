@@ -57,7 +57,7 @@ public sealed class CatalogueReadTests(TestAppFactory factory) : IntegrationTest
             await Start();
             var team = await db.AboutPages.Find(p => p.Slug == "team").SingleAsync();
             Assert.Equal("Edited team", team.Title);
-            Assert.Equal("/images/events/petra-by-night.jpg", team.HeroImage);
+            Assert.Equal("/images/sites/angkor-wat/img2.jpg", team.HeroImage);
             Assert.Equal("https://storage.example.test/images/custom.webp", (await db.AboutPages.Find(p => p.Slug == "supporters").SingleAsync()).HeroImage);
             Assert.Equal("Edited after recovery", (await db.Gallery.Find(p => p.Id == first.Id).SingleAsync()).Caption);
         }

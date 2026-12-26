@@ -1,14 +1,16 @@
-// Programmes on the Events page: the day first, then what and where, and a small photograph that opens into the page.
+// Programmes on the Events page and the homepage: the day first, then what and where, and a small photograph that opens into the page.
 import PublicationImage from '@/components/ui/PublicationImage';
 import type { EventItem, Site } from '@/lib/api';
 import { mediaThumb } from '@/lib/media';
 import { eventImage } from '../lib/event-image';
-import { eventStatus, isClosed } from '../lib/event-status';
+import { eventStatus, isClosed, statusLabels } from '../lib/event-status';
 import { eventClock } from '../lib/event-time';
 import { programmeKey } from './ProgrammeList';
 import styles from './ProgrammeCalendar.module.css';
 
-export default function ProgrammeCalendar({ events, sites }: {
+export default function ProgrammeCalendar({ events, sites, mixed = false }: {
+  /** Programmes of every kind stand together, so a row says which one is on now or over. */
+  mixed?: boolean;
   events: EventItem[]; sites: Pick<Site, 'id' | 'coverImage' | 'images'>[];
 }) {
   return events.map(event => {
@@ -20,7 +22,7 @@ export default function ProgrammeCalendar({ events, sites }: {
         data-photo={programmeKey(event.slug)}>
         <time dateTime={event.startDate}><b>{day}</b> {month} {year}</time>
         <span className="name">{event.title}</span>
-        <small>{status === 'upcoming' && `${weekday} ${time}, `}{event.venue}{event.cancelReason && `. ${event.cancelReason}`}</small>
+        <small>{status === 'upcoming' && `${weekday} ${time}, `}{mixed && status !== 'upcoming' && statusLabels[status] + ', '}{event.venue}{event.cancelReason && `. ${event.cancelReason}`}</small>
         {photo && (
           <span className={'carry zoom' + (isClosed(status) ? ' held' : '')}>
             <PublicationImage src={mediaThumb(photo)} unoptimized alt="" fill />

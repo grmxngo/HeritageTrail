@@ -1,4 +1,4 @@
-// Programmes as lines: when, what and where. The homepage and the guide of a place use this list.
+// Programmes as lines: when, what and where. The guide of a place uses this list.
 import type { EventItem, Site } from '@/lib/api';
 import type { StagePhoto } from '@/components/stage/Stage';
 import { eventImage } from '../lib/event-image';

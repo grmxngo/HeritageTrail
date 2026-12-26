@@ -41,7 +41,15 @@ export function pageTransitions() {
   // that grows or shrinks would cut through the words.
   const settle = (frame: HTMLElement | null, text: string) => {
     const part = showing();
-    if (part === 'half' && frame) frame.dataset.half = '';
+    if (part === 'half' && frame) {
+      // Scrolling moves the photograph over from where the text covers the right half until 1.35 views (photo-aside in
+      // stage.css). It leaves and returns at the point it has got to. In a guide and beside a list it is all the way.
+      const stage = frame.parentElement!, view = frame.offsetHeight;
+      const from = stage.querySelector('.panel')!.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+      const moved = stage.matches('[data-open], [data-chapters]') ? 1 : Math.max(0, Math.min(1, (scrollY - from) / (view * 1.35 - from)));
+      frame.style.setProperty('--moved', String(moved));
+      frame.dataset.half = '';
+    }
     if (part === 'none') name(frame, 'none');
     // On a phone the text of a list passes below the photograph instead, and stays there.
     const panel = document.querySelector('.panel');

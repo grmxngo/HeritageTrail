@@ -39,7 +39,7 @@ public sealed class AssetCleanup(IHeritageTrailDb db, StorageConfig config, IAss
         await db.Gallery.Find(session, g => g.ImageUrl == url).AnyAsync() ||
         await db.Sites.Find(session, s => s.Images.Contains(url) || s.Video == url || s.ExplainerVideo == url).AnyAsync() ||
         await db.Events.Find(session, e => e.PosterUrl == url).AnyAsync() ||
-        await db.AboutPages.Find(session, p => p.HeroImage == url).AnyAsync();
+        await db.AboutPages.Find(session, p => p.HeroImage == url || p.Content.Contains(url)).AnyAsync();
 
     // A pasted storage URL can share a live upload. It cannot resurrect a retired or staged key.
     public async Task<bool> CanAttachAsync(IClientSessionHandle session, string? url)

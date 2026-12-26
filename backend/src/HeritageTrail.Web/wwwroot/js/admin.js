@@ -66,8 +66,9 @@ for (const form of document.querySelectorAll('.admin-form')) {
       }
       if (field.willValidate && !field.checkValidity()) {
         invalid.push(field);
+        // Only the label's own words: a field inside its label has the last message there too.
         // The browser's own message would follow the language of the browser.
-        const label = field.labels?.[0]?.textContent.trim() || 'This field';
+        const label = field.labels?.[0]?.firstChild?.textContent.trim() || 'This field';
         if (message) message.textContent = field.validity.valueMissing ? field.dataset.valRequired || label + ' is required.'
           : field.validity.customError ? field.validationMessage
           : field.validity.tooShort ? `${label} must be at least ${field.minLength} characters.`

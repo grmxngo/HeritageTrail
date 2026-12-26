@@ -1,0 +1,32 @@
+/* The parts of an About page that stand below its opening, across the page */
+.band { position: relative; z-index: 3; display: grid; gap: var(--space-2xl); padding: var(--space-2xl) var(--gutter); background: var(--bg); }
+.band h3 { margin: 0; font: 400 var(--fs-h3)/1.15 var(--font-display); letter-spacing: -.02em; }
+.band strong { display: block; margin-top: var(--space-2xs); color: var(--accent-alt); font-size: var(--fs-small); font-weight: 650; }
+.band p { max-width: 38rem; margin: 0; }
+.band p + p, .band li p { margin-top: var(--space-sm); }
+.photo { position: relative; display: block; overflow: hidden; aspect-ratio: var(--photo-shape); background: var(--surface); }
+.photo img { object-fit: cover; }
+
+/* One section to a row */
+.row { display: grid; grid-template-columns: 7fr 5fr; gap: var(--space-xl); align-items: center; }
+.row:nth-child(even) { grid-template-columns: 5fr 7fr; }
+.row:nth-child(even) .photo { order: 1; }
+.row h2 { margin: 0 0 .45em; font-size: var(--fs-section); font-weight: 380; line-height: 1.05; }
+
+/* Lists under a heading */
+.group > :global(.section-head) { margin-top: 0; margin-bottom: var(--space-lg); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--border); }
+.group h2 { margin: 0; font-size: var(--fs-h1); font-weight: 380; line-height: 1.05; }
+.cards, .people { display: grid; margin: 0; padding: 0; list-style: none; }
+.cards { grid-template-columns: repeat(2, 1fr); gap: var(--space-xl); }
+.cards .photo { margin-bottom: var(--space-sm); }
+.people { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-lg) var(--space-xl); }
+.people li { display: grid; gap: var(--space-md); align-content: start; }
+.people li > :first-child { max-width: 17rem; }
+.people :global(.text-link) { display: inline-block; margin-top: var(--space-sm); }
+
+@media (max-width: 800px) {
+  .row, .row:nth-child(even), .cards, .people { grid-template-columns: 1fr; }
+  .row { gap: var(--space-md); }
+  .row:nth-child(even) .photo { order: 0; }
+  .people li { grid-template-columns: 6.5rem 1fr; align-items: start; }
+}

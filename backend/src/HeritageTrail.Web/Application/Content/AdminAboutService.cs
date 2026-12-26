@@ -24,10 +24,11 @@ public sealed class AdminAboutService(IHeritageTrailDb db, ImageUploadService up
         await db.AboutPages.Find(p => p.Slug == slug).FirstOrDefaultAsync();
 
     /// <summary>
-    /// Saves the text and, when one was chosen, the picture. The page and its picture change together or not at
-    /// all.
+    /// Saves the text and the chosen pictures: the main one, and those named in the text by their current address.
+    /// The page and its pictures change together or not at all.
     /// </summary>
-    public async Task<EditResult> SaveAsync(AboutPage page, long? revision, AboutPicture? picture = null)
+    public async Task<EditResult> SaveAsync(AboutPage page, long? revision, AboutPicture? picture = null,
+        IReadOnlyDictionary<string, IFormFile>? replacements = null)
     {
         var title = page.Title.Trim();
         var content = page.Content.Trim();
@@ -38,6 +39,19 @@ public sealed class AdminAboutService(IHeritageTrailDb db, ImageUploadService up
 
         var (chosen, uploaded, error) = await ChooseAsync(page.HeroImage, picture);
         if (error is not null) return error;
+        List<string> stored = uploaded ? [chosen!] : [];
+        foreach (var (current, file) in replacements ?? new Dictionary<string, IFormFile>())
+        {
+            if (file.Length == 0 || AboutText.Pictures(content).All(item => item.Address != current)) continue;
+            var (url, problem) = await uploads.SaveAsync(file);
+            if (url is null)
+            {
+                foreach (var unused in stored) await cleanup.DiscardAsync(unused);
+                return EditResult.Error($"{file.FileName}: {problem}");
+            }
+            stored.Add(url);
+            content = AboutText.Replace(content, current, url);
+        }
 
         // Compare with the revision from the original form, even if the controller just read a newer page.
         var target = Builders<AboutPage>.Filter.Eq(p => p.Id, page.Id) & EditRevision.Matches<AboutPage>(revision);
@@ -50,15 +64,21 @@ public sealed class AdminAboutService(IHeritageTrailDb db, ImageUploadService up
         {
             if (changed && !uploaded && !await cleanup.CanAttachAsync(session, chosen))
                 return EditResult.Error("This upload is no longer available. Choose another file.");
+            foreach (var address in AboutText.Uploads(content).Except(stored))
+                if (!await cleanup.CanAttachAsync(session, address))
+                    return EditResult.Error($"The picture {address} is no longer available. Upload it again.");
             var previous = await db.AboutPages.FindOneAndUpdateAsync(session, target, update);
             if (previous is null) return EditResult.Conflict;
-            if (uploaded) await cleanup.PublishAsync(session, chosen!);
+            foreach (var url in stored) await cleanup.PublishAsync(session, url);
             if (changed) await cleanup.RetireAsync(session, previous.HeroImage);
+            foreach (var old in AboutText.Uploads(previous.Content).Except(AboutText.Uploads(content)))
+                if (old != previous.HeroImage || !changed) await cleanup.RetireAsync(session, old);
             return EditResult.Notice("About page updated.");
         });
-        // The page was not saved, so the uploaded file must not be left behind.
-        if (uploaded && result.Outcome != Outcome.Success) await cleanup.DiscardAsync(chosen);
-        else await cleanup.DrainAsync();
+        // The page was not saved, so the uploaded files must not be left behind.
+        if (result.Outcome != Outcome.Success)
+            foreach (var url in stored) await cleanup.DiscardAsync(url);
+        await cleanup.DrainAsync();
         return result;
     }
 

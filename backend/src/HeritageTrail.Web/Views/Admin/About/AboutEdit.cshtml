@@ -4,9 +4,12 @@
     The title, the text and the picture can be changed; the address (slug) is fixed so the public link keeps working.
 *@
 @model AdminAboutEdit
+@using HeritageTrail.Web.Application.Content
 @inject PublicationMedia Catalogue
 @{
     var aboutPage = Model.Page;
+    // One picture used on two lines is listed once, and replaced on both.
+    var pictures = AboutText.Pictures(aboutPage.Content ?? "").DistinctBy(picture => picture.Address).ToList();
     ViewData["Title"] = "Edit " + aboutPage.Title.ToLowerInvariant();
 }
 <div class="section-head">
@@ -34,10 +37,27 @@
     </div>
     <div class="field">
         <label asp-for="Page.Content"></label>
-        @* One paragraph per line on the public page. *@
-        <textarea asp-for="Page.Content" rows="12" required></textarea>
-        <small class="hint">One paragraph per line. The first one also introduces the page on About us. To make a card, write a line as Title | Label | Text | site address, for example Site guides | To read | Each guide follows one place. | petra. The site address is optional and adds its photograph and a link.</small>
+        <textarea asp-for="Page.Content" rows="24" required></textarea>
+        <small class="hint">One paragraph per line. The first one also introduces the page on About us.</small>
+        <small class="hint">Section: <code>## Heading | picture address</code></small>
+        <small class="hint">Fact: <code>Duration | Two hours</code></small>
+        <small class="hint">Card, such as a person, a year or a group: <code>Title | Label | Text | site | picture address</code>. The site is the last part of its web address, for example petra, and adds a link. The site and the pictures are optional.</small>
     </div>
+
+    @if (pictures.Count > 0)
+    {
+        <fieldset class="field">
+            <legend>Pictures in the text</legend>
+            @foreach (var (picture, at) in pictures.Select((picture, at) => (picture, at)))
+            {
+                <div class="poster-preview">
+                    <img class="thumb thumb-large" src="@MediaPaths.Thumb(picture.Address)" alt="" width="160" height="120" />
+                    <label for="picture-@at">Replace the picture of @picture.Title</label>
+                    <input type="file" id="picture-@at" name="@(AboutText.PictureField + picture.Address)" accept=".jpg,.jpeg,.png,.webp" class="file-input" />
+                </div>
+            }
+        </fieldset>
+    }
 
     @if (!string.IsNullOrEmpty(aboutPage.HeroImage))
     {
@@ -47,7 +67,7 @@
         </div>
     }
     <div class="field">
-        <label for="photo">Upload a new picture</label>
+        <label for="photo">Upload a new main picture</label>
         <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,.webp" class="file-input" />
         <small class="hint">JPG, PNG or WebP, up to 5 MB.</small>
     </div>

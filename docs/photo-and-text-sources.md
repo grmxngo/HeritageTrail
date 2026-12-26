@@ -324,6 +324,16 @@ Tư liệu: <https://www.schoenbrunn.at/en/about-schoenbrunn/the-palace/tour-of-
 - `/images/about/mission.jpg`: Master Sgt. Andrew Moseley, Public domain, <https://commons.wikimedia.org/wiki/File:U.S._Navy_VC-4_memorial_marker_restoration_160720-Z-YH452-075.jpg>
 - `/images/about/what-we-do.jpg`: Stevekeiretsu, CC BY-SA 4.0, <https://commons.wikimedia.org/wiki/File:Avebury-tour-group.jpg>
 
+Chân dung ở Our team (`shared/brand/people/`) lấy từ bộ ảnh mẫu Faker, giấy phép CC0 1.0. Khuôn mặt do máy tạo, không phải người thật. Ảnh đã cắt và chỉnh tông màu. `tran-minh-quan.svg` là hình vẽ riêng.
+
+- `/brand/people/mai-trinh.jpg`: <https://github.com/faker-js/assets-person-portrait/blob/main/female/512/37.jpg>
+- `/brand/people/daniel-reed.jpg`: <https://github.com/faker-js/assets-person-portrait/blob/main/male/512/74.jpg>
+- `/brand/people/linh-do.jpg`: <https://github.com/faker-js/assets-person-portrait/blob/main/female/512/22.jpg>
+- `/brand/people/elena-pappa.jpg`: <https://github.com/faker-js/assets-person-portrait/blob/main/female/512/25.jpg>
+- `/brand/people/sophal-chea.jpg`: <https://github.com/faker-js/assets-person-portrait/blob/main/male/512/43.jpg>
+- `/brand/people/rosa-quispe.jpg`: <https://github.com/faker-js/assets-person-portrait/blob/main/female/512/29.jpg>
+- `/brand/people/nawaf-salem.jpg`: <https://github.com/faker-js/assets-person-portrait/blob/main/male/512/94.jpg>
+
 ## Phim
 
 - `/videos/explainers/angkor-wat.webm`: JimKillock, CC BY-SA 4.0, <https://commons.wikimedia.org/wiki/File:Angkor_Wat.webm>

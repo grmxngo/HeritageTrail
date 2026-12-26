@@ -147,16 +147,41 @@ test('home and events put future dates first and still show a live programme', a
   }
 });
 
-test('the cover of the homepage names the nearest programme to come, or nothing', async () => {
+test('the homepage gives the large photograph to the nearest programme to come, or to none', async () => {
   const later = { ...walk, id: 'later', slug: 'later', title: 'Later walk', startDate: '2099-05-01T10:00Z', endDate: '2099-05-01T11:00Z' };
   const off = { ...walk, id: 'off', slug: 'off', title: 'Called off', startDate: '2098-01-01T10:00Z', endDate: '2098-01-01T11:00Z', cancelled: true };
-  const line = /Next programme<\/span> <b>([^<]+)<\/b>/;
+  const line = /Next programme<\/b>[\s\S]*?<span class="name">([^<]+)</;
   routes['/events'] = { items: [later, off, archived, live, walk] };
   assert.equal(line.exec(await render(''))?.[1], walk.title);
   routes['/events'] = { items: [off, archived, live] };
   assert.doesNotMatch(await render(''), /Next programme/);
   routes['/events'] = new Response(null, { status: 503 });
   assert.doesNotMatch(await render(''), /Next programme/);
+});
+
+test('the people on Our team stand on the homepage and beside the programme they lead', async t => {
+  // The website keeps the About pages for a minute, so each new text needs a later clock.
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 120_000 });
+  routes['/contact'] = { email: 'desk@example.test' };
+  const about = [{ id: 't', slug: 'team', title: 'Our team', content: 'Who works here.\nSophal Chea | Guide | Leads the walk. | petra | /brand/people/sophal-chea.jpg\nLinh Doan | Editor | Edits. | | /brand/people/linh.svg\nAn Other | Editor | Edits.' }];
+  routes['/events'] = { items: [{ ...walk, guideName: 'Sophal' }] };
+  routes['/events/' + walk.slug] = { ...walk, guideName: 'Sophal' };
+  routes['/about'] = about;
+  const home = await render('');
+  assert.match(home, /href="\/about\/team"[^>]*>[\s\S]*?sophal-chea\.jpg[\s\S]*?Our team/);
+  assert.doesNotMatch(home, /linh\.svg/, 'a drawing does not stand among photographs');
+  assert.match(await render('events/[slug]/', {}, walk.slug), /<dt>Guide<\/dt><dd>[\s\S]*?sophal-chea\.jpg[\s\S]*?Sophal Chea/);
+  const reads = () => transport.mock.calls.filter(({ arguments: [url] }) => /v1\/(about|contact)$/.test(String(url))).length;
+  assert.equal(reads(), 2, 'two pages share one reading of the About pages and the contact details');
+  t.mock.timers.tick(61_000);
+  // Without pictures the row is left out, and the name is printed as staff wrote it.
+  routes['/about'] = [{ ...about[0], content: 'Sophal Chea | Guide | Leads the walk.' }];
+  assert.doesNotMatch(await render(''), /<a[^>]*href="\/about\/team"[^>]*><span/);
+  assert.match(await render('events/[slug]/', {}, walk.slug), /<dt>Guide<\/dt><dd>Sophal<\/dd>/);
+  // When the API fails later, the last answer stays.
+  t.mock.timers.tick(61_000);
+  routes['/about'] = new Response(null, { status: 503 });
+  assert.match(await render('events/[slug]/', {}, walk.slug), /<dt>Guide<\/dt><dd>Sophal<\/dd>/);
 });
 
 test('a quiet calendar keeps recent visits and scopes the notice to the active filter', async () => {
@@ -197,6 +222,10 @@ test('search preserves filters and escapes special characters on both paging lin
   // The cross drops the words and keeps both filters.
   const cross = /<a[^>]*aria-label="Remove the search A &amp; B"[^>]*>/.exec(html)[0];
   assert.ok(cross.includes('href="/sites?category=Forts&amp;associated=true"'));
+  // The filters are one choice: another one takes the place of the present one.
+  const row = html => html.match(/<nav aria-label="Filter by category"[\s\S]*?<\/nav>/)[0];
+  assert.ok(row(await render('sites/', { category: 'Forts' })).includes('href="/sites?associated=true"'));
+  assert.ok(row(await render('sites/', { associated: 'true' })).includes('href="/sites?category=Forts"'));
   assert.match(html, /href="\/sites\/hill-fort"/);
 });
 
@@ -421,7 +450,29 @@ test('the header follows the account, the footer stays the same, and the active 
     assert.match(html, /<a(?=[^>]*href="\/sites")(?=[^>]*aria-current="page")/);
   }
   const html = await markup(React.createElement(footer), '/sites/angkor-wat');
-  for (const path of ['/contact', '/privacy', '/terms']) assert.ok(html.includes(`href="${path}"`), path);
+  for (const path of ['/contact', '/about', '/privacy', '/terms']) assert.ok(html.includes(`href="${path}"`), path);
+  // What staff keep in the admin area: the email and the About pages.
+  const filled = await markup(React.createElement(footer, {
+    email: 'desk@example.test', about: [{ slug: 'our-team', title: 'Our team' }],
+  }), '/sites/angkor-wat');
+  for (const part of ['href="mailto:desk@example.test"', 'href="/about/our-team"']) assert.ok(filled.includes(part), part);
+});
+
+test('An About page lays out sections, facts, people and pictures from its text', async () => {
+  const content = ['Who we are.', 'Founded | 2022', '## Office', 'Ana Vu | Editor | Checks dates. | hill-fort | /brand/people/ana.svg', 'Bo Le | Guide | Leads walks.',
+    '## Ways to help | /images/a.jpg', 'Photographs | Recent pictures', 'Half | a | '].join('\n');
+  const page = { id: 'a', slug: 'team', title: 'Our team', content, heroImage: null };
+  routes['/about'] = [page];
+  const team = await render('about/[slug]/', {}, 'team');
+  assert.match(team, /Founded[\s\S]*2022[\s\S]*<h2[^>]*>Office<[\s\S]*people\/ana\.svg[\s\S]*Ana Vu[\s\S]*Editor[\s\S]*>BL<[\s\S]*Bo Le/);
+  assert.match(team, /Half \| a \|/, 'an incomplete line stays as text');
+  for (const slug of ['mission', 'supporters', 'read-about-us', 'what-we-do', 'new-page']) {
+    routes['/about'] = [{ ...page, slug, heroImage: '/images/b.jpg' }];
+    const html = await render('about/[slug]/', {}, slug);
+    for (const part of ['Office', 'Ana Vu', 'Leads walks.', 'Ways to help', 'Recent pictures']) assert.ok(html.includes(part), slug + ' ' + part);
+  }
+  routes['/about'] = [{ ...page, slug: 'supporters' }];
+  assert.match(await render('about/[slug]/', {}, 'supporters'), /Ways to help<\/h2><a class="text-link" href="\/contact"/);
 });
 
 test('About displays staff edits in the article, the way to the next page and the preview', async () => {

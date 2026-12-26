@@ -18,6 +18,8 @@ type Props = {
   /** Words on the photograph. Leave it out and set "open" to start with the text beside it. */
   cover?: ReactNode;
   open?: boolean;
+  /** The photograph fills the first screen. Otherwise the first line of the text shows under it. */
+  full?: boolean;
   /** A form page: the photograph is not pinned on a phone, where the keyboard needs the room. */
   form?: boolean;
   /** Each chapter opens on a photograph across the page. Its text then covers the right half. */
@@ -27,7 +29,7 @@ type Props = {
 
 // The photograph stays, the text passes it. A step in the text (data-step data-photo="key") brings its own photograph.
 // All text is in the page from the start, so nothing is lost without JavaScript.
-export default function Stage({ photos, first = Object.keys(photos)[0], cover, open = false, form = false, chapters = false, children }: Props) {
+export default function Stage({ photos, first = Object.keys(photos)[0], cover, open = false, full = false, form = false, chapters = false, children }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const kept = useRef<HTMLDivElement>(null);
@@ -85,7 +87,7 @@ export default function Stage({ photos, first = Object.keys(photos)[0], cover, o
   const at = layers.indexOf(current ?? '');
 
   return (
-    <div className="stage" ref={root} data-open={open ? '' : undefined} data-form={form ? '' : undefined} data-chapters={chapters ? '' : undefined} data-first={first}
+    <div className="stage" ref={root} data-open={open ? '' : undefined} data-full={full ? '' : undefined} data-form={form ? '' : undefined} data-chapters={chapters ? '' : undefined} data-first={first}
       data-plain={first && photos[first] ? undefined : ''}>
       <div className="frame" ref={frame}>
         <div className="photographs-stack">

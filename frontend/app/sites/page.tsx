@@ -82,10 +82,11 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
         </form>
         <nav aria-label="Filter by category" className="filter-row">
           <Link href={siteSearchUrl({ query: cleanQuery || undefined })} className="chip" aria-current={!active && !associatedOnly ? 'true' : undefined}>All</Link>
+          {/* One choice at a time, like the other rows of filters. */}
           {categories.map(c => (
             <Link
               key={c.id}
-              href={siteSearchUrl({ query: filters.query, category: c.name, associated: filters.associated })}
+              href={siteSearchUrl({ query: filters.query, category: c.name })}
               className="chip"
               aria-current={active === c.name ? 'true' : undefined}
             >
@@ -93,7 +94,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
             </Link>
           ))}
           <Link
-            href={siteSearchUrl({ query: filters.query, category: active, associated: associatedOnly ? undefined : 'true' })}
+            href={siteSearchUrl({ query: filters.query, associated: 'true' })}
             className="chip"
             aria-current={associatedOnly ? 'true' : undefined}
           >

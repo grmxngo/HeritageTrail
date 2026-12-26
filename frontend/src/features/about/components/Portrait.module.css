@@ -1,0 +1,13 @@
+.portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-pill) var(--radius-pill) 0 0; /* the arch of the mark */
+  color: var(--accent);
+  background: var(--surface);
+  font: 380 var(--fs-section)/1 var(--font-display);
+}
+.portrait img { object-fit: cover; }

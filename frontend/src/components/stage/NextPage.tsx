@@ -1,10 +1,11 @@
+import type { ReactNode } from 'react';
 import PublicationImage from '@/components/ui/PublicationImage';
 import { coverSizes, imageProps } from '@/lib/media';
 import type { StagePhoto } from './Stage';
 
-/** The last thing on a page: its photograph becomes the cover of the page it opens. */
+/** A photograph across the page that leads on: it becomes the cover of the page it opens. */
 export default function NextPage({ href, label, name, photo, photoKey }: {
-  href: string; label: string; name: string; photo?: StagePhoto; photoKey?: string;
+  href: string; label: ReactNode; name: string; photo?: StagePhoto; photoKey?: string;
 }) {
   return (
     <a className="next-page" href={href} data-photo={photoKey}>

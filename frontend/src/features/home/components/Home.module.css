@@ -1,21 +1,24 @@
-/* The nearest programme, on the cover under the search. */
-.next { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .9rem; width: fit-content; min-height: 44px; margin-top: var(--space-md); padding-top: .6rem; text-decoration: none; }
-.next span { color: var(--gold); font-size: var(--fs-small); font-weight: 650; }
-.next b { font: 400 var(--fs-row)/1.15 var(--font-display); letter-spacing: -.02em; text-decoration: underline 1px color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: .22em; transition: text-decoration-color var(--motion-base); }
-.next:is(:hover, :focus-visible) b { text-decoration-color: currentColor; }
-.next time { font-size: var(--fs-small); font-weight: 600; }
+/* The cover fills the first screen on the two halves of the page: the title left, what it means and the search right. */
+.cover { display: grid; grid-template-columns: 1fr 1fr; align-items: end; column-gap: calc(var(--panel-inset) * 2); }
+.cover p { margin: 0; }
+.cover > div { position: relative; }
+/* Nothing below shows on the first screen, so an arrow says that the page goes on. */
+.down { position: absolute; right: 0; bottom: 4px; display: grid; place-items: center; width: 48px; height: 48px; font-size: var(--fs-glyph); text-decoration: none; transition: translate var(--motion-base) var(--ease-out); }
+.down:is(:hover, :focus-visible) { translate: 0 4px; }
+.about { scroll-margin-top: var(--head-height); }
+@media (max-width: 1100px) { .down { display: none; } }
+@media (max-width: 800px) { .about { scroll-margin-top: calc(var(--head-height) + 38svh); } .cover { grid-template-columns: 1fr; row-gap: var(--space-sm); } }
 
 /* Homepage: one place at a time. The others step back until it is their turn. */
 .place {
   display: flex;
   flex-direction: column;
-  padding-block: clamp(2.2rem, 6.5svh, 4.5rem);
+  padding-block: var(--space-lg);
   transition: color var(--motion-slower) var(--ease);
 }
-.place > small { margin-bottom: .7rem; color: var(--ink-muted); font-size: var(--fs-small); font-weight: 600; }
+.place > small { margin-bottom: .4rem; color: var(--ink-muted); font-size: var(--fs-small); font-weight: 600; }
 .place > a { width: fit-content; text-decoration: none; }
-.place > a :global(.name) { display: block; font: 350 var(--fs-place)/1 var(--font-display); letter-spacing: -.04em; text-wrap: balance; }
-.place p { max-width: 44ch; margin: var(--space-sm) 0 0; }
+.place > a :global(.name) { display: block; font: 350 var(--fs-section)/1.05 var(--font-display); letter-spacing: -.04em; text-wrap: balance; }
 @media (scripting: enabled) {
   /* By colour, not by fading the text: it stays readable. */
   .place:not([data-on], :hover, :focus-within) { color: var(--ink-muted); }
@@ -24,10 +27,22 @@
 
 /* Three ways into a place. Pointing at one shows its photograph large. */
 .ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); margin-top: var(--space-md); }
-.ways a { font-size: var(--fs-small); font-weight: 600; text-decoration: underline transparent 1px; text-underline-offset: .25em; transition: text-decoration-color var(--motion-base); }
-.ways a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+.ways a { position: relative; padding-bottom: .5rem; font-size: var(--fs-small); font-weight: 600; text-decoration: none; }
 .ways span { transition: opacity var(--motion-slower) var(--ease); position: relative; display: block; aspect-ratio: var(--photo-shape); margin-bottom: .5rem; }
 .ways img { object-fit: cover; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .ways a:hover img { transform: var(--photo-zoom); }
 }
+/* The one shown large is marked like the open page in the menu, and the other two step back. */
+.ways a::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: var(--accent-alt); transform: scaleX(0); transform-origin: left; transition: transform var(--motion-slow) var(--ease-out); }
+.ways a:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+.place .ways:has(a:is(:hover, :focus-visible)) a:not(:hover, :focus-visible) span { opacity: .45; }
+
+/* The programmes after the large one, across the page. */
+.programmes { padding-inline: var(--gutter); }
+
+.introduction { margin: var(--space-md) 0 0; }
+/* The people behind it in one row, and in two on a phone. The whole row opens Our team. */
+.team { display: block; margin-top: var(--space-md); font-size: var(--fs-small); font-weight: 600; text-decoration: none; }
+.faces { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 5rem); gap: var(--space-sm); margin-bottom: .5rem; }
+@media (max-width: 1100px) { .faces { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); } }

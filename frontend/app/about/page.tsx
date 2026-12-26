@@ -23,7 +23,7 @@ export default async function About() {
           <span className="name">{first.title}</span>
           <span className={styles.sentence}>{aboutContent(first.content).paragraphs[0]}</span>
         </a>
-      ) : <p>Our story is being updated. Please check back shortly.</p>}
+      ) : <p>This page is being updated.</p>}
       <div className={styles.others}>
         {others.map(page => (
           <a key={page.slug} href={'/about/' + page.slug}>

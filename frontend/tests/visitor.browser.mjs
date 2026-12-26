@@ -63,7 +63,8 @@ test('country codes and native spellings agree on Home, Enter and filtered Back 
   await filter.getByText('Palaces').click();
   await page.waitForURL(web + '/sites?q=Turkey&category=Palaces');
   await filter.getByText('Other heritage locations').click();
-  const filtered = web + '/sites?q=Turkey&category=Palaces&associated=true';
+  // The filters are one choice, so this one takes the place of Palaces.
+  const filtered = web + '/sites?q=Turkey&associated=true';
   await page.waitForURL(filtered);
   assert.deepEqual(await paths(results(page)), ['topkapi-palace']);
   await results(page).first().click();

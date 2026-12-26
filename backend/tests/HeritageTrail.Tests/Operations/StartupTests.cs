@@ -104,7 +104,7 @@ public sealed class StartupTests(TestAppFactory factory) : IntegrationTest(facto
     {
         await start("Once");
         var original = await HomepageAsync(db);
-        Assert.Equal(["itsukushima-shrine", "petra", "hue-imperial-city", "angkor-wat"], original);
+        Assert.Equal(["itsukushima-shrine", "angkor-wat", "petra", "hue-imperial-city"], original);
         var revisions = await db.Sites.Find(_ => true).SortBy(s => s.Id).Project(s => s.Revision).ToListAsync();
         await db.Sites.UpdateManyAsync(_ => true, Builders<HeritageSite>.Update.Unset(s => s.HomePlace));
 
@@ -115,7 +115,7 @@ public sealed class StartupTests(TestAppFactory factory) : IntegrationTest(facto
         // Neither a smaller choice nor an empty one is filled again.
         await db.Sites.DeleteOneAsync(s => s.Slug == "petra");
         await start(mode);
-        Assert.Equal(["itsukushima-shrine", "hue-imperial-city", "angkor-wat"], await HomepageAsync(db));
+        Assert.Equal(["itsukushima-shrine", "angkor-wat", "hue-imperial-city"], await HomepageAsync(db));
         await db.Sites.DeleteManyAsync(s => s.HomePlace != null);
         await start(mode);
         Assert.Empty(await HomepageAsync(db));
