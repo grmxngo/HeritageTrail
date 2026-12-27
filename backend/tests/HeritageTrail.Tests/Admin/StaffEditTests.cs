@@ -358,7 +358,7 @@ public sealed class StaffEditTests(TestAppFactory factory) : IntegrationTest(fac
     {
         var (status, page) = await PostAsync("/admin/gallery", "/admin/gallery",
             new() { ["caption"] = "Lanterns in Huế", ["refType"] = "event", ["refTarget"] = "", ["imageUrl"] = "" }, "MZ"u8.ToArray());
-        Assert.Equal(HttpStatusCode.Redirect, status);
+        Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("value=\"Lanterns in Huế\"", page);
         Assert.DoesNotContain("Lanterns in Huế", WebUtility.HtmlDecode(await (await _factory.AdminAsync()).GetStringAsync("/admin/gallery")));
     }
@@ -426,7 +426,7 @@ public sealed class StaffEditTests(TestAppFactory factory) : IntegrationTest(fac
         var all = await _db.Events.Find(_ => true).ToListAsync();
         var expected = all.Where(e => e.EndDate >= now).OrderBy(e => e.StartDate)
             .Concat(all.Where(e => e.EndDate < now).OrderByDescending(e => e.StartDate));
-        var positions = expected.Select(e => page.IndexOf($"/admin/events/{e.Id}/edit", StringComparison.Ordinal)).ToList();
+        var positions = expected.Select(e => page.IndexOf($"/coordinator/{e.Id}", StringComparison.Ordinal)).ToList();
         Assert.DoesNotContain(-1, positions);
         Assert.Equal(positions.Order(), positions);
     }

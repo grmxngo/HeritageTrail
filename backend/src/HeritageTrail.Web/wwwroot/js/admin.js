@@ -26,8 +26,18 @@ document.addEventListener('submit', event => {
 question.addEventListener('close', () => {
   if (question.returnValue !== 'yes' || !held) return;
   held.form.dataset.confirmed = 'yes';
-  held.form.requestSubmit(held.button);
+  try { held.form.requestSubmit(held.button); }
+  finally { delete held.form.dataset.confirmed; held = null; }
 });
+
+function enableConfirmations(root) {
+  if (typeof question.showModal !== 'function') return;
+  for (const guard of root.querySelectorAll('form[data-confirm] > .confirmation-guard')) {
+    guard.disabled = false;
+  }
+  root.querySelector('#confirmation-warning')?.remove();
+}
+enableConfirmations(document);
 
 // Browsers stop at the first empty field. Show every problem of a content form at once, before anything is sent,
 // so chosen files are kept. The server checks the same rules again.
@@ -206,6 +216,7 @@ if (watched) {
     const search = main.querySelector('.list-filter input')?.value ?? '';
     version = page.querySelector('[data-programme-watch]').dataset.programmeWatch;
     main.replaceChildren(...page.getElementById('main').childNodes);
+    enableConfirmations(main);
     const box = main.querySelector('.list-filter input');
     if (box) box.value = search;
     filterList();
@@ -302,3 +313,26 @@ if (watched) {
     show();
     document.fonts.ready.then(show);
 })();
+
+// Keep errors inline. Only an acknowledged write gets a dismissible toast.
+const flash = document.querySelector('#main > [data-success]');
+if (flash) {
+  const dismiss = document.createElement('button');
+  dismiss.type = 'button';
+  dismiss.textContent = 'Dismiss';
+  flash.className = 'flash-toast';
+  flash.append(dismiss);
+  let timer;
+  function pause() { clearTimeout(timer); }
+  function hide() { pause(); flash.remove(); }
+  function resume() {
+    pause();
+    if (!flash.matches(':hover, :focus-within')) timer = setTimeout(hide, 7500);
+  }
+  dismiss.addEventListener('click', hide);
+  flash.addEventListener('mouseenter', pause);
+  flash.addEventListener('mouseleave', resume);
+  flash.addEventListener('focusin', pause);
+  flash.addEventListener('focusout', () => setTimeout(resume));
+  resume();
+}

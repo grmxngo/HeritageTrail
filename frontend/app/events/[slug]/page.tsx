@@ -1,3 +1,4 @@
+import RelatedStories from '@/components/RelatedStories';
 // Programme page (/events/{slug}): when and where, taking part, what it is about, and its route step by step.
 // It ends in the guide of the place.
 import type { Metadata } from 'next';
@@ -133,10 +134,11 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
 
       <Stage photos={photos} cover={<>
         <h1>{event.title}</h1>
-        <p>{status === 'cancelled' && 'Cancelled. '}{eventTypeLabel(event.type)}, {status === 'past' && 'held '}{date}{!over && ', ' + clock.time}</p>
+        <p>{status === 'cancelled' && 'Cancelled. '}{eventTypeLabel(event.type)}, {status === 'past' && (event.finished ? 'held ' : 'scheduled for ')}{date}{!over && ', ' + clock.time}</p>
       </>}>
         <section className="chapter" aria-label="Date, place and registration">
           {event.cancelled && <p className="form-error" role="status"><strong>This programme has been cancelled.</strong> {event.cancelReason}</p>}
+          {status === 'past' && !event.finished && <p>Scheduled time has passed. Awaiting confirmation from the organiser.</p>}
           <Details items={details} />
           {!event.cancelled && <InterestButton key={event.slug + event.attendanceVersion} slug={event.slug} startDate={event.startDate}
             closesAt={event.registrationClosesAt ?? event.startDate} attendanceVersion={event.attendanceVersion} over={over}
@@ -153,6 +155,7 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
             <Years items={steps} />
           </section>
         )}
+        {event.finished && <RelatedStories event={event.slug} />}
       </Stage>
       {site && <NextPage href={'/sites/' + site.slug} label="Read the guide" name={site.name}
         photoKey={placeKey} photo={place && stagePhotos(place, 1)[placeKey!]} />}

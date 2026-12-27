@@ -16,7 +16,7 @@ export default function TermsPage() {
       <p>HeritageTrail provides information about heritage sites and programmes for educational and planning purposes. Content is provided in good faith but may change; always confirm details with the site or venue before travelling.</p>
 
       <h2>Member accounts</h2>
-      <p>Registration is free. Members can register interest in events, raise queries and invite friends by mail. You are responsible for keeping your login details secure.</p>
+      <p>Registration is free. Members can reserve one place per programme while places remain. Cancel before registration closes to release your place. Venue admission may require a separate ticket. Members can ask questions and invite friends by email. You are responsible for keeping your login details secure.</p>
 
       <h2>Photography and film</h2>
       <p>Photographs and films are shown for educational use. Some are in the public domain and others carry licence conditions, so <a href="/contact">ask us</a> for the source before reusing one.</p>

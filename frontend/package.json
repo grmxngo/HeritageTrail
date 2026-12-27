@@ -8,8 +8,7 @@
     "pretest": "node build/shared.mjs",
     "dev": "next dev --port 3200",
     "build": "next build",
-    "test": "node --import tsx --test tests/*.test.mjs",
-    "audit": "node tests/oracles/run-audit.mjs"
+    "test": "node --import tsx --test tests/*.test.mjs"
   },
   "engines": {
     "node": "^22.15.0 || >=23.5.0"
@@ -25,9 +24,7 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "esbuild": "0.28.2",
     "playwright": "^1.65.2",
-    "postcss": "8.5.34",
     "tsx": "^4.23.16",
     "typescript": "^5"
   },

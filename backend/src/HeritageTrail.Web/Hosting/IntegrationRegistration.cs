@@ -13,8 +13,8 @@ public static class IntegrationRegistration
     /// <summary>Called once when the server starts.</summary>
     public static void AddIntegrations(this IServiceCollection services, IConfiguration configuration, StorageConfig storage)
     {
-        var gmail = IntegrationConfiguration.Email(configuration);
-        services.AddSingleton<IEmailSender>(new GmailEmailSender(gmail));
+        var email = IntegrationConfiguration.Email(configuration);
+        services.AddSingleton<IEmailSender>(new GmailEmailSender(email));
         services.AddSingleton(storage);
         // Reads public images over plain HTTP. Redirects are refused so that it can only reach our own storage.
         services.AddHttpClient("catalogue", client =>

@@ -11,7 +11,9 @@
     var coordinator = User.IsInRole(DomainContracts.CoordinatorRole);
     var workspace = coordinator ? "Coordinator" : "Admin";
     var publicSite = SiteConfig.PublicSiteUrl;
-    var waiting = coordinator ? default : await Dashboard.WaitingAsync();
+    var waiting = coordinator ? default : Model is AdminDashboard dashboard
+        ? (OpenQueries: dashboard.OpenQueries, ContactMessages: dashboard.ContactMessages)
+        : await Dashboard.WaitingAsync();
 
     // Returns "on" for the navigation entry that matches the current address, so that entry is highlighted.
     string On(string section) => section == "/admin"
@@ -64,6 +66,7 @@
                 <a class="@On("/admin/locations")" href="/admin/locations">Other heritage locations</a>
                 <a class="@On("/admin/categories")" href="/admin/categories">Categories</a>
                 <a class="@On("/admin/events")" href="/admin/events">Programmes</a>
+                <a class="@On("/admin/stories")" href="/admin/stories">Stories</a>
                 <a class="@On("/admin/gallery")" href="/admin/gallery">Gallery</a>
                 <a class="@On("/admin/about")" href="/admin/about">About pages</a>
                 <h2>People</h2>
@@ -72,6 +75,7 @@
         </nav>
     </div>
     <main class="admin-main" id="main">
+        <p id="confirmation-warning" class="notice" role="status">Actions that need confirmation are disabled until JavaScript loads.</p>
         <partial name="_FlashMessages" />
         @RenderBody()
     </main>

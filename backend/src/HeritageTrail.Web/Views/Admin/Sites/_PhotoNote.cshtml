@@ -14,11 +14,11 @@
         <label class="field full">Describe what someone can see
             <input name="@(prefix).Description" value="@note.Description" required data-val-required="A description is required." minlength="3" maxlength="300" />
         </label>
-        <label class="field">Photographer or credit
-            <input name="@(prefix).Credit" value="@note.Credit" required minlength="2" maxlength="150" />
+        <label class="field">Photographer or credit (optional)
+            <input name="@(prefix).Credit" value="@note.Credit" minlength="2" maxlength="150" />
         </label>
-        <label class="field">Source and reuse licence
-            <input name="@(prefix).Source" value="@note.Source" required minlength="2" maxlength="400" />
+        <label class="field">Source and reuse licence (optional)
+            <input name="@(prefix).Source" value="@note.Source" minlength="2" maxlength="400" />
         </label>
         <label class="field">Horizontal focus (% from left)
             <input type="number" name="@(prefix).FocusX" value="@note.FocusX" min="0" max="100" required />

@@ -15,6 +15,8 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Check local Compose configuration
+        run: docker compose config --quiet
       - name: Reject private files and local build output
         run: |
           if git ls-files | grep -Ei '^backend/src/HeritageTrail.Web/wwwroot/(images|videos)/|(^|/)(node_modules|bin|obj|\.next|TestResults)/|^frontend/public/brand/|(^|/)\.env\.|\.env$|\.(pem|pfx|dump|bak|zip|trx)$' | grep -vE '(^|/)\.env\.example$'; then
@@ -35,10 +37,10 @@ jobs:
           import json
           import xml.etree.ElementTree as ET
           root = Path("shared")
-          fields = json.loads((root / "contracts/fields.json").read_text())
+          fields = json.loads((root / "fields.json").read_text())
           assert fields and all(f["max"] > 0 for f in fields)
           assert len({(f["page"], f["field"]) for f in fields}) == len(fields)
-          domain = json.loads((root / "contracts/domain.json").read_text())
+          domain = json.loads((root / "domain.json").read_text())
           assert len({p["code"] for p in domain["programmeTypes"]}) == 4
           for file in (root / "brand").rglob("*.svg"):
               ET.parse(file)
@@ -83,7 +85,7 @@ jobs:
   delivery:
     needs: [source, shared, api, web]
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     env:
       HT_DISPOSABLE_STACK: '1'
     steps:
@@ -103,22 +105,27 @@ jobs:
         env:
           HT_TEST_PORT_OFFSET: '0'
         run: node --test frontend/tests/rate-limit.stack.mjs
-      - name: Verify navigation, member and admin actions, mail failures and object storage
-        working-directory: frontend
-        run: node --test --test-concurrency=1 tests/navigation.browser.mjs tests/members.browser.mjs tests/stack.browser.mjs tests/visitor.browser.mjs tests/passwords.browser.mjs tests/account.browser.mjs && node --test tests/publishing.browser.mjs
+      - name: Release ports after the rate limit test
+        run: docker compose down -v
+      - name: Test browser journeys with fresh databases and storage
+        run: node frontend/tests/run-roles.mjs
+      - name: Repeat mutating suites in reverse order on a manual release
+        if: github.event_name == 'workflow_dispatch'
+        run: node frontend/tests/run-roles.mjs attendance publishing stack visitor
       - name: Exercise interrupted removal and restore on isolated volumes
         if: github.event_name == 'workflow_dispatch'
         run: node frontend/tests/recovery.mjs
-      - name: Package the two tested images and runtime configuration
+      - name: Package all five images and runtime configuration
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
-          mkdir delivery delivery/docker delivery/shared
-          cp shared/media-credits.json delivery/shared/
+          mkdir -p delivery/docker
+          cp SOURCES.md .env.example delivery/
           cp compose.yaml README.md delivery/
-          cp -R docker/storage docker/mongo-ready.js docker/recovery.py docker/Recovery.md delivery/docker/
+          cp docker/recovery.py docker/Recovery.md delivery/docker/
+          docker image save $(docker compose config --images) mongo:8.0 | gzip -1 > delivery/images.tar.gz
           cd delivery
-          docker image save heritagetrail-api:local heritagetrail-web:local | gzip -1 > images.tar.gz
-          sha256sum images.tar.gz compose.yaml README.md docker/mongo-ready.js docker/recovery.py docker/Recovery.md docker/storage/* shared/media-credits.json > SHA256SUMS
+          sha256sum images.tar.gz compose.yaml README.md docker/* SOURCES.md .env.example > SHA256SUMS
           gzip -t images.tar.gz
           sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

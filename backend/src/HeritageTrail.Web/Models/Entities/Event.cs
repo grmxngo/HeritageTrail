@@ -16,6 +16,8 @@ public sealed class Event : RevisionedDocument
     [BsonId, BsonRepresentation(BsonType.ObjectId)]
     public string Id { get; set; } = ObjectId.GenerateNewId().ToString();
 
+    [JsonIgnore] public int Capacity { get; set; } = 20;
+
     /// <summary>Programme title, for example "Temple Walk — Angkor".</summary>
     public string Title { get; set; } = "";
 

@@ -10,14 +10,7 @@ public sealed class AdminGalleryController(AdminGalleryService service) : AdminC
 {
     /// <summary>Shows the photographs and the form for adding one.</summary>
     [HttpGet("/admin/gallery")]
-    public async Task<IActionResult> Gallery()
-    {
-        var page = await service.ListAsync();
-        // TempData survives the redirect after a refused upload, so the caption need not be typed again.
-        page.Draft = Draft(TempData["Caption"] as string, TempData["ImageUrl"] as string,
-            TempData["RefType"] as string, TempData["RefTarget"] as string);
-        return View(page);
-    }
+    public async Task<IActionResult> Gallery() => View(await service.ListAsync());
 
     // Rebuilds the form values. The link arrives as "site:id" or "event:id".
     private static GalleryItem Draft(string? caption, string? imageUrl, string? refType, string? refTarget)
@@ -37,15 +30,12 @@ public sealed class AdminGalleryController(AdminGalleryService service) : AdminC
     public async Task<IActionResult> GalleryAdd(string? caption, string? imageUrl, string? refType, string? refTarget, IFormFile? photo)
     {
         var result = await service.AddAsync(caption, imageUrl, refType, refTarget, photo);
-        if (result.Outcome != Outcome.Success)
-        {
-            // TempData is a cookie, so only values that the form itself could hold are kept.
-            if (caption?.Length <= 160) TempData["Caption"] = caption;
-            if (imageUrl?.Length <= 500) TempData["ImageUrl"] = imageUrl;
-            if (refType?.Length <= 10) TempData["RefType"] = refType;
-            if (refTarget?.Length <= 40) TempData["RefTarget"] = refTarget;
-        }
-        return Finish(result, nameof(Gallery));
+        if (result.Outcome == Outcome.Success) return Finish(result, nameof(Gallery));
+
+        ModelState.AddModelError(string.Empty, result.Message);
+        var page = await service.ListAsync();
+        page.Draft = Draft(caption, imageUrl, refType, refTarget);
+        return View(nameof(Gallery), page);
     }
 
     /// <summary>Shows the form for the caption and the link of one photograph.</summary>

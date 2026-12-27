@@ -25,18 +25,23 @@
             <dt>Account</dt>
             <dd><span class="status @(locked ? "status-open" : "status-answered")">@(locked ? "Locked" : "Active")</span></dd>
             <dt>Email</dt><dd>@user.Email</dd>
+            <dt>Email verification</dt><dd>@(user.EmailVerifiedAt == null ? "Unverified" : "Verified")</dd>
             @foreach (var (label, value) in new[] { ("Occupation", user.Occupation), ("Organisation", user.Organization), ("Phone", user.Phone), ("Address", user.Address) })
             {
                 @if (!string.IsNullOrWhiteSpace(value)) { <dt>@label</dt><dd>@value</dd> }
             }
             <dt>Registered</dt><dd><partial name="_Moment" model="(user.CreatedAt, false)" /></dd>
         </dl>
+        @if (!locked || coordinator)
+        {
         <form method="post" action="/admin/members/@user.Id/role"
               data-confirm="@(coordinator ? $"Remove the coordinator role from {user.Name}? Unfinished programmes will need another coordinator." : $"Make {user.Name} a coordinator? They can check people in and finish the programmes you assign to them.")">
             @Html.AntiForgeryToken()
             <input type="hidden" name="role" value="@(coordinator ? DomainContracts.MemberRole : DomainContracts.CoordinatorRole)" />
             <button class="btn btn-ghost">@(coordinator ? "Remove coordinator role" : "Make coordinator")</button>
         </form>
+        }
+        else { <p class="hint">Unlock the account before assigning a role.</p> }
     </section>
 
     <section aria-labelledby="access">
@@ -76,8 +81,18 @@
         }
     </ul>
 }
+@if (Model.Stories.Count > 0)
+{
+    <h2>Field reports</h2>
+    <ul class="todo">
+        @foreach (var st in Model.Stories)
+        {
+            <li><a href="/admin/stories/@st.Id">@st.Title</a><span class="muted">@st.Status</span></li>
+        }
+    </ul>
+}
 
-<h2>Programme interests</h2>
+<h2>Programme registrations</h2>
 @if (Model.Programmes.Count == 0)
 {
     <p class="empty">No programmes yet.</p>

@@ -6,7 +6,7 @@ using Xunit;
 namespace HeritageTrail.Tests;
 
 /// <summary>
-/// The limits in shared/contracts/fields.json are promised to visitors by the website. The API must accept a value
+/// The limits in shared/fields.json are promised to visitors by the website. The API must accept a value
 /// of exactly that length and refuse one more character.
 /// </summary>
 [Collection(nameof(IntegrationTest))]
@@ -50,7 +50,7 @@ public sealed class FormLimitTests(TestAppFactory factory) : IntegrationTest(fac
     public static TheoryData<string, string, int> Limits()
     {
         var rows = new TheoryData<string, string, int>();
-        foreach (var rule in TestData.Read("shared", "contracts", "fields.json").EnumerateArray())
+        foreach (var rule in TestData.Read("shared", "fields.json").EnumerateArray())
             if (TestData.Text(rule, "page") is "/register" or "/contact" or "/account")
                 rows.Add(TestData.Text(rule, "page"), TestData.Text(rule, "field"), rule.GetProperty("max").GetInt32());
         return rows;

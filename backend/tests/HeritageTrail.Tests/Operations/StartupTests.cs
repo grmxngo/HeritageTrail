@@ -125,9 +125,11 @@ public sealed class StartupTests(TestAppFactory factory) : IntegrationTest(facto
         db.Sites.Find(s => s.HomePlace != null).SortBy(s => s.HomePlace).Project(s => s.Slug).ToListAsync();
 
     [Theory]
+    [InlineData(null, "admin@heritagetrail.local")]
+    [InlineData("             ", "admin@heritagetrail.local")]
     [InlineData("short", "admin@heritagetrail.local")]
     [InlineData("long-enough-password", "not-an-email")]
-    public Task FirstStart_WeakAdministrator_StopsBeforeAnythingIsSaved(string password, string email) =>
+    public Task FirstStart_WeakAdministrator_StopsBeforeAnythingIsSaved(string? password, string email) =>
         WithDatabaseAsync(async (db, start) =>
         {
             var before = (Environment.GetEnvironmentVariable("HT_ADMIN_PASSWORD"), Environment.GetEnvironmentVariable("HT_ADMIN_EMAIL"));
@@ -146,20 +148,14 @@ public sealed class StartupTests(TestAppFactory factory) : IntegrationTest(facto
         });
 
     [Fact]
-    public Task FirstStart_NoPasswordChosen_WritesARandomOneToThePrivateKeyFolder() => WithDatabaseAsync(async (db, start) =>
+    public Task SampleMembers_HaveNoLoginPassword() => WithDatabaseAsync(async (db, start) =>
     {
-        var before = Environment.GetEnvironmentVariable("HT_ADMIN_PASSWORD");
-        try
-        {
-            Environment.SetEnvironmentVariable("HT_ADMIN_PASSWORD", null);
-            await start("Once");
-            var file = Path.Combine(WorkspacePaths.DataRoot, "keys", "initial-admin-password");
-            var password = (await File.ReadAllTextAsync(file)).Trim();
-            Assert.Equal(48, password.Length);
-            Assert.NotNull(await new HeritageTrail.Web.Application.Authentication.AuthService(db)
-                .ValidateAsync(TestAppFactory.AdminEmail, password));
-        }
-        finally { Environment.SetEnvironmentVariable("HT_ADMIN_PASSWORD", before); }
+        await start("Once");
+        var samples = await db.Users.Find(u => u.Role != DomainContracts.AdminRole).ToListAsync();
+        Assert.NotEmpty(samples);
+        Assert.All(samples, member => Assert.Empty(member.PasswordHash));
+        var auth = new HeritageTrail.Web.Application.Authentication.AuthService(db);
+        Assert.Null(await auth.ValidateAsync(samples[0].Email, "LocalAdminDemo6"));
     });
 
     [Fact]
@@ -198,7 +194,7 @@ public sealed class StartupTests(TestAppFactory factory) : IntegrationTest(facto
         {
             var service = new AdminQueriesService(_db, new BrokenMail(), _factory.Services.GetRequiredService<HeritageTrail.Web.Configuration.EnvironmentConfig>(), NullLogger<AdminQueriesService>.Instance);
             var result = await service.ReplyAsync(question.Id, "Behind the gate", 0);
-            Assert.Contains("could not be sent", result.Message);
+            Assert.Contains("delivery could not be confirmed", result.Message);
             Assert.Equal("Behind the gate", (await _db.Queries.Find(q => q.Id == question.Id).SingleAsync()).Reply);
         }
         finally { await _db.Queries.DeleteManyAsync(q => q.Id == question.Id); }

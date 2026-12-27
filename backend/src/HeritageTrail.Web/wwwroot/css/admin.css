@@ -219,11 +219,8 @@
 .admin-form > *, .admin-form .field { min-width: 0; }
 .admin-form .field { grid-template-columns: minmax(0, 1fr); }
 
-/* Save and Cancel stay in reach at the bottom of the window while a long form is scrolled. */
+/* Keep Save and Cancel in flow. A fixed footer obscures fields during keyboard navigation. */
 .admin-form > .action-row {
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
     margin: 0 calc(-1 * var(--space-lg)) calc(-1 * var(--space-lg));
     padding: var(--space-sm) var(--space-lg);
     border-top: 1px solid var(--border);
@@ -411,8 +408,7 @@
         flex-direction: row;
         gap: var(--space-2xs);
         position: static;
-        overflow-x: auto; /* one row that slides, so the page itself starts near the top */
-        scrollbar-width: none;
+        flex-wrap: wrap;
     }
 
     .admin-side a {
@@ -586,3 +582,11 @@
     letter-spacing: 0;
     vertical-align: middle;
 }
+
+.confirmation-guard { display: contents; }
+
+.overview { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr)); gap:var(--space-sm); margin-block:var(--space-md); }
+.overview a { display:flex; align-items:center; justify-content:space-between; gap:.65rem; padding:1rem; background:var(--surface-raised); border:1px solid var(--border); border-radius:var(--radius); }
+.overview strong { font-size:var(--fs-h3); font-variant-numeric:tabular-nums; }
+.flash-toast { position:fixed; z-index:50; bottom:1rem; right:1rem; max-width:min(26rem,calc(100vw - 2rem)); display:flex; align-items:center; gap:.75rem; padding:.6rem 1rem; color:white; background:var(--forest); border-radius:var(--radius); box-shadow:var(--shadow-md); overflow-wrap:anywhere; }
+.flash-toast button { border:0; background:transparent; color:inherit; font:inherit; cursor:pointer; text-decoration:underline; min-height:44px; }

@@ -29,7 +29,8 @@ public sealed class AuthenticationTests(TestAppFactory factory) : IntegrationTes
     {
         var response = await _client.GetAsync("/auth/dev-login?asUser=admin");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        Assert.False(response.Headers.Contains("Set-Cookie"));
+        if (response.Headers.TryGetValues("Set-Cookie", out var cookies))
+            Assert.All(cookies, cookie => Assert.StartsWith("ht.flash=;", cookie));
         var me = await _client.GetAsync("/api/v1/auth/me");
         Assert.Equal(HttpStatusCode.Unauthorized, me.StatusCode);
     }

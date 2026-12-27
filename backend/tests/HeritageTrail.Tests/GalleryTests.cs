@@ -26,10 +26,10 @@ public sealed class GalleryTests(TestAppFactory factory) : IntegrationTest(facto
                 ["caption"] = " ",
                 ["imageUrl"] = image
             }));
-            Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.True(_factory.Assets.Objects.ContainsKey(image));
             Assert.Equal(before, await _db.Gallery.CountDocumentsAsync(FilterDefinition<GalleryItem>.Empty));
-            Assert.Contains("Enter a caption", await _client.GetStringAsync("/admin/gallery"));
+            Assert.Contains("Enter a caption", await response.Content.ReadAsStringAsync());
         }
         finally
         {
@@ -50,12 +50,13 @@ public sealed class GalleryTests(TestAppFactory factory) : IntegrationTest(facto
         content.Add(new StringContent("site"), "refType");
         content.Add(new ByteArrayContent(Encoding.ASCII.GetBytes("MZ fake exe")), "photo", "evil.exe");
 
-        await _client.PostAsync("/admin/gallery", content);
+        using var response = await _client.PostAsync("/admin/gallery", content);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         var after = await _db.Gallery.CountDocumentsAsync(FilterDefinition<GalleryItem>.Empty);
         Assert.Equal(before, after);
 
-        var page = await _client.GetStringAsync("/admin/gallery");
+        var page = await response.Content.ReadAsStringAsync();
         Assert.Contains("Only jpg, png and webp", page);
     }
 

@@ -19,8 +19,8 @@ public sealed class AdminMembersController(AdminMembersService service) : AdminC
 
     /// <summary>Shows members, filtered by name or email (q) and by open or locked accounts (status).</summary>
     [HttpGet("/admin/members")]
-    public async Task<IActionResult> Members(string? q, string? status) =>
-        View(await service.ListAsync(q, status));
+    public async Task<IActionResult> Members(string? q, string? status, string? role, int page = 1) =>
+        View(await service.ListAsync(q, status, role, page));
 
     /// <summary>Shows the profile, programmes, queries and invitations of one member.</summary>
     [HttpGet("/admin/members/{id}")]

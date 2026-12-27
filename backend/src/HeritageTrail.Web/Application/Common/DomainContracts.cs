@@ -29,7 +29,7 @@ public static class DomainContracts
             item => item.GetProperty("singular").GetString()!,
             StringComparer.Ordinal);
 
-    // The project includes shared/contracts in both build and publish outputs.
+    // The project includes shared settings in both build and publish outputs.
     internal static JsonElement Read(string fileName) => JsonSerializer.Deserialize<JsonElement>(
-        File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Content", "contracts", fileName)));
+        File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Content", fileName)));
 }

@@ -74,7 +74,12 @@ public sealed class EveryProgrammeTests(TestAppFactory factory) : IntegrationTes
         Assert.Contains($"value=\"{EventInput.FormatLocal(before.StartDate, before.TimeZone)}\"", html);
         using var scope = _factory.Services.CreateScope();
         var result = await scope.ServiceProvider.GetRequiredService<AdminEventsService>().SaveAsync(EventInput.FromEvent(before));
-        Assert.True(result.Outcome == Outcome.Success, result.Message);
+        if (before.Finished)
+        {
+            Assert.NotEqual(Outcome.Success, result.Outcome);
+            Assert.Contains("finished", result.Message);
+        }
+        else Assert.True(result.Outcome == Outcome.Success, result.Message);
         var after = await _db.Events.Find(e => e.Slug == slug).SingleAsync();
         Assert.Equal(before.AttendanceVersion, after.AttendanceVersion);
         after.Revision = before.Revision;
@@ -102,6 +107,15 @@ public sealed class EveryProgrammeTests(TestAppFactory factory) : IntegrationTes
             return;
         }
 
+        if (await _db.Interests.CountDocumentsAsync(i => i.EventId == walk.Id) >= walk.Capacity &&
+            !await _db.Interests.Find(i => i.EventId == walk.Id && i.UserId == id).AnyAsync())
+        {
+            using var full = await SendAsync(true);
+            Assert.Equal(HttpStatusCode.BadRequest, full.StatusCode);
+            Assert.Contains("Fully booked", await full.BodyAsync());
+            Assert.Equal(walk.Capacity, await _db.Interests.CountDocumentsAsync(i => i.EventId == walk.Id));
+            return;
+        }
         async Task<bool> SetAsync(bool interested)
         {
             using var response = await SendAsync(interested);

@@ -3,7 +3,6 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using HeritageTrail.Web.Models;
-using HeritageTrail.Web.Application.Media;
 using MongoDB.Driver;
 using Xunit;
 
@@ -12,26 +11,9 @@ namespace HeritageTrail.Tests;
 [Collection(nameof(IntegrationTest))]
 public sealed class AuditContractTests(TestAppFactory factory) : IntegrationTest(factory)
 {
-    private static JsonDocument Contract(string file)
-    {
-        var root = new DirectoryInfo(AppContext.BaseDirectory);
-        while (root is not null && !Directory.Exists(Path.Combine(root.FullName, "shared"))) root = root.Parent;
-        if (root is null) throw new InvalidOperationException("Audit contract registry not found");
-        return JsonDocument.Parse(File.ReadAllText(Path.Combine(root.FullName, "shared", "contracts", file)));
-    }
-
-    [Fact]
-    public void Thumbnail_StaffPreview_FollowsSharedRules()
-    {
-        using var json = Contract("thumbnails.json");
-        foreach (var item in json.RootElement.EnumerateObject())
-            Assert.Equal(item.Value.GetString(), MediaPaths.Thumb(item.Name));
-    }
-
     public static IEnumerable<object[]> AuditContracts(string page)
     {
-        using var json = Contract("fields.json");
-        return json.RootElement.EnumerateArray()
+        return TestData.Read("shared", "fields.json").EnumerateArray()
             .Where(c => c.GetProperty("page").GetString() == page)
             .Select(c => new object[] { c.GetProperty("field").GetString()!, c.GetProperty("max").GetInt32() }).ToArray();
     }
@@ -135,7 +117,7 @@ public sealed class AuditContractTests(TestAppFactory factory) : IntegrationTest
             if (kind == "site") await _db.Sites.InsertOneAsync(site); else await _db.Events.InsertOneAsync(programme);
             _factory.Assets.Objects[image] = Encoding.UTF8.GetBytes(slug);
             await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
-            async Task LinkPhoto()
+            async Task LinkPhoto(HttpStatusCode expected)
             {
                 var csrf = await Http.TokenAsync(_client, "/admin/gallery");
                 using var response = await _client.PostAsync("/admin/gallery", new FormUrlEncodedContent(new Dictionary<string, string>
@@ -143,9 +125,11 @@ public sealed class AuditContractTests(TestAppFactory factory) : IntegrationTest
                     ["__RequestVerificationToken"] = csrf, ["caption"] = slug,
                     ["imageUrl"] = image, ["refTarget"] = $"{kind}:{id}"
                 }));
-                Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+                Assert.Equal(expected, response.StatusCode);
+                if (expected == HttpStatusCode.OK)
+                    Assert.Contains("Choose an existing site or programme", await response.Content.ReadAsStringAsync());
             }
-            await LinkPhoto();
+            await LinkPhoto(HttpStatusCode.Redirect);
             var gallery = await _db.Gallery.Find(g => g.Caption == slug).SingleAsync();
             Assert.Equal(id, gallery.RefId);
             Assert.Equal(kind, gallery.RefType);
@@ -160,7 +144,7 @@ public sealed class AuditContractTests(TestAppFactory factory) : IntegrationTest
             Assert.Equal(image, retained.ImageUrl);
             Assert.Equal(slug, retained.Caption);
             Assert.True(_factory.Assets.Objects.ContainsKey(image));
-            await LinkPhoto();
+            await LinkPhoto(HttpStatusCode.OK);
             Assert.Equal(1, await _db.Gallery.CountDocumentsAsync(g => g.Caption == slug));
             var removeToken = await Http.TokenAsync(_client, "/admin/gallery");
             using var removed = await _client.PostAsync($"/admin/gallery/{gallery.Id}/delete",

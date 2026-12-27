@@ -1,0 +1,55 @@
+@model ContactMessage
+@{
+    ViewData["Title"] = "Visitor message";
+    var draft = ViewData["Draft"] as string;
+}
+<div class="section-head">
+    <h1>Visitor message</h1>
+    <a href="/admin/contact">Back to contact messages</a>
+</div>
+<article class="query-card">
+    <h2>@Model.Name</h2>
+    <p class="muted">@Model.Email · <partial name="_Moment" model="(Model.CreatedAt, true)" /></p>
+    <p class="query-message">@Model.Message</p>
+    @if (ViewData["Problem"] is string error) { <p role="alert" class="notice notice-error">@error</p> }
+    @if (Model.Reply != null)
+    {
+        <h3>@(Model.ReplyState switch { "accepted" => "Accepted by the mail server", "checked" => "Sent according to staff", "retry" => "Draft ready for review", "failed" => "Unsent draft", _ => "Delivery not confirmed" })</h3>
+        <p class="query-message">@Model.Reply</p>
+    }
+    @if (Model.HandledAt != null || Model.ReplyClaim != null)
+    {
+        @if (draft != null) { <p class="query-message">Your draft: @draft</p> }
+        @if (Model.HandledAt != null)
+        {
+            <p class="hint">Reopen this message from the list if a follow-up is needed.</p>
+        }
+        else if (Model.ReplyState == "unknown" || Model.ReplyStartedAt <= DateTime.UtcNow.AddMinutes(-2))
+        {
+            <p class="hint">Check the sender’s Sent folder first. A second delivery may duplicate the original.</p>
+            <div class="action-row">
+            @foreach (var sent in new[] { true, false })
+            {
+                <form method="post" action="/admin/contact/messages/@Model.Id/resolve" data-confirm="Have you checked the sender’s Sent folder?">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="revision" value="@Model.ReplyRevision" />
+                    <input type="hidden" name="delivered" value="@(sent ? "true" : "false")" />
+                    <button class="btn btn-ghost">@(sent ? "I confirmed it was sent" : "Unlock draft for retry")</button>
+                </form>
+            }
+            </div>
+        }
+        else { <p class="hint">Sending in progress. Refresh in two minutes to check the outcome.</p> }
+    }
+    else
+    {
+        <form method="post" class="stack" data-confirm="Send this reply to @Model.Email?" action="/admin/contact/messages/@Model.Id/reply">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="revision" value="@Model.ReplyRevision" />
+            <label for="response">Reply to @Model.Email</label>
+            <textarea id="response" required name="reply" rows="5" maxlength="@InputRules.MaxReplyLength">@(draft ?? (Model.ReplyState is "failed" or "retry" ? Model.Reply : ""))</textarea>
+            <p class="hint">Check the recipient before sending. A visitor’s email address is not verified.</p>
+            <div><button type="submit" class="btn btn-primary">Send email</button></div>
+        </form>
+    }
+</article>

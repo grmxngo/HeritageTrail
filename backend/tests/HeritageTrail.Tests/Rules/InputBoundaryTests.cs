@@ -141,7 +141,7 @@ public sealed class InputBoundaryTests
     public static TheoryData<string, string> ThumbnailContract()
     {
         var rows = new TheoryData<string, string>();
-        foreach (var rule in TestData.Read("shared", "contracts", "thumbnails.json").EnumerateObject())
+        foreach (var rule in TestData.Read("shared", "thumbnails.test.json").EnumerateObject())
             rows.Add(rule.Name, rule.Value.GetString()!);
         rows.Add("/images/sites/no-extension", "/images/thumbs/sites/no-extension.webp");
         rows.Add("", "");
@@ -173,6 +173,7 @@ public sealed class InputBoundaryTests
         Assert.Throws<InvalidOperationException>(() => FieldLimits.Max("/contact", "nickname"));
 
     [Theory]
+    [InlineData(3, 0, 0, 50, 50, true)]
     [InlineData(3, 2, 2, 50, 50, true)]
     [InlineData(300, 150, 400, 0, 100, true)]
     [InlineData(2, 2, 2, 50, 50, false)]

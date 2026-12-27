@@ -1,4 +1,6 @@
 using System.Globalization;
+using MongoDB.Driver;
+using HeritageTrail.Web.Application.Abstractions;
 using System.Security.Claims;
 using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Application.Events;
@@ -12,14 +14,22 @@ namespace HeritageTrail.Web.Controllers;
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("coordinator")]
-public sealed class CoordinatorController(ProgrammeOperations service) : Controller
+public sealed class CoordinatorController(ProgrammeOperations service, IHeritageTrailDb db) : Controller
 {
     private string Actor => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
     private bool Admin => User.IsInRole(DomainContracts.AdminRole);
 
     [HttpGet("")]
-    public async Task<IActionResult> Index() =>
-        Admin ? Redirect("/admin/events") : View((await service.AssignedAsync(Actor), await service.WelcomeAsync(Actor)));
+    public async Task<IActionResult> Index()
+    {
+        if (Admin) return Redirect("/admin/events");
+        var actor = Actor;
+        var assigned = await service.AssignedAsync(actor);
+        var assignedIds = assigned.Where(p => p.NowWith is null).Select(p => p.Programme.Id).ToArray();
+        ViewBag.Returned = (await db.Stories.Find(s => assignedIds.Contains(s.Id) && s.Note != null && s.PublishedAt == null && !s.Submitted)
+            .Project(s => s.Id).ToListAsync()).ToHashSet();
+        return View((assigned, await service.WelcomeAsync(actor)));
+    }
 
     [HttpGet("{id}")]
     public async Task<IActionResult> Programme(string id)

@@ -1,0 +1,60 @@
+@model Story
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Story editor";
+    var admin = User.IsInRole(DomainContracts.AdminRole);
+    if (admin) ViewData["AdminSection"] = "/admin/stories";
+    var storyBase = admin ? "/admin/stories" : "/coordinator/stories";
+    var live = Model.PublishedAt != null;
+    var locked = !admin && (live || Model.Submitted);
+}
+<div class="section-head">
+    <h1>@(Model.EventId == null ? "Story" : "Field report") · @Model.Status</h1>
+    @if (admin) { <a href="/admin/stories">All stories</a> }
+</div>
+@if (TempData["StorySaved"] is string message) { <p class="notice" role="status">@message</p> }
+@if (ViewBag.Programme is Event ev)
+{
+    <p><a href="/coordinator/@ev.Id">@ev.Title</a></p>
+    @if (!ev.Finished) { <p class="notice">Report hidden until the programme is finished.</p> }
+}
+@if (Model.Note != null) { <p class="notice"><strong>Changes requested</strong> · @Model.Note</p> }
+<form method="post" action="@storyBase/@Model.Id" class="stack admin-form">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="revision" value="@Model.Revision" />
+    <div asp-validation-summary="All" role="alert" class="field-error"></div>
+    <div class="field"><label for="title">Title</label><input id="title" name="title" value="@Model.Title" maxlength="140" required readonly="@locked" /></div>
+    @if (ViewBag.Sites is List<HeritageSite> sites)
+    {
+        <div class="field"><label for="siteId">Featured site</label>
+        <select id="siteId" name="siteId">
+            <option value="">Independent story</option>
+            @foreach (var site in sites) { <option value="@site.Id" selected="@(Model.SiteId == site.Id)">@site.Name</option> }
+        </select>
+        <small>Linked stories use the site's cover photograph.</small></div>
+    }
+    <div class="field"><label for="intro">Introduction</label><textarea id="intro" name="intro" rows="3" maxlength="350" readonly="@locked">@Model.Intro</textarea></div>
+    <div class="field"><label for="body">Story text</label><textarea id="body" name="body" rows="13" maxlength="16000" readonly="@locked">@Model.Body</textarea>
+    <small>Leave a blank line between paragraphs. Keep participant details private.</small></div>
+    @if (admin && Model.Submitted)
+    {
+        <div class="field"><label for="note">Changes needed (required to return)</label><textarea name="note" id="note" maxlength="600">@ViewData["note"]</textarea></div>
+    }
+    @if (Context.Response.StatusCode == 409)
+    {
+        <p><a href="@storyBase/@Model.Id" target="_blank" rel="noopener">Open the latest version in a new tab</a></p>
+    }
+    else
+    {
+    <div class="action-row">
+    @if (!locked && !live) { <button class="btn btn-primary" type="submit" name="command" value="save">Save draft</button> }
+    @if (!admin && !locked) { <button class="btn btn-primary" type="submit" name="command" value="submit">Submit for review</button> }
+    @if (admin)
+    {
+        @if (Model.Submitted) { <button class="btn btn-primary" type="submit" name="command" value="return">Request changes</button> }
+        <button class="btn btn-primary" type="submit" name="command" value="publish">@(live ? "Update published story" : "Publish")</button>
+        @if (live) { <button class="btn btn-primary" type="submit" name="command" value="unpublish" formnovalidate>Unpublish</button> }
+    }
+    </div>
+    }
+</form>

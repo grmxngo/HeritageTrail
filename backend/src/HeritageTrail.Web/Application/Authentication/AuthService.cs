@@ -34,7 +34,8 @@ public sealed class AuthService
     {
         var update = Builders<User>.Update
             .Set(u => u.PasswordHash, _hasher.HashPassword(verified, password))
-            .Set(u => u.SessionStamp, Guid.NewGuid().ToString("N"));
+            .Set(u => u.SessionStamp, Guid.NewGuid().ToString("N"))
+            .Unset(u => u.VerificationHash).Unset(u => u.EmailChangeHash).Unset(u => u.ResetRequestedAt).Unset(u => u.ResetTokenHash).Unset(u => u.ResetSentAt);
         return _db.Users.FindOneAndUpdateAsync(u => u.Id == verified.Id && u.PasswordHash == verified.PasswordHash,
             update, new FindOneAndUpdateOptions<User> { ReturnDocument = ReturnDocument.After })!;
     }
@@ -99,7 +100,7 @@ public sealed class AuthService
     {
         email = email.Trim().ToLowerInvariant();
         var user = await _db.Users.Find(u => u.Email == email).FirstOrDefaultAsync();
-        if (user is null) return null;
+        if (user is null || string.IsNullOrEmpty(user.PasswordHash)) return null;
 
         // VerifyHashedPassword re-computes the hash with the salt stored inside the saved string and compares.
         var result = _hasher.VerifyHashedPassword(user, user.PasswordHash, password);

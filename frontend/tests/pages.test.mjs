@@ -36,6 +36,7 @@ let routes;
 beforeEach(() => {
   transport.mock.resetCalls();
   routes = {
+    '/stories': [],
     '/sites': { items: [site], total: 1, pageSize: 10 },
     '/categories': [{ id: 'c1', name: 'Forts' }],
     '/events': { items: [walk] },
@@ -282,10 +283,10 @@ test('a guide links the venue, shows its photographs and puts upcoming walks bef
   ];
   const html = await render('sites/[slug]/', {}, site.slug);
   assert.deepEqual(transport.mock.calls.map(call => new URL(call.arguments[0]).pathname),
-    ['/api/v1/sites/hill-fort']);
+    ['/api/v1/sites/hill-fort', '/api/v1/stories']);
   assert.match(html, /mlat=0&amp;mlon=-1/);
   assert.match(html, /id="photographs"[\s\S]*img0\.jpg/);
-  assert.match(html, /href="\/events\/city-walk"[\s\S]*href="\/events\/earlier"[\s\S]*held/);
+  assert.match(html, /href="\/events\/city-walk"[\s\S]*href="\/events\/earlier"[\s\S]*ended/);
   assert.match(html, /Invite a friend/);
   assert.doesNotMatch(html, /More forts/);
 });
@@ -318,7 +319,7 @@ test('a cancelled programme gives the reason, stays on its list and takes no reg
   const html = await render('events/[slug]/', {}, walk.slug);
   assert.match(html, /This programme has been cancelled\.[\s\S]*The gate is closed for repairs\./);
   assert.match(html, /EventCancelled/);
-  assert.doesNotMatch(html, /Register interest|Checking…|held /);
+  assert.doesNotMatch(html, /Reserve a place|Checking…|held /);
   routes['/events'] = { items: [cancelled] };
   assert.match(await render('events/'), /<h2>Cancelled<\/h2>[\s\S]*City walk[\s\S]*The gate is closed for repairs/);
   assert.doesNotMatch(await render(''), /href="\/events\/city-walk"/);
@@ -430,13 +431,6 @@ test('unavailable details propagate a server error instead of reporting a missin
   }
 });
 
-test('every original site keeps a historical reference in the source list', () => {
-  const sites = require('../../backend/src/HeritageTrail.Web/Content/Seed/sites.json');
-  const references = require('../../shared/site-references.json');
-  assert.deepEqual(Object.keys(references).sort(), sites.map(site => site.Slug).sort());
-  for (const [slug, url] of Object.entries(references)) assert.match(url, /^https?:\/\//, slug);
-});
-
 test('the header follows the account, the footer stays the same, and the active section survives deep links', async () => {
   const nav = require('../src/components/layout/Nav.tsx').default;
   const footer = require('../src/components/layout/Footer.tsx').default;
@@ -476,10 +470,10 @@ test('An About page lays out sections, facts, people and pictures from its text'
 });
 
 test('About displays staff edits in the article, the way to the next page and the preview', async () => {
-  const page = { id: 'a', slug: 'our-team', title: 'New guides', content: '\nFirst line\nSecond line', heroImage: '/brand/illustrations/fieldwork.svg' };
+  const page = { id: 'a', slug: 'our-team', title: 'New guides', content: '\nFirst line\nSecond line', heroImage: '/brand/people/tran-minh-quan.svg' };
   routes['/about'] = [page];
   const article = await render('about/[slug]/', {}, page.slug);
-  assert.match(article, /fieldwork.svg[\s\S]*New guides[\s\S]*First line[\s\S]*Second line/);
+  assert.match(article, /tran-minh-quan.svg[\s\S]*New guides[\s\S]*First line[\s\S]*Second line/);
   assert.match(article, /href="\/about"/);
   const other = { ...page, id: 'b', slug: 'achievements', title: 'Later work' };
   routes['/about'] = [page, other];
@@ -489,8 +483,8 @@ test('About displays staff edits in the article, the way to the next page and th
   const { generateMetadata } = require('../app/about/[slug]/page.tsx');
   const params = Promise.resolve({ slug: page.slug });
   assert.equal((await generateMetadata({ params })).openGraph.images, undefined);
-  page.heroImage = '/images/about/team.jpg';
-  assert.equal((await generateMetadata({ params })).openGraph.images[0].url, '/backend/images/about/team.jpg');
+  page.heroImage = '/images/about/achievements.jpg';
+  assert.equal((await generateMetadata({ params })).openGraph.images[0].url, '/backend/images/about/achievements.jpg');
   routes['/about'] = [];
   assert.match(await render('about/[slug]/', {}, 'what-we-do'), /being updated/);
   await assert.rejects(render('about/[slug]/', {}, page.slug), /404/);

@@ -1,14 +1,14 @@
 // Standalone drill. Only random new Compose projects are ever stopped, killed or removed.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { launchBrowser } from './oracles/browser.mjs';
-import credits from '../../shared/media-credits.json' with { type: 'json' };
+import { launchBrowser } from './support/browser.mjs';
+import { files } from './media-files.mjs';
 
 const cwd = fileURLToPath(new URL('../../', import.meta.url));
 const dir = mkdtempSync(join(tmpdir(), 'ht-recovery-'));
@@ -18,7 +18,7 @@ const source = 'htdrill' + randomUUID().replaceAll('-', '');
 const target = source + 'restored';
 const web = 'http://127.0.0.1:24200', api = 'http://127.0.0.1:26382';
 const env = { ...process.env, HT_PUBLIC_URL: web, HT_S3_PUBLIC: 'http://127.0.0.1:30200/heritagetrail',
-  HT_ADMIN_EMAIL: 'admin@heritagetrail.local', HT_ADMIN_PASSWORD: '', HT_MAIL_FILE: join(dir, 'disabled') };
+  HT_IMAGE_PREFIX: source, HT_IMAGE_TAG: "local", HT_ADMIN_EMAIL: 'admin@heritagetrail.local', HT_ADMIN_PASSWORD: 'OnlyForBrowserTests6', HT_MAIL_FILE: join(dir, 'disabled') };
 writeFileSync(config, `services:
   storage:
     ports: !override
@@ -48,7 +48,6 @@ const counts = project => mongo(project, `
     h.update(EJSON.stringify(c.getIndexes().sort((a,b)=>a.name.localeCompare(b.name))));
     print(n, c.countDocuments({}), h.digest('hex'));
   }`);
-const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const status = async url => (await fetch(url, { signal: AbortSignal.timeout(5000) })).status;
 const readBytes = async url => {
   const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
@@ -87,9 +86,18 @@ try {
   assert.equal(account.queries.length, 1);
   await admin.goto(web + '/login');
   await admin.locator('[name=email]').fill(env.HT_ADMIN_EMAIL);
-  await admin.locator('[name=password]').fill(compose(source, 'exec', '-T', 'api', 'cat', '/data/keys/initial-admin-password'));
+  await admin.locator('[name=password]').fill(env.HT_ADMIN_PASSWORD);
   await admin.locator('main button[type=submit]').click();
   await admin.waitForURL(web + '/admin');
+  await admin.goto(web + '/admin/stories');
+  await admin.getByRole('link', { name: 'Write a story' }).click();
+  await admin.locator('#title').fill('Unpublished field notes');
+  await admin.locator('#body').fill('Recovery draft');
+  await admin.getByRole('button', { name: 'Save draft' }).click();
+  await admin.getByText('Story saved. Draft.').waitFor();
+  const editor = admin.url();
+  const published = await request(member, '/stories');
+  assert.ok(published.length >= 3);
   const photo = await readBytes(api + '/images/sites/petra/img0.jpg');
   const upload = async caption => {
     await admin.goto(api + '/admin/gallery');
@@ -114,7 +122,7 @@ try {
     assert.ok(!(await request(member, '/gallery')).some(x => x.id === item.id));
   };
   const keep = await upload('Preserved upload');
-  const beforeHash = hash(await readBytes(keep.object));
+  const beforeUpload = await readBytes(keep.object);
   const retire = await upload('Interrupted removal');
   compose(source, 'stop', 'storage');
   await remove(retire);
@@ -130,7 +138,7 @@ try {
   for (let i = 0; i < 32 && pending(); i++) await delay(2000);
   assert.equal(pending(), 0);
   assert.ok([403, 404].includes(await status(retire.object)));
-  assert.equal(hash(await readBytes(keep.object)), beforeHash);
+  assert.deepEqual(await readBytes(keep.object), beforeUpload);
   await admin.reload();
   assert.equal(await admin.getByText(/awaiting removal from storage/).count(), 0);
   await admin.goto(api + '/admin/gallery');
@@ -160,7 +168,7 @@ try {
   // Do not let the catalogue installer repair missing files and disguise a bad restore.
   compose(target, 'up', '--no-build', '--no-deps', '-d', '--wait', 'mongo', 'storage');
   assert.equal(counts(target), before, 'Stored documents or indexes differ before starting the application');
-  assert.equal(hash(await readBytes(keep.object)), beforeHash);
+  assert.deepEqual(await readBytes(keep.object), beforeUpload);
   compose(target, 'up', '--no-build', '--no-deps', '-d', '--wait', 'api');
   compose(target, 'up', '--no-build', '--no-deps', '-d', '--wait', 'web');
   assert.equal(counts(target), before);
@@ -174,10 +182,13 @@ try {
   assert.deepEqual(steady(await request(login, '/account')), steady(account));
   assert.ok((await request(login, '/gallery')).some(x => x.id === keep.id && x.imageUrl === keep.imageUrl));
   await admin.goto(api + '/admin/gallery');
-  assert.equal(hash(await readBytes(api + keep.imageUrl)), beforeHash);
+  assert.deepEqual(await readBytes(api + keep.imageUrl), beforeUpload);
   await admin.getByText(keep.caption, { exact: true }).first().waitFor();
-  const files = Object.entries(credits).flatMap(([path, meta]) => Object.entries({ [path]: meta.sha256, ...meta.derivatives }));
-  for (const [path, expected] of files) assert.equal(hash(await readBytes(api + path)), expected, path);
+  for (const path of files) assert.deepEqual(await readBytes(api + path), readFileSync(join(cwd, 'docker/media', path)), path);
+  await admin.goto(editor);
+  assert.equal(await admin.locator('#body').inputValue(), 'Recovery draft');
+  assert.deepEqual(await request(member, '/stories'), published);
+  await admin.goto(api + '/admin/gallery');
   console.log('PASS original admin and member cookies, fresh login, saved walk, question, upload and', files.length, 'catalogue files');
   await upload('Writable after restore');
   console.log('PASS new upload after restore without storage-init or reseeding');
@@ -187,7 +198,7 @@ try {
 } finally {
   await browser?.close();
   for (const p of [target, source]) compose(p, 'down', '--volumes');
-  for (const image of [source + '-web:local', source + '-api:local']) {
+  for (const image of ['web', 'api', 'mongo', 'storage-init'].map(service => source + '-' + service + ':local')) {
     try { run('docker', ['image', 'rm', image]); } catch { /* Build may have failed. */ }
   }
   if (dirname(realpathSync(dir)) === realpathSync(tmpdir())) rmSync(dir, { recursive: true });

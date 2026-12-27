@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
-import { launchBrowser, keyboard, layout, navigate, revealContent } from './oracles/browser.mjs';
-import { allSites } from './oracles/contracts.mjs';
-import invariants from './oracles/invariants.json' with { type: 'json' };
+import { launchBrowser, navigate, revealContent } from './support/browser.mjs';
+import { allSites } from './support/catalogue.mjs';
+import { layout, keyboard } from './support/layout.mjs';
 
 const origin = process.env.AUDIT_WEB_URL || 'http://127.0.0.1:3200';
 let browser;
@@ -162,8 +162,8 @@ test('mobile search, registration and the About landing page preserve usable tar
       await navigate(page, origin + path, 200, path);
       await revealContent(page);
       assert.equal(await page.evaluate(() => scrollY), 0);
-      const result = await layout(page, invariants.layout);
-      assert.deepEqual(result.evidence.issues, [], path + ' layout');
+      const result = await layout(page);
+      assert.deepEqual(result, [], path + ' layout');
     }
   } finally { await page.close(); }
 });
@@ -175,7 +175,7 @@ test('rapid Tab through Contact and opening About from the header', async () => 
   try {
     await navigate(page, origin + '/contact');
     const result = await keyboard(page);
-    assert.deepEqual(result.evidence.issues, []);
+    assert.deepEqual(result, []);
     const toggle = page.locator('button[aria-controls="primary-navigation"]');
     if (await toggle.isVisible()) await toggle.click();
     await page.locator('#primary-navigation a[href="/about"]').click();
@@ -252,12 +252,12 @@ test('a programme gives the date on its cover, then the facts and the registrati
   assert.match(year, /Heritage walk, \w{3}, \d+ \w+ \d{4}, \d{2}:\d{2}/);
   const destination = await page.getByRole('link', { name: /Directions to/ }).getAttribute('href');
   assert.ok(new URL(destination).searchParams.get('destination').includes(event.venue));
-  await page.getByRole('button', { name: 'Register interest' }).waitFor();
+  await page.getByRole('button', { name: 'Reserve a place' }).waitFor();
   assert.equal(await page.getByRole('link', { name: /Google Calendar/ }).count(), 1);
   // The page reads the state again while it is open.
   state.interested = true;
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await page.getByText('You are registered. Come to ' + event.venue).waitFor();
+  await page.getByText('Your place is reserved. Come to ' + event.venue).waitFor();
   state.checkedIn = true;
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await page.getByText('You are checked in.').waitFor();
@@ -328,7 +328,7 @@ test('a programme closes for interest while the visitor stays on its page', asyn
   assert.equal(Date.parse(event.registrationClosesAt), Date.parse(event.meetingDate ?? event.startDate));
   await page.clock.install({ time: new Date(Date.parse(event.registrationClosesAt) - 60000) });
   await navigate(page, origin + path);
-  const button = page.getByRole('button', { name: 'Register interest' });
+  const button = page.getByRole('button', { name: 'Reserve a place' });
   await button.waitFor();
   await page.clock.fastForward(60001);
   await button.waitFor({ state: 'detached' });
@@ -833,10 +833,10 @@ test('mobile home and guide sections keep keyboard focus visible', async () => {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     try {
       await navigate(page, origin + path);
-      const spacing = await layout(page, invariants.layout);
-      assert.equal(spacing.status, 'PASS', JSON.stringify(spacing.evidence.issues));
+      const spacing = await layout(page);
+      assert.deepEqual(spacing, []);
       const focus = await keyboard(page);
-      assert.equal(focus.status, 'PASS', JSON.stringify(focus.evidence.issues));
+      assert.deepEqual(focus, []);
     } finally { await page.close(); }
   }
 });

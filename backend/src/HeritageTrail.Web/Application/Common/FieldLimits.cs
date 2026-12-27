@@ -3,8 +3,8 @@ using System.Collections.Frozen;
 namespace HeritageTrail.Web.Application.Common;
 
 /// <summary>
-/// Loads maximum field lengths from <c>shared/contracts/fields.json</c> so backend validation stays locked to the
-/// single shared contract registry used by the frontend and audit suite.
+/// Loads maximum field lengths from <c>shared/fields.json</c> so backend validation stays locked to the
+/// same rules used by the frontend.
 /// </summary>
 public static class FieldLimits
 {

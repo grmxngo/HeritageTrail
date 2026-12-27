@@ -12,7 +12,7 @@ import time
 import tarfile
 from datetime import datetime, timezone
 
-VOLUMES = ("database", "objects", "keys", "storage-key")
+VOLUMES = ("database", "objects", "keys")
 SERVICES = ("web", "api", "storage", "mongo")
 HELPER = "mongo:8.0"  # GNU tar, run offline with exactly one volume mounted
 
@@ -108,7 +108,7 @@ def backup(project, path):
             hashes[name] = digest(file)
             print(f"Compared {name} with stopped volume", flush=True)
         check_offline(names)
-        manifest = {"version": 1, "source": project, "created": datetime.now(timezone.utc).isoformat(),
+        manifest = {"version": 2, "source": project, "created": datetime.now(timezone.utc).isoformat(),
                     "images": images, "sha256": hashes}
         tmp = path / "manifest.tmp"
         tmp.write_text(json.dumps(manifest, indent=2), encoding="utf8")
@@ -131,7 +131,7 @@ def backup(project, path):
 
 def verify(path):
     manifest = json.loads((path / "manifest.json").read_text(encoding="utf8"))
-    require(manifest["version"] == 1 and set(manifest["sha256"]) == set(VOLUMES), "Invalid manifest")
+    require(manifest["version"] == 2 and set(manifest["sha256"]) == set(VOLUMES), "Expected a three-volume snapshot. Restore older backups with the matching release.")
     for name, expected in manifest["sha256"].items():
         file = path / (name + ".tar.gz")
         require(digest(file) == expected, f"Checksum mismatch in {name}")
@@ -139,7 +139,7 @@ def verify(path):
             for entry in archive:
                 require((entry.isfile() or entry.isdir()) and not entry.name.startswith("/")
                         and ".." not in entry.name.split("/"), f"Unsafe entry in {name}")
-    print("All four archives passed integrity checks.", flush=True)
+    print("All three archives passed integrity checks.", flush=True)
     return manifest
 
 

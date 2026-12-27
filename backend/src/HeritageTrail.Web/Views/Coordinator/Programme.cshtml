@@ -68,9 +68,13 @@
 {
     <p class="notice">This programme ended @Local(ev.EndDate). Check in anyone who is missing, then finish it.</p>
 }
+@if (ev.Finished && !ev.Cancelled)
+{
+    <p><a class="btn" href="/coordinator/stories/@ev.Id">Field report</a></p>
+}
 <p class="attendance-count" role="status">
     @if (ev.Finished) { <text><strong>@present of @count</strong> attended · Finished @Local(ev.FinishedAt!.Value)</text> }
-    else if (count == 0) { <text>Nobody has registered interest yet.</text> }
+    else if (count == 0) { <text>Nobody has reserved a place yet.</text> }
     else if (ev.Cancelled) { <text><strong>@count</strong> registered</text> }
     else { <text><strong>@present of @count</strong> checked in</text> }
     @if (!ev.Finished && !ev.Cancelled && !canCheck) { <text> · Check-in opens @Local(ev.CheckInOpensAt)</text> }

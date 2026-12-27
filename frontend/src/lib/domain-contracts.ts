@@ -1,5 +1,5 @@
-// Frontend values from shared/contracts/domain.json.
-import domain from '../../../shared/contracts/domain.json';
+// Frontend values from shared/domain.json.
+import domain from '../../../shared/domain.json';
 
 export const AUTH_COOKIE_NAME = domain.authCookieName;
 export const MAIL_DELIVERY = domain.mailDelivery;

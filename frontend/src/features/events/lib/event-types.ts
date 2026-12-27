@@ -1,5 +1,5 @@
 // The four kinds of programme of the brief (heritage awareness, cultural activities, exhibitions, heritage walks),
-// derived from shared/contracts/domain.json as [code, singular, plural].
+// derived from shared/domain.json as [code, singular, plural].
 import { EVENT_TYPE_DEFS } from '@/lib/domain-contracts';
 
 export const EVENT_TYPES = EVENT_TYPE_DEFS.map(

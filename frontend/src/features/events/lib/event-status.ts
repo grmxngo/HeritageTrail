@@ -4,12 +4,12 @@ export const statusLabels = {
   upcoming: 'Upcoming',
   ongoing: 'Happening now',
   cancelled: 'Cancelled',
-  past: 'Held',
+  past: 'Ended',
 } as const;
 
 type Status = keyof typeof statusLabels;
 type Groups<T> = Record<Status, T[]>;
-export type EventHighlight<T> = { event: T; status: Status };
+type EventHighlight<T> = { event: T; status: Status };
 
 // Milliseconds until the start. Negative once it has started.
 export function untilStart(startDate: string, now = Date.now()) {

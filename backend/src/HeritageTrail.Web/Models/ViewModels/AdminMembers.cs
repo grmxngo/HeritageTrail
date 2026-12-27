@@ -5,6 +5,11 @@ namespace HeritageTrail.Web.Models.ViewModels;
 /// <summary>Data for the "Members" page: the registered members that match the search and the filter.</summary>
 public sealed class AdminMembers
 {
+    public string? Role { get; init; }
+    public int Total { get; init; }
+    public int Page { get; init; }
+    public int Pages { get; init; }
+
     /// <summary>Member and coordinator accounts, ordered by name.</summary>
     public required List<User> Members { get; init; }
 
@@ -28,6 +33,7 @@ public sealed class AdminMember
 
     public required List<MemberQuery> Queries { get; init; }
     public required List<Invitation> Invitations { get; init; }
+    public List<Story> Stories { get; init; } = [];
 
     /// <summary>Names of the invited places by site id.</summary>
     public required Dictionary<string, string> SiteNames { get; init; }

@@ -10,29 +10,12 @@ namespace HeritageTrail.Web.Infrastructure.Storage;
 /// <summary>Use authenticated bucket operations. Only a verified absence completes a cleanup job.</summary>
 public sealed class S3AssetStore(IAmazonS3 client, StorageConfig config) : IAssetStore
 {
-    /// <summary>Downloads a file and checks its type and its content.</summary>
-    public async Task<bool> VerifyAsync(string key, string contentType, string? expectedHash)
+    public async Task<bool> AvailableAsync(string key, string contentType)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-        using var obj = await client.GetObjectAsync(config.Bucket, key, timeout.Token);
-        if (obj.HttpStatusCode != HttpStatusCode.OK || obj.ContentLength <= 0 ||
-            !string.Equals(obj.Headers.ContentType?.Split(';')[0], contentType, StringComparison.OrdinalIgnoreCase))
-            return false;
-        if (expectedHash is not null)
-        {
-            var digest = await System.Security.Cryptography.SHA256.HashDataAsync(obj.ResponseStream, timeout.Token);
-            return Convert.ToHexString(digest).Equals(expectedHash, StringComparison.OrdinalIgnoreCase);
-        }
-        // Older managed uploads have no manifest. Decode the stored WebP instead of trusting its extension.
-        if (!AssetRules.IsUploadKey(key) || obj.ContentLength > 32 * 1024 * 1024) return false;
-        using var bytes = new MemoryStream();
-        await obj.ResponseStream.CopyToAsync(bytes, timeout.Token);
-        bytes.Position = 0;
-        using var codec = SkiaSharp.SKCodec.Create(bytes);
-        if (codec is null || codec.EncodedFormat != SkiaSharp.SKEncodedImageFormat.Webp ||
-            (long)codec.Info.Width * codec.Info.Height > 24_000_000) return false;
-        using var bitmap = new SkiaSharp.SKBitmap(codec.Info);
-        return codec.GetPixels(bitmap.Info, bitmap.GetPixels()) == SkiaSharp.SKCodecResult.Success;
+        var info = await client.GetObjectMetadataAsync(config.Bucket, key, timeout.Token);
+        return info.HttpStatusCode == HttpStatusCode.OK && info.ContentLength > 0 &&
+            string.Equals(info.Headers.ContentType?.Split(';')[0], contentType, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Stores a checked picture and returns its address.</summary>

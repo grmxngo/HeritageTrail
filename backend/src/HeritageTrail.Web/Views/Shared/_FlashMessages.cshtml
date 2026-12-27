@@ -1,7 +1,7 @@
 @* The message left by the previous page, such as "Site saved". TempData keeps it for one page only. *@
 @if (TempData["Notice"] is string notice)
 {
-    <div class="notice" role="status">@notice</div>
+    <div class="notice" data-success role="status">@notice</div>
 }
 @if (TempData["Error"] is string error)
 {

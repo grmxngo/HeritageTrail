@@ -1,5 +1,4 @@
 using System.Net;
-using System.Security.Cryptography;
 using Amazon.S3;
 using Amazon.S3.Model;
 using HeritageTrail.Web.Application.Media;
@@ -24,10 +23,10 @@ public sealed class ObjectStorageTests
         public int Remaining;
         public List<string> Calls { get; } = [];
 
-        public override Task<GetObjectResponse> GetObjectAsync(string bucket, string key, CancellationToken token = default)
+        public override Task<GetObjectMetadataResponse> GetObjectMetadataAsync(string bucket, string key, CancellationToken token = default)
         {
-            Calls.Add($"GET {bucket}/{key}");
-            var response = new GetObjectResponse { HttpStatusCode = Status, ResponseStream = new MemoryStream(Body), ContentLength = Body.Length };
+            Calls.Add($"HEAD {bucket}/{key}");
+            var response = new GetObjectMetadataResponse { HttpStatusCode = Status, ContentLength = Body.Length };
             response.Headers.ContentType = Type;
             return Task.FromResult(response);
         }
@@ -67,44 +66,23 @@ public sealed class ObjectStorageTests
     }
 
     [Theory]
-    [InlineData("image/jpeg", HttpStatusCode.OK, true, true)]
-    [InlineData("image/jpeg; charset=binary", HttpStatusCode.OK, true, true)]
-    [InlineData("IMAGE/JPEG", HttpStatusCode.OK, true, true)]
-    [InlineData("text/html", HttpStatusCode.OK, true, false)]
-    [InlineData("image/jpeg", HttpStatusCode.OK, false, false)]
-    [InlineData("image/jpeg", HttpStatusCode.NoContent, true, false)]
-    public async Task CatalogueFile_TypeAndHash_MustBothMatch(string type, HttpStatusCode status, bool sameBytes, bool valid)
+    [InlineData("image/jpeg", HttpStatusCode.OK, true)]
+    [InlineData("image/jpeg; charset=binary", HttpStatusCode.OK, true)]
+    [InlineData("IMAGE/JPEG", HttpStatusCode.OK, true)]
+    [InlineData("text/html", HttpStatusCode.OK, false)]
+    [InlineData("image/jpeg", HttpStatusCode.NoContent, false)]
+    public async Task PublicationChecksMetadataWithoutDownloading(string type, HttpStatusCode status, bool valid)
     {
         using var client = new ScriptedS3 { Body = [1, 2, 3], Type = type, Status = status };
-        var hash = Convert.ToHexString(SHA256.HashData(sameBytes ? client.Body : [9]));
-        Assert.Equal(valid, await Store(client).VerifyAsync("catalogue/a.jpg", "image/jpeg", hash));
-        Assert.Equal("GET images/catalogue/a.jpg", client.Calls.Single());
+        Assert.Equal(valid, await Store(client).AvailableAsync("catalogue/a.jpg", "image/jpeg"));
+        Assert.Equal("HEAD images/catalogue/a.jpg", client.Calls.Single());
     }
 
     [Fact]
     public async Task EmptyFile_IsNeverValid()
     {
         using var client = new ScriptedS3();
-        Assert.False(await Store(client).VerifyAsync(Key, "image/webp", null));
-    }
-
-    [Theory]
-    [InlineData("webp", true)]
-    [InlineData("png", false)]
-    [InlineData("truncated", false)]
-    [InlineData("text", false)]
-    public async Task OldUpload_WithoutAHash_IsDecodedBeforeUse(string content, bool valid)
-    {
-        var webp = Picture(SKEncodedImageFormat.Webp, 200, 200);
-        using var client = new ScriptedS3
-        {
-            Body = content switch
-            {
-                "webp" => webp, "png" => Picture(SKEncodedImageFormat.Png), "truncated" => webp[..20], _ => "<html>"u8.ToArray()
-            }
-        };
-        Assert.Equal(valid, await Store(client).VerifyAsync(Key, "image/webp", null));
-        Assert.False(await Store(client).VerifyAsync("other.webp", "image/webp", null));
+        Assert.False(await Store(client).AvailableAsync(Key, "image/webp"));
     }
 
     [Theory]

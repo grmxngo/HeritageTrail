@@ -3,6 +3,7 @@
     programmes), with shortcuts to the "new" forms.
 *@
 @using HeritageTrail.Web.Application.Common
+@inject HeritageTrail.Web.Application.Abstractions.IEmailSender Mail
 @model AdminDashboard
 @{
     ViewData["Title"] = "Dashboard";
@@ -15,6 +16,13 @@
     </div>
 </div>
 
+<nav aria-label="Account overview" class="overview">
+    <a href="/admin/members?role=user&status=open">Active members <strong>@Model.Members</strong></a>
+    <a href="/admin/members?role=coordinator&status=open">Active coordinators <strong>@Model.Coordinators</strong></a>
+    <a href="/admin/members?status=locked">Locked accounts <strong>@Model.Locked</strong></a>
+    <a href="#unassigned">Need a coordinator <strong>@Model.Unassigned.Count</strong></a>
+</nav>
+<p class="hint">@(Mail.Configured ? "Outgoing email configured. Check delivery on each reply." : "Outgoing email disabled. Members can read replies in Account. Visitor replies require an email connection.")</p>
 @if (Model.PendingDeletions > 0)
 {
     <p class="hint" role="status">
@@ -25,7 +33,7 @@
 <div class="dashboard-columns">
     <section aria-labelledby="inbox">
         <h2 id="inbox">Waiting for a reply</h2>
-        @if (Model.WaitingQueries.Count == 0 && Model.ContactMessages == 0)
+        @if (Model.WaitingQueries.Count == 0 && Model.ContactMessages == 0 && Model.SubmittedStories == 0)
         {
             <p class="empty">Nothing is waiting.</p>
         }
@@ -41,6 +49,10 @@
             @if (Model.ContactMessages > 0)
             {
                 <li><a href="/admin/contact">@(Model.ContactMessages == 1 ? "One contact message" : $"{Model.ContactMessages} contact messages")</a><span class="muted">From visitors</span></li>
+            }
+            @if (Model.SubmittedStories > 0)
+            {
+                <li><a href="/admin/stories">@(Model.SubmittedStories == 1 ? "One story in review" : $"{Model.SubmittedStories} stories in review")</a><span class="muted">From coordinators</span></li>
             }
         </ul>
     </section>
@@ -68,3 +80,18 @@
         </ul>
     </section>
 </div>
+
+<section aria-labelledby="unassigned">
+    <h2 id="unassigned">Programmes needing a coordinator</h2>
+    @if (Model.Unassigned.Count == 0) { <p class="empty">All active programmes are assigned.</p> }
+    else
+    {
+        <p class="hint">Choose a programme to assign it. <a href="/admin/members?status=open&amp;role=user">Manage active members</a></p>
+        <ul class="todo">
+        @foreach (var item in Model.Unassigned)
+        {
+            <li><a href="/coordinator/@item.Id">@item.Title</a><span>@VenueTimeZones.Local(item.StartDate, item.TimeZone).ToString("d MMM yyyy")</span></li>
+        }
+        </ul>
+    }
+</section>

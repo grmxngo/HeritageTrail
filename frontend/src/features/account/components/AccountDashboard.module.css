@@ -11,7 +11,7 @@
 .account section + section { margin-top: var(--space-2xl); }
 .account :global(.section-head) { margin-top: 0; align-items: baseline; }
 .account p { margin: 0; }
-.account button:global(.text-link) { padding-inline: 0; background: none; cursor: pointer; font-family: inherit; }
+.account button:global(.text-link) { min-height: 44px; padding-inline: 0; background: none; cursor: pointer; font-family: inherit; }
 
 .next { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md) var(--space-lg); align-items: center; margin-bottom: var(--space-lg); color: inherit; text-decoration: none; }
 .next img { display: block; width: 100%; height: auto; aspect-ratio: var(--photo-shape); object-fit: cover; }

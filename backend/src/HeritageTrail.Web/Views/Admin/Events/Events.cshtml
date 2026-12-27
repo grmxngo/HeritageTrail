@@ -1,6 +1,6 @@
 @*
     Programmes list (GET /admin/events): every programme with its start time in the venue's zone, its coordinator
-    and the number of members interested. A title opens the programme: people, coordinator and finishing it.
+    and the number of members registered. A title opens the programme: people, coordinator and finishing it.
 *@
 @model AdminEvents
 @{
@@ -29,7 +29,7 @@ else
                 <th role="columnheader" scope="col">Title</th>
                 <th role="columnheader" scope="col">Start</th>
                 <th role="columnheader" scope="col">Coordinator</th>
-                <th role="columnheader" scope="col">Interested</th>
+                <th role="columnheader" scope="col">Registered</th>
                 <th role="columnheader" scope="col" class="actions">Actions</th>
             </tr>
         </thead>
@@ -54,7 +54,7 @@ else
                         <small class="muted">@(ev.Cancelled ? "Cancelled" : ev.Finished ? "Finished" : ev.HasEnded(now) ? "Past" : ev.TimeZone)</small>
                     </td>
                     <td role="cell" data-label="Coordinator">@(ev.CoordinatorId is null ? "—" : Model.Coordinators.GetValueOrDefault(ev.CoordinatorId, "—"))</td>
-                    <td role="cell" data-label="Interested"><a href="/coordinator/@ev.Id">@(counts.TryGetValue(ev.Id, out var c) ? c : 0)</a></td>
+                    <td role="cell" data-label="Registered"><a href="/coordinator/@ev.Id">@(counts.TryGetValue(ev.Id, out var c) ? c : 0) / @ev.Capacity</a></td>
                     <td role="cell" class="actions">
                         @if (!Model.Locked.Contains(ev.Id))
                         {

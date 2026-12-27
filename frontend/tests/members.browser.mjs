@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import domain from '../../shared/contracts/domain.json' with { type: 'json' };
-import { launchBrowser, navigate } from './oracles/browser.mjs';
+import domain from '../../shared/domain.json' with { type: 'json' };
+import { launchBrowser, navigate } from './support/browser.mjs';
 
 const origin = process.env.AUDIT_WEB_URL || 'http://127.0.0.1:3200';
 const site = '/sites/machu-picchu';
@@ -74,6 +74,27 @@ test('an invitation keeps the recipient after failure and clears it after one co
   assert.equal(await form.getByRole('status').count(), 0);
 });
 
+test('a recorded uncertain invitation requires a new explicit send and a fresh operation', async t => {
+  const page = await memberPage(t);
+  const ids = [];
+  await page.route('**/api/v1/auth/me', route => route.fulfill({ json: { id: 'member' } }));
+  await page.route('**/api/v1' + site + '/invite', route => {
+    ids.push(route.request().postDataJSON().operationId);
+    return route.fulfill({ status: 503, json: { delivery: domain.mailDelivery.unconfirmed, error: 'Delivery uncertain' } });
+  });
+  await page.context().addCookies([{ name: domain.authCookieName, value: 'test', url: origin }]);
+  await navigate(page, origin + site);
+  const input = page.locator('#invite-email');
+  const form = page.locator('form').filter({ has: input });
+  await input.fill('friend@example.test');
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    await form.getByRole('button').click();
+    await form.getByText('Delivery uncertain').waitFor();
+    assert.equal(ids.length, attempt);
+  }
+  assert.notEqual(ids[0], ids[1]);
+});
+
 test('a lost registration response is checked with GET even when the change already took effect', async t => {
   const page = await memberPage(t);
   const calls = [];
@@ -87,14 +108,14 @@ test('a lost registration response is checked with GET even when the change alre
     await route.abort('connectionreset');
   });
   await openProgramme(page);
-  const save = page.getByRole('button', { name: 'Register interest' });
+  const save = page.getByRole('button', { name: 'Reserve a place' });
   await save.click();
   assert.ok(await save.isDisabled());
   await save.evaluate(button => button.click());
   pending.resolve();
   await page.getByRole('alert').filter({ hasText: 'Cannot reach the server' }).waitFor();
-  await page.getByRole('button', { name: 'Check saved interest' }).click();
-  await page.getByRole('button', { name: 'Withdraw interest' }).waitFor();
+  await page.getByRole('button', { name: 'Check registration' }).click();
+  await page.getByRole('button', { name: 'Cancel registration' }).waitFor();
   assert.deepEqual(calls, ['GET', 'POST', 'GET']);
   assert.equal(await page.locator('main [role=alert]').count(), 0);
 });
@@ -109,10 +130,10 @@ test('an unavailable interest status must be read successfully before enabling a
       : { json: { interested: false } });
   });
   await openProgramme(page);
-  await page.getByText('Could not check your saved interest.').waitFor();
-  assert.equal(await page.getByRole('button', { name: 'Register interest' }).count(), 0);
-  await page.getByRole('button', { name: 'Check saved interest' }).click();
-  await page.getByRole('button', { name: 'Register interest' }).waitFor();
+  await page.getByText('Could not check your registration.').waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Reserve a place' }).count(), 0);
+  await page.getByRole('button', { name: 'Check registration' }).click();
+  await page.getByRole('button', { name: 'Reserve a place' }).waitFor();
   assert.deepEqual(calls, ['GET', 'GET']);
 });
 

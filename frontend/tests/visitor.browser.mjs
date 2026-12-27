@@ -1,7 +1,8 @@
+import { signUp, signOut } from './member-actions.mjs';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { randomUUID } from 'node:crypto';
-import { launchBrowser } from './oracles/browser.mjs';
+import { launchBrowser } from './support/browser.mjs';
 
 const offset = Number(process.env.HT_TEST_PORT_OFFSET || 0);
 const web = 'http://127.0.0.1:' + (3200 + offset);
@@ -17,8 +18,9 @@ before(async () => {
 after(async () => browser?.close());
 
 async function open(t, path = '/') {
-  const page = await browser.newPage(mobile);
-  t.after(() => page.close());
+  const context = await browser.newContext(mobile);
+  t.after(() => context.close());
+  const page = await context.newPage();
   page.setDefaultTimeout(9000);
   await page.goto(web + path);
   return page;
@@ -88,9 +90,13 @@ async function focused(page, selector) {
 const credentials = () => ({ name: 'Guide reader', occupation: 'Student', email: randomUUID() + '@example.test', password: randomUUID() });
 async function register(page) {
   const data = credentials();
-  const result = await page.request.post(web + '/backend/api/v1/auth/register', { data });
-  assert.equal(result.status(), 200);
-  return data;
+  // Keep the original tab open with its draft, as when another tab changes accounts.
+  const registration = await page.context().newPage();
+  try {
+    return await signUp(registration, web, data);
+  } finally {
+    await registration.close();
+  }
 }
 async function loginAs(page, data) {
   await page.locator('#email').fill(data.email);
@@ -100,8 +106,8 @@ async function loginAs(page, data) {
 
 test('mobile guest cancels, retries login and resumes the exact invitation without any automatic send', async t => {
   const page = await open(t);
-  const data = await register(page);
-  await page.context().clearCookies();
+  const data = await signUp(page, web, credentials());
+  await signOut(page, web);
   const recipient = randomUUID() + '@example.test';
   const urls = [];
   page.on('request', req => urls.push(req.url()));
@@ -240,4 +246,28 @@ test('a browser that blocks cookies is told so before an account is made', async
   await loginAs(page, data);
   await page.getByRole('alert').filter({ hasText: 'Your browser blocks cookies' }).waitFor();
   assert.deepEqual(sent, []);
+});
+
+test('a duplicate email cannot take over an account and a corrected registration resumes the invitation', async t => {
+  const page = await open(t);
+  const original = await signUp(page, web, credentials());
+  await signOut(page, web);
+  await page.goto(web + site);
+  await page.getByRole('link', { name: 'Log in to invite a friend' }).click();
+  await page.locator('main a[href^="/register"]').click();
+  const next = { ...credentials(), name: 'Museum Archivist', occupation: 'Archivist' };
+  await page.locator('#name').fill(next.name);
+  await page.locator('#occupation').fill(next.occupation);
+  await loginAs(page, { ...next, email: original.email.toUpperCase() });
+  await page.getByRole('alert').filter({ hasText: 'Email already registered' }).waitFor();
+  assert.equal(await page.locator('#occupation').inputValue(), next.occupation);
+  assert.equal(await page.locator('#name').inputValue(), next.name);
+  await loginAs(page, next);
+  await page.waitForURL(web + destination);
+  await focused(page, '#invite-email');
+  await signOut(page, web);
+  await page.goto(web + '/login');
+  await loginAs(page, original);
+  await page.waitForURL(web + '/account');
+  await page.getByRole('heading', { name: original.name, exact: true }).waitFor();
 });

@@ -12,7 +12,7 @@ public sealed class EmailSenderTests
     [InlineData("friend@example.test", "Subject\nBcc: another@example.test")]
     public async Task SendEmail_UnsafeHeadersOrRecipients_RejectsBeforeSending(string to, string subject)
     {
-        var gmail = new GmailEmailSender(new EmailSettings { From = "sender@gmail.com", GmailAppPassword = "" });
+        var gmail = new GmailEmailSender(new EmailSettings { From = "sender@gmail.com", Password = "" });
         await Assert.ThrowsAsync<ArgumentException>(() => gmail.SendAsync(to, subject, "Hello"));
     }
 }

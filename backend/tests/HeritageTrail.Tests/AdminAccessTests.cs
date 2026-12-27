@@ -84,7 +84,7 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
     }
 
     [Fact]
-    public async Task FlashMessage_OrdinaryRequest_SetsNoExtraCookie()
+    public async Task FlashMessage_IsProtectedAndShownOnce()
     {
         await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var token = await Http.TokenAsync(_client, "/admin/categories");
@@ -103,9 +103,9 @@ public sealed class AdminAccessTests(TestAppFactory factory) : IntegrationTest(f
         Assert.Contains("ht.flash", SetCookies(page));
         Assert.Contains("expires=thu, 01 jan 1970", SetCookies(page).ToLowerInvariant());
 
-        // An ordinary page sends no flash cookie.
+        // MVC may send an expired cookie even when there is no message.
         var plain = await _client.GetAsync("/admin/members");
-        Assert.DoesNotContain("ht.flash", SetCookies(plain));
+        Assert.DoesNotContain("already exists", await plain.BodyAsync());
     }
 
     private static string SetCookies(HttpResponseMessage response) =>

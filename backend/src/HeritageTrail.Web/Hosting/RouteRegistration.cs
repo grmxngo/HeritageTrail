@@ -35,6 +35,8 @@ public static class RouteRegistration
         app.MapGet("/explore", () => Results.Redirect($"{publicSite}/explore"));
         app.MapGet("/events", () => Results.Redirect($"{publicSite}/events"));
         app.MapGet("/events/{slug}", (string slug) => Results.Redirect($"{publicSite}/events/{slug}"));
+        app.MapGet("/stories", () => Results.Redirect($"{publicSite}/stories"));
+        app.MapGet("/stories/{id}", (string id) => Results.Redirect($"{publicSite}/stories/{id}"));
         app.MapGet("/about", () => Results.Redirect($"{publicSite}/about"));
         app.MapGet("/about/{slug}", (string slug) => Results.Redirect($"{publicSite}/about/{slug}"));
         app.MapGet("/gallery", () => Results.Redirect($"{publicSite}/gallery"));

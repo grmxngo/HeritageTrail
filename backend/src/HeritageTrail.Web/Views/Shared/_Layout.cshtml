@@ -3,7 +3,6 @@
 *@
 @{
     var title = ViewData["Title"] as string ?? "HeritageTrail";
-    var desc = ViewData["Description"] as string ?? "Heritage walks, talks and exhibitions at heritage sites worldwide.";
     var publicSite = SiteConfig.PublicSiteUrl;
 }
 <!DOCTYPE html>
@@ -12,7 +11,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@title — HeritageTrail</title>
-    <meta name="description" content="@desc" />
+    <meta name="robots" content="noindex" />
     <partial name="_Styles" />
 </head>
 <body>
@@ -27,7 +26,6 @@
             @if (User.Identity?.IsAuthenticated == true)
             {
                 <span class="nav-user">Signed in as @User.Identity.Name</span>
-                @* A signed-in admin can go straight to the console; everyone else can only leave. *@
                 @if (User.IsInRole(DomainContracts.AdminRole))
                 {
                     <a class="nav-register" href="/admin">Admin</a>
@@ -54,9 +52,7 @@
 </main>
 <footer class="site-foot">
     <div class="shell foot-in">
-        <div class="foot-brand">
-            <p class="foot-mission"><a href="@publicSite">HeritageTrail</a></p>
-        </div>
+        <p class="foot-mission"><a href="@publicSite">HeritageTrail</a></p>
         <div class="foot-base">
             <span>© @DateTime.UtcNow.Year HeritageTrail</span>
         </div>

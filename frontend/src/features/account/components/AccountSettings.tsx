@@ -8,6 +8,8 @@ import { changePassword, saveAvatar, updateProfile, type AccountData } from '@/l
 import { isUnauthorized } from '@/lib/api/http';
 import { FIELD_LIMITS } from '@/lib/field-limits';
 import { validatePassword, validateRequired } from '@/lib/validation';
+import VerifyEmailForm from './VerifyEmailForm';
+import EmailChangeForm from './EmailChangeForm';
 import AccountDialog from './AccountDialog';
 import Avatar, { AccountIcon } from './Avatar';
 import styles from './AccountSettings.module.css';
@@ -21,7 +23,7 @@ const optionalFields = [
   ['address', 'Address', 'street-address'],
 ] as const;
 
-const titles = { profile: 'Edit details', password: 'Change password', photo: 'Profile photo' };
+const titles = { verify: 'Verify email', email: 'Change email', profile: 'Edit details', password: 'Change password', photo: 'Profile photo' };
 type Editor = keyof typeof titles;
 
 export default function AccountSettings({ profile, onSaved }: Props) {
@@ -49,17 +51,21 @@ export default function AccountSettings({ profile, onSaved }: Props) {
         <div>
           <h1>{profile.name}</h1>
           <p>{profile.email}</p>
+          {profile.canChangeEmail && (profile.emailVerified
+            ? <span className={styles.verified}>Verified email</span>
+            : <button className={styles.verify} type="button" aria-haspopup="dialog" onClick={() => open('verify')}>Verify email</button>)}
         </div>
       </div>
       <div className={styles.settings}>
-        {(['profile', 'password'] as const).map(kind =>
+        {(['profile', 'password', 'email'] as const).map(kind => kind === 'email' && !profile.canChangeEmail ? null :
           <button type="button" className="btn btn-ghost" key={kind} aria-haspopup="dialog" onClick={() => open(kind)}>
             {titles[kind]}
           </button>)}
       </div>
       {notice && <p role="status" className="form-notice">{notice}</p>}
       <AccountDialog title={draft ? titles[draft.kind] : ''} open={!!draft} onClose={() => close()}>
-        {draft && <SettingsForm profile={draft.original} onSaved={onSaved} kind={draft.kind} close={close} />}
+        {draft?.kind === 'verify' ? <VerifyEmailForm email={draft.original.email} onSaved={onSaved} close={close} /> :
+          draft?.kind === 'email' ? <EmailChangeForm email={draft.original.email} close={close} /> : draft && <SettingsForm profile={draft.original} onSaved={onSaved} kind={draft.kind} close={close} />}
       </AccountDialog>
     </header>
   );

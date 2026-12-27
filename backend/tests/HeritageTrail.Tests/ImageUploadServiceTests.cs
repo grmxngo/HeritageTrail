@@ -48,7 +48,7 @@ public sealed class ImageUploadServiceTests(TestAppFactory factory)
             Image = image;
             return Task.FromResult(TestAssetStore.UploadRoot + image.Key);
         }
-        public Task<bool> VerifyAsync(string key, string contentType, string? expectedHash) => Task.FromResult(key == Image?.Key);
+        public Task<bool> AvailableAsync(string key, string contentType) => Task.FromResult(key == Image?.Key);
         public Task DeleteAsync(string? url) => Task.CompletedTask;
     }
 }

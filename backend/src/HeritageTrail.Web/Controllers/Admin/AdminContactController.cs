@@ -45,6 +45,37 @@ public sealed class AdminContactController(AdminContactService service) : AdminC
         });
     }
 
+    [HttpGet("/admin/contact/messages/{id}/reply")]
+    public async Task<IActionResult> Reply(string id)
+    {
+        var message = IsValidId(id) ? await service.FindMessageAsync(id) : null;
+        return message is null ? NotFound() : View(message);
+    }
+
+    [HttpPost("/admin/contact/messages/{id}/reply")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SendReply(string id, [FromForm] string? reply, [FromForm] long? revision,
+        [FromServices] HeritageTrail.Web.Application.Abstractions.IEmailSender sender)
+    {
+        if (!IsValidId(id) || revision is null || revision < 0) return BadRequest();
+        var result = await service.ReplyAsync(id, reply, revision.Value, sender);
+        if (result.Outcome == Outcome.Success) return Finish(result, nameof(Contact));
+        var message = await service.FindMessageAsync(id);
+        if (message is null) return NotFound();
+        if (result.Outcome == Outcome.Conflict) Response.StatusCode = 409;
+        ViewData["Draft"] = reply;
+        ViewData["Problem"] = result.Message;
+        return View("Reply", message);
+    }
+
+    [HttpPost("/admin/contact/messages/{id}/resolve")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Resolve(string id, [FromForm] long? revision, [FromForm] bool? delivered)
+    {
+        if (!IsValidId(id) || revision == null || delivered == null) return BadRequest();
+        return Finish(await service.ResolveAsync(id, revision.Value, delivered.Value), nameof(Contact));
+    }
+
     /// <summary>Marks one visitor message as handled, or takes that back.</summary>
     [HttpPost("/admin/contact/messages/{id}/handled")]
     [ValidateAntiForgeryToken]

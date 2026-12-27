@@ -1,8 +1,9 @@
+import { signUp, signOut } from './member-actions.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
-import { launchBrowser } from './oracles/browser.mjs';
+import { launchBrowser } from './support/browser.mjs';
 
 const local = port => 'http://127.0.0.1:' + (port + Number(process.env.HT_TEST_PORT_OFFSET || 0));
 const web = local(3200);
@@ -37,26 +38,22 @@ test('publication through the staff forms and the public site', async t => {
   };
   await editor.goto(web + '/login');
   await editor.locator('[name=email]').fill('admin@heritagetrail.local');
-  await editor.locator('[name=password]').fill(inApi('cat', '/data/keys/initial-admin-password').trim());
+  await editor.locator('[name=password]').fill(process.env.HT_ADMIN_PASSWORD);
   await editor.locator('main button[type=submit]').click();
   await editor.waitForURL(web + '/admin');
 
-  await t.test('all 32 places and 11 programmes can be saved unchanged through the rendered forms', async () => {
+  await t.test('open items save unchanged and completed programmes reject edits', async () => {
     for (const [section, query, count] of [['sites', '?pageSize=50', 32], ['events', '?all=true', 11]]) {
       const { items } = await read('/' + section + query);
       assert.equal(items.length, count);
       for (const item of items) {
         const path = '/' + section + '/' + item.slug;
         const before = await read(path);
-        const result = await editor.evaluate(async ({ section, id }) => {
-          const url = '/admin/' + section;
-          const formPage = await fetch(url + '/' + id + '/edit');
-          const doc = new DOMParser().parseFromString(await formPage.text(), 'text/html');
-          const body = new FormData(doc.querySelector('.admin-form'));
-          const response = await fetch(url, { method: 'POST', body });
-          return { ok: response.ok, redirected: response.redirected };
-        }, { section, id: item.id });
-        assert.deepEqual(result, { ok: true, redirected: true }, path);
+        await editor.goto(api + '/admin/' + section + '/' + item.id + '/edit');
+        if (section === 'events' && before.finished) {
+          await submit(200);
+          await editor.getByText(/can no longer be edited/).first().waitFor();
+        } else await submit(302);
         const after = await read(path);
         delete before.revision;
         delete after.revision;
@@ -72,10 +69,11 @@ test('publication through the staff forms and the public site', async t => {
     await editor.goto(api + '/admin/gallery');
     await editor.locator('#caption').fill(caption);
     await editor.locator('#imageUrl').fill('/images/sites/petra/not-in-the-catalogue.jpg');
-    await submit(302);
+    await submit(200);
     await editor.getByText(/verified original photograph/).waitFor();
     assert.ok(!(await read('/gallery')).some(p => p.caption === caption));
-    await editor.locator('#caption').fill(caption);
+    assert.equal(await editor.locator('#caption').inputValue(), caption);
+    assert.equal(await editor.locator('#imageUrl').inputValue(), '/images/sites/petra/not-in-the-catalogue.jpg');
     await editor.locator('#imageUrl').fill('/images/sites/petra/img0.jpg');
     await submit(302);
     const item = (await read('/gallery')).find(p => p.caption === caption);
@@ -112,8 +110,9 @@ test('publication through the staff forms and the public site', async t => {
     await field('Photos').setInputFiles({ name: 'terrace.jpg', mimeType: 'image/jpeg', buffer: await jpg.body() });
     const notes = editor.locator('#new-photos');
     await notes.getByLabel('Describe what').fill('A carved stone facade in Petra');
-    await notes.getByLabel('Photographer').fill('Test archive');
-    await notes.getByLabel('Source and reuse').fill('Catalogue test fixture');
+    // A demo upload needs a description, but can omit credit and licence.
+    assert.equal(await notes.getByLabel('Photographer').inputValue(), '');
+    assert.equal(await notes.getByLabel('Source and reuse').inputValue(), '');
     await notes.getByLabel('Horizontal focus').fill('35');
     assert.equal(await notes.locator('img').evaluate(img => img.style.objectPosition), '35% 50%');
     await submit(302);
@@ -124,6 +123,9 @@ test('publication through the staff forms and the public site', async t => {
     assert.ok((await read('/sites?q=Jordan')).items.some(item => item.slug === slug));
     assert.match(site.coverImage, /^\/images\/uploads\/[a-f0-9]{32}\.webp$/);
     await editor.goto(api + '/admin/sites/' + site.id + '/edit');
+    assert.equal(site.photoNotes[0].credit, '');
+    assert.equal(site.photoNotes[0].source, '');
+    await editor.getByLabel('Photographer').first().fill('Test archive');
     await field('Location').fill('Petra, Jordan');
     await submit(302);
     await visitor.goto(web + '/sites/' + slug);
@@ -190,14 +192,11 @@ test('publication through the staff forms and the public site', async t => {
     const guest = await browser.newPage();
     guest.setDefaultTimeout(10000);
     const email = randomUUID() + '@example.test', password = randomUUID();
-    const result = await guest.request.post(api + '/api/v1/auth/register', { data: {
-      name: 'Late visitor', occupation: 'Student', email, password,
-    } });
-    assert.equal(result.status(), 200);
-    await guest.context().clearCookies();
+    await signUp(guest, web, { name: 'Late visitor', email, password });
+    await signOut(guest, web);
     await guest.clock.install({ time: new Date(Date.parse(walk.registrationClosesAt) - 60000) });
     await guest.goto(web + path);
-    await guest.getByRole('button', { name: 'Register interest' }).click();
+    await guest.getByRole('button', { name: 'Reserve a place' }).click();
     await guest.waitForURL(web + '/login?next=' + encodeURIComponent(path));
     await guest.clock.fastForward(61000);
     await guest.locator('#email').fill(email);
@@ -213,12 +212,9 @@ test('publication through the staff forms and the public site', async t => {
   await t.test('a meeting-only reschedule rejects the stale action and closes an open tab at arrival', async () => {
     const path = '/events/temple-walk-angkor';
     const walk = await read(path);
-    const account = await visitor.request.post(api + '/api/v1/auth/register', { data: {
-      name: 'Temple visitor', occupation: 'Student', email: randomUUID() + '@example.test', password: randomUUID(),
-    } });
-    assert.equal(account.status(), 200);
+    await signUp(visitor, web, { name: 'Temple visitor' });
     await visitor.goto(web + path);
-    const register = visitor.getByRole('button', { name: 'Register interest' });
+    const register = visitor.getByRole('button', { name: 'Reserve a place' });
     await register.waitFor();
     await editor.goto(api + '/admin/events/' + walk.id + '/edit');
     assert.equal(await field('MeetingTime').inputValue(), '06:45');
@@ -234,32 +230,35 @@ test('publication through the staff forms and the public site', async t => {
     await visitor.getByRole('region', { name: 'Date, place and registration' }).locator('time', { hasText: '06:40' }).waitFor();
     assert.equal((await read('/account')).events.length, 0);
     await register.click();
-    await visitor.getByRole('button', { name: 'Withdraw interest' }).waitFor();
+    await visitor.getByRole('button', { name: 'Cancel registration' }).waitFor();
     await visitor.goto(web + '/account');
     await visitor.locator('main a[href="' + path + '"]').waitFor();
     const saved = await visitor.locator('main').innerText();
     assert.match(saved, /06:40/);
     await visitor.clock.install({ time: new Date(Date.parse(revised.registrationClosesAt) - 60000) });
     await visitor.goto(web + path);
-    await visitor.getByRole('button', { name: 'Withdraw interest' }).waitFor();
+    await visitor.getByRole('button', { name: 'Cancel registration' }).waitFor();
     await visitor.clock.fastForward(61000);
-    await visitor.getByText(/Registration closed.*You are registered/).waitFor();
+    await visitor.getByText(/Registration closed.*Your place is reserved/).waitFor();
     assert.equal((await read('/account')).events.length, 1);
   });
 
   await t.test('a long link or name wraps, so every action stays on the screen', async () => {
-    const word = 'x'.repeat(80), post = { headers: { origin: web } };
-    const message = 'https://maps.example/' + word;
-    assert.ok((await visitor.request.post(web + '/backend/api/v1/contact', { ...post,
-      data: { name: word, email: 'visitor@example.test', message, operationId: randomUUID() } })).ok());
-    const guest = await browser.newContext();
-    assert.ok((await guest.request.post(web + '/backend/api/v1/auth/register', { ...post,
-      data: { name: word, email: randomUUID() + '@example.test', password: randomUUID(), occupation: 'Student' } })).ok());
+    const word = 'x'.repeat(80);
+    const guest = await browser.newPage();
+    await guest.goto(web + '/contact');
+    await guest.locator('#name').fill(word);
+    await guest.locator('#email').fill('visitor@example.test');
+    await guest.locator('#message').fill('https://maps.example/' + word);
+    await guest.locator('main form button[type=submit]').click();
+    await guest.getByText(/Message sent/).waitFor();
+    await signUp(guest, web, { name: word });
     await guest.close();
     for (const [path, last] of [['/admin/contact', 'main .actions button'], ['/admin/members', 'main .status'], ['/admin/categories', 'main .actions button']]) {
       for (const width of [320, 1201, 1366]) {
         await editor.setViewportSize({ width, height: 800 });
         await editor.goto(web + path);
+        await editor.locator(last).first().waitFor();
         const right = await editor.locator(last).evaluateAll(items => Math.max(...items.map(item => item.getBoundingClientRect().right)));
         assert.ok(right <= width, `${path} at ${width}px: the last action ends at ${right}px`);
         assert.equal(await editor.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, `${path} at ${width}px`);

@@ -29,7 +29,7 @@ export default function ProgrammeList({ events, photographed = true }: { events:
               <time dateTime={event.startDate}>
                 {eventDate(event.startDate, event.timeZone)}{status === 'upcoming' && ', ' + eventClock(event.startDate, event.timeZone).time}
               </time>
-              {status !== 'upcoming' && <em>, {statusLabels[status].toLowerCase()}</em>}
+              {status !== 'upcoming' && <em>, {(status === 'past' && event.finished ? 'Held' : statusLabels[status]).toLowerCase()}</em>}
             </span>
             <span className="name">{event.title}</span>
             <small>{event.venue}</small>

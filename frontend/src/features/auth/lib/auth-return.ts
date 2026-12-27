@@ -1,4 +1,4 @@
-// Where a visitor goes after signing in. When a member-only action (register interest, invite) stops a visitor,
+// Where a visitor goes after signing in. When a member-only action (reserve a place, invite) stops a visitor,
 // the login page is opened with ?next=<that page>. Only addresses that match a known public route are accepted,
 // so the parameter can never send anyone to another site.
 

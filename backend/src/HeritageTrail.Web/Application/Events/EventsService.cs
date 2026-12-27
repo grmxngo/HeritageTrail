@@ -70,6 +70,7 @@ public sealed class EventsService : ApplicationService
             return Ok(new
             {
                 interested = mine != null, coordinator,
+                remaining = Math.Max(0, ev.Capacity - await _db.Interests.CountDocumentsAsync(session, i => i.EventId == ev.Id)),
                 // People who run the programme do not register for it.
                 staff = admin || (memberId is not null && ev.CoordinatorId == memberId), checkedIn = mine?.CheckedInAt != null,
                 ev.Finished,
@@ -101,6 +102,9 @@ public sealed class EventsService : ApplicationService
             bool changed;
             if (interested)
             {
+                if (!await _db.Interests.Find(session, pair).AnyAsync() &&
+                    await _db.Interests.CountDocumentsAsync(session, i => i.EventId == ev.Id) >= ev.Capacity)
+                    return BadRequest(new { error = "Fully booked. No place was reserved. Check again later." });
                 // Only a new registration gets a timestamp. The unique pair index covers concurrent inserts.
                 var inserted = await _db.Interests.UpdateOneAsync(session, pair,
                     Builders<EventInterest>.Update.SetOnInsert(i => i.CreatedAt, _clock.GetUtcNow().UtcDateTime),
@@ -120,6 +124,6 @@ public sealed class EventsService : ApplicationService
                 await _db.Events.UpdateOneAsync(session, e => e.Id == ev.Id,
                     Builders<Event>.Update.Set(e => e.Withdrawals, left.ToList()).Inc(e => e.Activity, 1));
             }
-            return Ok(new { interested });
+            return Ok(new { interested, remaining = Math.Max(0, ev.Capacity - await _db.Interests.CountDocumentsAsync(session, i => i.EventId == ev.Id)) });
         });
 }

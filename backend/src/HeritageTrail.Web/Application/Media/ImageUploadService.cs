@@ -18,11 +18,7 @@ public sealed class ImageUploadService(IAssetStore store, AssetCleanup cleanup, 
         await cleanup.StageAsync(image.Key);
         try
         {
-            var url = await store.SaveAsync(image);
-            var expected = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(image.Bytes));
-            if (!await store.VerifyAsync(image.Key, "image/webp", expected))
-                throw new IOException("Stored upload failed verification.");
-            return (url, null);
+            return (await store.SaveAsync(image), null);
         }
         catch (Exception ex)
         {

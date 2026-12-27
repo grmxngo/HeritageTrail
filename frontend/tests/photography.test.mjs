@@ -1,3 +1,4 @@
+import { files } from './media-files.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -52,23 +53,13 @@ test('uploads keep the same image and preview after a move, including legacy URL
 });
 
 test('public previews follow the shared thumbnail rules', () => {
-  for (const [path, expected] of Object.entries(read('../../shared/contracts/thumbnails.json'))) {
+  for (const [path, expected] of Object.entries(read('../../shared/thumbnails.test.json'))) {
     assert.equal(mediaThumb(path), media(expected));
   }
 });
 
-test('the media register covers the original photos, previews and films', () => {
-  const paths = new Set();
-  const urls = new Set();
-  for (const [path, credit] of Object.entries(read('../../shared/media-credits.json'))) {
-    assert.ok(credit.author && credit.license && credit.source && !urls.has(credit.source), path);
-    urls.add(credit.source);
-    for (const [file, hash] of Object.entries({ [path]: credit.sha256, ...credit.derivatives })) {
-      assert.ok(!paths.has(media(file)), file);
-      assert.match(hash, /^[0-9a-f]{64}$/);
-      paths.add(media(file));
-    }
-  }
+test('site photos, previews and films exist on disk', () => {
+  const paths = new Set(files.map(path => media(path)));
   for (const site of sites) {
     for (const path of site.Images) {
       assert.ok(paths.has(media(path)), path);
@@ -79,15 +70,14 @@ test('the media register covers the original photos, previews and films', () => 
   assert.deepEqual(films.sort(), [...paths].filter(path => path.endsWith('.webm')).sort());
 });
 
-test('films have titles, caption files and a recorded source', () => {
+test('films have titles, posters and caption files', () => {
   const films = read('../src/features/sites/site-films.json');
-  const credits = read('../../shared/media-credits.json');
   assert.deepEqual(Object.keys(films).sort(), sites.map(site => site.ExplainerVideo).filter(Boolean).sort());
   for (const path of Object.keys(films)) {
     const film = filmDetails(path);
     const poster = path.replace(/\.webm$/, '.webp');
-    assert.ok(Object.hasOwn(credits[path].derivatives, poster), poster);
-    assert.ok(film.title && credits[path].licenseUrl && credits[path].author && credits[path].source);
+    assert.ok(files.includes(poster), poster);
+    assert.ok(film.title);
     assert.match(readFileSync(new URL('../public' + film.track, import.meta.url), 'utf8'), /^WEBVTT/);
   }
   assert.equal(filmDetails('/uploads/custom.webm'), undefined);

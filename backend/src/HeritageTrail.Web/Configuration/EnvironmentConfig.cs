@@ -13,8 +13,10 @@ public sealed record EnvironmentConfig
     {
         var site = IntegrationConfiguration.HttpUri(values["HT_PUBLIC_URL"] ?? "", "HT_PUBLIC_URL");
         if (site.AbsolutePath != "/") throw new InvalidOperationException("HT_PUBLIC_URL must be an origin.");
+        if (!site.IsLoopback && site.Scheme != "https" && IntegrationConfiguration.Email(values) is not null)
+            throw new InvalidOperationException("Use HTTPS for external reset links.");
         var mode = values["HT_SEED"] ?? "Once";
-        if (mode is not ("Once" or "None")) throw new InvalidOperationException("HT_SEED must be Once or None.");
+        if (mode is not ("Once" or "Catalogue" or "None")) throw new InvalidOperationException("HT_SEED must be Once, Catalogue or None.");
         return new EnvironmentConfig
         {
             Database = values["HT_DB_NAME"] ?? "heritagetrail",

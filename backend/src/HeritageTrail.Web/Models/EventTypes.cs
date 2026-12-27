@@ -5,7 +5,7 @@ namespace HeritageTrail.Web.Models;
 /// <summary>
 /// The four kinds of programme the brief asks for in "Our Programmes":
 /// heritage awareness, cultural activities, exhibitions and heritage walks.
-/// Definitions are loaded from <c>shared/contracts/domain.json</c>.
+/// Definitions are loaded from <c>shared/domain.json</c>.
 /// </summary>
 public static class EventTypes
 {

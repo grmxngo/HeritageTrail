@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Configuration;
 using HeritageTrail.Web.Models;
@@ -57,21 +56,51 @@ public static class SeedService
         var content = SeedContent.Load(env);
         foreach (var site in content.Sites)
             site.CategoryId = content.Categories.Single(c => c.Name == site.Category).Id;
+        var walk = content.Events.Single(e => e.Slug == "borobudur-sunrise-walk");
+        walk.FinishedAt = walk.EndDate;
+        var stories = new Story[]
+        {
+            new() { Id = "reading-a-relief", Title = "Reading a relief one gesture at a time",
+                Intro = "Try a slower way to look at a carved wall, starting with a single hand.",
+                Body = "Choose a figure near the edge of a scene. Look at the fingers before you look at the face. Is the hand holding something, pointing to another figure or resting at its side? Follow its direction until you find the next figure.\n\nNow step back. Look for a gesture repeated further along the wall. A small change in the angle of a wrist can be easier to notice on the second pass. Compare your reading with the site caption before deciding what the scene represents." },
+            new() { Id = "angkor-from-the-causeway", SiteId = content.Sites.Single(s => s.Slug == "angkor-wat").Id,
+                Title = "How the view of Angkor Wat changes on foot",
+                Intro = "The familiar outline of the towers looks different a few steps off the central axis.",
+                Body = "Start on the western approach and look for the gaps between the towers. From the centre of the causeway some of the towers overlap. A short walk to one side separates their outlines.\n\nUse the edges of the entrance as a frame. As you move closer, the gateway hides parts of the temple and the proportions change again. Try drawing the skyline twice, once before the gateway and once beyond it." },
+            new() { Id = walk.Id, EventId = walk.Id, Title = "First light on the terraces of Borobudur",
+                Intro = "A sample field report from the sunrise walk.",
+                Body = "We paused on the approach to watch the first shadows settle across the stone. From a distance the terraces looked like continuous bands. Up close, the joints between blocks became the easiest lines to follow.\n\nAt the end of the walk we compared sketches. The drawings made from below showed the stepped outline most clearly. Those made closer to the stone picked out the texture of individual blocks." }
+        };
+        foreach (var story in stories)
+        {
+            story.Author = "HeritageTrail editors";
+            story.PublishedAt = DateTime.UtcNow;
+        }
+        if (config.SeedMode == "Once")
+        {
+            var full = content.Events.Single(e => e.Slug == "petra-by-night");
+            full.Capacity = content.Activity.Interests.Count(i => i.EventId == full.Id);
+        }
         var batch = new BsonDocument
         {
             { "_id", BatchId },
+            { "stories", Rows(stories) },
             { "categories", Rows(content.Categories) },
             { "sites", Rows(content.Sites) },
             { "events", Rows(content.Events) },
             { "gallery", Rows(content.Gallery) },
             { "aboutPages", Rows(content.AboutPages) },
             { "contactInfos", Rows(new[] { content.Contact }) },
-            { "queries", Rows(content.Activity.Queries) },
-            { "contactMessages", Rows(content.Activity.Messages) },
-            { "interests", Rows(content.Activity.Interests) },
-            // Existing installations use the presence of users to mark a completed seed.
-            { "users", Rows(content.Activity.Members.Prepend(admin)) }
+            { "users", Rows(new[] { admin }) }
         };
+        // Sample members and their conversations are opt-in for a new Compose deployment.
+        if (config.SeedMode == "Once")
+        {
+            batch["queries"] = Rows(content.Activity.Queries);
+            batch["contactMessages"] = Rows(content.Activity.Messages);
+            batch["registrations"] = Rows(content.Activity.Interests);
+            batch["users"] = Rows(content.Activity.Members.Prepend(admin));
+        }
 
         await pending.InsertOneAsync(batch);
         await ApplyAsync(db, batch);
@@ -154,7 +183,7 @@ public static class SeedService
     private static BsonArray Rows<T>(IEnumerable<T> items) =>
         new(items.Select(item => item.ToBsonDocument()));
 
-    // Creates the first administrator from the settings, or with a random password kept in the data folder.
+    // Creates the first administrator from configuration only on first import.
     private static User CreateAdmin()
     {
         var email = Environment.GetEnvironmentVariable("HT_ADMIN_EMAIL")?.Trim();
@@ -162,18 +191,7 @@ public static class SeedService
         if (!InputRules.IsEmail(email)) throw new InvalidOperationException("Invalid HT_ADMIN_EMAIL.");
 
         var password = Environment.GetEnvironmentVariable("HT_ADMIN_PASSWORD");
-        if (string.IsNullOrEmpty(password))
-        {
-            // A fresh installation can start without a shared default password.
-            var keys = Directory.CreateDirectory(Path.Combine(WorkspacePaths.DataRoot, "keys"));
-            var file = Path.Combine(keys.FullName, "initial-admin-password");
-            password = Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
-            var options = new FileStreamOptions { Mode = FileMode.Create, Access = FileAccess.Write };
-            if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
-            using var writer = new StreamWriter(file, options);
-            writer.WriteLine(password);
-        }
-        if (password.Length < 12)
+        if (string.IsNullOrWhiteSpace(password) || password.Length < 12)
             throw new InvalidOperationException("HT_ADMIN_PASSWORD must be at least 12 characters.");
 
         var admin = new User { Name = "HeritageTrail Admin", Email = email.ToLowerInvariant(), Role = DomainContracts.AdminRole };

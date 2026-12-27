@@ -1,7 +1,7 @@
 // The forgot-password and reset forms, and which answers a browser may keep. Read-only: every write is answered here.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { launchBrowser, navigate } from './oracles/browser.mjs';
+import { launchBrowser, navigate } from './support/browser.mjs';
 
 const origin = process.env.AUDIT_WEB_URL || 'http://127.0.0.1:3200';
 const code = 'a1'.repeat(32);

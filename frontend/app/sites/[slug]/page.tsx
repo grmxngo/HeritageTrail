@@ -1,3 +1,4 @@
+import RelatedStories from '@/components/RelatedStories';
 // Site detail page (/sites/{slug}). Server-rendered dynamically so admin updates appear immediately.
 import type { Metadata } from 'next';
 import Stage from '@/components/stage/Stage';
@@ -129,6 +130,7 @@ export default async function SiteDetail({ params }: { params: Promise<{ slug: s
             <InviteForm key={site.id} slug={site.slug} siteName={site.name} hasTicket={hasTicket} />
           </section>
         </Chapter>
+        <RelatedStories site={site.slug} />
       </Stage>
       <SitePhotographs site={site} />
       {next && <NextPage href={'/sites/' + next.slug} label={'Next: ' + next.location} name={next.name}

@@ -67,7 +67,6 @@ public sealed class TestAppFactory : WebApplicationFactory<Program>, IAsyncLifet
         SetEnvironment("HT_S3_ENDPOINT", "https://storage.example.test");
         SetEnvironment("HT_S3_PUBLIC", TestAssetStore.BaseUrl);
         SetEnvironment("HT_S3_KEY", "test");
-        SetEnvironment("HT_S3_SECRET_FILE", null);
         SetEnvironment("HT_S3_SECRET", "test");
         SetEnvironment("HT_S3_BUCKET", "images");
         SetEnvironment("GMAIL_ADDRESS", null);

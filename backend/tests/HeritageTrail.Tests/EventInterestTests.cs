@@ -11,6 +11,35 @@ namespace HeritageTrail.Tests;
 public sealed class EventInterestTests(TestAppFactory factory) : IntegrationTest(factory)
 {
     [Fact]
+    public async Task LastPlace_RepeatSucceeds_AnotherMemberMustWaitForCancellation()
+    {
+        var member = _client;
+        await HttpApi.LoginAsync(member, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
+        var ev = new Event { Slug = "capacity-" + Guid.NewGuid().ToString("N"), Capacity = 1,
+            StartDate = DateTime.UtcNow.Date.AddDays(3), EndDate = DateTime.UtcNow.Date.AddDays(4) };
+        await _db.Events.InsertOneAsync(ev);
+        var path = $"/api/v1/events/{ev.Slug}/interest";
+        var request = new { interested = true, startDate = ev.StartDate, registrationClosesAt = ev.RegistrationClosesAt, ev.AttendanceVersion };
+        try
+        {
+            var row = new EventInterest { EventId = ev.Id, UserId = MongoDB.Bson.ObjectId.GenerateNewId().ToString() };
+            await _db.Interests.InsertOneAsync(row);
+            var denied = await member.PostAsJsonAsync(path, request);
+            Assert.Equal(HttpStatusCode.BadRequest, denied.StatusCode);
+            Assert.Contains("Fully booked", await denied.BodyAsync());
+            await _db.Interests.DeleteOneAsync(i => i.Id == row.Id);
+            var attempts = await Task.WhenAll(member.PostAsJsonAsync(path, request), member.PostAsJsonAsync(path, request));
+            Assert.All(attempts, response => Assert.Equal(HttpStatusCode.OK, response.StatusCode));
+            Assert.Equal(1, await _db.Interests.CountDocumentsAsync(i => i.EventId == ev.Id));
+        }
+        finally
+        {
+            await _db.Interests.DeleteManyAsync(i => i.EventId == ev.Id);
+            await _db.Events.DeleteOneAsync(e => e.Id == ev.Id);
+        }
+    }
+
+    [Fact]
     public async Task SetInterest_AnonymousUser_ReturnsJson401()
     {
         var response = await _client.PostAsync("/api/v1/events/temple-walk-angkor/interest",

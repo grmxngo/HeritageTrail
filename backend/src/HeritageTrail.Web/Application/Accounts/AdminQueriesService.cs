@@ -19,8 +19,10 @@ public sealed class AdminQueriesService(IHeritageTrailDb db, IEmailSender mail, 
         var userIds = queries.Select(q => q.UserId).Distinct().ToList();
         var users = userIds.Count == 0
             ? new List<User>()
-            : await db.Users.Find(u => userIds.Contains(u.Id)).ToListAsync();
-        return new AdminQueries { Queries = queries, Users = users };
+            : await db.Users.Find(u => userIds.Contains(u.Id))
+                .Project(u => new User { Id = u.Id, Name = u.Name, AccountSeenAt = u.AccountSeenAt })
+                .ToListAsync();
+        return new AdminQueries { Queries = queries, Users = users.ToDictionary(u => u.Id) };
     }
 
     /// <summary>Saves a reply. The revision stops one administrator from overwriting the reply of another.</summary>
@@ -46,21 +48,26 @@ public sealed class AdminQueriesService(IHeritageTrailDb db, IEmailSender mail, 
 
         if (saved.MatchedCount == 0) return EditResult.Conflict;
 
-        var user = await db.Users.Find(u => u.Id == query.UserId).FirstOrDefaultAsync();
-        if (user is not null)
-        {
-            try
-            {
-                await mail.SendAsync(user.Email, $"Reply: {query.Subject}",
-                    $"Hello {user.Name},\n\nYou asked: {query.Subject}\n\nOur reply:\n{answer}\n\nYou can read it in your account too:\n{env.PublicSiteUrl}/account\n\nHeritageTrail");
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                logger.LogWarning(ex, "Failed to email reply notification for query {QueryId}", id);
-                return EditResult.Error("Reply saved to the member's account, but the email notification could not be sent.");
-            }
-        }
+        var user = await db.Users.Find(u => u.Id == query.UserId).Project(u => new { u.Email }).FirstOrDefaultAsync();
+        if (user is null)
+            return EditResult.Error("Reply saved, but the account no longer exists. No notification was sent.");
 
-        return EditResult.Notice("Reply saved.");
+        const string uncertainDelivery = "Reply saved. Email delivery could not be confirmed. Check the sender’s Sent folder before sending another reply.";
+        try
+        {
+            // The address may be unverified or have changed while the member was asking.
+            var receipt = await mail.SendAsync(user.Email, "HeritageTrail — A reply is ready",
+                $"Sign in to your HeritageTrail account to read the reply to your query.\n\n{env.PublicSiteUrl}/account\n\nIf you did not ask a question, you can ignore this email.");
+            if (receipt == DomainContracts.MailAccepted)
+                return EditResult.Notice("Reply saved. The mail server accepted the notification. Inbox delivery is not confirmed.");
+            return EditResult.Error(uncertainDelivery);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning("Failed to email reply notification for query {QueryId} ({Reason})", id, ex.GetType().Name);
+            return EditResult.Error(ex is DeliveryRejectedException || !mail.Configured
+                ? "Reply saved to the member's account, but the email notification could not be sent."
+                : uncertainDelivery);
+        }
     }
 }

@@ -21,4 +21,4 @@ export const programmes = seed('programmes').map(({ SiteSlug, Start, End, Progra
 }));
 export const timeZones = read('backend/tests/HeritageTrail.Tests/Data/time-zones.json');
 export const countries = read('backend/tests/HeritageTrail.Tests/Data/countries.json');
-export const fieldLimits = read('shared/contracts/fields.json');
+export const fieldLimits = read('shared/fields.json');

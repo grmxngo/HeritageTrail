@@ -79,6 +79,11 @@
         <h2>Schedule &amp; place</h2>
         <div class="form-grid">
             <div class="field">
+                <label asp-for="Input.Capacity">Places available in total</label>
+                <input asp-for="Input.Capacity" type="number" min="1" required />
+                <span asp-validation-for="Input.Capacity" class="field-error"></span>
+            </div>
+            <div class="field">
                 <label asp-for="Input.StartDate"></label>
                 <input asp-for="Input.StartDate" type="datetime-local" required />
                 <span asp-validation-for="Input.StartDate" class="field-error"></span>

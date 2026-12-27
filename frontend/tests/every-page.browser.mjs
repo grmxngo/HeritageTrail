@@ -3,9 +3,10 @@
 // Run against a started site: node --test tests/every-page.browser.mjs (AUDIT_WEB_URL selects another address).
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { accessibility, launchBrowser, layout, navigate, revealContent } from './oracles/browser.mjs';
-import { allSites } from './oracles/contracts.mjs';
-import invariants from './oracles/invariants.json' with { type: 'json' };
+import { launchBrowser, navigate, revealContent } from './support/browser.mjs';
+import { allSites } from './support/catalogue.mjs';
+import { layout } from './support/layout.mjs';
+import AxeBuilder from '@axe-core/playwright';
 
 const origin = process.env.AUDIT_WEB_URL || 'http://127.0.0.1:3200';
 const api = origin + '/backend';
@@ -74,16 +75,18 @@ for (const path of paths) {
         await t.test(`fits a ${width}px screen`, async () => {
           await page.setViewportSize({ width, height: width < 700 ? 800 : 900 });
           await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
-          const result = await layout(page, invariants.layout);
-          assert.deepEqual(result.evidence.issues, []);
+          const result = await layout(page);
+          assert.deepEqual(result, []);
         });
       }
       for (const width of [390, 1440]) {
         await t.test(`passes the automatic accessibility rules at ${width}px`, async () => {
           await page.setViewportSize({ width, height: 900 });
-          const { evidence } = await accessibility(page, invariants.a11y);
+          const { violations, incomplete } = await new AxeBuilder({ page })
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+          if (incomplete.length) t.diagnostic('Needs manual review: ' + incomplete.map(rule => rule.id).join(', '));
           const found = [];
-          for (const rule of evidence.violations) for (const node of rule.nodes) {
+          for (const rule of violations) for (const node of rule.nodes) {
             const target = node.target.join(' ');
             // The rule also counts photographs that are clipped by the moving gallery columns, so ask the browser what is really clickable.
             if (rule.id === 'target-size' && await clickable(page.locator(target))) continue;

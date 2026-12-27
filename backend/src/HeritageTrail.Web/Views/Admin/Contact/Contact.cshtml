@@ -29,21 +29,29 @@ else
                     <tr>
                         <td class="row-title">@m.Name</td>
                         <td class="email-cell"><a href="mailto:@m.Email">@m.Email</a></td>
-                        <td class="message-cell">@m.Message</td>
+                        <td class="message-cell">@m.Message
+                            @if (m.ReplyState != null)
+                            {
+                                <p class="hint">@(m.ReplyState switch { "accepted" => "Mail server accepted the reply", "failed" => "Sending failed", "retry" => "Draft ready for review", "checked" => "Sent according to staff", _ => "Check delivery before retrying" })</p>
+                            }
+                        </td>
                         <td data-label="Received" class="nobr"><partial name="_Moment" model="(m.CreatedAt, true)" />
                             @if (m.HandledAt is not null) { <small class="status status-answered">Handled</small> }</td>
                         <td class="actions">
-                            <a href="mailto:@m.Email?subject=@Uri.EscapeDataString("HeritageTrail — Reply to your message")">Reply</a>
+                            <a href="/admin/contact/messages/@m.Id/reply">@(m.HandledAt == null && m.ReplyClaim == null ? "Reply" : "Review")</a>
+                            @if (m.ReplyClaim == null)
+                            {
                             <form method="post" action="/admin/contact/messages/@m.Id/handled" class="inline-form">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="handled" value="@(m.HandledAt is null ? "true" : "false")" />
-                                <button class="inline-del quiet" type="submit" aria-label="@(m.HandledAt is null ? "Mark the message from " + m.Name + " as handled" : "Mark the message from " + m.Name + " as waiting")">@(m.HandledAt is null ? "Mark handled" : "Undo")</button>
+                                <button class="inline-del quiet" type="submit" aria-label="@(m.HandledAt is null ? "Mark the message from " + m.Name + " as handled" : "Mark the message from " + m.Name + " as waiting")">@(m.HandledAt is null ? "Mark handled" : "Reopen")</button>
                             </form>
                             <form method="post" action="/admin/contact/messages/@m.Id/delete" class="inline-form"
                                   data-confirm="Delete this message from @m.Name?">
                                 @Html.AntiForgeryToken()
                                 <button class="inline-del" type="submit" aria-label="Delete the message from @m.Name">Delete</button>
                             </form>
+                            }
                         </td>
                     </tr>
                 }

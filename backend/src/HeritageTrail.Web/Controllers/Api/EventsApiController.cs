@@ -40,7 +40,7 @@ public sealed class EventsApiController : ApiControllerBase
     public async Task<IActionResult> SetInterest(string slug, [FromBody] InterestRequest? body)
     {
         if (body?.Interested is not bool interested)
-            return BadRequest(new { error = "Refresh the programme and choose whether to register interest." });
+            return BadRequest(new { error = "Refresh the programme and choose whether to reserve a place." });
 
         if (interested && User.IsInRole(DomainContracts.AdminRole))
             return BadRequest(new { error = "Use a member account to register. Administrators manage the programme instead." });

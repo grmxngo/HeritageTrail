@@ -2,8 +2,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using HeritageTrail.Web.Application.Common;
 using HeritageTrail.Web.Models;
-using Microsoft.AspNetCore.Identity;
-using System.Security.Cryptography;
 using HeritageTrail.Web.Application.Sites;
 
 namespace HeritageTrail.Web.Infrastructure.Persistence;
@@ -98,17 +96,11 @@ internal sealed record SeedContent(Category[] Categories, HeritageSite[] Sites, 
     {
         var file = Read<ActivityFile>(env, "activity.json");
         var now = DateTime.UtcNow;
-        var hasher = new PasswordHasher<User>();
-        var members = file.Members.Select(entry =>
+        // Example members are display records without login credentials.
+        var members = file.Members.Select(entry => new User
         {
-            var member = new User
-            {
-                Name = entry.Name, Email = entry.Email, Occupation = entry.Occupation,
-                Organization = entry.Organization, CreatedAt = now.AddDays(-entry.DaysAgo)
-            };
-            // Nobody knows this password, so nobody can log in as a sample member.
-            member.PasswordHash = hasher.HashPassword(member, Convert.ToHexString(RandomNumberGenerator.GetBytes(24)));
-            return member;
+            Name = entry.Name, Email = entry.Email, Occupation = entry.Occupation,
+            Organization = entry.Organization, CreatedAt = now.AddDays(-entry.DaysAgo)
         }).ToArray();
         var memberIds = members.ToDictionary(member => member.Email, member => member.Id);
 

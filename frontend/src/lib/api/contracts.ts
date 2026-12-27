@@ -2,10 +2,10 @@
 // it never writes a document directly — every change goes through an API endpoint.
 
 /** One row of a site's timeline: a year and what happened then. */
-export interface TimelinePoint { year: string; text: string; }
+interface TimelinePoint { year: string; text: string; }
 
 /** A quotation shown beside a site's history, with the person or work it is attributed to. */
-export interface Epigraph { text: string; source: string; }
+interface Epigraph { text: string; source: string; }
 
 /** A heritage site or an associated heritage location. Field names match the API exactly (camelCase). */
 export interface Site {
@@ -53,6 +53,7 @@ export interface InterestStatus {
   finished?: boolean;
   startDate?: string;
   registrationClosesAt?: string;
+  remaining?: number;
   registrationClosed?: boolean;
   attendanceVersion?: number;
 }
@@ -111,7 +112,7 @@ export interface CurrentUser { id: string; name: string; email: string; role: st
   /** Staff or members did something this person has not seen yet. */
   hasNews?: boolean; }
 
-export interface MemberQuery {
+interface MemberQuery {
   id: string;
   subject: string;
   message: string;
@@ -122,7 +123,7 @@ export interface MemberQuery {
   createdAt: string;
 }
 
-export interface AccountInvitation {
+interface AccountInvitation {
   id: string;
   toEmail: string;
   siteId: string;
@@ -136,6 +137,8 @@ export interface AccountInvitation {
 /** Everything the Account page shows, in one response. */
 export interface AccountData {
   profile: {
+    canChangeEmail?: boolean;
+    emailVerified?: boolean;
     id: string;
     hasAvatar: boolean;
     profileVersion: number;

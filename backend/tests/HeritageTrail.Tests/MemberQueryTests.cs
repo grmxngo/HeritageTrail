@@ -18,6 +18,7 @@ public sealed class MemberQueryTests(TestAppFactory factory) : IntegrationTest(f
         Assert.NotNull(query);
 
         await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
+        var earlier = _factory.Mail.Messages.Count;
         var adminToken = await Http.TokenAsync(_client, "/admin/queries");
         await _client.PostAsync($"/admin/queries/{query.Id}/reply", new FormUrlEncodedContent(new Dictionary<string, string>
         {
@@ -34,12 +35,15 @@ public sealed class MemberQueryTests(TestAppFactory factory) : IntegrationTest(f
         }));
         Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
         Assert.Contains(draft, await stale.BodyAsync());
-        Assert.DoesNotContain(_factory.Mail.Messages, m => m.Body.Contains(draft));
 
         var updated = await _db.Queries.Find(q => q.Id == query.Id).FirstOrDefaultAsync();
         Assert.Equal("Answered", updated?.Status);
         Assert.Contains("Angkor opens daily", updated?.Reply);
-        Assert.Contains(_factory.Mail.Messages, m => m.To == TestAppFactory.MemberEmail && m.Body.Contains("Angkor opens daily"));
+        var notice = Assert.Single(_factory.Mail.Messages.Skip(earlier), m => m.To == TestAppFactory.MemberEmail);
+        Assert.Contains("/account", notice.Body);
+        Assert.DoesNotContain("Opening hours", notice.Subject + notice.Body);
+        Assert.DoesNotContain("Angkor opens daily", notice.Body);
+        Assert.DoesNotContain(draft, notice.Body);
 
         await HttpApi.LoginAsync(_client, TestAppFactory.MemberEmail, TestAppFactory.MemberPassword);
         var account = await _client.GetStringAsync("/api/v1/account");

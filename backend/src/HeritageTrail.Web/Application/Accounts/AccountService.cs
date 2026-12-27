@@ -29,7 +29,7 @@ public sealed class AccountService : ApplicationService
         // Keep contact details on the private account endpoint only.
         var profile = await _db.Users.Find(u => u.Id == memberId)
             .Project(u => new { u.Id, u.Name, u.Email, u.Occupation, u.Organization, u.Phone, u.Address, u.CreatedAt,
-                u.ProfileVersion, hasAvatar = !Mql.IsNullOrMissing(u.AvatarWebP) })
+                u.ProfileVersion, emailVerified = !Mql.IsNullOrMissing(u.EmailVerifiedAt), canChangeEmail = u.Role == DomainContracts.MemberRole, hasAvatar = !Mql.IsNullOrMissing(u.AvatarWebP) })
             .FirstOrDefaultAsync();
         // 1. Interests first; they hold the ids of the programmes.
         var interests = await _db.Interests.Find(i => i.UserId == memberId).ToListAsync();

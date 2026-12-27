@@ -66,8 +66,9 @@ public sealed class MongoContext : IHeritageTrailDb
     public IMongoCollection<User> Users => Database.GetCollection<User>("users");
     public IMongoCollection<Category> Categories => Database.GetCollection<Category>("categories");
     public IMongoCollection<HeritageSite> Sites => Database.GetCollection<HeritageSite>("sites");
+    public IMongoCollection<Story> Stories => Database.GetCollection<Story>("stories");
     public IMongoCollection<Event> Events => Database.GetCollection<Event>("events");
-    public IMongoCollection<EventInterest> Interests => Database.GetCollection<EventInterest>("interests");
+    public IMongoCollection<EventInterest> Interests => Database.GetCollection<EventInterest>("registrations");
     public IMongoCollection<GalleryItem> Gallery => Database.GetCollection<GalleryItem>("gallery");
     public IMongoCollection<AboutPage> AboutPages => Database.GetCollection<AboutPage>("aboutPages");
     public IMongoCollection<MemberQuery> Queries => Database.GetCollection<MemberQuery>("queries");
@@ -168,6 +169,8 @@ public sealed class MongoContext : IHeritageTrailDb
         // Looks up the account behind a "forgot password" link.
         await Users.Indexes.CreateOneAsync(new CreateIndexModel<User>(
             Builders<User>.IndexKeys.Ascending(user => user.ResetTokenHash), new CreateIndexOptions { Sparse = true }));
+        await Users.Indexes.CreateOneAsync(new CreateIndexModel<User>(
+            Builders<User>.IndexKeys.Ascending(user => user.ResetRequestedAt), new CreateIndexOptions { Sparse = true }));
 
         // One site per slug (the public route /sites/{slug} must lead to exactly one page).
         await Sites.Indexes.CreateOneAsync(new CreateIndexModel<HeritageSite>(

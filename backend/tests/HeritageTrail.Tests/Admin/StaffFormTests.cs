@@ -314,7 +314,9 @@ public sealed class StaffFormTests(TestAppFactory factory) : IntegrationTest(fac
         using var visitor = _factory.NewPeer();
         using var response = await visitor.GetAsync("/error/" + code);
         Assert.Equal(status, (int)response.StatusCode);
-        Assert.Contains(message, await response.BodyAsync());
+        var body = await response.BodyAsync();
+        Assert.Contains(message, body);
+        Assert.Contains($"Error {status}</p>", body);
     }
 
     [Theory]

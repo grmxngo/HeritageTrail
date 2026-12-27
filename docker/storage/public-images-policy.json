@@ -9,7 +9,9 @@
         "s3:GetObject"
       ],
       "Resource": [
-        "arn:aws:s3:::heritagetrail/*"
+        "arn:aws:s3:::heritagetrail/catalogue/images/*",
+        "arn:aws:s3:::heritagetrail/catalogue/videos/*",
+        "arn:aws:s3:::heritagetrail/????????????????????????????????.webp"
       ]
     }
   ]

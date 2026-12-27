@@ -12,12 +12,12 @@ internal sealed class TestAssetStore : IAssetStore
     public ConcurrentDictionary<string, byte[]> Objects { get; } = new();
 
     public string? UnavailableKey { get; set; }
-    public Task<bool> VerifyAsync(string key, string contentType, string? expectedHash)
+    public Task<bool> AvailableAsync(string key, string contentType)
     {
         if (key == UnavailableKey) return Task.FromResult(false);
-        if (key.StartsWith("catalogue/", StringComparison.Ordinal)) return Task.FromResult(expectedHash?.Length == 64);
+        if (key.StartsWith("catalogue/", StringComparison.Ordinal)) return Task.FromResult(File.Exists(Path.Combine(TestData.Root, "docker/media", key["catalogue/".Length..])));
         return Task.FromResult((Objects.TryGetValue(UploadRoot + key, out var bytes) || Objects.TryGetValue(BaseUrl + key, out bytes)) &&
-            (expectedHash is null || Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)) == expectedHash));
+            bytes.Length > 0);
     }
 
     public string? FailBeforeDelete { get; set; }
@@ -45,10 +45,16 @@ internal sealed class TestAssetStore : IAssetStore
 
 internal sealed class TestEmailSender : IEmailSender
 {
+    public ConcurrentDictionary<string, Exception> FailNext { get; } = new();
     public ConcurrentQueue<(string To, string Subject, string Body)> Messages { get; } = new();
 
     public Task<string> SendAsync(string to, string subject, string body)
     {
+        if (FailNext.TryRemove(to, out var error))
+        {
+            if (error is not DeliveryRejectedException) Messages.Enqueue((to, subject, body));
+            throw error;
+        }
         Messages.Enqueue((to, subject, body));
         return Task.FromResult(DomainContracts.MailAccepted);
     }

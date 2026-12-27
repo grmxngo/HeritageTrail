@@ -38,7 +38,7 @@ export default function ForgotPasswordPanel() {
     return (
       <div className={styles.panel} role="status">
         <h1 className={styles.title}>Check your mail</h1>
-        <p>If {sentTo} belongs to a member, a link is on its way. It works once and for one hour.</p>
+        <p>If {sentTo} belongs to a member, check that inbox for a reset link. Each link works once for one hour. Use the newest one.</p>
         <p>Nothing after five minutes? Look in the spam folder or <button type="button" className="text-link" onClick={() => setSentTo('')}>try again</button>.</p>
         <p className={styles.alternate}><a href="/login">Back to log in</a></p>
       </div>

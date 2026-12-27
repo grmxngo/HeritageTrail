@@ -65,7 +65,7 @@ public sealed class InvitationService(
             if (status == DomainContracts.MailAccepted) return Ok(new { ok = true, delivery = status });
             if (status == DomainContracts.MailFailed)
                 return Unavailable(new { error = "Could not deliver the invitation email right now. Please try again shortly.", delivery = status });
-            return Unavailable(new { error = "We could not confirm that this email was sent. You can send it again in ten minutes.", delivery = status });
+            return Unavailable(new { error = "Delivery is uncertain. Check with the recipient before sending again. Wait ten minutes from the first attempt to avoid a duplicate.", delivery = status });
         }
         var prior = await db.CatalogueWriteAsync<OperationResult?>(async session =>
         {

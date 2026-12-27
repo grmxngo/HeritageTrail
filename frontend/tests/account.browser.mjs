@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
-import domain from '../../shared/contracts/domain.json' with { type: 'json' };
-import { launchBrowser, navigate } from './oracles/browser.mjs';
+import domain from '../../shared/domain.json' with { type: 'json' };
+import { launchBrowser, navigate } from './support/browser.mjs';
 
 const origin = process.env.AUDIT_WEB_URL || 'http://127.0.0.1:3200';
 const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
@@ -83,7 +83,7 @@ test('details: a clash keeps what was typed, and the retry still names the versi
 
 test('password: a short or unchanged one is refused before sending, a wrong current one after', async t => {
   const { page, state, button, dialog } = await member(t, { password: [
-    { status: 400, json: { error: 'The current password is wrong.' } }, { json: { ok: true } },
+    { status: 400, json: { error: 'The current password is incorrect.' } }, { json: { ok: true } },
   ] });
   await button('Change password').click();
   const now = dialog.locator('[name=currentPassword]'), next = dialog.locator('[name=newPassword]');
@@ -97,7 +97,7 @@ test('password: a short or unchanged one is refused before sending, a wrong curr
   assert.deepEqual(state.sent, []);
   await next.fill('new-password');
   await button('Save password').click();
-  await dialog.getByRole('alert').filter({ hasText: 'current password is wrong' }).waitFor();
+  await dialog.getByRole('alert').filter({ hasText: 'current password is incorrect' }).waitFor();
   await button('Save password').click();
   await page.getByRole('status').filter({ hasText: 'Your other devices are logged out.' }).waitFor();
   assert.equal(state.sent.length, 2);
@@ -122,7 +122,7 @@ test('photo: a wrong type, an empty file, one over 5 MB and a broken image canno
   assert.deepEqual(state.sent, []);
 });
 
-test('photo: a good one shows a preview, is sent once and survives a failed first try', async t => {
+test('photo: a good one shows a preview, retries once after a failed first try', async t => {
   const { page, state, button, dialog } = await member(t, { avatar: [
     { status: 503, json: { error: 'Photo storage is unavailable.' } }, { json: { ok: true } },
   ] });
@@ -229,8 +229,8 @@ test('the account menu closes on Escape and outside, and a failed logout says so
   assert.equal((await page.request.get(origin + '/backend/api/v1/account')).status(), 401);
 });
 
-// A guest pressed Register interest, logged in and came back. minutes: how long that took.
-async function returning(t, minutes, slug) {
+// A guest pressed Reserve a place, logged in and came back.
+async function returning(t) {
   const programme = '/events/sunrise-walk-machu-picchu';
   const page = await browser.newPage({ reducedMotion: 'reduce', serviceWorkers: 'block' });
   t.after(() => page.close());
@@ -248,43 +248,29 @@ async function returning(t, minutes, slug) {
       : route.fulfill({ status: 401, json: { error: 'Please log in.' } });
   });
   await navigate(page, origin + programme);
-  await page.getByRole('button', { name: 'Register interest' }).click();
+  await page.getByRole('button', { name: 'Reserve a place' }).click();
   await page.waitForURL('**/login**');
   assert.ok(decodeURIComponent(page.url()).includes(programme), 'The login page knows the way back');
-  await page.evaluate(([age, other]) => {
-    const key = 'ht-register-interest', press = JSON.parse(sessionStorage.getItem(key));
-    sessionStorage.setItem(key, JSON.stringify({ slug: other ?? press.slug, at: press.at - age * 60000 }));
-  }, [minutes, slug]);
   return { page, state, back: () => navigate(page, origin + programme) };
 }
 
-test('programmes: a press made before the login is carried out once after it', async t => {
-  const { page, state, back } = await returning(t, 1);
+test('programmes: logging in requires a fresh confirmation', async t => {
+  const { page, state, back } = await returning(t);
   state.signedIn = true;
   await back();
-  await page.getByRole('button', { name: 'Withdraw interest' }).waitFor();
+  await page.getByRole('button', { name: 'Reserve a place' }).click();
   await back();
-  await page.getByRole('button', { name: 'Withdraw interest' }).waitFor();
+  await page.getByRole('button', { name: 'Cancel registration' }).waitFor();
   assert.equal(state.sent.length, 2, 'One refused before the login, one accepted after it');
 });
 
-for (const [why, minutes, slug] of [['is older than half an hour', 31], ['belongs to another programme', 1, 'another-walk']])
-  test('programmes: a press that ' + why + ' registers nobody', async t => {
-    const { page, state, back } = await returning(t, minutes, slug);
-    state.signedIn = true;
-    await back();
-    await page.getByRole('button', { name: 'Register interest' }).waitFor();
-    await page.waitForTimeout(500);
-    assert.equal(state.sent.length, 1);
-  });
-
 test('programmes: coming back without logging in does not send the visitor round in circles', async t => {
-  const { page, state, back } = await returning(t, 1);
+  const { page, state, back } = await returning(t);
   await back();
-  await page.getByRole('button', { name: 'Register interest' }).waitFor();
+  await page.getByRole('button', { name: 'Reserve a place' }).waitFor();
   await page.waitForTimeout(1000);
   assert.ok(page.url().endsWith('/events/sunrise-walk-machu-picchu'), page.url());
-  assert.equal(state.sent.length, 2);
+  assert.equal(state.sent.length, 1);
 });
 
 test('programmes: going offline warns that the schedule may be old, and coming back clears it', async t => {

@@ -46,8 +46,9 @@ else
     <h2>New photograph</h2>
 </div>
 @* The form can send a file, so it uses the multipart encoding. *@
-<form method="post" action="/admin/gallery" enctype="multipart/form-data" class="stack admin-form">
+<form method="post" action="/admin/gallery#add" enctype="multipart/form-data" class="stack admin-form">
     @Html.AntiForgeryToken()
+    <partial name="_FormErrors" />
     <div class="field">
         <label for="photo">Upload image</label>
         <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,.webp" class="file-input" />
@@ -55,7 +56,7 @@ else
     </div>
     <div class="field">
         <label for="imageUrl">… or image address</label>
-        <input type="text" id="imageUrl" name="imageUrl" list="catalogue-photos" placeholder="/images/sites/petra/img0.jpg" maxlength="500" />
+        <input type="text" id="imageUrl" name="imageUrl" value="@Model.Draft.ImageUrl" list="catalogue-photos" placeholder="/images/sites/petra/img0.jpg" maxlength="500" />
         <datalist id="catalogue-photos">
             @foreach (var path in Catalogue.Photos) { <option value="@path"></option> }
         </datalist>

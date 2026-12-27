@@ -24,10 +24,15 @@ public sealed class AdminDashboardService(IHeritageTrailDb db)
         var attended = (await db.Interests.Find(i => ids.Contains(i.EventId)).Project(i => i.EventId).ToListAsync()).ToHashSet();
         return new AdminDashboard
         {
-            // Image files waiting to be removed from storage. A number that stays high means storage is unreachable.
+            Members = await db.Users.CountDocumentsAsync(u => u.Role == DomainContracts.MemberRole && u.LockedAt == null),
+            Coordinators = await db.Users.CountDocumentsAsync(u => u.Role == DomainContracts.CoordinatorRole && u.LockedAt == null),
+            Locked = await db.Users.CountDocumentsAsync(u => u.Role != DomainContracts.AdminRole && u.LockedAt != null),
+            Unassigned = await db.Events.Find(e => e.CoordinatorId == null && e.FinishedAt == null && e.CancelledAt == null &&
+                (e.EndDate >= now || attended.Contains(e.Id))).SortBy(e => e.StartDate).ToListAsync(),
             PendingDeletions = await db.AssetDeletions.CountDocumentsAsync(job => !job.Staged),
             OpenQueries = await db.Queries.CountDocumentsAsync(query => query.Status == DomainContracts.QueryOpen),
             ContactMessages = await db.ContactMessages.CountDocumentsAsync(m => m.HandledAt == null),
+            SubmittedStories = await db.Stories.CountDocumentsAsync(s => s.Submitted && s.PublishedAt == null),
             WaitingQueries = await db.Queries
                 .Find(query => query.Status == DomainContracts.QueryOpen)
                 .SortBy(query => query.CreatedAt)

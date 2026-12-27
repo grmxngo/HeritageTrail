@@ -3,7 +3,7 @@
   it costs no script. A browser that does not know the rule shows everything at once.
 */
 @keyframes rise {
-  from { opacity: .25; transform: translateY(2.5rem); }
+  from { transform: translateY(2.5rem); }
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {

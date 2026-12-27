@@ -13,6 +13,20 @@ public static class HttpPipeline
     /// <summary>Registers middleware before route mapping.</summary>
     public static void UseHeritageTrail(this WebApplication app, EnvironmentConfig envConfig)
     {
+        // Only the production gateway can supply a visitor address. Local requests use the socket peer.
+        if (app.Configuration["HT_TRUSTED_PROXY"] is { Length: > 0 } address)
+        {
+            var options = new ForwardedHeadersOptions
+            {
+                ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor,
+                ForwardLimit = 1
+            };
+            options.KnownIPNetworks.Clear();
+            options.KnownProxies.Clear();
+            options.KnownProxies.Add(System.Net.IPAddress.Parse(address));
+            app.UseForwardedHeaders(options);
+        }
+
         // TLS can terminate at the proxy. Protect session, form and flash cookies alike.
         var publicHttps = envConfig.PublicSiteUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
         if (publicHttps) app.UseCookiePolicy(new CookiePolicyOptions { Secure = CookieSecurePolicy.Always });

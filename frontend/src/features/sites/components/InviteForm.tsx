@@ -132,9 +132,12 @@ export default function InviteForm({ slug, siteName, hasTicket }: { slug: string
       await inviteToSite(slug, recipient, owner.current, submission.key(slug, recipient, owner.current));
       submission.complete();
       setEmail('');
-      setNotice('Invitation to explore ' + siteName + ' sent to ' + recipient + '.');
+      setNotice('Invitation to explore ' + siteName + ' sent to ' + recipient + '. The mail server accepted it. Inbox delivery is not confirmed.');
     } catch (err) {
-      if (err instanceof ApiError && err.delivery === MAIL_DELIVERY.failed) submission.complete();
+      // A recorded uncertain send stays blocked by the API for ten minutes.
+      // A lost HTTP response must still reuse the original operation.
+      if (err instanceof ApiError && (err.delivery === MAIL_DELIVERY.failed ||
+          err.delivery === MAIL_DELIVERY.unconfirmed)) submission.complete();
       if (isUnauthorized(err)) {
         focusOnReturn.current = true;
         setSession('expired');

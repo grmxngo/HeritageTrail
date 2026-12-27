@@ -204,6 +204,7 @@ public sealed class ProgrammeOperationsTests(TestAppFactory factory) : Integrati
         Assert.Null((await State()).CancelledAt);
         await Post(admin, path, path + "/cancel", ("reason", " The gate is closed\r\nfor repairs. "));
         var cancelled = await State();
+        Assert.NotNull(cancelled.CancelReason);
         Assert.Equal("The gate is closed for repairs.", cancelled.CancelReason);
         Assert.Equal(ev.AttendanceVersion + 1, cancelled.AttendanceVersion);
 
@@ -367,9 +368,15 @@ public sealed class ProgrammeOperationsTests(TestAppFactory factory) : Integrati
         var query = new MemberQuery { UserId = person.UserId, Subject = "Tickets", Message = "Do I need one?" };
         await _db.Queries.InsertOneAsync(query);
         var admin = await _factory.AdminAsync();
+        var mailCount = _factory.Mail.Messages.Count;
         await Post(admin, "/admin/queries", $"/admin/queries/{query.Id}/reply", ("reply", "No ticket is needed."), ("revision", "0"));
+        var recipient = (await _db.Users.Find(u => u.Id == query.UserId).SingleAsync()).Email;
+        var notification = Assert.Single(_factory.Mail.Messages.Skip(mailCount), m => m.To == recipient && m.Subject.Contains("A reply is ready"));
+        Assert.Contains("/account", notification.Body);
+        Assert.DoesNotContain(query.Subject, notification.Subject + notification.Body);
+        Assert.DoesNotContain("No ticket is needed.", notification.Body);
         await Post(admin, "/coordinator/" + ev.Id, $"/coordinator/{ev.Id}/cancel", ("reason", "The path is flooded."));
-        Assert.Contains("Not seen yet", await admin.GetStringAsync("/admin/queries"));
+        Assert.Contains("Account not opened since reply", await admin.GetStringAsync("/admin/queries"));
         Assert.True((await Read("auth/me")).GetProperty("hasNews").GetBoolean());
 
         account = await Read("account");
@@ -380,7 +387,7 @@ public sealed class ProgrammeOperationsTests(TestAppFactory factory) : Integrati
         Assert.Contains(query.Id, Fresh(await Read("account?since=" + Uri.EscapeDataString(account.GetProperty("seenAt").GetString()!))));
         Assert.False((await Read("auth/me")).GetProperty("hasNews").GetBoolean());
         Assert.Empty(Fresh(await Read("account")));
-        Assert.Contains("Seen by the member", await admin.GetStringAsync("/admin/queries"));
+        Assert.Contains("Account opened after this reply", await admin.GetStringAsync("/admin/queries"));
     }
 
     [Fact]

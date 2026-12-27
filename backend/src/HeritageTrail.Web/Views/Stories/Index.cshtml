@@ -1,0 +1,15 @@
+@model List<Story>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Stories";
+}
+<div class="section-head"><h1>Stories</h1><a class="btn" href="/admin/stories/new">Write a story</a></div>
+<p>Write a feature here. To start a field report, open a finished programme.</p>
+@foreach (var story in Model)
+{
+    <article class="panel">
+        <h2><a href="/admin/stories/@story.Id">@story.Title</a></h2>
+        <p>@story.Author · <strong>@story.Status</strong></p>
+        <p>@story.Intro</p>
+    </article>
+}

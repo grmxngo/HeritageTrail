@@ -31,7 +31,7 @@
 
 @foreach (var q in queries)
 {
-    var member = Model.Users.FirstOrDefault(u => u.Id == q.UserId);
+    Model.Users.TryGetValue(q.UserId, out var member);
     var answered = q.Status == DomainContracts.QueryAnswered;
     <article class="query-card" id="query-@q.Id">
         <header class="query-head">
@@ -44,7 +44,7 @@
         @if (answered)
         {
             <p class="query-message"><strong>Our reply:</strong> @q.Reply</p>
-            <p class="muted">Sent <partial name="_Moment" model="(q.RepliedAt ?? q.CreatedAt, true)" />@(member is null ? "" : member.AccountSeenAt >= q.RepliedAt ? " · Seen by the member" : " · Not seen yet")</p>
+            <p class="muted">Sent <partial name="_Moment" model="(q.RepliedAt ?? q.CreatedAt, true)" />@(member is null ? "" : member.AccountSeenAt >= q.RepliedAt ? " · Account opened after this reply" : " · Account not opened since reply")</p>
         }
         <details class="reply" open="@(!answered)">
             <summary>@(answered ? "Edit reply" : "Reply")</summary>
@@ -52,7 +52,7 @@
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="revision" value="@q.Revision" />
                 <label class="sr-only" for="reply-@q.Id">Reply to @(member?.Name ?? "the member")</label>
-                <textarea id="reply-@q.Id" name="reply" rows="3" placeholder="Write the reply" maxlength="@InputRules.MaxReplyLength">@q.Reply</textarea>
+                <textarea id="reply-@q.Id" name="reply" rows="3" required placeholder="Write the reply" maxlength="@InputRules.MaxReplyLength">@q.Reply</textarea>
                 <button class="btn btn-primary" type="submit">@(answered ? "Save reply" : "Send reply")</button>
             </form>
         </details>

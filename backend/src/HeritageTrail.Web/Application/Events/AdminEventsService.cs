@@ -228,6 +228,7 @@ public sealed class AdminEventsService(IHeritageTrailDb db, ImageUploadService u
             .Set(e => e.Type, input.Type)
             .Set(e => e.Description, description)
             .Set(e => e.SiteId, siteId)
+            .Set(e => e.Capacity, input.Capacity)
             .Set(e => e.StartDate, startUtc)
             .Set(e => e.MeetingDate, meetingUtc)
             .Set(e => e.EndDate, endUtc)
@@ -266,6 +267,8 @@ public sealed class AdminEventsService(IHeritageTrailDb db, ImageUploadService u
         {
             result = await db.CatalogueWriteAsync(async session =>
             {
+                if (input.Capacity < 1 || (id != null && await db.Interests.CountDocumentsAsync(session, i => i.EventId == id) > input.Capacity))
+                    return EditResult.Invalid(nameof(input.Capacity), "Provide at least one place and enough for all registered members.");
                 if (id is null && await db.AddressRetiredAsync(session, "/events/" + slug))
                     return EditResult.Invalid(nameof(input.Slug), "This address was retired. Choose a new address.");
                 if (siteId is not null && !await db.Sites.Find(session, s => s.Id == siteId).AnyAsync())

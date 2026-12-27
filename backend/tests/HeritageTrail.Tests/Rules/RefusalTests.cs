@@ -175,6 +175,7 @@ public sealed class RefusalTests(TestAppFactory factory) : IntegrationTest(facto
     // The message cookie is written by the browser, so it can hold anything.
     [Theory]
     [InlineData("%%%")]
+    [InlineData("eyJOb3RpY2UiOiJGYWtlIG5vdGljZSJ9")] // Plain JSON from the old cookie format.
     [InlineData("bm90IGpzb24")]
     [InlineData("bnVsbA")]
     public async Task DamagedMessageCookie_StillOpensThePage(string value)
@@ -185,6 +186,7 @@ public sealed class RefusalTests(TestAppFactory factory) : IntegrationTest(facto
         using var request = new HttpRequestMessage(HttpMethod.Get, "/admin/categories");
         request.Headers.Add("Cookie", $"{session}; ht.flash={value}");
         using var response = await visitor.SendAsync(request);
+        Assert.DoesNotContain("Fake notice", await response.Content.ReadAsStringAsync());
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 

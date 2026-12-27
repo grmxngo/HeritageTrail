@@ -57,7 +57,7 @@ export default function ContactForm() {
     <form method="post" onSubmit={onSubmit} noValidate className={styles.form}>
       <noscript>Enable JavaScript to use this form.</noscript>
       {error ? <p className="form-error" role="alert">{error}</p> : null}
-      {status === 'sent' ? <p className="form-notice" role="status">Message sent. We will answer by email to {sentFrom}.</p> : null}
+      {status === 'sent' ? <p className="form-notice" role="status">Message sent. Our team will review it. Replies go to {sentFrom}.</p> : null}
       <RequiredInput name="name" label="Name"
         maxLength={FIELD_LIMITS.contact.name} autoComplete="name"
         errorId="contact-name-error" error={fieldErrors.name} onChange={() => clearField('name')} />

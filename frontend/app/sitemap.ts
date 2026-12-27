@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { fetchAboutPages, fetchEvents, fetchAllSites } from '@/lib/api';
+import { fetchStories, fetchAboutPages, fetchEvents, fetchAllSites } from '@/lib/api';
 import { PUBLIC_SITE_URL as baseUrl } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -19,14 +19,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   // If one list cannot be loaded, the sitemap still contains the others.
-  const [sites, events, aboutPages] = await Promise.all([
+  const [sites, events, aboutPages, stories] = await Promise.all([
     fetchAllSites().then((r) => r.items).catch(() => []),
     fetchEvents(true).then((r) => r.items).catch(() => []),
     fetchAboutPages().catch(() => []),
+    fetchStories().catch(() => []),
   ]);
 
   return [
     ...staticRoutes,
+    { url: `${baseUrl}/stories` },
+    ...stories.map(s => ({ url: baseUrl + '/stories/' + s.id })),
     ...sites.map((site) => ({
       url: `${baseUrl}/sites/${site.slug}`,
       changeFrequency: 'monthly' as const,

@@ -120,16 +120,54 @@ public sealed class PasswordTests(TestAppFactory factory) : IntegrationTest(fact
     {
         var email = UniqueEmail();
         await RegisterAsync(email);
-        // A sender without a mail account refuses every message.
-        var unset = new GmailEmailSender(null);
-        Assert.False(Service(unset).MailConfigured);
-        await Service(unset).SendLinkAsync(email);
+        Assert.False(Service(new GmailEmailSender(null)).MailConfigured);
+        _factory.Mail.FailNext[email] = new DeliveryRejectedException("Refused");
+        await Service().SendLinkAsync(email);
         for (var i = 0; i < 100; i++)
         {
-            if ((await _db.Users.Find(u => u.Email == email).SingleAsync()).ResetSentAt is null) return;
+            var user = await _db.Users.Find(u => u.Email == email).SingleAsync();
+            if (!_factory.Mail.FailNext.ContainsKey(email) && user.ResetSentAt is null)
+            {
+                Assert.Null(user.ResetTokenHash);
+                await Service().SendLinkAsync(email);
+                await CodeFor(email);
+                return;
+            }
             await Task.Delay(50);
         }
         Assert.Fail("The failed link still blocks a new one.");
+    }
+
+    [Fact]
+    public async Task UncertainSubmission_KeepsDeliveredLinkAndDoesNotAutomaticallyResend()
+    {
+        var email = UniqueEmail();
+        await RegisterAsync(email);
+        _factory.Mail.FailNext[email] = new TimeoutException();
+        await Service().SendLinkAsync(email);
+        var code = await CodeFor(email);
+        await Service().SendLinkAsync(email);
+        Assert.Null((await _db.Users.Find(u => u.Email == email).SingleAsync()).ResetRequestedAt);
+        Assert.NotNull(await Service().ResetAsync(code, New));
+        Assert.Single(_factory.Mail.Messages, m => m.To == email);
+    }
+
+    [Fact]
+    public async Task ChangedPassword_CancelsOutstandingLinkAndPendingRequest()
+    {
+        var email = UniqueEmail();
+        await RegisterAsync(email);
+        await Service().SendLinkAsync(email);
+        var code = await CodeFor(email);
+        var user = await _db.Users.Find(u => u.Email == email).SingleAsync();
+        await _db.Users.UpdateOneAsync(u => u.Id == user.Id,
+            Builders<User>.Update.Set(u => u.ResetRequestedAt, DateTime.UtcNow.AddMinutes(-6)));
+        var auth = _factory.Services.GetRequiredService<AuthService>();
+        var changed = await auth.ChangePasswordAsync(user, New);
+        Assert.NotNull(changed);
+        Assert.Null(changed.ResetRequestedAt);
+        Assert.Null(changed.ResetSentAt);
+        Assert.Null(await Service().ResetAsync(code, Old));
     }
 
     [Fact]

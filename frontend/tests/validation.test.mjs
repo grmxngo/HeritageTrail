@@ -56,8 +56,8 @@ test('validateFields collects only failing fields and firstErrorKey picks the fi
   assert.equal(firstErrorKey(valid), undefined);
 });
 
-test('FIELD_LIMITS matches every entry in shared/contracts/fields.json', () => {
-  const contracts = JSON.parse(readFileSync(new URL('../../shared/contracts/fields.json', import.meta.url), 'utf8'));
+test('FIELD_LIMITS matches every entry in shared/fields.json', () => {
+  const contracts = JSON.parse(readFileSync(new URL('../../shared/fields.json', import.meta.url), 'utf8'));
   assert.ok(contracts.length >= 16);
   for (const entry of contracts) {
     assert.equal(fieldMax(entry.page, entry.field), entry.max);

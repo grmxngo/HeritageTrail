@@ -15,6 +15,7 @@ const menus = [
   ['/explore', 'Explore'],
   ['/about', 'About us'],
   ['/events', 'Events'],
+  ['/stories', 'Stories'],
   ['/gallery', 'Gallery'],
 ] as const;
 

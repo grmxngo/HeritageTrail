@@ -15,7 +15,7 @@ const post = <T>(path: string, body: unknown) => request<T>(path, {
 
 // Heritage sites
 /** Paged list; `params` is a ready query string such as "category=Temples&q=petra&page=1". */
-export const fetchSites = (params?: string, signal?: AbortSignal) =>
+const fetchSites = (params?: string, signal?: AbortSignal) =>
   request<{ total: number; page: number; pageSize: number; items: Site[] }>(
     '/api/v1/sites' + (params ? '?' + params : ''), { signal });
 
@@ -64,7 +64,7 @@ export const fetchEvent = (slug: string) => get<EventItem>(`/api/v1/events/${enc
 
 // A damaged answer must not be shown as "not registered".
 function confirmedInterest(result: InterestStatus) {
-  if (typeof result?.interested !== 'boolean') throw new ApiError(502, 'Could not confirm your saved interest.');
+  if (typeof result?.interested !== 'boolean') throw new ApiError(502, 'Could not confirm your registration.');
   return result;
 }
 
@@ -123,8 +123,37 @@ export const updateProfile = (body: {
   expectedEmail: string; profileVersion: number; name: string; occupation: string;
   phone: string; address: string; organization: string;
 }) => post<{ ok: boolean }>('/api/v1/account/profile', body).then(confirmedWrite);
+export const verifyEmail = (action: 'send' | 'confirm', expectedEmail: string, code?: string) =>
+  post<{ ok: boolean }>('/api/v1/account/verification/' + action, { expectedEmail, code }).then(confirmedWrite);
+
+export const changeEmail = (action: 'start' | 'cancel' | 'confirm', body: Record<string, FormDataEntryValue>) =>
+  request<{ ok: boolean }>('/api/v1/account/email/' + action, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    signal: AbortSignal.timeout(35000),
+  }).then(confirmedWrite);
+
 export const changePassword = (body: { expectedEmail: string; currentPassword: string; newPassword: string }) =>
   post<{ ok: boolean }>('/api/v1/account/password', body).then(confirmedWrite);
 // The operation id lets the server recognise the same question sent twice.
 export const sendMemberQuery = (subject: string, message: string, operationId: string) =>
   post<{ ok: boolean }>('/api/v1/account/queries', { subject, message, operationId }).then(confirmedWrite);
+
+export interface Story {
+  id: string;
+  author: string;
+  title: string;
+  intro: string;
+  publishedAt: string;
+  cover?: string;
+  siteSlug?: string;
+  siteName?: string;
+  eventSlug?: string;
+  eventTitle?: string;
+}
+export const fetchStories = (filter?: { site?: string; event?: string }) => {
+  const qs = new URLSearchParams(
+    Object.entries(filter ?? {}).filter(([, v]) => !!v) as [string, string][],
+  ).toString();
+  return get<Story[]>('/api/v1/stories' + (qs ? '?' + qs : ''));
+};
+export const fetchStory = (id: string) => get<Story & { body: string }>('/api/v1/stories/' + encodeURIComponent(id));

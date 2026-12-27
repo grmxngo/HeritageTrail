@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace HeritageTrail.Web.Controllers;
 
 /// <summary>
-/// The friendly error page of the backend (the admin console and the login page). Requests that fail with a
+/// The friendly error page of the backend. Requests that fail with a
 /// plain HTTP status are re-executed here by the status-code middleware (see HttpPipeline, step 9), and
 /// unhandled exceptions are sent here by the exception handler (step 2).
 /// </summary>
@@ -22,7 +22,8 @@ public sealed class ErrorController : Controller
     public IActionResult Index(int code)
     {
         // Only real error codes are passed through; anything else is shown as 500.
-        Response.StatusCode = code is >= 400 and <= 599 ? code : 500;
+        if (code is < 400 or > 599) code = 500;
+        Response.StatusCode = code;
         ViewData["Title"] = "Error " + code;
 
         // The message is in plain language for the visitor; the technical details are in the server log.

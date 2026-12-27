@@ -10,7 +10,7 @@ import { isUnauthorized } from '@/lib/api/http';
 import { eventDate, eventClock } from '@/features/events/lib/event-time';
 import { MAIL_DELIVERY } from '@/lib/domain-contracts';
 import type { AccountData, EventItem } from '@/lib/api';
-import { groupEvents, statusLabels } from '@/features/events/lib/event-status';
+import { groupEvents } from '@/features/events/lib/event-status';
 import PublicationImage from '@/components/ui/PublicationImage';
 import { imageProps } from '@/lib/media';
 import QueryForm from './QueryForm';
@@ -93,8 +93,8 @@ export default function AccountDashboard() {
   const over = [...cancelled.filter(missed), ...past];
   const [next, ...later] = [...ongoing, ...upcoming];
   // What the member can expect of a programme: registered, then checked in at the meeting point, then attended.
-  const standing = (event: EventItem) => event.cancelled ? 'Cancelled. ' + event.cancelReason : !checkedInEventIds.includes(event.id) ? past.includes(event) ? statusLabels.past : 'Registered'
-    : past.includes(event) ? 'Attended' : 'Checked in';
+  const standing = (event: EventItem) => event.cancelled ? 'Cancelled. ' + event.cancelReason : !checkedInEventIds.includes(event.id) ? past.includes(event) ? event.finished ? 'Not marked present' : 'Awaiting confirmation' : 'Place reserved'
+    : event.finished ? 'Attended' : 'Checked in';
 
   return (
     <div className={styles.account}>

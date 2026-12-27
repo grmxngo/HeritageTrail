@@ -160,15 +160,16 @@ public sealed class SiteAdminTests(TestAppFactory factory) : IntegrationTest(fac
     }
 
     [Theory]
-    [InlineData("", "50")]
+    [InlineData("X", "50")]
     [InlineData("Source", "101")]
     public async Task UploadSitePhotos_InvalidNotes_RejectsWholeBatch(string source, string focus)
     {
         await Http.LoginAsync(_client, TestAppFactory.AdminEmail, TestAppFactory.AdminPassword);
         var token = await Http.TokenAsync(_client, "/admin/sites/new");
         var before = _factory.Assets.Objects.Keys.Order().ToArray();
+        var slug = "bad-batch-" + Guid.NewGuid().ToString("N")[..8];
         using var body = new MultipartFormDataContent();
-        foreach (var (field, value) in SiteForm(token, "Unpublished", "bad-batch", "Test City"))
+        foreach (var (field, value) in SiteForm(token, "Unpublished", slug, "Test City"))
             body.Add(new StringContent(value), field);
         for (var i = 0; i < 2; i++)
         {
@@ -178,11 +179,15 @@ public sealed class SiteAdminTests(TestAppFactory factory) : IntegrationTest(fac
             body.Add(new StringContent(i == 0 ? "Test" : source), $"Input.NewNotes[{i}].Source");
             body.Add(new StringContent(i == 0 ? "50" : focus), $"Input.NewNotes[{i}].FocusX");
         }
-        using var response = await _client.PostAsync("/admin/sites", body);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("Each upload needs", await response.BodyAsync());
-        Assert.False(await _db.Sites.Find(s => s.Slug == "bad-batch").AnyAsync());
-        Assert.Equal(before, _factory.Assets.Objects.Keys.Order());
+        try
+        {
+            using var response = await _client.PostAsync("/admin/sites", body);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Contains("Each upload needs", await response.BodyAsync());
+            Assert.False(await _db.Sites.Find(s => s.Slug == slug).AnyAsync());
+            Assert.Equal(before, _factory.Assets.Objects.Keys.Order());
+        }
+        finally { await _db.Sites.DeleteManyAsync(s => s.Slug == slug); }
     }
 
     [Fact]

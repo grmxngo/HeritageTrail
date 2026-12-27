@@ -21,24 +21,11 @@ interface Props {
   calendar: string;
 }
 
-// A visitor who pressed Register interest has to log in first. The press is kept for that long, in this tab only.
-const PRESSED = 'ht-register-interest';
-const rememberPress = (slug: string) => {
-  try { sessionStorage.setItem(PRESSED, JSON.stringify({ slug, at: Date.now() })); } catch { /* the button is still there after login */ }
-};
-function takePress(slug: string) {
-  try {
-    const press = JSON.parse(sessionStorage.getItem(PRESSED) ?? 'null');
-    if (press?.slug !== slug) return false;
-    sessionStorage.removeItem(PRESSED);
-    return Date.now() - press.at < 30 * 60_000;
-  } catch { return false; }
-}
-
 export default function InterestButton({ slug, startDate, closesAt, attendanceVersion, over, meeting, calendar }: Props) {
   const router = useRouter();
   // A null state requires a read before the next change.
   const [interested, setInterested] = useState<boolean | null>(null);
+  const [remaining, setRemaining] = useState<number>();
   const [checkedIn, setCheckedIn] = useState(false);
   const [staff, setStaff] = useState(false);
   const [coordinator, setCoordinator] = useState<string | null>(null);
@@ -68,7 +55,7 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
 
   // Retry failed reads when the network comes back. A lost write still needs explicit confirmation.
   useEffect(() => {
-    if (error !== 'Could not check your saved interest.') return;
+    if (error !== 'Could not check your registration.') return;
     const retry = () => setError('');
     const timer = setTimeout(retry, 15000);
     window.addEventListener('online', retry);
@@ -102,6 +89,7 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
         // The page groups its text by this, so it is read again.
         if (!over && result.finished) router.refresh();
         setServerClosed(result.registrationClosed === true);
+        setRemaining(result.remaining);
         setInterested(result.interested);
         setCheckedIn(!!result.checkedIn);
         setStaff(!!result.staff);
@@ -110,7 +98,7 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
       } catch {
         if (!active || writing.current) return;
         setInterested(null);
-        setError('Could not check your saved interest.');
+        setError('Could not check your registration.');
       } finally {
         reading = false;
       }
@@ -125,7 +113,7 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
   }, [slug, startDate, closesAt, attendanceVersion, over, router, busy, error]);
 
   // Send the action named on this button, even if another tab has already performed it.
-  async function change(next: boolean, resumed = false) {
+  async function change(next: boolean) {
     if (busy) return;
     if (untilStart(closesAt) <= 0) {
       setClosed(true);
@@ -136,13 +124,11 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
     setError('');
     try {
       const result = await setInterest(slug, next, startDate, closesAt, attendanceVersion);
+      setRemaining(result.remaining);
       setInterested(result.interested);
       setWithdrawn(!next && !result.interested);
     } catch (err) {
       if (isUnauthorized(err)) {
-        // Back without logging in: the button waits for a new press.
-        if (resumed) return;
-        rememberPress(slug);
         router.push(signInUrl('/events/' + slug));
         return;
       }
@@ -157,18 +143,12 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
     }
   }
 
-  const resume = useRef(change);
-  resume.current = change;
-  useEffect(() => {
-    if (interested === false && !over && takePress(slug)) void resume.current(true, true);
-  }, [interested, over, slug]);
-
   if (interested === null && error) {
     return (
       <div className={styles.control}>
         <span className={styles.error} role="alert">{error}</span>
         <button type="button" className="btn btn-ghost" onClick={() => setError('')}>
-          Check saved interest
+          Check registration
         </button>
       </div>
     );
@@ -179,17 +159,18 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
   if (staff && !interested) return <p className={styles.control}><a className="text-link" href="/coordinator">Open your programmes</a></p>;
   if (closed || serverClosed) return (
     <p className={styles.control} role="status">
-      Registration closed.{interested && !over && ' You are registered. ' + instructions}
+      Registration closed.{interested && !over && ' Your place is reserved. ' + instructions}
     </p>
   );
 
   return (
     <div className={styles.control}>
-      {interested && <p role="status">You are registered. {instructions}</p>}
-      {!interested && withdrawn && <p role="status">Your interest is withdrawn.</p>}
+      {interested && <p role="status">Your place is reserved. {instructions}</p>}
+      {!interested && withdrawn && <p role="status">Your registration is cancelled.</p>}
+      {remaining !== undefined && <small aria-live="polite">{remaining === 0 ? 'Fully booked' : remaining === 1 ? '1 place left' : remaining + ' places left'}. Site admission may require a separate ticket.</small>}
       <div className={styles.actions}>
-        <button type="button" className={interested ? 'btn btn-ghost' : 'btn'} onClick={() => change(!interested)} disabled={busy || interested === null}>
-          {interested === null ? 'Checking…' : interested ? 'Withdraw interest' : 'Register interest'}
+        <button type="button" className={interested ? 'btn btn-ghost' : 'btn'} onClick={() => change(!interested)} disabled={busy || interested === null || (!interested && remaining === 0)}>
+          {interested === null ? 'Checking…' : interested ? 'Cancel registration' : remaining === 0 ? 'Fully booked' : 'Reserve a place'}
         </button>
         <a className="text-link" href={calendar} target="_blank" rel="noopener noreferrer">Add to Google Calendar</a>
       </div>

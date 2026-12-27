@@ -129,8 +129,6 @@
     gap: var(--space-md);
 }
 
-.foot-brand .wordmark { color: var(--bg); }
-
 .foot-mission {
     margin: 0;
     font-size: var(--fs-small);

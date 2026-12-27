@@ -16,7 +16,7 @@ test('a step of a programme of several days names its day', () => {
 const tidy = text => text.replace(/\s+/g, ' ').trim();
 const transport = mock.method(globalThis, 'fetch', async url => {
   const [, , , kind, slug] = new URL(url).pathname.split('/');
-  if (kind === 'gallery') return Response.json([]);
+  if (kind === 'gallery' || kind === 'stories') return Response.json([]);
   if (kind === 'sites') {
     const site = sites.find(item => item.slug === slug);
     return Response.json({

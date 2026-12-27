@@ -21,6 +21,9 @@ public interface IHeritageTrailDb
     /// <summary>Heritage sites and associated heritage locations.</summary>
     IMongoCollection<HeritageSite> Sites { get; }
 
+    /// <summary>Editorial field stories and programme recaps.</summary>
+    IMongoCollection<Story> Stories { get; }
+
     /// <summary>Programmes and events.</summary>
     IMongoCollection<Event> Events { get; }
 

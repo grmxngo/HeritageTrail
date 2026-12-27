@@ -4,7 +4,7 @@ using MongoDB.Bson;
 namespace HeritageTrail.Web.Models;
 
 /// <summary>
-/// "Member X wants to take part in programme Y", stored in the <c>interests</c> collection.
+/// "Member X wants to take part in programme Y", stored in the <c>registrations</c> collection.
 /// A unique index on (EventId, UserId) prevents duplicate registrations.
 /// </summary>
 [BsonIgnoreExtraElements]
@@ -14,10 +14,10 @@ public sealed class EventInterest
     [BsonId, BsonRepresentation(BsonType.ObjectId)]
     public string Id { get; set; } = ObjectId.GenerateNewId().ToString();
 
-    /// <summary>Id of the <see cref="Event"/> the member is interested in.</summary>
+    /// <summary>Id of the <see cref="Event"/> the member registered for.</summary>
     public string EventId { get; set; } = "";
 
-    /// <summary>Id of the <see cref="User"/> who expressed interest.</summary>
+    /// <summary>Id of the <see cref="User"/> who reserved a place.</summary>
     public string UserId { get; set; } = "";
 
     [System.Text.Json.Serialization.JsonIgnore, BsonIgnoreIfNull]

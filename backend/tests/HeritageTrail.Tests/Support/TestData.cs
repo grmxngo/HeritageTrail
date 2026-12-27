@@ -32,8 +32,6 @@ public static class TestData
     private static JsonElement Reference(string file) =>
         Read("backend", "tests", "HeritageTrail.Tests", "Data", file);
 
-    public static JsonElement MediaRegister { get; } = Read("shared", "media-credits.json");
-
     public static TheoryData<string, string, string> Countries()
     {
         var rows = new TheoryData<string, string, string>();
@@ -63,10 +61,15 @@ public static class TestData
         Strings(Seed("organisation.json").GetProperty("Categories").EnumerateArray().Select(c => c.GetString()!));
 
     /// <summary>Every file the website may request: originals, previews, films and film posters.</summary>
-    public static TheoryData<string> MediaFiles() => Strings(MediaRegister.EnumerateObject()
-        .SelectMany(entry => entry.Value.GetProperty("derivatives").EnumerateObject().Select(d => d.Name).Prepend(entry.Name)));
+    public static TheoryData<string> MediaFiles()
+    {
+        var media = Path.Combine(Root, "docker", "media");
+        return Strings(Directory.EnumerateFiles(media, "*", SearchOption.AllDirectories)
+            .Select(file => "/" + Path.GetRelativePath(media, file).Replace(Path.DirectorySeparatorChar, '/')));
+    }
 
-    public static TheoryData<string> MediaOriginals() => Strings(MediaRegister.EnumerateObject().Select(e => e.Name));
+    public static TheoryData<string> MediaOriginals() => Strings(File.ReadLines(
+        Path.Combine(Root, "backend", "src", "HeritageTrail.Web", "Content", "media-library.txt")));
 
     public static string Text(JsonElement row, string name) => row.GetProperty(name).GetString()!;
 

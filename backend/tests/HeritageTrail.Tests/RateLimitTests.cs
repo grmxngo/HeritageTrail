@@ -7,6 +7,33 @@ namespace HeritageTrail.Tests;
 [Collection(nameof(IntegrationTest))]
 public sealed class RateLimitTests(TestAppFactory factory)
 {
+    [Fact]
+    public async Task TrustedGatewaySeparatesVisitorsButAnotherPrivatePeerCannotChooseAnAddress()
+    {
+        using var app = factory.WithWebHostBuilder(b => b.UseSetting("HT_TRUSTED_PROXY", "172.29.241.2"));
+        async Task<int> Send(string peer, string visitor)
+        {
+            var response = await app.Server.SendAsync(ctx =>
+            {
+                ctx.Connection.RemoteIpAddress = IPAddress.Parse(peer);
+                ctx.Request.Method = "POST";
+                ctx.Request.Path = "/api/v1/account/queries";
+                ctx.Request.Headers["X-Forwarded-For"] = visitor;
+            });
+            return response.Response.StatusCode;
+        }
+
+        foreach (var peer in new[] { "::ffff:172.29.241.2", "172.29.241.3" })
+        {
+            for (var i = 0; i < 100; i++)
+                Assert.NotEqual(429, await Send(peer, "203.0.113.5"));
+            Assert.Equal(429, await Send(peer, "203.0.113.5"));
+            var second = await Send(peer, "203.0.113.6");
+            if (peer.EndsWith(".2")) Assert.NotEqual(429, second);
+            else Assert.Equal(429, second);
+        }
+    }
+
     // TestServer sets the transport peer, which a real browser cannot set.
     // Use distinct test addresses so other integration tests retain their own budgets.
     [Fact]

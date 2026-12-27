@@ -202,10 +202,10 @@ public sealed class PhotoInput
     public int FocusY { get; set; } = 50;
 
     public bool Valid => Description?.Trim().Length is >= 3 and <= 300 &&
-        Credit?.Trim().Length is >= 2 and <= 150 && Source?.Trim().Length is >= 2 and <= 400 &&
+        Credit?.Trim().Length is not (1 or > 150) && Source?.Trim().Length is not (1 or > 400) &&
         FocusX is >= 0 and <= 100 && FocusY is >= 0 and <= 100;
 
     /// <summary>Joins the description typed in the form to the address of its photograph.</summary>
     public PhotoNote Attach(string url) =>
-        new(url, Description!.Trim(), Credit!.Trim(), Source!.Trim(), FocusX, FocusY);
+        new(url, Description!.Trim(), Credit?.Trim() ?? "", Source?.Trim() ?? "", FocusX, FocusY);
 }

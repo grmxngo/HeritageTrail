@@ -13,11 +13,9 @@ using HeritageTrail.Web.Application.Media;
 using HeritageTrail.Web.Application.Sites;
 using HeritageTrail.Web.Configuration;
 using HeritageTrail.Web.Hosting.Authentication;
-using HeritageTrail.Web.Hosting.Mvc;
 using HeritageTrail.Web.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
-using Microsoft.AspNetCore.Mvc.ViewFeatures;
 
 namespace HeritageTrail.Web.Hosting;
 
@@ -46,17 +44,15 @@ public static class ServiceRegistration
         // ---- Authentication: account creation and sign-in checks ---------------------------------------------------------------
         builder.Services.AddSingleton<AuthService>();
         builder.Services.AddSingleton<PasswordService>();
+        builder.Services.AddSingleton<EmailChangeService>();
+        builder.Services.AddHostedService<PasswordMailWorker>();
         builder.Services.AddSingleton(new LoginThrottle(TimeProvider.System));
 
         builder.Services.AddIntegrations(builder.Configuration, envConfig.Storage);
 
         // ---- MVC (API controllers + Razor views for the admin console) and CORS --------------------------------------
-        builder.Services.AddControllersWithViews();
-
-        // One-time messages between two requests ("Site created.") travel in a cookie of our own provider, which
-        // — unlike the default one — sets no cookie on responses that carry no message. Must come after MVC,
-        // whose default registration it replaces.
-        builder.Services.AddSingleton<ITempDataProvider, FlashCookieTempDataProvider>();
+        builder.Services.AddControllersWithViews()
+            .AddCookieTempDataProvider(options => options.Cookie.Name = "ht.flash");
         builder.Services.AddCors();
 
         // ---- Application services (one per request) ---------------------------------------------------------------------
@@ -98,9 +94,7 @@ public static class ServiceRegistration
                 if (!context.Request.Path.StartsWithSegments("/api"))
                     return RateLimitPartition.GetNoLimiter("non-api");
 
-                // Count IPv4 and mapped IPv4 as one peer. Never trust a caller-supplied address.
-                var peer = context.Connection.RemoteIpAddress;
-                var ip = peer?.IsIPv4MappedToIPv6 == true ? peer.MapToIPv4().ToString() : peer?.ToString() ?? "unknown";
+                var ip = VisitorAddress.Of(context) ?? "unknown";
                 var isRead = HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method);
                 return RateLimitPartition.GetFixedWindowLimiter(
                     isRead ? $"api-read:{ip}" : $"api-write:{ip}",

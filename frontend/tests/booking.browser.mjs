@@ -1,0 +1,78 @@
+import { signUp } from './member-actions.mjs';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { test } from 'node:test';
+import { launchBrowser } from './support/browser.mjs';
+
+test('two members compete for one place and a withdrawal reopens it', async t => {
+  assert.equal(process.env.HT_DISPOSABLE_STACK, '1');
+  const offset = Number(process.env.HT_TEST_PORT_OFFSET || 0);
+  const web = 'http://127.0.0.1:' + (3200 + offset);
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const [admin, first, second] = await Promise.all([browser.newPage(), browser.newPage(), browser.newPage()]);
+  for (const page of [admin, first, second]) page.setDefaultTimeout(8000);
+  const button = (page, name) => page.getByRole('button', { name, exact: true });
+  const login = async (page, email, password, path) => {
+    await page.goto(web + '/login');
+    await page.locator('#email').fill(email);
+    await page.locator('#password').fill(password);
+    await page.locator('main button[type=submit]').click();
+    await page.waitForURL(web + path);
+  };
+
+  const secret = process.env.HT_ADMIN_PASSWORD;
+  await login(admin, 'admin@heritagetrail.local', secret, '/admin');
+  const list = admin.locator('nav a[href="/admin/events"]');
+  await list.click();
+  const path = '/events/temple-walk-angkor';
+  const row = admin.getByRole('row').filter({ has: admin.locator('a[href$="' + path + '"]') });
+  await row.getByRole('link', { name: 'Edit' }).click();
+  await admin.locator('[name="Input.Capacity"]').fill('1');
+  await button(admin, 'Save programme').click();
+  await row.waitFor();
+  const pair = [first, second];
+  for (const page of pair) {
+    await signUp(page, web, { name: 'Visitor ' + randomUUID().slice(0, 6) });
+    await page.goto(web + path);
+    await page.getByText(/1 place left/).waitFor();
+  }
+  const responses = pair.map(p => p.waitForResponse(r => r.url().endsWith('/interest') && r.request().method() === 'POST'));
+  await Promise.all(pair.map(p => button(p, 'Reserve a place').click()));
+  const codes = (await Promise.all(responses)).map(r => r.status());
+  assert.deepEqual([...codes].sort(), [200, 400]);
+  const winner = pair[codes.indexOf(200)], other = pair[codes.indexOf(400)];
+  await other.getByText(/Fully booked/).first().waitFor();
+  await other.reload();
+  await button(other, 'Fully booked').waitFor();
+  await button(winner, 'Cancel registration').click();
+  await winner.getByText(/Your registration is cancelled/).waitFor();
+  await other.reload();
+  await button(other, 'Reserve a place').click();
+  await button(other, 'Cancel registration').waitFor();
+  await admin.reload();
+  await row.getByText('1 / 1').waitFor();
+  await row.getByRole('link', { name: 'Edit' }).click();
+  await admin.locator('[name="Input.Capacity"]').fill('2');
+  await button(admin, 'Save programme').click();
+  await row.getByText('1 / 2').waitFor();
+  await winner.reload();
+  await button(winner, 'Reserve a place').click();
+  await button(winner, 'Cancel registration').waitFor();
+  await row.getByRole('link', { name: 'Edit' }).click();
+  await admin.locator('[name="Input.Capacity"]').fill('1');
+  await button(admin, 'Save programme').click();
+  await admin.getByText(/enough for all registered/).first().waitFor();
+  await list.click();
+  await row.getByText('2 / 2').click();
+  const reason = 'Venue closed for urgent repairs.';
+  await admin.locator('[name=reason]').fill(reason);
+  await button(admin, 'Cancel programme').click();
+  await admin.locator('dialog[open] button[value=yes]').click();
+  await admin.getByText(reason, { exact: false }).first().waitFor();
+  await winner.goto(web + '/account');
+  await winner.getByText(reason, { exact: false }).first().waitFor();
+  await other.reload();
+  await other.getByText(reason, { exact: false }).first().waitFor();
+  assert.equal(await button(other, 'Reserve a place').count(), 0);
+});

@@ -1,9 +1,15 @@
 using HeritageTrail.Web.Configuration;
 using HeritageTrail.Web.Hosting;
 using HeritageTrail.Web.Infrastructure.Persistence;
+using HeritageTrail.Web.Infrastructure.Email;
 using Serilog;
 
 // HeritageTrail API and Admin Console entry point.
+if (args is ["--check-mail"])
+{
+    Environment.ExitCode = await MailCheck.RunAsync(new ConfigurationBuilder().AddEnvironmentVariables().Build());
+    return;
+}
 var builder = WebApplication.CreateBuilder(args);
 
 // Logging: console + rolling daily files under DataRoot/logs.

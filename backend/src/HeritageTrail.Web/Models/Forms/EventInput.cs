@@ -34,6 +34,9 @@ public sealed class EventInput
     [Display(Name = "Type")]
     public string Type { get; set; } = "";
 
+    [Range(1, int.MaxValue)]
+    public int Capacity { get; set; } = 20;
+
     /// <summary>Id of the site the programme takes place at; empty for "— none —".</summary>
     [Display(Name = "Site")]
     public string? SiteId { get; set; }
@@ -109,6 +112,7 @@ public sealed class EventInput
         Type = ev.Type,
         SiteId = ev.SiteId,
         MeetingTime = ev.MeetingDate is { } meeting ? VenueTimeZones.Local(meeting, ev.TimeZone).ToString("HH:mm", CultureInfo.InvariantCulture) : null,
+        Capacity = ev.Capacity,
         StartDate = FormatLocal(ev.StartDate, ev.TimeZone),
         EndDate = FormatLocal(ev.EndDate, ev.TimeZone),
         TimeZone = ev.TimeZone,

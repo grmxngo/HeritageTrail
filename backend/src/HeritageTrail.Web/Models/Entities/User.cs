@@ -15,6 +15,22 @@ public sealed class User
     [BsonId, BsonRepresentation(BsonType.ObjectId)]
     public string Id { get; set; } = ObjectId.GenerateNewId().ToString();
 
+    [JsonIgnore, BsonIgnoreIfNull]
+    public string? EmailChangeHash { get; set; }
+    [JsonIgnore, BsonIgnoreIfNull]
+    public DateTime? EmailChangeAt { get; set; }
+    [JsonIgnore, BsonIgnoreIfDefault]
+    public int EmailChangeFailures { get; set; }
+
+    [BsonIgnoreIfNull]
+    public DateTime? EmailVerifiedAt { get; set; }
+    [JsonIgnore, BsonIgnoreIfNull]
+    public string? VerificationHash { get; set; }
+    [JsonIgnore, BsonIgnoreIfNull]
+    public DateTime? VerificationSentAt { get; set; }
+    [JsonIgnore, BsonIgnoreIfDefault]
+    public int VerificationFailures { get; set; }
+
     /// <summary>Full name shown on the account page and in the admin members list.</summary>
     public string Name { get; set; } = "";
 
@@ -32,9 +48,15 @@ public sealed class User
     /// SHA-256 of the code in the latest "forgot password" link, or null when no link is open. Only the hash is
     /// stored, so somebody who can read the database still cannot open the link.
     /// </summary>
+    [JsonIgnore, BsonIgnoreIfNull]
     public string? ResetTokenHash { get; set; }
 
+    /// <summary>Pending request. No usable reset code exists until the worker claims it.</summary>
+    [JsonIgnore, BsonIgnoreIfNull]
+    public DateTime? ResetRequestedAt { get; set; }
+
     /// <summary>UTC moment at which the latest link was sent.</summary>
+    [JsonIgnore, BsonIgnoreIfNull]
     public DateTime? ResetSentAt { get; set; }
 
     /// <summary>UTC moment at which staff locked the account, or null while it is open.</summary>

@@ -1,7 +1,7 @@
 import test, { after, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
-import domain from '../../shared/contracts/domain.json' with { type: 'json' };
+import domain from '../../shared/domain.json' with { type: 'json' };
 
 // The client captures fetch when it loads. Supply a transport before importing it.
 const unexpected = () => { throw new Error('Unexpected request'); };

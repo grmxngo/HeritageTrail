@@ -22,7 +22,7 @@ export default function ProgrammeCalendar({ events, sites, mixed = false }: {
         data-photo={programmeKey(event.slug)}>
         <time dateTime={event.startDate}><b>{day}</b> {month} {year}</time>
         <span className="name">{event.title}</span>
-        <small>{status === 'upcoming' && `${weekday} ${time}, `}{mixed && status !== 'upcoming' && statusLabels[status] + ', '}{event.venue}{event.cancelReason && `. ${event.cancelReason}`}</small>
+        <small>{status === 'upcoming' && `${weekday} ${time}, `}{mixed && status !== 'upcoming' && (status === 'past' && event.finished ? 'Held' : statusLabels[status]) + ', '}{event.venue}{event.cancelReason && `. ${event.cancelReason}`}</small>
         {photo && (
           <span className={'carry zoom' + (isClosed(status) ? ' held' : '')}>
             <PublicationImage src={mediaThumb(photo)} unoptimized alt="" fill />

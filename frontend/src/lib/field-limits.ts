@@ -1,11 +1,11 @@
-// Maximum input lengths read directly from the single shared contract registry (shared/contracts/fields.json).
-import contracts from '../../../shared/contracts/fields.json';
+// Maximum input lengths read directly from the single shared contract registry (shared/fields.json).
+import contracts from '../../../shared/fields.json';
 
 const registry = new Map<string, number>(
   contracts.map((entry) => [`${entry.page}:${entry.field}`, entry.max]),
 );
 
-/** Returns the maximum character length defined for `(page, field)` in `shared/contracts/fields.json`. */
+/** Returns the maximum character length defined for `(page, field)` in `shared/fields.json`. */
 export function fieldMax(page: string, field: string): number {
   const max = registry.get(`${page}:${field}`);
   if (max === undefined) {

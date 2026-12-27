@@ -151,7 +151,7 @@ public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService up
             input.Notes.Any(n => !n.Valid || savedSite?.Images.Contains(n.Url ?? "") != true) ||
             input.Notes.Select(n => n.Url).Distinct().Count() != input.Notes.Count)
             return EditResult.Invalid(nameof(input.Photos),
-                "Each upload needs a description, credit, source and crop position between 0 and 100. Reselect the files in the same order.");
+                "Each upload needs a description and crop position between 0 and 100. Optional credits and sources need at least two characters. Reselect the files in the same order.");
         var notes = (savedSite?.PhotoNotes ?? []).Where(n => images.Contains(n.Url)).ToDictionary(n => n.Url);
         foreach (var note in input.Notes.Where(n => images.Contains(n.Url!)))
             notes[note.Url!] = note.Attach(note.Url!);
@@ -281,6 +281,8 @@ public sealed class AdminSitesService(IHeritageTrailDb db, ImageUploadService up
             await db.RetireAddressAsync(session, "/sites/" + site.Slug);
             await db.Gallery.UpdateManyAsync(session, g => g.RefType == "site" && g.RefId == id,
                 Builders<GalleryItem>.Update.Unset(g => g.RefId));
+            await db.Stories.UpdateManyAsync(session, s => s.SiteId == id,
+                Builders<Story>.Update.Unset(s => s.SiteId));
             await db.Invitations.DeleteManyAsync(session, i => i.SiteId == id);
             foreach (var url in Assets(site)) await cleanup.RetireAsync(session, url);
             return (site.IsAssociated, EditResult.Notice(site.IsAssociated ? "Location deleted." : "Site deleted."));

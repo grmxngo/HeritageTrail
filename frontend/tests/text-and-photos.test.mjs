@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { openingSentence, summariseText } from '../src/lib/seo.ts';
+import { summariseText } from '../src/lib/seo.ts';
 import { media, mediaThumb, imageProps } from '../src/lib/media.ts';
 import { filmDetails } from '../src/features/sites/lib/films.ts';
 import { programmes, sites } from './support/seed.mjs';
@@ -21,17 +21,6 @@ for (const [slug, text] of texts) {
       assert.equal(clean[kept.length], ' ');
     });
   }
-  test(`${slug}: a card with a minimum length does not stop at a very short sentence`, () => {
-    const opening = openingSentence(text, 60);
-    assert.ok(opening.length >= openingSentence(text).length && opening.length <= 180);
-    assert.ok(clean.startsWith(opening.replace(/…$/, '')));
-    assert.match(opening, /[.!?…]$/);
-  });
-  test(`${slug}: the card opens with the start of the text`, () => {
-    const opening = openingSentence(text);
-    assert.ok(opening.length > 0 && opening.length <= 158);
-    assert.ok(clean.startsWith(opening.replace(/…$/, '')));
-  });
 }
 for (const path of [...sites.flatMap(site => site.images), ...programmes.flatMap(item => item.posterUrl ?? [])]) {
   test(`${path} has a same-origin original and preview`, () => {

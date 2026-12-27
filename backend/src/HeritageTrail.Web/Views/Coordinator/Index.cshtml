@@ -23,6 +23,8 @@ else
                 <div>
                     <h2>
                         @if (item.NowWith is null) { <a href="/coordinator/@ev.Id">@ev.Title</a> } else { @ev.Title }
+                        @if (ViewBag.Returned is HashSet<string> returned && returned.Contains(ev.Id))
+                        { <a class="new-mark" href="/coordinator/stories/@ev.Id">Changes requested</a> }
                         @if (item.News is not null) { <span class="new-mark">@item.News</span> }
                     </h2>
                     <p class="muted">Meet @VenueTimeZones.Local(ev.RegistrationClosesAt, ev.TimeZone).ToString("d MMM yyyy HH:mm") · @ev.Venue</p>

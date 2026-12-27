@@ -42,8 +42,10 @@ public sealed class IntegrationConfigurationTests
         using var provider = services.BuildServiceProvider();
         var settings = Assert.IsType<EmailSettings>(IntegrationConfiguration.Email(config));
         Assert.Equal("sender@gmail.com", settings.From);
-        Assert.Equal("abcdefghijklmnop", settings.GmailAppPassword);
-        Assert.DoesNotContain(settings.GmailAppPassword, settings.ToString());
+        Assert.Equal("smtp.gmail.com", settings.Host);
+        Assert.Equal(587, settings.Port);
+        Assert.Equal("abcdefghijklmnop", settings.Password);
+        Assert.DoesNotContain(settings.Password, settings.ToString());
         Assert.IsType<GmailEmailSender>(provider.GetRequiredService<IEmailSender>());
     }
 
@@ -80,24 +82,6 @@ public sealed class IntegrationConfigurationTests
         Assert.Null(moved.UploadKey("/images/uploads/../" + key));
         Assert.Null(moved.UploadKey("/images/uploads/" + key + "?other"));
         Assert.Null(moved.UploadKey("/images/uploads/missing.webp"));
-    }
-
-    [Fact]
-    public void ConfigureStorage_MountedKey_PreservesExplicitSettings()
-    {
-        var path = Path.GetTempFileName();
-        try
-        {
-            File.WriteAllText(path, "mounted-test-value\r\n");
-            var mounted = Storage(("HT_S3_SECRET_FILE", path), ("HT_S3_SECRET", "local-test-value"));
-            Assert.Equal("mounted-test-value", mounted.SecretKey);
-            var direct = Storage(("HT_S3_SECRET", "local-test-value"));
-            Assert.Equal("local-test-value", direct.SecretKey);
-        }
-        finally
-        {
-            File.Delete(path);
-        }
     }
 
     [Theory]

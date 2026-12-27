@@ -10,6 +10,7 @@
 }
 <div class="section-head">
     <h1>Members</h1>
+    <span class="muted">@Model.Total matching accounts</span>
 </div>
 
 @* A plain GET form: submitting it reloads this page with ?q=… and nothing is changed on the server. *@
@@ -22,8 +23,14 @@
         <option value="open" selected="@(Model.Status == "open")">Active</option>
         <option value="locked" selected="@(Model.Status == "locked")">Locked</option>
     </select>
+    <label class="sr-only" for="member-role">Role</label>
+    <select id="member-role" name="role">
+        <option value="">All roles</option>
+        <option value="user" selected="@(Model.Role == DomainContracts.MemberRole)">Members</option>
+        <option value="coordinator" selected="@(Model.Role == DomainContracts.CoordinatorRole)">Coordinators</option>
+    </select>
     <button class="btn btn-ghost" type="submit">Search</button>
-    @if (Model.Query is not null || Model.Status is not null)
+    @if (Model.Query is not null || Model.Status is not null || Model.Role is not null)
     {
         <a class="btn btn-ghost" href="/admin/members">Clear</a>
     }
@@ -31,7 +38,7 @@
 
 @if (members.Count == 0)
 {
-    <p class="empty">@(Model.Query is null && Model.Status is null ? "No members yet." : "No members match the search.")</p>
+    <p class="empty">@(Model.Query is null && Model.Status is null && Model.Role is null ? "No members yet." : "No members match the search.")</p>
 }
 else
 {
@@ -50,7 +57,7 @@ else
                 {
                     <tr role="row">
                         <td role="cell" class="row-title"><a href="/admin/members/@m.Id">@m.Name</a></td>
-                        <td role="cell" data-label="Email" class="email-cell">@m.Email</td>
+                        <td role="cell" data-label="Email" class="email-cell">@m.Email <small class="hint">@(m.EmailVerifiedAt == null ? "Unverified" : "Verified")</small></td>
                         <td role="cell" data-label="Role">@(m.Role == DomainContracts.CoordinatorRole ? "Coordinator" : "Member")</td>
                         <td role="cell" data-label="Account"><span class="status @(m.LockedAt is null ? "status-answered" : "status-open")">@(m.LockedAt is null ? "Active" : "Locked")</span></td>
                     </tr>
@@ -58,4 +65,13 @@ else
             </tbody>
         </table>
     </div>
+}
+
+@if (Model.Pages > 1)
+{
+    <nav class="action-row" aria-label="Member pages">
+        @if (Model.Page > 1) { <a asp-action="Members" asp-route-q="@Model.Query" asp-route-role="@Model.Role" asp-route-status="@Model.Status" asp-route-page="@(Model.Page - 1)">Previous</a> }
+        <span>Page @Model.Page of @Model.Pages</span>
+        @if (Model.Page < Model.Pages) { <a asp-action="Members" asp-route-q="@Model.Query" asp-route-role="@Model.Role" asp-route-status="@Model.Status" asp-route-page="@(Model.Page + 1)">Next</a> }
+    </nav>
 }

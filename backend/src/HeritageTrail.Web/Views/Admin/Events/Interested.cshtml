@@ -1,14 +1,14 @@
 @*
-    "Who is interested" (GET /admin/events/{id}/interested): the members who registered interest in one
+    "Registered members" (GET /admin/events/{id}/interested): the members who reserved a place in one
     programme, in the order they did.
 *@
 @model AdminInterested
 @{
-    ViewData["Title"] = "Interested members";
+    ViewData["Title"] = "Registered members";
     var ev = Model.Ev;
 }
 <div class="section-head">
-    <h1>Interested members</h1>
+    <h1>Registered members</h1>
     <a href="/coordinator/@ev.Id">← Back to the programme</a>
 </div>
 <p class="lede">
@@ -17,7 +17,7 @@
 
 @if (Model.Interests.Count == 0)
 {
-    <p class="empty">No members have registered interest yet.</p>
+    <p class="empty">No members have reserved a place yet.</p>
 }
 else
 {

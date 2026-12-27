@@ -79,6 +79,88 @@ public sealed class AccountApiController : ApiControllerBase
         return Ok(new { ok = true });
     }
 
+    public sealed record VerificationRequest(string ExpectedEmail, string? Code);
+
+    [HttpPost("api/v1/account/verification/{actionType}")]
+    [Authorize(Roles = DomainContracts.MemberRole)]
+    public async Task<IActionResult> VerifyEmail(string actionType, [FromBody] VerificationRequest request,
+        [FromServices] EmailChangeService service, [FromServices] LoginThrottle throttle)
+    {
+        var email = User.FindFirstValue(ClaimTypes.Email);
+        if (email is null || request.ExpectedEmail != email)
+            return Conflict(new { error = "Your account changed. Reload before continuing." });
+        var stamp = User.FindFirstValue(MemberSession.StampClaim);
+        if (actionType == "send")
+        {
+            if (!throttle.TryBegin("verify-email", VisitorAddress.Of(HttpContext)))
+                return StatusCode(429, new { error = "Too many requests. Try again in five minutes." });
+            return await service.RequestVerificationAsync(MemberId, email, stamp) switch
+            {
+                200 => Ok(new { ok = true }),
+                429 => StatusCode(429, new { error = "Check your inbox or wait five minutes before requesting another code." }),
+                _ => StatusCode(503, new { error = "Email verification is unavailable. Your account is still usable. Try again later." })
+            };
+        }
+        if (actionType != "confirm" || request.Code is not { Length: 8 } || !request.Code.All(char.IsAsciiDigit))
+            return BadRequest(new { error = "Enter the eight digits from your email." });
+        if (!await service.VerifyAsync(MemberId, email, stamp, request.Code))
+            return BadRequest(new { error = "Invalid or expired code. Check your newest email or request a new code." });
+        return Ok(new { ok = true });
+    }
+
+    public sealed record EmailRequest(string ExpectedEmail, string? NewEmail, string? CurrentPassword,
+        string? CurrentCode, string? NewCode);
+
+    [HttpPost("api/v1/account/email/{actionType}")]
+    [Authorize(Roles = DomainContracts.MemberRole)]
+    public async Task<IActionResult> ChangeEmail(string actionType, [FromBody] EmailRequest body,
+        [FromServices] EmailChangeService changes, [FromServices] AuthService auth, [FromServices] LoginThrottle throttle)
+    {
+        var email = User.FindFirstValue(ClaimTypes.Email);
+        var stamp = User.FindFirstValue(MemberSession.StampClaim);
+        if (email is null || body.ExpectedEmail != email)
+            return Conflict(new { error = "Your signed-in account changed. Reload before continuing." });
+        if (actionType == "cancel")
+        {
+            await changes.CancelAsync(MemberId, email, stamp);
+            return Ok(new { ok = true });
+        }
+        var address = body.NewEmail?.Trim().ToLowerInvariant() ?? "";
+        if (!InputRules.IsEmail(address) || address == email)
+            return BadRequest(new { error = "Choose a valid address different from your current email." });
+        if (actionType == "start")
+        {
+            if (string.IsNullOrWhiteSpace(body.CurrentPassword) || body.CurrentPassword.Length > FieldLimits.Max("/login", "password"))
+                return BadRequest(new { error = "Enter your current password." });
+            var ip = VisitorAddress.Of(HttpContext);
+            if (!throttle.TryBegin(email, ip)) return StatusCode(429, new { error = "Try again in five minutes." });
+            var user = await auth.ValidateAsync(email, body.CurrentPassword);
+            if (user is null || user.Id != MemberId || user.SessionStamp != stamp || user.LockedAt != null)
+                return BadRequest(new { error = "The current password is incorrect." });
+            throttle.Succeeded(email, ip);
+            return await changes.StartAsync(user, address) switch
+            {
+                200 => Ok(new { ok = true }),
+                409 => Conflict(new { error = "This email is unavailable." }),
+                429 => StatusCode(429, new { error = "Wait five minutes between requests or enter your existing codes." }),
+                _ => StatusCode(503, new { error = "We could not send both codes. Your email is unchanged. Try again in five minutes." })
+            };
+        }
+        if (actionType != "confirm" || body.CurrentCode?.Length != 8 || body.NewCode?.Length != 8)
+            return BadRequest(new { error = "Enter both eight-digit codes." });
+        try
+        {
+            var updated = await changes.ConfirmAsync(MemberId, email, stamp, address, body.CurrentCode, body.NewCode);
+            if (updated is null) return BadRequest(new { error = "Invalid or expired codes. Check both addresses or request new codes." });
+            await MemberSession.SignInAsync(HttpContext, updated);
+            return Ok(new { ok = true });
+        }
+        catch (MongoDB.Driver.MongoCommandException ex) when (ex.Code == 11000)
+        {
+            return Conflict(new { error = "This email is unavailable." });
+        }
+    }
+
     public sealed record PasswordRequest(string CurrentPassword, string NewPassword, string ExpectedEmail);
 
     [HttpPost("api/v1/account/password")]
