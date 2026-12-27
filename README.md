@@ -16,7 +16,7 @@ If you received a delivery bundle containing `images.tar.gz`, load the prebuilt 
 
 ## Default Local Endpoints and Demo Credentials
 
-The default HT_SEED=Demo creates three accounts and a Petra by Night reservation on an empty database only. Existing volumes retain their accounts. Use a new Compose project name and free ports for a separate copy. The example environment file overrides the passwords below if copied into .env. The organisation, public contact details and programmes are fictional demo data.
+The default HT_SEED=Demo creates three accounts and a Petra by Night reservation on an empty database only. Existing volumes retain their accounts. Use a new Compose project name and free ports for a separate copy. The example environment file uses the same credentials as Compose. The organisation, public contact details and programmes are fictional demo data.
 
 When started without a custom `.env` file, `compose.yaml` applies the following local-only defaults (bound exclusively to `127.0.0.1`):
 
@@ -39,7 +39,7 @@ When started without a custom `.env` file, `compose.yaml` applies the following 
 
 ## Configuration and Data
 
-- **Security:** Default credentials are for local demonstration only. Do not expose this local setup to the public internet. Docker Compose uses demo defaults when no `.env` file is present. To customise them, copy [.env.example](.env.example) to `.env` beside `compose.yaml` and set `HT_ADMIN_EMAIL`, `HT_ADMIN_PASSWORD` (at least 12 characters), and `HT_S3_SECRET` before the first start. Changing environment variables later does not overwrite an already-seeded administrator password.
+- **Security:** Default credentials are for local demonstration only. Do not expose this local setup to the public internet. Docker Compose uses demo defaults when no `.env` file is present. To customise them, copy [.env.example](.env.example) to `.env` beside `compose.yaml` and edit the account emails, passwords (at least 12 characters) and `HT_S3_SECRET` before the first start. Changing environment variables later does not overwrite existing account passwords.
 - **Email:** Outbound mail is disabled by default. To enable real delivery, create `.env.mail` beside `compose.yaml` with `GMAIL_ADDRESS` and `GMAIL_APP_PASSWORD` (`KEY=value`, one per line) using a [Google App Password](https://support.google.com/accounts/answer/185833). Keep `.env` and `.env.mail` out of Git and submission ZIP archives. Run `docker compose up -d --force-recreate --no-deps api` after editing mail settings. Note that `127.0.0.1` links only resolve on the machine running Docker.
 - **Data Persistence:** Use `docker compose stop` to stop services while preserving data, and `docker compose up -d` to resume. Running `docker compose down -v` permanently removes all volumes. See the [recovery runbook](docker/Recovery.md).
 - **Media Storage:** RustFS stores staff uploads separately from the sample catalogue in `docker/media`. When adding sample photos to the admin media picker, update `backend/src/HeritageTrail.Web/Content/media-library.txt` and the corresponding thumbnails. See [text and media sources](SOURCES.md).
