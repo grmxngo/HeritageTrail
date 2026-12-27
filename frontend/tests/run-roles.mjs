@@ -43,7 +43,7 @@ for (const name of order) {
     { env, stdio: 'inherit' });
   console.log('Starting', name, project);
   try {
-    compose('up', '-d', '--wait', '--wait-timeout', '600', '--no-build', '--pull', 'never');
+    compose('up', '-d', '--wait', '--wait-timeout', '600', '--no-build', '--pull', 'missing');
     const files = suites[name].map(file => fileURLToPath(new URL(file + (name === 'rates' ? '.stack.mjs' : '.browser.mjs'), import.meta.url)));
     execFileSync(process.execPath, ['--test', '--test-concurrency=1', ...files], { env, stdio: 'inherit' });
   } catch (error) {

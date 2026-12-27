@@ -116,6 +116,7 @@ jobs:
           cp SOURCES.md .env.example delivery/
           cp compose.yaml README.md delivery/
           cp docker/recovery.py docker/Recovery.md delivery/docker/
+          docker pull mongo:8.0
           docker image save $(docker compose config --images) mongo:8.0 | gzip -1 > delivery/images.tar.gz
           cd delivery
           sha256sum images.tar.gz compose.yaml README.md docker/* SOURCES.md .env.example > SHA256SUMS
