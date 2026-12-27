@@ -32,20 +32,9 @@ test('concurrent browsing, exact HTTP limits, rendered throttling and natural re
   const session = api + '/auth/me';
   const write = api + '/account/queries';
 
-  // Three directory reads, one guide, one optional gallery and one session check per journey.
-  await concurrent(60, 6, async () => {
-    for (const url of [directory, results, guide, session, results]) {
-      const { status, body } = await request(url);
-      assert.equal(status, url === session ? 401 : 200, url);
-      if (url !== session) assert.ok(body.includes(url === directory ? 'Angkor Wat' : 'Machu Picchu'), url);
-    }
-  });
-  t.diagnostic('All 60 journeys completed in ' + (Date.now() - start) + ' ms');
-
-  // Each page above costs one read. The footer is read at most twice within the minute, two reads each time, for all
-  // pages together. The remaining 296 must fit. Use guest requests so no account is changed.
-  await concurrent(296, 20, async () => assert.equal((await request(session)).status, 401));
-  await concurrent(5, 5, () => request(session));
+  // Measure the exact API budget before any page loads. The number of requests
+  // made by SSR varies with the guide, related stories and the footer cache.
+  await concurrent(600, 20, async () => assert.equal((await request(session)).status, 401));
   await concurrent(100, 12, async () => assert.equal((await request(write, 'POST')).status, 401));
   const blocked = await Promise.all([
     request(session), request(write, 'POST'), request(directory), request(guide), request(web + '/about'),
@@ -61,6 +50,15 @@ test('concurrent browsing, exact HTTP limits, rendered throttling and natural re
 
   // The test waits for the server's own retry interval. Never reset the limiter.
   await delay(1000 * Math.max(...blocked.map(r => Number(r.headers.get('retry-after')))) + 1000);
+  const browsing = Date.now();
+  await concurrent(60, 6, async () => {
+    for (const url of [directory, results, guide, session, results]) {
+      const { status, body } = await request(url);
+      assert.equal(status, url === session ? 401 : 200, url);
+      if (url !== session) assert.ok(body.includes(url === directory ? 'Angkor Wat' : 'Machu Picchu'), url);
+    }
+  });
+  t.diagnostic('All 60 journeys completed in ' + (Date.now() - browsing) + ' ms');
   assert.equal((await request(directory)).status, 200);
   assert.equal((await request(write, 'POST')).status, 401);
 });
