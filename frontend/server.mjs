@@ -24,21 +24,21 @@ class PageResponse extends ServerResponse {
       this.setHeader('Retry-After', this.retryAfter);
       this.setHeader('Cache-Control', 'private, no-store');
       status = 429;
+    } else if (status === 500 && !this.hasHeader('Content-Type') &&
+               this.req.headers.accept?.includes('text/html')) {
+      // Next's proxy can write the status before calling end().
+      this.showUnavailable = true;
+      this.setHeader('Content-Type', 'text/html; charset=utf-8');
+      this.setHeader('Cache-Control', 'no-store');
+      this.removeHeader('Content-Length');
+      return super.writeHead(503);
     }
     return super.writeHead(status, ...args);
   }
 
-  // A failed proxy connection yields a bare 500. Keep JSON and Next error pages intact.
   end(body, ...args) {
-    if (!this.headersSent && this.statusCode === 500 && !this.retryAfter &&
-        !this.hasHeader('Content-Type') && this.req.headers.accept?.includes('text/html')) {
-      this.statusCode = 503;
-      this.setHeader('Content-Type', 'text/html; charset=utf-8');
-      this.setHeader('Cache-Control', 'no-store');
-      this.removeHeader('Content-Length');
-      body = unavailable;
-    }
-    return super.end(body, ...args);
+    if (!this.headersSent && this.statusCode === 500) this.writeHead(500);
+    return super.end(this.showUnavailable ? unavailable : body, ...args);
   }
 }
 
