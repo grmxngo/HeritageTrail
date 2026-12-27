@@ -73,6 +73,14 @@ export default function Stage({ photos, first = Object.keys(photos)[0], cover, o
   const ready = useCallback((key: string) => setDrawn(now => now.includes(key) ? now : [...now, key]), []);
   // Once the wanted photograph has faded in, the others can go.
   const up = !!current && drawn.includes(current);
+  // Keep the visible backdrop while decoding. A layer already fading out must
+  // not reappear just because a newer photograph is loading above it.
+  const [visible, setVisible] = useState(start);
+  useEffect(() => {
+    if (!up) return;
+    setVisible(previous => layers.filter((key, index) =>
+      key === current || (index < layers.indexOf(current) && previous.includes(key))));
+  }, [current, layers, up]);
   useEffect(() => {
     if (!up) return;
     // The same photograph stays on top until this one has faded in below it.
@@ -84,16 +92,15 @@ export default function Stage({ photos, first = Object.keys(photos)[0], cover, o
     }, motionTiming(root.current!, '--motion-photo').duration + 50);
     return () => window.clearTimeout(timer);
   }, [current, up]);
-  const at = layers.indexOf(current ?? '');
 
   return (
     <div className="stage" ref={root} data-open={open ? '' : undefined} data-full={full ? '' : undefined} data-form={form ? '' : undefined} data-chapters={chapters ? '' : undefined} data-first={first}
       data-plain={first && photos[first] ? undefined : ''}>
       <div className="frame" ref={frame}>
         <div className="photographs-stack">
-          {layers.map((key, order) => photos[key] && (
+          {layers.map(key => photos[key] && (
             <Photograph key={key} name={key} photo={photos[key]} first={key === first} ready={ready}
-              on={drawn.includes(key) && (order <= at || !up)} waiting={!drawn.includes(key)} />
+              on={drawn.includes(key) && visible.includes(key)} waiting={!drawn.includes(key)} />
           ))}
           {/* Filled by page-transitions.ts while the page opens. */}
           <div className="photograph-kept" ref={kept} aria-hidden="true" suppressHydrationWarning />
