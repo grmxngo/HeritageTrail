@@ -101,11 +101,23 @@ public static class SeedService
                 "HT_MEMBER_PASSWORD", "LocalMemberDemo6", "HeritageTrail Member", DomainContracts.MemberRole, "Heritage Researcher");
             var assigned = content.Events.Single(e => e.Slug == "petra-by-night");
             assigned.CoordinatorId = coordinator.Id;
+            // A past, unfinalised session lets the coordinator take attendance immediately.
+            var evening = content.Events.Single(e => e.Slug == "colosseum-night-walk");
+            var zone = TimeZoneInfo.FindSystemTimeZoneById(evening.TimeZone);
+            var yesterday = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, zone).Date.AddDays(-1);
+            evening.CoordinatorId = coordinator.Id;
+            evening.MeetingDate = VenueTimeZones.ToUtc(yesterday.AddHours(18).AddMinutes(45), zone);
+            evening.StartDate = VenueTimeZones.ToUtc(yesterday.AddHours(19), zone);
+            evening.EndDate = VenueTimeZones.ToUtc(yesterday.AddHours(20).AddMinutes(30), zone);
+            evening.Itinerary = ["19:00 — Meet at the entrance", "19:15 — Walk around the amphitheatre",
+                "20:30 — Return to the entrance"];
+            member.CreatedAt = coordinator.CreatedAt = evening.StartDate.AddDays(-7);
             batch["events"] = Rows(content.Events);
             batch["users"] = Rows(new[] { admin, coordinator, member });
             batch["registrations"] = Rows(new[]
             {
-                new EventInterest { EventId = assigned.Id, UserId = member.Id, CreatedAt = DateTime.UtcNow }
+                new EventInterest { EventId = assigned.Id, UserId = member.Id },
+                new EventInterest { EventId = evening.Id, UserId = member.Id, CreatedAt = evening.StartDate.AddDays(-2) }
             });
         }
         // Sample members and their conversations are opt-in for a new Compose deployment.
