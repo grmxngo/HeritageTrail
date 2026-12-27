@@ -16,6 +16,7 @@ async function guest(t, path, answers) {
   const sent = [];
   await page.route('**/*', route => {
     const request = route.request();
+    if (new URL(request.url()).pathname.endsWith('/api/v1/contact')) return route.fulfill({ json: { mailConfigured: true } });
     if (request.method() === 'GET') return route.continue();
     if (!new URL(request.url()).pathname.endsWith(path)) return route.abort();
     sent.push(request.postDataJSON());

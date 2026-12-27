@@ -1,4 +1,5 @@
 @model ContactMessage
+@inject HeritageTrail.Web.Application.Abstractions.IEmailSender Mail
 @{
     ViewData["Title"] = "Visitor message";
     var draft = ViewData["Draft"] as string;
@@ -43,13 +44,18 @@
     }
     else
     {
-        <form method="post" class="stack" data-confirm="Send this reply to @Model.Email?" action="/admin/contact/messages/@Model.Id/reply">
+        <form method="post" class="stack" data-confirm="@(Mail.Configured ? $"Send this reply to {Model.Email}?" : "Save this draft without sending email?")" action="/admin/contact/messages/@Model.Id/reply">
             @Html.AntiForgeryToken()
             <input type="hidden" name="revision" value="@Model.ReplyRevision" />
+            @if (!Mail.Configured)
+            {
+                <input type="hidden" name="draftOnly" value="true" />
+                <p class="notice">Email is disabled. Save a draft now and reopen it after email is enabled. It will not be sent automatically.</p>
+            }
             <label for="response">Reply to @Model.Email</label>
             <textarea id="response" required name="reply" rows="5" maxlength="@InputRules.MaxReplyLength">@(draft ?? (Model.ReplyState is "failed" or "retry" ? Model.Reply : ""))</textarea>
             <p class="hint">Check the recipient before sending. A visitor’s email address is not verified.</p>
-            <div><button type="submit" class="btn btn-primary">Send email</button></div>
+            <div><button type="submit" class="btn btn-primary">@(Mail.Configured ? "Send email" : "Save draft")</button></div>
         </form>
     }
 </article>

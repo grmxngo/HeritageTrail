@@ -844,6 +844,12 @@ test('mobile home and guide sections keep keyboard focus visible', async () => {
 test('the account forms are in view on a low, wide window such as a projector with large type', async t => {
   const page = await browser.newPage({ viewport: { width: 1024, height: 460 } });
   t.after(() => page.close());
+  // The isolated demo disables email. Check its alternative action before testing the enabled form.
+  await page.goto(origin + '/forgot-password');
+  await page.getByText(/No reset link can be sent/).waitFor();
+  const back = await page.getByRole('link', { name: 'Back to log in' }).boundingBox();
+  assert.ok(back && back.y >= 0 && back.y + back.height <= 460, 'mail-off fallback is visible');
+  await page.route('**/api/v1/contact', route => route.fulfill({ json: { mailConfigured: true } }));
   for (const path of ['/login', '/register', '/forgot-password']) {
     await page.goto(origin + path);
     const field = await page.locator('main input').first().boundingBox();

@@ -3,3 +3,8 @@
 .control p { margin: 0; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); }
 .error { color: var(--danger); font-size: var(--fs-small); }
+
+.confirm { margin: auto; max-width: min(28rem, 92vw); padding: 1.5rem; border: 0; border-radius: 1rem; color: var(--ink); background: var(--surface-raised); }
+.confirm::backdrop { background: rgb(0 0 0 / 48%); }
+.confirm h2 { font-size: 1.65rem; }
+.confirm p { margin-block: 1rem; }

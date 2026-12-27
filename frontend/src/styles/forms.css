@@ -119,3 +119,5 @@ textarea[aria-invalid="true"]:focus-visible {
   cursor: pointer;
 }
 .field-password button:hover { text-decoration: underline; }
+
+input::placeholder, textarea::placeholder { color: #6e6e6e; opacity: 1; }

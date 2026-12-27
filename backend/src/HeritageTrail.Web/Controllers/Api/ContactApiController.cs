@@ -1,4 +1,5 @@
 using HeritageTrail.Web.Application.Contact;
+using HeritageTrail.Web.Application.Abstractions;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HeritageTrail.Web.Controllers.Api;
@@ -15,7 +16,7 @@ public sealed class ContactApiController : ApiControllerBase
 
     /// <summary>GET /api/v1/contact — the organisation's address, phone, e-mail and note.</summary>
     [HttpGet("api/v1/contact")]
-    public async Task<IActionResult> Info() => Respond(await _service.Info());
+    public async Task<IActionResult> Info([FromServices] IEmailSender mail) => Respond(await _service.Info(mail.Configured));
 
     /// <summary>POST /api/v1/contact — stores a message sent through the form.</summary>
     [HttpPost("api/v1/contact")]

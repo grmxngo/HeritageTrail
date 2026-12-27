@@ -91,7 +91,7 @@ public sealed class RefusalTests(TestAppFactory factory) : IntegrationTest(facto
         using var visitor = host.CreateClient();
         using var response = await visitor.PostAsJsonAsync("/api/v1/auth/forgot-password", new { email = TestAppFactory.MemberEmail });
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
-        Assert.Contains("contact page", await response.BodyAsync());
+        Assert.Contains("No reset link was sent", await response.BodyAsync());
         Assert.Null((await _db.Users.Find(u => u.Email == TestAppFactory.MemberEmail).SingleAsync()).ResetTokenHash);
     }
 

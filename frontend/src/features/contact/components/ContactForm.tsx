@@ -14,7 +14,7 @@ import { FIELD_LIMITS } from '@/lib/field-limits';
 
 type ContactField = 'name' | 'email' | 'message';
 
-export default function ContactForm() {
+export default function ContactForm({ mailConfigured }: { mailConfigured?: boolean }) {
   // 'sending' disables the button; 'sent' shows the confirmation line.
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [sentFrom, setSentFrom] = useState('');
@@ -55,9 +55,10 @@ export default function ContactForm() {
 
   return (
     <form method="post" onSubmit={onSubmit} noValidate className={styles.form}>
+      {mailConfigured === false && <p>Email replies are off. Staff can read your message here. For a reply, <a className="text-link" href="/account">ask a question in your account</a>. Never send passwords or codes.</p>}
       <noscript>Enable JavaScript to use this form.</noscript>
       {error ? <p className="form-error" role="alert">{error}</p> : null}
-      {status === 'sent' ? <p className="form-notice" role="status">Message sent. Our team will review it. Replies go to {sentFrom}.</p> : null}
+      {status === 'sent' ? <p className="form-notice" role="status">Message sent. Our team will review it.{mailConfigured && ` We can reply to ${sentFrom}.`}</p> : null}
       <RequiredInput name="name" label="Name"
         maxLength={FIELD_LIMITS.contact.name} autoComplete="name"
         errorId="contact-name-error" error={fieldErrors.name} onChange={() => clearField('name')} />

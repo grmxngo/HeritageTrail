@@ -18,10 +18,10 @@ public sealed class ContactService : ApplicationService
     public sealed record ContactRequest(string Name, string Email, string Message, Guid OperationId);
 
     /// <summary>Returns the office details; 404 until the admin has saved them once.</summary>
-    public async Task<OperationResult> Info()
+    public async Task<OperationResult> Info(bool mailConfigured)
     {
         var info = await _db.ContactInfos.Find(FilterDefinition<ContactInfo>.Empty).FirstOrDefaultAsync();
-        return info is null ? NotFound(new { error = "Contact info not configured" }) : Ok(info);
+        return info is null ? NotFound(new { error = "Contact info not configured" }) : Ok(new { info.Id, info.Address, info.Phone, info.Email, info.Note, mailConfigured });
     }
 
     /// <summary>Stores a visitor's message for the admin to read.</summary>

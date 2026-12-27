@@ -13,6 +13,7 @@ const suites = {
   publishing: ['publishing'],
   attendance: ['attendance'],
   booking: ['booking'],
+  help: ['help'],
   stories: ['stories'],
 };
 const requested = process.argv.slice(2);

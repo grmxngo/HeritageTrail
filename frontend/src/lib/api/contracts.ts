@@ -106,7 +106,7 @@ export interface GalleryItem {
   refTitle?: string | null;
 }
 
-export interface ContactInfo { id: string; address: string; phone: string; email: string; note: string; }
+export interface ContactInfo { mailConfigured?: boolean; id: string; address: string; phone: string; email: string; note: string; }
 
 export interface CurrentUser { id: string; name: string; email: string; role: string; hasAvatar?: boolean; profileVersion?: number;
   /** Staff or members did something this person has not seen yet. */

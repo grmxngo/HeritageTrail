@@ -122,6 +122,7 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
 
   await visitor.locator('main a[href="' + programme + '"]').first().click();
   await visitor.getByRole('button', { name: 'Cancel registration' }).click();
+  await visitor.getByRole('button', { name: 'Confirm cancellation' }).click();
   await visitor.getByRole('button', { name: 'Reserve a place' }).waitFor();
   await visitor.reload();
   await visitor.getByRole('button', { name: 'Reserve a place' }).click();
@@ -162,6 +163,7 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
 
   const other = await browser.newPage();
   await other.goto(web + '/contact');
+  await other.getByText(/Email replies are off/).waitFor();
   await other.locator('#name').fill('Visitor');
   await other.locator('#email').fill('contact-' + id + '@example.test');
   await other.locator('#message').fill('A general enquiry ' + id);
@@ -172,14 +174,17 @@ test('fresh Compose stack connects members, admins, mail failure handling and S3
   await contact.getByRole('link', { name: 'Reply' }).click();
   const draft = 'Please meet us at the visitor centre.';
   await admin.locator('#response').fill(draft);
-  const send = admin.getByRole('button', { name: 'Send email' });
+  await admin.getByText(/Email is disabled. Save a draft/).waitFor();
+  const send = admin.getByRole('button', { name: 'Save draft' });
   await send.click();
   await admin.locator('dialog[open]').waitFor();
   await admin.keyboard.press('Escape');
   assert.equal(await admin.locator('#response').inputValue(), draft);
   await send.click();
   await admin.locator('dialog[open] button[value=yes]').click();
-  await admin.getByRole('alert').filter({ hasText: 'Email is disabled' }).waitFor();
+  await admin.getByText(/Draft saved. No email was sent/).waitFor();
+  await admin.reload();
+  await contact.getByRole('link', { name: 'Reply' }).click();
   assert.equal(await admin.locator('#response').inputValue(), draft);
   await admin.getByRole('link', { name: 'Back to contact messages' }).click();
   await contact.getByRole('button', { name: /as handled/ }).click();
@@ -313,6 +318,7 @@ test('two tabs, rejected edits and a reschedule preserve the intended data', asy
   }
   for (const tab of [visitor, other]) {
     await withdraw(tab).click();
+    await tab.getByRole('button', { name: 'Confirm cancellation' }).click();
     await register(tab).waitFor();
     assert.equal((await read('/account')).events.length, 0);
   }
@@ -412,16 +418,20 @@ test('mobile recovery with mail disabled keeps the address private and rejects a
     await alert.waitFor();
     return alert.innerText();
   }
+  await page.goto(web + '/login');
+  await page.locator('main a[href="/forgot-password"]').tap();
+  await page.getByText(/Email is disabled. No reset link/).waitFor();
+  assert.equal(await page.locator('#email').count(), 0);
+  // Even a stale form receives the same refusal for known and unknown addresses.
   const answers = [];
   for (const address of [email, randomUUID() + '@example.test']) {
-    await page.goto(web + '/login');
-    await page.locator('main a[href="/forgot-password"]').tap();
-    await page.locator('#email').fill(address);
-    const message = await submit('/auth/forgot-password', 503);
-    assert.match(message, /cannot send mail/i);
-    answers.push(message);
-    assert.equal(await page.locator('#email').inputValue(), address);
+    const res = await page.request.post(web + '/backend/api/v1/auth/forgot-password', {
+      headers: { Origin: web }, data: { email: address },
+    });
+    assert.equal(res.status(), 503);
+    answers.push((await res.json()).error);
   }
+  assert.match(answers[0], /No reset link/);
   assert.equal(answers[0], answers[1]);
   await page.goto(web + '/reset-password#' + randomUUID().replaceAll('-', '').repeat(2));
   await page.waitForFunction(() => location.hash === '');

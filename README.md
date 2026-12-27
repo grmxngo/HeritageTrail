@@ -45,4 +45,6 @@ docker compose build
 node frontend/tests/run-roles.mjs
 ```
 
+On a computer without Chrome, run `npx playwright install chromium` from `frontend` first. Run the suites from the repository root. Use `node frontend/tests/run-roles.mjs help` to follow a member from disabled mail to an in-app staff reply and a confirmed cancellation. The runner creates and removes only its own disposable Compose project. With the demo running, `node --test frontend/tests/every-page.browser.mjs` checks selected public routes including published stories. Review any contrast warnings manually.
+
 To run a single browser suite, pass its name—for example `node frontend/tests/run-roles.mjs attendance` for coordinator check-in and story review, or `node frontend/tests/run-roles.mjs stack` for accounts, uploads, and connection recovery (note that `stack` intentionally stops the API container in its disposable test project).

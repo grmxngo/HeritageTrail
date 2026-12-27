@@ -67,19 +67,25 @@ public sealed class AdminContactService(IHeritageTrailDb db, ILogger<AdminContac
     public async Task<ContactMessage?> FindMessageAsync(string id) =>
         await db.ContactMessages.Find(m => m.Id == id).FirstOrDefaultAsync();
 
-    public async Task<EditResult> ReplyAsync(string id, string? text, long revision, IEmailSender sender)
+    public async Task<EditResult> ReplyAsync(string id, string? text, long revision, IEmailSender sender, bool draftOnly = false)
     {
         var answer = text?.Trim() ?? "";
         if (answer.Length == 0 || answer.Length > InputRules.MaxReplyLength)
             return EditResult.Error($"Enter a reply of up to {InputRules.MaxReplyLength} characters.");
-        if (!sender.Configured) return EditResult.Error("Email is disabled. Your reply was not sent. Copy it or configure email before trying again.");
         // Claim before SMTP. Do not replay an ambiguous delivery after a timeout or restart.
         var claim = Guid.NewGuid().ToString("N");
         var filter = Builders<ContactMessage>.Filter;
         var version = filter.Eq(x => x.ReplyRevision, revision);
         if (revision == 0) version |= filter.Exists(x => x.ReplyRevision, false);
-        var message = await db.ContactMessages.FindOneAndUpdateAsync(
-            version & filter.Where(m => m.Id == id && m.HandledAt == null && m.ReplyClaim == null),
+        var available = version & filter.Where(m => m.Id == id && m.HandledAt == null && m.ReplyClaim == null);
+        if (draftOnly || !sender.Configured)
+        {
+            var saved = await db.ContactMessages.UpdateOneAsync(available,
+                Builders<ContactMessage>.Update.Set(m => m.Reply, answer).Set(m => m.ReplyState, "retry")
+                    .Inc(m => m.ReplyRevision, 1));
+            return saved.ModifiedCount == 0 ? EditResult.Conflict : EditResult.Notice("Draft saved. No email was sent.");
+        }
+        var message = await db.ContactMessages.FindOneAndUpdateAsync(available,
             Builders<ContactMessage>.Update.Set(m => m.ReplyClaim, claim).Set(m => m.ReplyStartedAt, DateTime.UtcNow)
                 .Set(m => m.Reply, answer).Set(m => m.ReplyState, "pending").Inc(m => m.ReplyRevision, 1));
         if (message is null) return EditResult.Conflict;

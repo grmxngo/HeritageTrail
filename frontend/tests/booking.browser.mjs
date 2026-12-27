@@ -46,6 +46,13 @@ test('two members compete for one place and a withdrawal reopens it', async t =>
   await other.reload();
   await button(other, 'Fully booked').waitFor();
   await button(winner, 'Cancel registration').click();
+  await winner.getByRole('dialog').getByText(/Someone else/).waitFor();
+  await winner.keyboard.press('Escape');
+  await button(winner, 'Cancel registration').click();
+  await button(winner, 'Keep my place').click();
+  await winner.reload();
+  await button(winner, 'Cancel registration').click();
+  await button(winner, 'Confirm cancellation').click();
   await winner.getByText(/Your registration is cancelled/).waitFor();
   await other.reload();
   await button(other, 'Reserve a place').click();

@@ -140,7 +140,7 @@ export default async function EventDetail({ params }: { params: Promise<{ slug: 
           {event.cancelled && <p className="form-error" role="status"><strong>This programme has been cancelled.</strong> {event.cancelReason}</p>}
           {status === 'past' && !event.finished && <p>Scheduled time has passed. Awaiting confirmation from the organiser.</p>}
           <Details items={details} />
-          {!event.cancelled && <InterestButton key={event.slug + event.attendanceVersion} slug={event.slug} startDate={event.startDate}
+          {!event.cancelled && <InterestButton key={event.slug + event.attendanceVersion} programme={`${event.title}, ${date} at ${clock.time} (${clock.offset})`} slug={event.slug} startDate={event.startDate}
             closesAt={event.registrationClosesAt ?? event.startDate} attendanceVersion={event.attendanceVersion} over={over}
             meeting={`Come to ${event.venue} at ${localTime(meeting)}.`} calendar={calendar} />}
         </section>

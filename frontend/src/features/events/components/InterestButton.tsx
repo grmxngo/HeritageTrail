@@ -9,6 +9,7 @@ import { untilStart } from '../lib/event-status';
 import { signInUrl } from '@/features/auth/lib/auth-return';
 
 interface Props {
+  programme: string;
   slug: string;
   startDate: string;
   closesAt: string;
@@ -21,8 +22,9 @@ interface Props {
   calendar: string;
 }
 
-export default function InterestButton({ slug, startDate, closesAt, attendanceVersion, over, meeting, calendar }: Props) {
+export default function InterestButton({ programme, slug, startDate, closesAt, attendanceVersion, over, meeting, calendar }: Props) {
   const router = useRouter();
+  const cancelDialog = useRef<HTMLDialogElement>(null);
   // A null state requires a read before the next change.
   const [interested, setInterested] = useState<boolean | null>(null);
   const [remaining, setRemaining] = useState<number>();
@@ -168,8 +170,17 @@ export default function InterestButton({ slug, startDate, closesAt, attendanceVe
       {interested && <p role="status">Your place is reserved. {instructions}</p>}
       {!interested && withdrawn && <p role="status">Your registration is cancelled.</p>}
       {remaining !== undefined && <small aria-live="polite">{remaining === 0 ? 'Fully booked' : remaining === 1 ? '1 place left' : remaining + ' places left'}. Site admission may require a separate ticket.</small>}
+      {interested && <dialog ref={cancelDialog} className={styles.confirm} aria-label="Cancel registration?">
+        <h2>Cancel registration?</h2>
+        <p>{programme}</p>
+        <p>Someone else can take your place immediately.</p>
+        <div className={styles.actions}>
+          <button type="button" className="btn" onClick={() => cancelDialog.current?.close()}>Keep my place</button>
+          <button type="button" className="btn btn-ghost" onClick={() => { cancelDialog.current?.close(); void change(false); }}>Confirm cancellation</button>
+        </div>
+      </dialog>}
       <div className={styles.actions}>
-        <button type="button" className={interested ? 'btn btn-ghost' : 'btn'} onClick={() => change(!interested)} disabled={busy || interested === null || (!interested && remaining === 0)}>
+        <button type="button" className={interested ? 'btn btn-ghost' : 'btn'} onClick={() => interested ? cancelDialog.current?.showModal() : change(true)} disabled={busy || interested === null || (!interested && remaining === 0)}>
           {interested === null ? 'Checking…' : interested ? 'Cancel registration' : remaining === 0 ? 'Fully booked' : 'Reserve a place'}
         </button>
         <a className="text-link" href={calendar} target="_blank" rel="noopener noreferrer">Add to Google Calendar</a>

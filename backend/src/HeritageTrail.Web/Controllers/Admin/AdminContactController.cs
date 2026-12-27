@@ -55,10 +55,10 @@ public sealed class AdminContactController(AdminContactService service) : AdminC
     [HttpPost("/admin/contact/messages/{id}/reply")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SendReply(string id, [FromForm] string? reply, [FromForm] long? revision,
-        [FromServices] HeritageTrail.Web.Application.Abstractions.IEmailSender sender)
+        [FromServices] HeritageTrail.Web.Application.Abstractions.IEmailSender sender, [FromForm] bool draftOnly = false)
     {
         if (!IsValidId(id) || revision is null || revision < 0) return BadRequest();
-        var result = await service.ReplyAsync(id, reply, revision.Value, sender);
+        var result = await service.ReplyAsync(id, reply, revision.Value, sender, draftOnly);
         if (result.Outcome == Outcome.Success) return Finish(result, nameof(Contact));
         var message = await service.FindMessageAsync(id);
         if (message is null) return NotFound();

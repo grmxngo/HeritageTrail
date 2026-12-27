@@ -1,8 +1,8 @@
 'use client';
 import styles from './AuthPanel.module.css';
 
-import { useState } from 'react';
-import { requestPasswordLink } from '@/lib/api';
+import { useEffect, useState } from 'react';
+import { fetchContactInfo, requestPasswordLink } from '@/lib/api';
 import { validateEmail } from '@/lib/validation';
 import RequiredInput from '@/components/ui/RequiredInput';
 import { useFormValidation } from '@/components/ui/useFormValidation';
@@ -10,6 +10,12 @@ import { FIELD_LIMITS } from '@/lib/field-limits';
 
 // Form that asks for a link to choose a new password.
 export default function ForgotPasswordPanel() {
+  const [mailOff, setMailOff] = useState(false);
+  useEffect(() => {
+    fetchContactInfo().then(info => setMailOff(info.mailConfigured === false)).catch(() => {
+      // The reset endpoint still checks availability if office details are missing.
+    });
+  }, []);
   const [error, setError] = useState('');
   const [sentTo, setSentTo] = useState('');
   const [busy, setBusy] = useState(false);
@@ -34,6 +40,14 @@ export default function ForgotPasswordPanel() {
   }
 
   // The text says "if", because the site never tells who has an account.
+  if (mailOff && !sentTo) return (
+    <div className={styles.panel}>
+      <h1 className={styles.title}>Forgot your password?</h1>
+      <p>Email is disabled. No reset link can be sent. Ask the person running this site to enable email, then reload this page.</p>
+      <p className={styles.alternate}><a href="/login">Back to log in</a></p>
+    </div>
+  );
+
   if (sentTo) {
     return (
       <div className={styles.panel} role="status">

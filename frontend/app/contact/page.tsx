@@ -25,7 +25,7 @@ export default async function ContactPage() {
   return (
     <div className={styles.page}>
       <header className="page-header"><h1>Contact us</h1></header>
-      <section aria-label="Write to us"><ContactForm /></section>
+      <section aria-label="Write to us"><ContactForm mailConfigured={info?.mailConfigured} /></section>
       <section aria-label="Contact details">
         {info ? <Details items={[
           ...(info.phone ? [['Phone', <a key="phone" href={'tel:' + info.phone.replace(/[^+\d]/g, '')}>{info.phone}</a>] satisfies Detail] : []),

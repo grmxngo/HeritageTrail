@@ -134,7 +134,7 @@ public sealed class AuthApiController : ControllerBase
         if (!InputRules.IsEmail(body?.Email)) return BadRequest(new { error = "Enter a valid email address." });
         if (!_passwords.MailConfigured)
             return StatusCode(StatusCodes.Status503ServiceUnavailable,
-                new { error = "We cannot send mail at the moment. Please write to us through the contact page." });
+                new { error = "We cannot send mail right now. No reset link was sent. Try again when email is available." });
         if (!_throttle.TryBegin("forgot", VisitorAddress.Of(HttpContext))) return TooMany();
 
         await _passwords.SendLinkAsync(body!.Email!);

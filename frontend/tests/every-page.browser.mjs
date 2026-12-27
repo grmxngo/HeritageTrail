@@ -12,9 +12,10 @@ const origin = process.env.AUDIT_WEB_URL || 'http://127.0.0.1:3200';
 const api = origin + '/backend';
 const read = async path => (await fetch(api + '/api/v1/' + path)).json();
 const [sites, events, about, categories] = await Promise.all([allSites(api), read('events?all=true'), read('about'), read('categories')]);
+const stories = await read('stories');
 const only = process.env.AUDIT_ONLY && new RegExp(process.env.AUDIT_ONLY);
 const paths = [
-  '/', '/sites', '/explore', '/events', '/gallery', '/about', '/contact', '/login', '/register', '/terms', '/privacy',
+  '/', '/stories', ...stories.map(story => '/stories/' + story.id), '/sites', '/explore', '/events', '/gallery', '/about', '/contact', '/login', '/register', '/terms', '/privacy',
   '/sites?associated=true', '/sites?q=no-such-place',
   ...categories.map(item => '/sites?category=' + encodeURIComponent(item.name)),
   ...['walk', 'cultural', 'exhibition', 'awareness'].map(type => '/events?type=' + type),
