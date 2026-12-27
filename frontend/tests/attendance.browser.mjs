@@ -1,14 +1,14 @@
+import { disposable } from './support/disposable.mjs';
 import { signUp, signOut } from './member-actions.mjs';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { launchBrowser } from './support/browser.mjs';
 
+const { web } = disposable();
+
 // Run on disposable data only. Move the selected event after signup through the staff editor.
 test('assign, check in, correct attendance and finish across three sessions', async t => {
-  assert.equal(process.env.HT_DISPOSABLE_STACK, '1');
-  const offset = Number(process.env.HT_TEST_PORT_OFFSET || 0);
-  const web = 'http://127.0.0.1:' + (3200 + offset);
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const [admin, member, guide] = await Promise.all([browser.newPage(), browser.newPage(), browser.newPage()]);

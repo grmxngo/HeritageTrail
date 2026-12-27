@@ -1,3 +1,4 @@
+import { disposable } from './support/disposable.mjs';
 import { signUp, signOut } from './member-actions.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -5,12 +6,11 @@ import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { launchBrowser } from './support/browser.mjs';
 
-const local = port => 'http://127.0.0.1:' + (port + Number(process.env.HT_TEST_PORT_OFFSET || 0));
-const web = local(3200);
+const { web, local } = disposable();
+
 const api = local(5382);
 
 test('publication through the staff forms and the public site', async t => {
-  assert.equal(process.env.HT_DISPOSABLE_STACK, '1');
   const inApi = (...args) => execFileSync('docker', ['compose', 'exec', '-T', 'api', ...args], { encoding: 'utf8' });
   inApi('sh', '-c', 'test -z "$GMAIL_ADDRESS" && test -z "$GMAIL_APP_PASSWORD"');
   const browser = await launchBrowser();
@@ -20,8 +20,8 @@ test('publication through the staff forms and the public site', async t => {
   const response = await visitor.request.get(web + '/sites');
   const policy = response.headers()['content-security-policy'] ?? '';
   const images = policy.split(';').map(s => s.trim()).find(s => s.startsWith('img-src '));
-  assert.ok(images?.split(/\s+/).includes(local(9200)),
-    'Web image policy does not include this stack’s storage origin. Rebuild web with the matching HT_S3_PUBLIC.');
+  assert.ok(images?.split(/\s+/).includes("'self'"),
+    'Image policy must allow this same-origin /images/uploads/ path.');
   for (const page of [visitor, editor]) page.setDefaultTimeout(10000);
   const read = async path => {
     const response = await visitor.request.get(api + '/api/v1' + path);

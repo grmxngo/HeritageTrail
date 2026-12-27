@@ -1,18 +1,18 @@
+import { disposable } from './support/disposable.mjs';
 import { signUp, signOut } from './member-actions.mjs';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { randomUUID } from 'node:crypto';
 import { launchBrowser } from './support/browser.mjs';
 
-const offset = Number(process.env.HT_TEST_PORT_OFFSET || 0);
-const web = 'http://127.0.0.1:' + (3200 + offset);
+const { web } = disposable();
+
 const mobile = { viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' };
 const site = '/sites/angkor-wat';
 const destination = site + '#share';
 const login = '/login?next=' + encodeURIComponent(destination);
 let browser;
 before(async () => {
-  assert.equal(process.env.HT_DISPOSABLE_STACK, '1', 'Use a fresh disposable stack');
   browser = await launchBrowser();
 });
 after(async () => browser?.close());
@@ -132,10 +132,10 @@ test('mobile guest cancels, retries login and resumes the exact invitation witho
 });
 
 test('a visitor who opens the site as localhost can register, and a foreign page still cannot', async t => {
-  const local = web.replace('127.0.0.1', 'localhost');
   const path = '/register?next=' + encodeURIComponent(site);
   const page = await browser.newPage(mobile);
   t.after(() => page.close());
+  const local = web.replace('127.0.0.1', 'localhost');
   await page.goto(local + path);
   assert.equal(page.url(), web + path);
   const data = credentials();

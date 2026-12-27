@@ -1,3 +1,4 @@
+import { disposable } from './support/disposable.mjs';
 // The account page as a member uses it: details, password, photo, questions, logging out and the login running out.
 // Every answer that depends on a member, and every write, is given here, except in the one test marked below.
 import assert from 'node:assert/strict';
@@ -6,7 +7,7 @@ import { after, before, test } from 'node:test';
 import domain from '../../shared/domain.json' with { type: 'json' };
 import { launchBrowser, navigate } from './support/browser.mjs';
 
-const origin = process.env.AUDIT_WEB_URL || 'http://127.0.0.1:3200';
+const origin = process.env.HT_DISPOSABLE_STACK === '1' ? disposable().web : process.env.AUDIT_WEB_URL || 'http://127.0.0.1:3200';
 const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 let browser;
 before(async () => { browser = await launchBrowser(); });

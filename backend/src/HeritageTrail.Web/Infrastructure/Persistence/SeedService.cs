@@ -93,6 +93,21 @@ public static class SeedService
             { "contactInfos", Rows(new[] { content.Contact }) },
             { "users", Rows(new[] { admin }) }
         };
+        if (config.SeedMode == "Demo")
+        {
+            var coordinator = CreateDemoUser("HT_COORDINATOR_EMAIL", "coordinator@heritagetrail.local",
+                "HT_COORDINATOR_PASSWORD", "LocalCoordDemo6", "HeritageTrail Coordinator", DomainContracts.CoordinatorRole);
+            var member = CreateDemoUser("HT_MEMBER_EMAIL", "member@heritagetrail.local",
+                "HT_MEMBER_PASSWORD", "LocalMemberDemo6", "HeritageTrail Member", DomainContracts.MemberRole, "Heritage Researcher");
+            var assigned = content.Events.Single(e => e.Slug == "petra-by-night");
+            assigned.CoordinatorId = coordinator.Id;
+            batch["events"] = Rows(content.Events);
+            batch["users"] = Rows(new[] { admin, coordinator, member });
+            batch["registrations"] = Rows(new[]
+            {
+                new EventInterest { EventId = assigned.Id, UserId = member.Id, CreatedAt = DateTime.UtcNow }
+            });
+        }
         // Sample members and their conversations are opt-in for a new Compose deployment.
         if (config.SeedMode == "Once")
         {
@@ -197,6 +212,22 @@ public static class SeedService
         var admin = new User { Name = "HeritageTrail Admin", Email = email.ToLowerInvariant(), Role = DomainContracts.AdminRole };
         admin.PasswordHash = new PasswordHasher<User>().HashPassword(admin, password);
         return admin;
+    }
+
+    private static User CreateDemoUser(string emailVar, string defaultEmail, string passwordVar, string defaultPassword,
+        string name, string role, string occupation = "Programme Coordinator")
+    {
+        var email = Environment.GetEnvironmentVariable(emailVar)?.Trim();
+        if (string.IsNullOrEmpty(email)) email = defaultEmail;
+        if (!InputRules.IsEmail(email)) throw new InvalidOperationException($"Invalid {emailVar}.");
+
+        var password = Environment.GetEnvironmentVariable(passwordVar);
+        if (string.IsNullOrWhiteSpace(password)) password = defaultPassword;
+        if (password.Length < 12) throw new InvalidOperationException($"{passwordVar} must be at least 12 characters.");
+
+        var user = new User { Name = name, Email = email.ToLowerInvariant(), Role = role, Occupation = occupation };
+        user.PasswordHash = new PasswordHasher<User>().HashPassword(user, password);
+        return user;
     }
 
     // Write users last even when resuming a batch created by an older release.

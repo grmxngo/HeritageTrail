@@ -1,3 +1,4 @@
+import { disposable } from './support/disposable.mjs';
 import { readFileSync } from 'node:fs';
 import { signUp, signOut } from './member-actions.mjs';
 import assert from 'node:assert/strict';
@@ -8,13 +9,11 @@ import { test } from 'node:test';
 import { launchBrowser } from './support/browser.mjs';
 import { contentContract } from './support/catalogue.mjs';
 
-const offset = Number(process.env.HT_TEST_PORT_OFFSET || 0);
-const local = port => 'http://127.0.0.1:' + (port + offset);
-const web = local(3200);
+const { web, local } = disposable();
+
 const api = local(5382);
 
 test('private avatar survives reload and the account menu works on mobile', async t => {
-  assert.equal(process.env.HT_DISPOSABLE_STACK, '1', 'An isolated test stack is required');
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 360, height: 800 } });
@@ -51,7 +50,6 @@ test('private avatar survives reload and the account menu works on mobile', asyn
 
 test('fresh Compose stack connects members, admins, mail failure handling and S3', async t => {
   // This test writes fixtures. Run only against a disposable Compose project.
-  assert.equal(process.env.HT_DISPOSABLE_STACK, '1', 'An isolated test stack is required');
   const inApi = (...args) => execFileSync('docker', ['compose', 'exec', '-T', 'api', ...args], { encoding: 'utf8' });
   inApi('sh', '-c', 'test -z "$GMAIL_ADDRESS" && test -z "$GMAIL_APP_PASSWORD"');
   const browser = await launchBrowser();
@@ -283,7 +281,6 @@ test('the installed catalogue serves every bundled file and supports video seeki
 
 test('two tabs, rejected edits and a reschedule preserve the intended data', async t => {
   // This case changes seeded records. It belongs at the end of a disposable stack run.
-  assert.equal(process.env.HT_DISPOSABLE_STACK, '1');
   const inApi = (...args) => execFileSync('docker', ['compose', 'exec', '-T', 'api', ...args], { encoding: 'utf8' });
   inApi('sh', '-c', 'test -z "$GMAIL_ADDRESS" && test -z "$GMAIL_APP_PASSWORD"');
   const browser = await launchBrowser();
@@ -387,7 +384,6 @@ test('two tabs, rejected edits and a reschedule preserve the intended data', asy
 });
 
 test('mobile recovery with mail disabled keeps the address private and rejects a bad link', async t => {
-  assert.equal(process.env.HT_DISPOSABLE_STACK, '1');
   execFileSync('docker', ['compose', 'exec', '-T', 'api', 'sh', '-c',
     'test -z "$GMAIL_ADDRESS" && test -z "$GMAIL_APP_PASSWORD"']);
   const browser = await launchBrowser();
@@ -442,7 +438,6 @@ test('mobile recovery with mail disabled keeps the address private and rejects a
 });
 
 test('locking a signed-in member blocks access and unlocking preserves their saved programme', async t => {
-  assert.equal(process.env.HT_DISPOSABLE_STACK, '1');
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const member = await browser.newPage();
@@ -501,7 +496,6 @@ test('locking a signed-in member blocks access and unlocking preserves their sav
 });
 
 test('member changes details and password, invalidating a second session and the old password', async t => {
-  assert.equal(process.env.HT_DISPOSABLE_STACK, '1');
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const member = await browser.newPage();
@@ -547,7 +541,6 @@ test('member changes details and password, invalidating a second session and the
 });
 
 test('mobile member edits contact fields, cancels an edit and clears optional data visible to staff', async t => {
-  assert.equal(process.env.HT_DISPOSABLE_STACK, '1');
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -599,7 +592,6 @@ test('mobile member edits contact fields, cancels an edit and clears optional da
 });
 
 test('an email change never claims success when the outgoing server is disabled', async t => {
-  assert.equal(process.env.HT_DISPOSABLE_STACK, '1');
   execFileSync('docker', ['compose', 'exec', '-T', 'api', 'sh', '-c',
     'test -z "$GMAIL_ADDRESS" && test -z "$GMAIL_APP_PASSWORD"']);
   const browser = await launchBrowser();
@@ -638,7 +630,6 @@ test('an email change never claims success when the outgoing server is disabled'
 
 test('a staff member can retry the same page after the API comes back', async t => {
   const project = process.env.COMPOSE_PROJECT_NAME;
-  assert.equal(process.env.HT_DISPOSABLE_STACK, '1');
   assert.match(project ?? '', /^hte2e[a-f0-9]{32}$/, 'Use run-roles.mjs with a new test project');
   const compose = (...args) => execFileSync('docker', ['compose', '-p', project, ...args]);
   const browser = await launchBrowser();

@@ -14,12 +14,28 @@ Open the [website](http://127.0.0.1:3200) or check the [API health endpoint](htt
 
 If you received a delivery bundle containing `images.tar.gz`, load the prebuilt images with `docker image load -i images.tar.gz` and then start the stack with `docker compose up -d --no-build --pull never --wait`.
 
+## Default Local Endpoints and Demo Credentials
+
+The default HT_SEED=Demo creates three accounts and a Petra by Night reservation on an empty database only. Existing volumes retain their accounts. Use a new Compose project name and free ports for a separate copy. The example environment file overrides the passwords below if copied into .env. The organisation, public contact details and programmes are fictional demo data.
+
+When started without a custom `.env` file, `compose.yaml` applies the following local-only defaults (bound exclusively to `127.0.0.1`):
+
+| Service / Role | Local URL | Username / Access Key | Password / Secret |
+|---|---|---|---|
+| **Public Website (Guest)** | `http://127.0.0.1:3200` | *(None required)* | *(None required)* |
+| **Administrator (`admin`)** | `http://127.0.0.1:3200/admin` | `admin@heritagetrail.local` | `LocalAdminDemo6` |
+| **Coordinator (`coordinator`)** | `http://127.0.0.1:3200/coordinator` | `coordinator@heritagetrail.local` | `LocalCoordDemo6` *(pre-assigned to Petra by Night)* |
+| **Member (`user`)** | `http://127.0.0.1:3200/account` | `member@heritagetrail.local` | `LocalMemberDemo6` *(or self-register at `/register`)* |
+| **RustFS S3 Console** | `http://127.0.0.1:9201` | `heritagetrail` | `LocalStorageDemo6` *(bucket: `heritagetrail`)* |
+| **RustFS S3 API** | `http://127.0.0.1:9200` | `heritagetrail` | `LocalStorageDemo6` |
+| **API Health Check** | `http://127.0.0.1:3200/backend/healthz` | *(None)* | *(Returns `{"status":"ok"}`)* |
+
 ## Trying Each Role
 
 - **Visitor (Guest):** Browse [Stories](http://127.0.0.1:3200/stories), search or open a heritage site guide, and view upcoming programmes.
-- **Member:** [Register](http://127.0.0.1:3200/register) an account, select **Reserve a place** on a programme, and review reservations under **Account**. Cancelling before the deadline releases the place for another member.
-- **Administrator:** [Sign in](http://127.0.0.1:3200/login) with `admin@heritagetrail.local` and `LocalAdminDemo6` on a fresh database. Open **Members** to promote a member to Coordinator, then open **Programmes** to assign them. Administrators also review stories and reply to member queries and contact messages.
-- **Coordinator:** Sign in as the promoted account and open **My programmes** to check in participants once the check-in window opens. After marking a programme finished, draft a **Field report** story and submit it for administrator review.
+- **Member:** [Sign in](http://127.0.0.1:3200/login) with `member@heritagetrail.local` and `LocalMemberDemo6` (or [register](http://127.0.0.1:3200/register) a new account), select **Reserve a place** on a programme, and review reservations under **Account**. Cancelling before the deadline releases the place for another member.
+- **Coordinator:** [Sign in](http://127.0.0.1:3200/login) with `coordinator@heritagetrail.local` and `LocalCoordDemo6` and open **My programmes** to inspect the pre-assigned programme (*Petra by Night*) and check in participants once the check-in window opens. After marking a programme finished, draft a **Field report** story and submit it for administrator review.
+- **Administrator:** [Sign in](http://127.0.0.1:3200/login) with `admin@heritagetrail.local` and `LocalAdminDemo6` on a fresh database. Open **Members** to manage roles, **Programmes** to assign coordinators, **Stories** to review submissions, and **Queries** / **Contact messages** to reply.
 
 ## Configuration and Data
 
@@ -34,13 +50,12 @@ If you received a delivery bundle containing `images.tar.gz`, load the prebuilt 
 
 In Docker, Next.js runs behind `frontend/server.mjs` to keep a single login origin, preserve `429` responses under rate limiting, and present a retryable page if the API is temporarily unavailable.
 
-Run the verification suites from the repository root with Node.js 22.15+ (or 24 LTS) and the .NET SDK specified in `global.json`. Backend tests require `mongod` on `PATH`. Browser suites spin up isolated Docker Compose projects and expect the default ports to be free.
+Run the verification suites from the repository root with Node.js 22.15+ (or 24 LTS) and the .NET SDK specified in `global.json`. Backend tests require `mongod` on `PATH`. Browser suites spin up isolated Docker Compose projects and use separate loopback ports 13200, 15382, 19200 and 19201 by default. Set HT_TEST_PORT_OFFSET to a positive integer to move the whole group. Run write tests through run-roles.mjs only. It checks Docker port ownership before opening a browser.
 
 ```sh
 dotnet test HeritageTrail.sln
 npm --prefix frontend ci
 npm --prefix frontend test
-docker compose stop
 docker compose build
 node frontend/tests/run-roles.mjs
 ```

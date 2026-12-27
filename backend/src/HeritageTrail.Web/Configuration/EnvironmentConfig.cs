@@ -16,7 +16,7 @@ public sealed record EnvironmentConfig
         if (!site.IsLoopback && site.Scheme != "https" && IntegrationConfiguration.Email(values) is not null)
             throw new InvalidOperationException("Use HTTPS for external reset links.");
         var mode = values["HT_SEED"] ?? "Once";
-        if (mode is not ("Once" or "Catalogue" or "None")) throw new InvalidOperationException("HT_SEED must be Once, Catalogue or None.");
+        if (mode is not ("Once" or "Catalogue" or "Demo" or "None")) throw new InvalidOperationException("HT_SEED must be Once, Catalogue, Demo or None.");
         return new EnvironmentConfig
         {
             Database = values["HT_DB_NAME"] ?? "heritagetrail",

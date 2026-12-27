@@ -1,11 +1,12 @@
+import { disposable } from './support/disposable.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { launchBrowser } from './support/browser.mjs';
 import { signUp, signOut } from './member-actions.mjs';
 
+const { web } = disposable();
+
 test('a reader can ask for help without mail and keep or release a reserved place', async t => {
-  assert.equal(process.env.HT_DISPOSABLE_STACK, '1');
-  const web = process.env.AUDIT_WEB_URL;
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });

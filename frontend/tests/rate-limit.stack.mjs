@@ -1,10 +1,11 @@
+import { disposable } from './support/disposable.mjs';
 // Run alone on an idle disposable Compose stack. This test fills both real windows.
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 import test from 'node:test';
 
-const offset = Number(process.env.HT_TEST_PORT_OFFSET);
-const web = 'http://127.0.0.1:' + (3200 + offset);
+const { web } = disposable();
+
 const api = web + '/backend/api/v1';
 
 async function concurrent(count, workers, send) {
@@ -21,10 +22,6 @@ async function request(url, method = 'GET') {
 }
 
 test('concurrent browsing, exact HTTP limits, rendered throttling and natural recovery', async t => {
-  assert.equal(process.env.HT_DISPOSABLE_STACK, '1');
-  const isolatedRunner = process.env.GITHUB_ACTIONS === 'true' && offset === 0;
-  assert.ok(isolatedRunner || (Number.isInteger(offset) && offset > 0 && offset < 56000),
-    'Use a separate loopback port for local testing');
   const start = Date.now();
   const directory = web + '/sites';
   const results = directory + '?q=Machu';

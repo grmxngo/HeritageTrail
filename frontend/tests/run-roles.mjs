@@ -18,11 +18,13 @@ const suites = {
 };
 const requested = process.argv.slice(2);
 const order = requested.length ? requested : Object.keys(suites);
+suites.rates = ['rate-limit'];
 for (const name of order) if (!Object.hasOwn(suites, name)) throw Error('Unknown suite ' + name);
-const offset = Number(process.env.HT_TEST_PORT_OFFSET || 0);
-if (!Number.isInteger(offset) || offset < 0 || offset > 56334) throw Error('Invalid port offset');
+const offset = Number(process.env.HT_TEST_PORT_OFFSET ?? 10000);
+if (!Number.isInteger(offset) || offset < 1 || offset > 56334) throw Error('Invalid port offset');
 const images = process.env.HT_IMAGE_PREFIX || process.env.COMPOSE_PROJECT_NAME || 'heritagetrail';
 const web = 'http://127.0.0.1:' + (3200 + offset);
+if (process.env.AUDIT_WEB_URL && process.env.AUDIT_WEB_URL !== web) throw Error('Conflicting AUDIT_WEB_URL');
 const failed = [];
 for (const name of order) {
   const project = 'hte2e' + randomUUID().replaceAll('-', '');
@@ -42,7 +44,7 @@ for (const name of order) {
   console.log('Starting', name, project);
   try {
     compose('up', '-d', '--wait', '--wait-timeout', '600', '--no-build', '--pull', 'never');
-    const files = suites[name].map(file => fileURLToPath(new URL(file + '.browser.mjs', import.meta.url)));
+    const files = suites[name].map(file => fileURLToPath(new URL(file + (name === 'rates' ? '.stack.mjs' : '.browser.mjs'), import.meta.url)));
     execFileSync(process.execPath, ['--test', '--test-concurrency=1', ...files], { env, stdio: 'inherit' });
   } catch (error) {
     console.error(name, error.message);

@@ -77,10 +77,14 @@ services:
     environment:
       <<: *public-urls
       ASPNETCORE_ENVIRONMENT: Production
-      HT_SEED: ${HT_SEED:-Catalogue}
+      HT_SEED: ${HT_SEED:-Demo}
       HT_MONGO_URI: mongodb://mongo:27017/?replicaSet=heritage
       HT_ADMIN_EMAIL: ${HT_ADMIN_EMAIL:-admin@heritagetrail.local}
       HT_ADMIN_PASSWORD: ${HT_ADMIN_PASSWORD:-LocalAdminDemo6}
+      HT_COORDINATOR_EMAIL: ${HT_COORDINATOR_EMAIL:-coordinator@heritagetrail.local}
+      HT_COORDINATOR_PASSWORD: ${HT_COORDINATOR_PASSWORD:-LocalCoordDemo6}
+      HT_MEMBER_EMAIL: ${HT_MEMBER_EMAIL:-member@heritagetrail.local}
+      HT_MEMBER_PASSWORD: ${HT_MEMBER_PASSWORD:-LocalMemberDemo6}
       HT_DATA_ROOT: /data
       HT_S3_ENDPOINT: http://storage:9000
       HT_S3_KEY: *storage-user

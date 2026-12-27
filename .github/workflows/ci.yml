@@ -86,8 +86,6 @@ jobs:
     needs: [source, shared, api, web]
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    env:
-      HT_DISPOSABLE_STACK: '1'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -99,14 +97,9 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
         working-directory: frontend
-      - name: Start HeritageTrail from a clean checkout
-        run: docker compose up -d --build --wait --wait-timeout 600
-      - name: Verify exact rate limits and automatic recovery on the idle stack
-        env:
-          HT_TEST_PORT_OFFSET: '0'
-        run: node --test frontend/tests/rate-limit.stack.mjs
-      - name: Release ports after the rate limit test
-        run: docker compose down -v
+      - run: docker compose build
+      - name: Verify rate limits on an isolated stack
+        run: node frontend/tests/run-roles.mjs rates
       - name: Test browser journeys with fresh databases and storage
         run: node frontend/tests/run-roles.mjs
       - name: Repeat mutating suites in reverse order on a manual release
@@ -137,5 +130,3 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 3
-      - if: always()
-        run: docker compose down -v

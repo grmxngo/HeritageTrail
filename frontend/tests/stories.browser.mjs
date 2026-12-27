@@ -1,12 +1,12 @@
+import { disposable } from './support/disposable.mjs';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { launchBrowser } from './support/browser.mjs';
 
+const { web } = disposable();
+
 test('staff publish a site feature, reject stale edits and remove public access', async t => {
-  assert.equal(process.env.HT_DISPOSABLE_STACK, '1');
-  const offset = Number(process.env.HT_TEST_PORT_OFFSET || 0);
-  const web = 'http://127.0.0.1:' + (3200 + offset);
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const desk = await browser.newContext();
