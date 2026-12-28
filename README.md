@@ -30,6 +30,8 @@ When started without a custom `.env` file, `compose.yaml` applies the following 
 | **RustFS S3 API** | `http://127.0.0.1:9200` | `heritagetrail` | `LocalStorageDemo6` |
 | **API Health Check** | `http://127.0.0.1:3200/backend/healthz` | *(None)* | *(Returns `{"status":"ok"}`)* |
 
+For local MongoDB Compass access, use `mongodb://127.0.0.1:27017/heritagetrail?directConnection=true`. The demo database has no authentication. Keep it on loopback.
+
 ## Trying Each Role
 
 - **Visitor (Guest):** Browse [Stories](http://127.0.0.1:3200/stories), search or open a heritage site guide, and view upcoming programmes.

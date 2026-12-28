@@ -35,6 +35,7 @@ for (const name of order) {
     HT_ADMIN_EMAIL: 'admin@heritagetrail.local', HT_ADMIN_PASSWORD: 'OnlyForBrowserTests6', HT_SEED: 'Catalogue',
     HT_IMAGE_PREFIX: images, HT_IMAGE_TAG: process.env.HT_IMAGE_TAG || 'local',
     HT_WEB_PORT: String(3200 + offset), HT_API_PORT: String(5382 + offset),
+    HT_MONGO_PORT: '0', // Let Docker assign a free loopback port for this test stack.
     HT_STORAGE_PORT: String(9200 + offset), HT_CONSOLE_PORT: String(9201 + offset),
     HT_PUBLIC_URL: web, HT_S3_PUBLIC: 'http://127.0.0.1:' + (9200 + offset) + '/heritagetrail',
     AUDIT_WEB_URL: web, HT_DISPOSABLE_STACK: '1', HT_TEST_PORT_OFFSET: String(offset),
