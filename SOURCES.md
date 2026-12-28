@@ -1,22 +1,18 @@
-# Nguồn tư liệu và ảnh
+# Text and media sources
 
-Trang web không hiện phần ghi nguồn vì chỉ chạy trên máy cục bộ. Nhiều ảnh dùng giấy phép CC BY hoặc CC BY-SA, nên nếu đưa web lên mạng thì phải hiện lại tên tác giả và giấy phép.
+The local demonstration keeps the catalogue credits here. Preserve creator names, original links and licence notices when sharing the material. Review the terms for each asset before public deployment.
 
-## Phần chữ đã kiểm tra tới đâu
+## Coverage and limitations
 
-Phần bổ sung ngày 22/12/2026 cho 14 địa điểm sau dựa chủ yếu vào bài Wikipedia tiếng Anh về từng nơi: Imperial City of Huế, Himeji Castle, Itsukushima Shrine, Bagan, Red Fort, Amber Fort, Palace of Versailles, Mont-Saint-Michel, Hagia Sophia, Tower of London, Teotihuacan, Abu Simbel, British Museum, Schönbrunn Palace. Riêng Huế có thêm trang UNESCO và báo Việt Nam. Một số chi tiết phổ biến chưa có nguồn ghi riêng.
+The 22 December 2026 additions used English Wikipedia articles for 14 sites, from the Imperial City of Huế to Schönbrunn Palace. The Huế guide also drew on UNESCO and Vietnamese news coverage. The other 18 guides, from Angkor Wat to Ephesus, used English Wikipedia to check major dates and figures. The Giza comparison used the article on the Great Pyramid.
 
-18 địa điểm còn lại (Angkor Wat tới Ephesus) được viết lại cùng ngày. Năm tháng và số liệu chính đã được so với bài Wikipedia tiếng Anh về từng nơi, riêng Giza so với bài về Đại kim tự tháp. Những chi tiết bài đó không nêu thì **chưa có nguồn đối chiếu**, ví dụ: chiều dài hẻm Siq (1,2 km) ở Petra, năm công bố thí nghiệm cho tượng moai "đi" (2012), tổ chức Ma'u Henua và lễ Tapati ở Rapa Nui, năm Kinkaku-ji vào danh sách UNESCO (1994), số thứ tự các tầng của Acropolis Museum và vài mẹo tham quan.
+The references below cover individual sites. Some details still need independent checks, including the length of the Siq, the date of the walking moai experiment, Ma’u Henua and Tapati, the UNESCO listing date for Kinkaku-ji and floor numbers at the Acropolis Museum. Estimates vary for the population of Ephesus and the year of the Cham attack on Angkor.
 
-Mục "Before you visit" là mẹo tham quan phổ biến, **chưa đối chiếu với trang chính thức của từng nơi**. Giờ mở cửa và loại vé hay đổi, nên đừng coi mục này là thông tin mới nhất.
-
-Chỗ các nguồn không khớp nhau thì bài viết ghi khoảng, như năm người Chăm đánh Angkor (1177 hoặc 1178) và dân số Ephesus.
-
-Liên kết "Tư liệu" bên dưới là nguồn tham khảo có sẵn trong dự án, không phải nguồn của mọi câu.
+The travel advice is general. Check official opening hours and ticket conditions before visiting.
 
 ## Angkor Wat
 
-Tư liệu: <https://smarthistory.org/angkor-wat/>
+Reference: <https://smarthistory.org/angkor-wat/>
 
 - `/images/sites/angkor-wat/img0.jpg`: Satdeep Gill, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), <https://commons.wikimedia.org/wiki/File:Angkor_Wat_with_its_reflection.jpg>
 - `/images/sites/angkor-wat/img1.jpg`: Satdeep Gill, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), <https://commons.wikimedia.org/wiki/File:Angkor_Wat_with_its_reflection_(cropped).jpg>
@@ -26,7 +22,7 @@ Tư liệu: <https://smarthistory.org/angkor-wat/>
 
 ## Petra
 
-Tư liệu: <https://www.visitpetra.jo/en/Trail/1>
+Reference: <https://www.visitpetra.jo/en/Trail/1>
 
 - `/images/sites/petra/img0.jpg`: Berthold Werner, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), <https://commons.wikimedia.org/wiki/File:Petra_Jordan_BW_0.jpg>
 - `/images/sites/petra/img1.jpg`: Vyacheslav Argenberg, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), <https://commons.wikimedia.org/wiki/File:Al-Khazneh_(The_Treasury)_2,_Petra,_Jordan.jpg>
@@ -35,7 +31,7 @@ Tư liệu: <https://www.visitpetra.jo/en/Trail/1>
 
 ## Machu Picchu
 
-Tư liệu: <https://whc.unesco.org/en/list/274/>
+Reference: <https://whc.unesco.org/en/list/274/>
 
 - `/images/sites/machu-picchu/img0.jpg`: Martin St-Amant (S23678), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), <https://commons.wikimedia.org/wiki/File:80_-_Machu_Picchu_-_Juin_2009_-_edit.2.jpg>
 - `/images/sites/machu-picchu/img1.jpg`: Hiram Bingham III, Public domain, <https://commons.wikimedia.org/wiki/File:Machu_Picchu.png>
@@ -44,7 +40,7 @@ Tư liệu: <https://whc.unesco.org/en/list/274/>
 
 ## Taj Mahal
 
-Tư liệu: <https://smarthistory.org/the-taj-mahal/>
+Reference: <https://smarthistory.org/the-taj-mahal/>
 
 - `/images/sites/taj-mahal/img0.jpg`: Asitjain, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), <https://commons.wikimedia.org/wiki/File:Taj_Mahal_N-UP-A28-a.jpg>
 - `/images/sites/taj-mahal/img1.jpg`: Jakub Hałun, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), <https://commons.wikimedia.org/wiki/File:20191204_Jawab,_Taj_Mahal,_Agra_0657_6562.jpg>
@@ -53,7 +49,7 @@ Tư liệu: <https://smarthistory.org/the-taj-mahal/>
 
 ## The Great Wall
 
-Tư liệu: <https://whc.unesco.org/document/157507#page=11>
+Reference: <https://whc.unesco.org/document/157507#page=11>
 
 - `/images/sites/great-wall/img0.jpg`: Lloyd Tudor, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), <https://commons.wikimedia.org/wiki/File:The_Mutianyu_section_of_the_Great_Wall_of_China.jpg>
 - `/images/sites/great-wall/img1.jpg`: Another Believer, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), <https://commons.wikimedia.org/wiki/File:Great_Wall_of_China_at_Mutianyu_in_November_2016_13.jpg>
@@ -62,7 +58,7 @@ Tư liệu: <https://whc.unesco.org/document/157507#page=11>
 
 ## Forbidden City
 
-Tư liệu: <https://www.dpm.org.cn/architectural_art/246279.html>
+Reference: <https://www.dpm.org.cn/architectural_art/246279.html>
 
 - `/images/sites/forbidden-city/img0.jpg`: World3000, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), <https://commons.wikimedia.org/wiki/File:Forbidden_City,_Beijing.jpg>
 - `/images/sites/forbidden-city/img1.jpg`: CEphoto, Uwe Aranas, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), <https://commons.wikimedia.org/wiki/File:Beijing_China_Forbidden-City-03.jpg>
@@ -72,7 +68,7 @@ Tư liệu: <https://www.dpm.org.cn/architectural_art/246279.html>
 
 ## Topkapı Palace
 
-Tư liệu: <https://www.millisaraylar.gov.tr/Lokasyon/2/Topkapi-Sarayi?culture=en>
+Reference: <https://www.millisaraylar.gov.tr/Lokasyon/2/Topkapi-Sarayi?culture=en>
 
 - `/images/sites/topkapi-palace/img0.jpg`: Phyrexian, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), <https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_-_Topkap%C4%B1_Saray%C4%B1_1177.jpg>
 - `/images/sites/topkapi-palace/img1.jpg`: Phyrexian, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), <https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_-_Topkap%C4%B1_Saray%C4%B1_1252.jpg>
@@ -82,7 +78,7 @@ Tư liệu: <https://www.millisaraylar.gov.tr/Lokasyon/2/Topkapi-Sarayi?culture=
 
 ## Acropolis Museum
 
-Tư liệu: <https://www.theacropolismuseum.gr/en/exhibit-halls/archaeological-excavation>
+Reference: <https://www.theacropolismuseum.gr/en/exhibit-halls/archaeological-excavation>
 
 - `/images/sites/acropolis-museum/img0.jpg`: Yair-haklai, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), <https://commons.wikimedia.org/wiki/File:View_of_the_Acropolis_Museum_from_the_Acropolis_in_Athens.jpg>
 - `/images/sites/acropolis-museum/img1.jpg`: Zde, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), <https://commons.wikimedia.org/wiki/File:Ancient_Greek_Geometric_pottery_in_the_Acropolis_Museum_Athens,_190697.jpg>
@@ -91,7 +87,7 @@ Tư liệu: <https://www.theacropolismuseum.gr/en/exhibit-halls/archaeological-e
 
 ## Colosseum
 
-Tư liệu: <https://colosseo.it/en/marvels/the-cavea-of-the-colosseum-and-the-belvedere-terrace/>
+Reference: <https://colosseo.it/en/marvels/the-cavea-of-the-colosseum-and-the-belvedere-terrace/>
 
 - `/images/sites/colosseum/img0.jpg`: Wilfredor, CC0, <https://commons.wikimedia.org/wiki/File:Colosseum_of_Rome,_Italy.jpg>
 - `/images/sites/colosseum/img1.jpg`: Wilfredor, CC0, <https://commons.wikimedia.org/wiki/File:Colosseum_of_Rome_and_Roman_forum.jpg>
@@ -100,7 +96,7 @@ Tư liệu: <https://colosseo.it/en/marvels/the-cavea-of-the-colosseum-and-the-b
 
 ## Chichen Itza
 
-Tư liệu: <https://whc.unesco.org/en/list/483/>
+Reference: <https://whc.unesco.org/en/list/483/>
 
 - `/images/sites/chichen-itza/img0.jpg`: Daniel Schwen, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), <https://commons.wikimedia.org/wiki/File:Chichen_Itza_1.jpg>
 - `/images/sites/chichen-itza/img1.jpg`: Daniel Schwen, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), <https://commons.wikimedia.org/wiki/File:Chichen_Itza_2.jpg>
@@ -109,7 +105,7 @@ Tư liệu: <https://whc.unesco.org/en/list/483/>
 
 ## Pyramids of Giza
 
-Tư liệu: <https://egymonuments.gov.eg/monuments/the-great-sphinx/>
+Reference: <https://egymonuments.gov.eg/monuments/the-great-sphinx/>
 
 - `/images/sites/giza/img0.jpg`: kallerna, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), <https://commons.wikimedia.org/wiki/File:All_pyramids_of_Giza_panorama_2.jpg>
 - `/images/sites/giza/img1.jpg`: kallerna, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), <https://commons.wikimedia.org/wiki/File:Giza_pyramid_complex_-_360.jpg>
@@ -118,7 +114,7 @@ Tư liệu: <https://egymonuments.gov.eg/monuments/the-great-sphinx/>
 
 ## Stonehenge
 
-Tư liệu: <https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/building-stonehenge/>
+Reference: <https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/building-stonehenge/>
 
 - `/images/sites/stonehenge/img0.jpg`: Diego Delso, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), <https://commons.wikimedia.org/wiki/File:Stonehenge,_Condado_de_Wiltshire,_Inglaterra,_2014-08-12,_DD_12.JPG>
 - `/images/sites/stonehenge/img1.jpg`: Diego Delso, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), <https://commons.wikimedia.org/wiki/File:Stonehenge,_Condado_de_Wiltshire,_Inglaterra,_2014-08-12,_DD_14.JPG>
@@ -127,7 +123,7 @@ Tư liệu: <https://www.english-heritage.org.uk/visit/places/stonehenge/history
 
 ## Borobudur
 
-Tư liệu: <https://whc.unesco.org/en/list/592/>
+Reference: <https://whc.unesco.org/en/list/592/>
 
 - `/images/sites/borobudur/img0.jpg`: CEphoto, Uwe Aranas, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), <https://commons.wikimedia.org/wiki/File:Borobudur-Temple-Park_Indonesia_Stupas-of-Borobudur-11.jpg>
 - `/images/sites/borobudur/img1.jpg`: CEphoto, Uwe Aranas, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), <https://commons.wikimedia.org/wiki/File:Borobudur-Temple-Park_Indonesia_Stupas-of-Borobudur-06.jpg>
@@ -136,7 +132,7 @@ Tư liệu: <https://whc.unesco.org/en/list/592/>
 
 ## Kinkaku-ji
 
-Tư liệu: <https://www.shokoku-ji.jp/en/kinkakuji/guide/>
+Reference: <https://www.shokoku-ji.jp/en/kinkakuji/guide/>
 
 - `/images/sites/kinkaku-ji/img0.jpg`: Nacaru, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), <https://commons.wikimedia.org/wiki/File:Golden_Pavilion_Kinkaku-ji_2024.jpg>
 - `/images/sites/kinkaku-ji/img1.jpg`: DXR, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), <https://commons.wikimedia.org/wiki/File:Shariden,_Kinkaku-ji,_Kyoto,_East_View_20190416_2.jpg>
@@ -146,7 +142,7 @@ Tư liệu: <https://www.shokoku-ji.jp/en/kinkakuji/guide/>
 
 ## Alhambra
 
-Tư liệu: <https://www.alhambra-patronato.es/en/disfrutar/the-spouts-of-the-fountain-of-the-lions>
+Reference: <https://www.alhambra-patronato.es/en/disfrutar/the-spouts-of-the-fountain-of-the-lions>
 
 - `/images/sites/alhambra/img0.jpg`: Ввласенко, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), <https://commons.wikimedia.org/wiki/File:Alcazaba_of_the_Alhambra._Granada._Spain.jpg>
 - `/images/sites/alhambra/img1.jpg`: Slaunger, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), <https://commons.wikimedia.org/wiki/File:Alhambra_evening_panorama_Mirador_San_Nicolas_sRGB-1.jpg>
@@ -155,7 +151,7 @@ Tư liệu: <https://www.alhambra-patronato.es/en/disfrutar/the-spouts-of-the-fo
 
 ## Rapa Nui (Easter Island)
 
-Tư liệu: <https://whc.unesco.org/en/list/715/>
+Reference: <https://whc.unesco.org/en/list/715/>
 
 - `/images/sites/rapa-nui/img0.jpg`: LANOEL, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), <https://commons.wikimedia.org/wiki/File:Ahu_Tongariki_-_panoramio.jpg>
 - `/images/sites/rapa-nui/img1.jpg`: Aurbina, Public domain, <https://commons.wikimedia.org/wiki/File:Moai_Rano_raraku.jpg>
@@ -164,7 +160,7 @@ Tư liệu: <https://whc.unesco.org/en/list/715/>
 
 ## Sigiriya
 
-Tư liệu: <https://whc.unesco.org/en/list/202/>
+Reference: <https://whc.unesco.org/en/list/202/>
 
 - `/images/sites/sigiriya/img0.jpg`: Wimukthi Bandara, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), <https://commons.wikimedia.org/wiki/File:Sigiriya-Panorama.jpg>
 - `/images/sites/sigiriya/img1.jpg`: Cherubino, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), <https://commons.wikimedia.org/wiki/File:Sigiriya_lion_gate_04.JPG>
@@ -173,7 +169,7 @@ Tư liệu: <https://whc.unesco.org/en/list/202/>
 
 ## Ephesus
 
-Tư liệu: <https://www.oeaw.ac.at/en/news/weltkulturerbe-erhalten-oesterreichische-forscherinnen-starten-restaurierung-der-celsusbibliothek-in-ephesos>
+Reference: <https://www.oeaw.ac.at/en/news/weltkulturerbe-erhalten-oesterreichische-forscherinnen-starten-restaurierung-der-celsusbibliothek-in-ephesos>
 
 - `/images/sites/ephesus/img0.jpg`: Benh LIEU SONG, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), <https://commons.wikimedia.org/wiki/File:Ephesus_Celsus_Library_Fa%C3%A7ade.jpg>
 - `/images/sites/ephesus/img1.jpg`: Ferit BAYCUMAN, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), <https://commons.wikimedia.org/wiki/File:Ephesus_(Efes)_Antik_Kenti.jpg>
@@ -182,7 +178,7 @@ Tư liệu: <https://www.oeaw.ac.at/en/news/weltkulturerbe-erhalten-oesterreichi
 
 ## Imperial City of Huế
 
-Tư liệu: <https://whc.unesco.org/en/activities/316/>
+Reference: <https://whc.unesco.org/en/activities/316/>
 
 - `/images/sites/hue-imperial-city/img0.jpg`: Chainwit., [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), <https://commons.wikimedia.org/wiki/File:Hu%E1%BA%BF_(2024)_-_Meridian_Gate_-_Ng%E1%BB%8D_M%C3%B4n_(Ho%C3%A0ng_th%C3%A0nh_Hu%E1%BA%BF)_-_img_02.jpg>
 - `/images/sites/hue-imperial-city/img1.jpg`: dronepicr, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), <https://commons.wikimedia.org/wiki/File:Neun_dynastische_Urnen_von_Hue,_Vietnam_(38834362474).jpg>
@@ -191,7 +187,7 @@ Tư liệu: <https://whc.unesco.org/en/activities/316/>
 
 ## Himeji Castle
 
-Tư liệu: <https://www.himejicastle.jp/en/guide/history/>
+Reference: <https://www.himejicastle.jp/en/guide/history/>
 
 - `/images/sites/himeji-castle/img0.jpg`: Nikos Kitsakis, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), <https://commons.wikimedia.org/wiki/File:Himeji_castle_in_may_2015.jpg>
 - `/images/sites/himeji-castle/img1.jpg`: Bernard Gagnon, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), <https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Himeji01.jpg>
@@ -200,7 +196,7 @@ Tư liệu: <https://www.himejicastle.jp/en/guide/history/>
 
 ## Itsukushima Shrine
 
-Tư liệu: <https://www.itsukushimajinja.jp/en/route.html>
+Reference: <https://www.itsukushimajinja.jp/en/route.html>
 
 - `/images/sites/itsukushima-shrine/img0.jpg`: Bernard Gagnon, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), <https://commons.wikimedia.org/wiki/File:Torii_and_Itsukushima_Shrine.jpg>
 - `/images/sites/itsukushima-shrine/img1.jpg`: JohnnyOneSpeed, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), <https://commons.wikimedia.org/wiki/File:Itsukushima_Shrine_at_high_tide.jpg>
@@ -209,7 +205,7 @@ Tư liệu: <https://www.itsukushimajinja.jp/en/route.html>
 
 ## Bagan
 
-Tư liệu: <https://www.unesco.org/en/memory-world/myazedi-quadrilingual-stone-inscription>
+Reference: <https://www.unesco.org/en/memory-world/myazedi-quadrilingual-stone-inscription>
 
 - `/images/sites/bagan/img0.jpg`: Corto Maltese 1999, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), <https://commons.wikimedia.org/wiki/File:Bagan,_Burma.jpg>
 - `/images/sites/bagan/img1.jpg`: Gerd Eichmann, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), <https://commons.wikimedia.org/wiki/File:Mingalazedi-Bagan-Myanmar-02-gje.jpg>
@@ -218,7 +214,7 @@ Tư liệu: <https://www.unesco.org/en/memory-world/myazedi-quadrilingual-stone-
 
 ## Red Fort
 
-Tư liệu: <https://whc.unesco.org/en/list/231/>
+Reference: <https://whc.unesco.org/en/list/231/>
 
 - `/images/sites/red-fort/img0.jpg`: PerSona77, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), <https://commons.wikimedia.org/wiki/File:Delhi_fort.jpg>
 - `/images/sites/red-fort/img1.jpg`: Dennis G. Jarvis, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0), <https://commons.wikimedia.org/wiki/File:Diwan-i-Aam_across_lawn.jpg>
@@ -227,7 +223,7 @@ Tư liệu: <https://whc.unesco.org/en/list/231/>
 
 ## Amber Fort
 
-Tư liệu: <https://www.tourism.rajasthan.gov.in/jaipur.html>
+Reference: <https://www.tourism.rajasthan.gov.in/jaipur.html>
 
 - `/images/sites/amber-fort/img0.jpg`: Jakub Hałun, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), <https://commons.wikimedia.org/wiki/File:20191219_Fort_Amber,_Amer,_Jaipur_0955_9481.jpg>
 - `/images/sites/amber-fort/img1.jpg`: Vyacheslav Argenberg, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), <https://commons.wikimedia.org/wiki/File:Courtyard_of_Amer_Fort,_India.jpg>
@@ -236,7 +232,7 @@ Tư liệu: <https://www.tourism.rajasthan.gov.in/jaipur.html>
 
 ## Palace of Versailles
 
-Tư liệu: <https://en.chateauversailles.fr/discover/estate/gardens/fountains>
+Reference: <https://en.chateauversailles.fr/discover/estate/gardens/fountains>
 
 - `/images/sites/palace-of-versailles/img0.jpg`: ToucanWings, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), <https://commons.wikimedia.org/wiki/File:Versailles_Palace_(FRA)_%E2%80%93_Equestrian_Olympic_Venue.jpg>
 - `/images/sites/palace-of-versailles/img1.jpg`: Julian Lupyan, Public domain, <https://commons.wikimedia.org/wiki/File:Cour_Royale,_Palace_of_Versailles.jpg>
@@ -245,7 +241,7 @@ Tư liệu: <https://en.chateauversailles.fr/discover/estate/gardens/fountains>
 
 ## Mont-Saint-Michel
 
-Tư liệu: <https://www.abbaye-mont-saint-michel.fr/en/discover/history-of-the-monument>
+Reference: <https://www.abbaye-mont-saint-michel.fr/en/discover/history-of-the-monument>
 
 - `/images/sites/mont-saint-michel/img0.jpg`: Amaustan, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), <https://commons.wikimedia.org/wiki/File:Mont-Saint-Michel_vu_du_ciel.jpg>
 - `/images/sites/mont-saint-michel/img1.jpg`: User:Fabos~commonswiki, Public domain, <https://commons.wikimedia.org/wiki/File:MtStMichel_avion.jpg>
@@ -254,7 +250,7 @@ Tư liệu: <https://www.abbaye-mont-saint-michel.fr/en/discover/history-of-the-
 
 ## Hagia Sophia
 
-Tư liệu: <https://www.metmuseum.org/essays/hagia-sophia-532-37>
+Reference: <https://www.metmuseum.org/essays/hagia-sophia-532-37>
 
 - `/images/sites/hagia-sophia/img0.jpg`: Adli Wahid, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), <https://commons.wikimedia.org/wiki/File:Hagia_Sophia_(228968325).jpeg>
 - `/images/sites/hagia-sophia/img1.jpg`: Mark Ahsmann, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), <https://commons.wikimedia.org/wiki/File:20131203_Istanbul_130.jpg>
@@ -263,7 +259,7 @@ Tư liệu: <https://www.metmuseum.org/essays/hagia-sophia-532-37>
 
 ## Tower of London
 
-Tư liệu: <https://www.hrp.org.uk/tower-of-london/history-and-stories/the-tower-of-london-menagerie/>
+Reference: <https://www.hrp.org.uk/tower-of-london/history-and-stories/the-tower-of-london-menagerie/>
 
 - `/images/sites/tower-of-london/img0.jpg`: [Duncan] from Nottingham, UK, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), <https://commons.wikimedia.org/wiki/File:Tower_of_London_from_the_Shard_(8515883950).jpg>
 - `/images/sites/tower-of-london/img1.jpg`: Tristan Surtel, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), <https://commons.wikimedia.org/wiki/File:White_Tower,_City_of_London.jpg>
@@ -272,7 +268,7 @@ Tư liệu: <https://www.hrp.org.uk/tower-of-london/history-and-stories/the-towe
 
 ## Teotihuacan
 
-Tư liệu: <https://www.metmuseum.org/essays/teotihuacan>
+Reference: <https://www.metmuseum.org/essays/teotihuacan>
 
 - `/images/sites/teotihuacan/img0.jpg`: Hdlrosa, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), <https://commons.wikimedia.org/wiki/File:ZA77_Teotihuac%C3%A1n_edo_de_mex_Herberto_de_la_rosa.jpg>
 - `/images/sites/teotihuacan/img1.jpg`: Gorgo, Public domain, <https://commons.wikimedia.org/wiki/File:Piramide_de_la_Luna_072006.jpg>
@@ -281,7 +277,7 @@ Tư liệu: <https://www.metmuseum.org/essays/teotihuacan>
 
 ## Abu Simbel
 
-Tư liệu: <https://egymonuments.gov.eg/en/archaeological-sites/abu-simbel>
+Reference: <https://egymonuments.gov.eg/en/archaeological-sites/abu-simbel>
 
 - `/images/sites/abu-simbel/img0.jpg`: youssef_alam, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), <https://commons.wikimedia.org/wiki/File:Ramsis,_Aswan_Governorate,_Egypt_-_panoramio.jpg>
 - `/images/sites/abu-simbel/img1.jpg`: "Per-Olow" - Per-Olow Anderson (1921-1989), Public domain, <https://commons.wikimedia.org/wiki/File:Abusimbel.jpg>
@@ -290,7 +286,7 @@ Tư liệu: <https://egymonuments.gov.eg/en/archaeological-sites/abu-simbel>
 
 ## British Museum
 
-Tư liệu: <https://www.britishmuseum.org/sites/default/files/2020-08/R2-Collecting-the-World_LPG.pdf#page=3>
+Reference: <https://www.britishmuseum.org/sites/default/files/2020-08/R2-Collecting-the-World_LPG.pdf#page=3>
 
 - `/images/sites/british-museum/img0.jpg`: Ham, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), <https://commons.wikimedia.org/wiki/File:British_Museum_from_NE_2.JPG>
 - `/images/sites/british-museum/img1.jpg`: Osama Shukir Muhammed Amin FRCP(Glasg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), <https://commons.wikimedia.org/wiki/File:Entrance_ticket_to_the_British_Museum,_London_March_3,_1790.jpg>
@@ -299,14 +295,14 @@ Tư liệu: <https://www.britishmuseum.org/sites/default/files/2020-08/R2-Collec
 
 ## Schönbrunn Palace
 
-Tư liệu: <https://www.schoenbrunn.at/en/about-schoenbrunn/the-palace/tour-of-the-palace/great-gallery/>
+Reference: <https://www.schoenbrunn.at/en/about-schoenbrunn/the-palace/tour-of-the-palace/great-gallery/>
 
 - `/images/sites/schonbrunn-palace/img0.jpg`: C.Stadler/Bwag, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), <https://commons.wikimedia.org/wiki/File:Wien_-_Schloss_Sch%C3%B6nbrunn.JPG>
 - `/images/sites/schonbrunn-palace/img1.jpg`: Georg Matthäus Vischer, Public domain, <https://commons.wikimedia.org/wiki/File:Schoenbrunn_Palace_precursor_1672.jpg>
 - `/images/sites/schonbrunn-palace/img2.jpg`: Simon Matzinger, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), <https://commons.wikimedia.org/wiki/File:Neptune_Fountain_Sch%C3%B6nbrunn.jpg>
 - `/images/sites/schonbrunn-palace/img3.jpg`: My Friend, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), <https://commons.wikimedia.org/wiki/File:Roman_Ruins_at_Sch%C3%B6nbrunn.JPG>
 
-## Ảnh chương trình
+## Programme photographs
 
 - `/images/events/alhambra-night-tour.jpg`: Tesla Delacroix, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), <https://commons.wikimedia.org/wiki/File:View_of_Alhambra_at_Night.jpg>
 - `/images/events/borobudur-sunrise-walk.jpg`: CEphoto, Uwe Aranas, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), <https://commons.wikimedia.org/wiki/File:Borobudur-Temple-Park_Indonesia_Stupas-of-Borobudur-04.jpg>
@@ -318,13 +314,13 @@ Tư liệu: <https://www.schoenbrunn.at/en/about-schoenbrunn/the-palace/tour-of-
 - `/images/events/sunrise-walk-machu-picchu.jpg`: McKay Savage from London, UK, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), <https://commons.wikimedia.org/wiki/File:Peru_-_Machu_Picchu_126_-_mist-shrouded_dawn_(8296812283).jpg>
 - `/images/events/temple-walk-angkor.jpg`: shankar s. from Poona (pune), India, India, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), <https://commons.wikimedia.org/wiki/File:A_few_reminder_shots_of_the_magical_colours_at_Angkor_Wat_just_prior_to_sunrise_(50232670541).jpg>
 
-## Ảnh trang giới thiệu
+## About page photographs
 
 - `/images/about/achievements.jpg`: Biswarup Ganguly, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), <https://commons.wikimedia.org/wiki/File:Visitors_Interaction_-_Exhibition_Ganapati_-_ABC_Hall_-_Indian_Museum_-_Kolkata_2015-09-26_4007.JPG>
 - `/images/about/mission.jpg`: Master Sgt. Andrew Moseley, Public domain, <https://commons.wikimedia.org/wiki/File:U.S._Navy_VC-4_memorial_marker_restoration_160720-Z-YH452-075.jpg>
 - `/images/about/what-we-do.jpg`: Stevekeiretsu, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), <https://commons.wikimedia.org/wiki/File:Avebury-tour-group.jpg>
 
-Chân dung ở Our team (`shared/brand/people/`) lấy từ bộ ảnh mẫu Faker, giấy phép CC0 1.0. Khuôn mặt do máy tạo, không phải người thật. Ảnh đã cắt và chỉnh tông màu. `tran-minh-quan.svg` là hình vẽ riêng.
+The team portraits in shared/brand/people/ come from the Faker CC0 1.0 sample collection. They depict synthetic faces. The project cropped and colour-adjusted them. The illustration tran-minh-quan.svg is original artwork.
 
 - `/brand/people/mai-trinh.jpg`: <https://github.com/faker-js/assets-person-portrait/blob/main/female/512/37.jpg>
 - `/brand/people/daniel-reed.jpg`: <https://github.com/faker-js/assets-person-portrait/blob/main/male/512/74.jpg>
@@ -334,7 +330,7 @@ Chân dung ở Our team (`shared/brand/people/`) lấy từ bộ ảnh mẫu Fak
 - `/brand/people/rosa-quispe.jpg`: <https://github.com/faker-js/assets-person-portrait/blob/main/female/512/29.jpg>
 - `/brand/people/nawaf-salem.jpg`: <https://github.com/faker-js/assets-person-portrait/blob/main/male/512/94.jpg>
 
-## Phim
+## Videos
 
 - `/videos/explainers/angkor-wat.webm`: JimKillock, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), <https://commons.wikimedia.org/wiki/File:Angkor_Wat.webm>
 - `/videos/explainers/colosseum.webm`: Bodhisattwa, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), <https://commons.wikimedia.org/wiki/File:Inside_Colosseum.webm>
