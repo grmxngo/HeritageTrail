@@ -16,7 +16,7 @@ If you received a delivery bundle containing `images.tar.gz`, load the prebuilt 
 
 ## Default Local Endpoints and Demo Credentials
 
-The default HT_SEED=Demo creates three accounts and reservations for Petra by Night and Colosseum Night Walk on an empty database only. Existing volumes retain their accounts. Use a new Compose project name and free ports for a separate copy. The example environment file uses the same credentials as Compose. The organisation, public contact details and programmes are fictional demo data.
+The default HT_SEED=Demo creates three sign-in accounts, five fictional profiles without passwords and eleven reservations on an empty database only. Existing volumes retain their data. Sample profile addresses under example.com are reserved for the demo. Use a new Compose project name and free ports for a separate copy. The example environment file uses the same credentials as Compose. The organisation, public contact details and programmes are fictional demo data.
 
 When started without a custom `.env` file, `compose.yaml` applies the following local-only defaults (bound exclusively to `127.0.0.1`):
 
@@ -24,7 +24,7 @@ When started without a custom `.env` file, `compose.yaml` applies the following 
 |---|---|---|---|
 | **Public Website (Guest)** | `http://127.0.0.1:3200` | *(None required)* | *(None required)* |
 | **Administrator (`admin`)** | `http://127.0.0.1:3200/admin` | `admin@heritagetrail.local` | `LocalAdminDemo6` |
-| **Coordinator (`coordinator`)** | `http://127.0.0.1:3200/coordinator` | `coordinator@heritagetrail.local` | `LocalCoordDemo6` *(assigned to both demo programmes)* |
+| **Coordinator (`coordinator`)** | `http://127.0.0.1:3200/coordinator` | `coordinator@heritagetrail.local` | `LocalCoordDemo6` *(assigned to four programmes)* |
 | **Member (`user`)** | `http://127.0.0.1:3200/account` | `member@heritagetrail.local` | `LocalMemberDemo6` *(or self-register at `/register`)* |
 | **RustFS S3 Console** | `http://127.0.0.1:9201` | `heritagetrail` | `LocalStorageDemo6` *(bucket: `heritagetrail`)* |
 | **RustFS S3 API** | `http://127.0.0.1:9200` | `heritagetrail` | `LocalStorageDemo6` |
@@ -34,7 +34,17 @@ When started without a custom `.env` file, `compose.yaml` applies the following 
 
 - **Visitor (Guest):** Browse [Stories](http://127.0.0.1:3200/stories), search or open a heritage site guide, and view upcoming programmes.
 - **Member:** [Sign in](http://127.0.0.1:3200/login) with `member@heritagetrail.local` and `LocalMemberDemo6` (or [register](http://127.0.0.1:3200/register) a new account), select **Reserve a place** on a programme, and review reservations under **Account**. Cancelling before the deadline releases the place for another member.
-- **Coordinator:** [Sign in](http://127.0.0.1:3200/login) with `coordinator@heritagetrail.local` and `LocalCoordDemo6` and open **My programmes** to compare two programmes. **Petra by Night** is upcoming. **Colosseum Night Walk** ended yesterday in Rome when the database was seeded. Open its roster, select **Check in** beside HeritageTrail Member, then refresh to see 1 of 1. Try **Undo** and check in again. Press Esc in the **Finish programme** dialog to rehearse. Confirm once to close attendance and open **Field report** to draft a story for administrator review. Restarting Docker preserves the finished state.
+- **Coordinator:** [Sign in](http://127.0.0.1:3200/login) with `coordinator@heritagetrail.local` and `LocalCoordDemo6` and open **My programmes** to compare programme states. **Petra by Night** is upcoming. **Colosseum Night Walk** ended yesterday in Rome when the database was seeded. Open its roster, select **Check in** beside HeritageTrail Member, then refresh to see 2 of 3. Try **Undo** and check in again. Press Esc in the **Finish programme** dialog to rehearse. Confirm once to close attendance and open **Field report** to draft a story for administrator review. Restarting Docker preserves the finished state.
+
+| Programme | Initial state | Example interaction |
+|---|---|---|
+| Petra by Night | 2 of 3 places reserved | The member can cancel or keep a booking. |
+| Temple Walk — Angkor | 3 of 3 places reserved | The member sees Fully booked. |
+| Colosseum Night Walk | 1 of 3 checked in | The coordinator can check in HeritageTrail Member, undo, then finish. |
+| Ming Wall Walk | Finished | The administrator can review A closer look at the Ming watchtowers or request changes with a reason. |
+| Giza Plateau Walk | Cancelled | The public page displays the reason. |
+
+Account includes an open question about Stonehenge and an answered question about a tripod. The administrator has four queries and three contact messages. SMTP is disabled by default. The demo requires no outgoing messages.
 - **Administrator:** [Sign in](http://127.0.0.1:3200/login) with `admin@heritagetrail.local` and `LocalAdminDemo6` on a fresh database. Open **Members** to manage roles, **Programmes** to assign coordinators, **Stories** to review submissions, and **Queries** / **Contact messages** to reply.
 
 ## Configuration and Data

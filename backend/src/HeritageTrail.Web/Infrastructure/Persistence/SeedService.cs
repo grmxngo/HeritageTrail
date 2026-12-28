@@ -111,14 +111,43 @@ public static class SeedService
             evening.EndDate = VenueTimeZones.ToUtc(yesterday.AddHours(20).AddMinutes(30), zone);
             evening.Itinerary = ["19:00 — Meet at the entrance", "19:15 — Walk around the amphitheatre",
                 "20:30 — Return to the entrance"];
-            member.CreatedAt = coordinator.CreatedAt = evening.StartDate.AddDays(-7);
-            batch["events"] = Rows(content.Events);
-            batch["users"] = Rows(new[] { admin, coordinator, member });
-            batch["registrations"] = Rows(new[]
+            member.CreatedAt = coordinator.CreatedAt = evening.StartDate.AddDays(-35);
+            var activity = content.Activity;
+            var angkor = content.Events.Single(e => e.Slug == "temple-walk-angkor");
+            angkor.Capacity = 3;
+            angkor.CoordinatorId = coordinator.Id;
+            assigned.Capacity = 3;
+            var cancelled = content.Events.Single(e => e.Slug == "giza-plateau-walk");
+            cancelled.CancelledAt = DateTime.UtcNow.AddHours(-3);
+            cancelled.CancelReason = "The guide is unavailable. A replacement date has not been confirmed.";
+
+            var bookings = activity.Interests.ToList();
+            var arrivals = bookings.Where(i => i.EventId == evening.Id).ToArray();
+            foreach (var arrival in arrivals) arrival.CreatedAt = evening.StartDate.AddDays(-3);
+            arrivals.First().CheckedInAt = evening.StartDate.AddMinutes(-10);
+            bookings.Add(new EventInterest { EventId = assigned.Id, UserId = member.Id });
+            bookings.Add(new EventInterest { EventId = evening.Id, UserId = member.Id, CreatedAt = evening.StartDate.AddDays(-2) });
+
+            var past = content.Events.Single(e => e.Slug == "ming-wall-walk");
+            past.CoordinatorId = coordinator.Id;
+            past.FinishedAt = past.EndDate;
+            bookings.Add(new EventInterest { EventId = past.Id, UserId = member.Id,
+                CreatedAt = past.StartDate.AddDays(-4), CheckedInAt = past.StartDate });
+            var report = new Story
             {
-                new EventInterest { EventId = assigned.Id, UserId = member.Id },
-                new EventInterest { EventId = evening.Id, UserId = member.Id, CreatedAt = evening.StartDate.AddDays(-2) }
-            });
+                Id = past.Id, EventId = past.Id, OwnerId = coordinator.Id, Author = coordinator.Name,
+                Title = "A closer look at the Ming watchtowers", Submitted = true,
+                Intro = "A field report from the Ming Wall walk.",
+                Body = "At the first tower, the group sketched the ridge and marked the next two towers on the skyline. From the lower path, one disappeared behind a fold in the hills. The sketches showed why the builders chose the high ground."
+            };
+            foreach (var query in activity.Queries.Where(q => q.Subject is "Tripod at the Colosseum" or "A book about Stonehenge"))
+                query.UserId = member.Id;
+            batch["queries"] = Rows(activity.Queries);
+            batch["contactMessages"] = Rows(activity.Messages);
+            batch["stories"] = Rows(stories.Append(report));
+            batch["events"] = Rows(content.Events);
+            batch["users"] = Rows(activity.Members.Concat(new[] { admin, coordinator, member }));
+            batch["registrations"] = Rows(bookings);
         }
         // Sample members and their conversations are opt-in for a new Compose deployment.
         if (config.SeedMode == "Once")
